@@ -16,31 +16,29 @@ const EmotionsProcessPrintable = () => {
     <div className="bg-card text-foreground font-sans print:bg-white">
       {/* ===== PAGE 1 — STEPS ===== */}
       <div className="emotions-page w-full max-w-[142mm] mx-auto p-3 print:p-0 print:max-w-none flex flex-col min-h-[200mm]">
-        <div className="border-b-2 border-blue-700 pb-1 mb-3 flex justify-between items-end">
+        <div className="border-b-[2.5px] border-blue-700 pb-1.5 mb-3 flex justify-between items-end">
           <div>
-            <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-blue-600 mb-0.5">Emotions Process · Steps</p>
-            <h1 className="text-[22px] font-serif font-bold tracking-tight leading-none uppercase text-blue-900">The Sequence</h1>
+            <p className="text-[9px] font-extrabold uppercase tracking-[0.18em] text-blue-600 mb-1">Emotions Process · Steps</p>
+            <h1 className="text-[24px] font-serif font-bold tracking-tight leading-none uppercase text-blue-950">The Sequence</h1>
           </div>
-          <div className="text-right">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-blue-700">Front</p>
-          </div>
+          <div className="text-[9px] font-extrabold text-white bg-blue-700 px-2.5 py-1 rounded-full uppercase tracking-[0.12em]">Front</div>
         </div>
 
-        <div className="flex-1 flex flex-col justify-between gap-2">
+        <div className="flex-1 flex flex-col justify-between gap-2.5">
           {STEPS.map(s => (
-            <div key={s.n} className="flex gap-3 items-start">
-              <span className="shrink-0 w-[34px] h-[34px] rounded-full bg-blue-700 text-white text-[16px] font-bold flex items-center justify-center shadow-md">{s.n}</span>
-              <div className="min-w-0">
-                <p className="text-[14px] font-bold leading-tight text-blue-900">{s.t}</p>
-                <p className="text-[11px] text-blue-800 leading-snug mt-0.5">{s.d}</p>
+            <div key={s.n} className="flex gap-3 items-start relative">
+              <span className="shrink-0 w-9 h-9 rounded-full text-white text-[16px] font-extrabold flex items-center justify-center shadow-lg z-10" style={{ background: 'linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%)' }}>{s.n}</span>
+              <div className="min-w-0 pt-0.5">
+                <p className="text-[14.5px] font-extrabold leading-tight text-blue-900">{s.t}</p>
+                <p className="text-[11px] text-blue-800 leading-relaxed mt-1">{s.d}</p>
               </div>
             </div>
           ))}
         </div>
 
         <div className="mt-3 pt-1 border-t border-blue-100 flex justify-between items-center">
-          <p className="text-[8px] text-muted-foreground/75 uppercase tracking-[0.12em]">© Functional Neuro Health · FNH Foundations · Licensed to enrolled members · not for redistribution</p>
-          <p className="text-[8px] text-muted-foreground/75 uppercase tracking-[0.12em]">Emotions Process · p.1</p>
+          <p className="text-[8px] text-muted-foreground/80 uppercase tracking-[0.12em] font-semibold">© Functional Neuro Health · FNH Foundations · Licensed to enrolled members · not for redistribution</p>
+          <p className="text-[8px] text-muted-foreground/80 uppercase tracking-[0.12em] font-semibold">Emotions Process · p.1</p>
         </div>
       </div>
 
@@ -49,23 +47,21 @@ const EmotionsProcessPrintable = () => {
 
       {/* ===== PAGE 2 — ORGAN PULSE POINTS ===== */}
       <div className="emotions-page w-full max-w-[142mm] mx-auto p-3 print:p-0 print:max-w-none mt-4 print:mt-0 flex flex-col min-h-[200mm]">
-        <div className="border-b-2 border-blue-700 pb-1 mb-2 flex justify-between items-end">
+        <div className="border-b-[2.5px] border-blue-700 pb-1 mb-2 flex justify-between items-end">
           <div>
-            <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-blue-600 mb-0.5">FNH Foundations · Part 4</p>
-            <h1 className="text-[22px] font-serif font-bold tracking-tight leading-none uppercase text-blue-900">Organ Pulse Points</h1>
+            <p className="text-[9px] font-extrabold uppercase tracking-[0.18em] text-blue-600 mb-0.5">FNH Foundations · Part 4</p>
+            <h1 className="text-[24px] font-serif font-bold tracking-tight leading-none uppercase text-blue-950">Organ Pulse Points</h1>
           </div>
-          <div className="text-right">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-blue-700">Back</p>
-          </div>
+          <div className="text-[9px] font-extrabold text-white bg-blue-700 px-2.5 py-1 rounded-full uppercase tracking-[0.12em]">Back</div>
         </div>
 
-        <div className="relative w-full h-[190mm] overflow-hidden mx-auto">
-          <img src="/images/pulse-points.png" alt="Organ Pulse Points" className="absolute top-1/2 left-1/2 w-[173mm] h-auto -translate-x-1/2 -translate-y-1/2 rotate-90" />
+        <div className="relative w-full h-[190mm] overflow-visible mx-auto">
+          <img src="/images/pulse-points.png" alt="Organ Pulse Points" className="absolute top-1/2 left-1/2 w-[188mm] h-auto -translate-x-1/2 -translate-y-1/2 rotate-90" />
         </div>
 
         <div className="mt-1.5 pt-1 border-t border-blue-100 flex justify-between items-center">
-          <p className="text-[8px] text-muted-foreground/75 uppercase tracking-[0.12em]">© Functional Neuro Health · FNH Foundations · Licensed to enrolled members · not for redistribution</p>
-          <p className="text-[8px] text-muted-foreground/75 uppercase tracking-[0.12em]">Organ Points · p.2</p>
+          <p className="text-[8px] text-muted-foreground/80 uppercase tracking-[0.12em] font-semibold">© Functional Neuro Health · FNH Foundations · Licensed to enrolled members · not for redistribution</p>
+          <p className="text-[8px] text-muted-foreground/80 uppercase tracking-[0.12em] font-semibold">Organ Points · p.2</p>
         </div>
       </div>
 
@@ -73,7 +69,7 @@ const EmotionsProcessPrintable = () => {
         @media print {
           @page {
             size: A5 portrait;
-            margin: 4mm;
+            margin: 2mm;
           }
           body {
             background: white !important;

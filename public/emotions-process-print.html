@@ -2,158 +2,62 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>Emotions Process — A5 Handout</title>
+<title>Emotions Process — A5</title>
 <style>
   :root {
-    --primary: #332DA9;
-    --muted: #f1f5f9;
-    --muted-fg: #64748b;
-    --border: #e2e8f0;
-    --fg: #0f172a;
-    --rose: #e11d48;
-    --amber: #d97706;
-    --orange: #ea580c;
-    --slate: #475569;
+    --blue-900: #1e3a8a;
+    --blue-800: #1e40af;
+    --blue-700: #1d4ed8;
+    --blue-600: #2563eb;
+    --blue-100: #dbeafe;
+    --blue-50: #eff6ff;
+    --border: #dbe4f0;
+    --muted: #64748b;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: #fff; color: var(--fg); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; font-size: 10px; line-height: 1.25; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .page { width: 100%; max-width: 142mm; margin: 0 auto; padding: 3mm 0; }
+  html, body { margin: 0; padding: 0; background: #fff; color: var(--blue-900); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 11px; line-height: 1.3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 100%; max-width: 142mm; margin: 0 auto; padding: 3mm 0; display: flex; flex-direction: column; min-height: 200mm; }
   .page + .page { margin-top: 6mm; border-top: 1px dashed #cbd5e1; padding-top: 6mm; }
   @media print {
     .page + .page { margin-top: 0; border-top: none; padding-top: 0; }
     .page { page-break-after: always; }
     .page:last-child { page-break-after: auto; }
   }
-  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin: 0; line-height: 1; text-transform: uppercase; }
-  h2 { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted-fg); margin: 6px 0 3px; }
-  .eyebrow { font-size: 8.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; color: var(--primary); margin-bottom: 2px; }
-  .sub { font-size: 9.5px; color: var(--muted-fg); font-weight: 500; margin-top: 2px; }
-  .header { border-bottom: 2px solid var(--primary); padding-bottom: 3px; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: flex-end; }
-  .header .right { text-align: right; }
-  .header .right .badge { font-size: 10px; font-weight: 700; color: var(--primary); }
-  .header .right .small { font-size: 8.5px; color: var(--muted-fg); }
-  .box { border: 1px solid var(--border); padding: 4px 6px; background: #fff; margin-bottom: 4px; border-radius: 4px; }
-  .box.muted { background: #f8fafc; }
-  .box.primary { border-color: rgba(51,45,169,0.3); background: rgba(51,45,169,0.06); }
-  .box.amber { border-color: #fcd34d; background: #fffbeb; }
-  .label { font-size: 8.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--primary); margin-bottom: 2px; }
-  .label.muted { color: var(--muted-fg); }
-  .label.amber { color: #b45309; }
-  p { margin: 0; }
-  .text { font-size: 10px; line-height: 1.3; }
-  .small { font-size: 8.5px; line-height: 1.25; }
-  .tiny { font-size: 8px; color: var(--muted-fg); }
-  strong { font-weight: 700; }
-  .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin-bottom: 6px; }
-  .comp { border: 1px solid var(--border); padding: 5px 3px; text-align: center; background: #fff; border-radius: 4px; }
-  .comp .num { width: 18px; height: 18px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 3px; }
-  .comp .t { font-size: 8.5px; font-weight: 700; line-height: 1.1; }
-  .comp .s { font-size: 7.5px; color: var(--muted-fg); line-height: 1.1; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 8px; }
-  .pres { border: 1px solid var(--border); padding: 5px 6px; background: #fff; border-radius: 4px; }
-  .pres .t { font-size: 9px; font-weight: 700; }
-  .pres .d { font-size: 8px; color: var(--muted-fg); margin-top: 2px; line-height: 1.2; }
-  .step { display: flex; gap: 5px; margin-bottom: 3px; align-items: flex-start; }
-  .step .num { flex-shrink: 0; width: 18px; height: 18px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 9.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
-  .step .t { font-size: 9.5px; font-weight: 700; line-height: 1.2; }
-  .step .d { font-size: 8.5px; color: var(--muted-fg); line-height: 1.2; }
-  .bullets { font-size: 8.5px; line-height: 1.25; }
-  .bullets li { margin-bottom: 2px; }
-  .rulebox { flex: 1; padding: 4px 6px; border: 1px solid var(--border); background: #f8fafc; border-radius: 4px; }
-  .rulebox.amber { border-color: #fcd34d; background: #fffbeb; }
-  .rulebox .t { font-size: 8.5px; font-weight: 700; }
-  .rulebox .d { font-size: 8px; color: var(--muted-fg); margin-top: 2px; line-height: 1.2; }
-  .rulebox.amber .d { color: #78350f; }
-  .footer { margin-top: 4px; padding-top: 2px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; }
-  .footer span { font-size: 7.5px; color: rgba(100,116,139,0.7); text-transform: uppercase; letter-spacing: 0.14em; }
-
-  /* page2 */
-  .wrist { border: 2px solid; padding: 5px 7px; border-radius: 4px; }
-  .wrist.left { border-color: rgba(51,45,169,0.3); background: rgba(51,45,169,0.06); }
-  .wrist.right { border-color: #fcd34d; background: #fffbeb; }
-  .wrist .title { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 3px; }
-  .wrist.left .title { color: var(--primary); }
-  .wrist.right .title { color: #b45309; }
-  .wrist ul { list-style: none; padding: 0; margin: 0; font-size: 9.5px; }
-  .wrist ul li { margin-bottom: 2px; }
-  .wrist .note { font-size: 8px; color: var(--muted-fg); font-style: italic; margin-top: 3px; line-height: 1.2; }
-  table { width: 100%; border-collapse: collapse; font-size: 9px; margin-bottom: 5px; }
-  th, td { border: 1px solid var(--border); padding: 3px 5px; vertical-align: top; }
-  th { background: #f1f5f9; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 8px; }
-  .rose { color: var(--rose); font-weight: 700; }
-  .orange { color: var(--orange); font-weight: 700; }
-  .primaryc { color: var(--primary); font-weight: 700; }
-  .slate { color: var(--slate); font-weight: 700; }
-  .amberc { color: var(--amber); font-weight: 700; }
-  tr.rosebg { background: #ffe4e6; }
-  tr.orangebg { background: #ffedd5; }
-  tr.primarybg { background: rgba(51,45,169,0.06); }
-  tr.slatebg { background: #f1f5f9; }
-  tr.amberbg { background: #fef3c7; }
-  .eyegrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 6px; }
-  .eyecard { border: 1px solid var(--border); padding: 4px 5px; background: #fff; border-radius: 4px; }
-  .eyecard .pos { font-size: 8.5px; font-weight: 700; color: var(--primary); line-height: 1.1; }
-  .eyecard .lab { font-size: 8.5px; font-weight: 700; line-height: 1.1; }
-  .eyecard .sub { font-size: 7.5px; color: var(--muted-fg); line-height: 1.1; }
-  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px; }
-  .info { border: 1px solid var(--border); padding: 5px 7px; background: #f8fafc; border-radius: 4px; }
-  .info .title { font-size: 8.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--primary); margin-bottom: 2px; }
-  .info p { font-size: 8.5px; line-height: 1.25; }
-  .cred { border: 1px solid var(--border); padding: 5px 7px; background: #f8fafc; font-size: 8.5px; line-height: 1.25; margin-bottom: 5px; border-radius: 4px; }
-  .imgwrap { text-align: center; margin-bottom: 6px; }
-  .imgwrap img { max-width: 100%; height: auto; max-height: 40mm; object-fit: contain; border: 1px solid var(--border); border-radius: 4px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 0; line-height: 1; text-transform: uppercase; color: var(--blue-900); }
+  .eyebrow { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; color: var(--blue-600); margin-bottom: 2px; }
+  .header { border-bottom: 2px solid var(--blue-700); padding-bottom: 4px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .header .badge { font-size: 10px; font-weight: 700; color: var(--blue-700); text-transform: uppercase; letter-spacing: 0.12em; }
+  .steps { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+  .step { display: flex; gap: 12px; align-items: flex-start; }
+  .step .num { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--blue-700); color: #fff; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(29,78,216,0.3); }
+  .step .t { font-size: 14px; font-weight: 700; line-height: 1.2; color: var(--blue-900); }
+  .step .d { font-size: 11px; color: var(--blue-800); line-height: 1.35; margin-top: 1px; }
+  .footer { margin-top: 10px; padding-top: 3px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; }
+  .footer span { font-size: 8px; color: rgba(100,116,139,0.75); text-transform: uppercase; letter-spacing: 0.12em; }
+  .imgwrap { position: relative; width: 142mm; height: 190mm; overflow: hidden; margin: 0 auto; }
+  .imgwrap img { position: absolute; top: 50%; left: 50%; width: 173mm; height: auto; transform: translate(-50%, -50%) rotate(90deg); }
 </style>
 </head>
 <body>
-  <!-- PAGE 1 -->
+  <!-- PAGE 1 — STEPS -->
   <div class="page">
     <div class="header">
       <div>
-        <div class="eyebrow">FNH Foundations · Part 4</div>
-        <h1>The Emotions Process</h1>
-        <div class="sub">Third efferent branch · A5 practitioner handout</div>
+        <div class="eyebrow">Emotions Process · Steps</div>
+        <h1>The Sequence</h1>
       </div>
-      <div class="right">
-        <div class="badge">Front</div>
-        <div class="small">Emotions process</div>
-      </div>
+      <div class="badge">Front</div>
     </div>
 
-    <div class="box muted">
-      <div class="label">What it is</div>
-      <p class="text">An emotion is an <strong>efferent charge</strong> — an active signal the body holds, often around a memory or theme. Move a memory from <em>charged</em> (still fires the nervous system) to <em>neutral</em> (same event, no charge). Take the fire out — don't erase.</p>
-    </div>
-    <div class="box muted">
-      <div class="label">Why it matters</div>
-      <p class="text">Emotions are a "bogey" — like nociception they can jump the queue and sit at the top of the hierarchy. An unresolved charge holds a muscle, reflex or nerve down no matter how cleanly you correct everything else.</p>
-    </div>
-    <div class="box primary">
-      <div class="label">The move</div>
-      <p class="text" style="font-weight:600;">Confirm (ESR) → diagnose (pulse points) → context (eye position) → hold & visualise → wait for release → reassess. The charge collapses and the associated muscle normalises.</p>
-    </div>
-
-    <h2>Five components you gather every time</h2>
-    <div class="grid5">
-      <div class="comp"><div class="num">1</div><div class="t">ESR</div></div>
-      <div class="comp"><div class="num">2</div><div class="t">Root emotion</div></div>
-      <div class="comp"><div class="num">3</div><div class="t">Pulse point</div></div>
-      <div class="comp"><div class="num">4</div><div class="t">Eye position</div></div>
-      <div class="comp"><div class="num">5</div><div class="t">Energy in/out</div></div>
-    </div>
-
-    <h2>The sequence</h2>
-    <div class="step"><div class="num">1</div><div><div class="t">Confirm the emotion (ESR)</div><div class="d">Facilitated IM in the clear → client TLs the ESR. A change (5–10 s lag) = emotion present. Check priority + permission.</div></div></div>
-    <div class="step"><div class="num">2</div><div><div class="t">Diagnose on the pulse points</div><div class="d">Press the deep organ points; the one that flags names the emotion. Don't state emotions aloud.</div></div></div>
-    <div class="step"><div class="num">3</div><div><div class="t">Cross-check the organ's muscle</div><div class="d">Client TLs the ESR while you test the organ's muscle (heart → vastus lateralis). It should lock.</div></div></div>
-    <div class="step"><div class="num">4</div><div><div class="t">Current or historic, then context</div><div class="d">State it; read the indicator. If historic, bracket the timeline to the year (often 5–8 yrs). Narrow to Self / Other / Work / Home / Identity. Permission.</div></div></div>
-    <div class="step"><div class="num">5</div><div><div class="t">Eye position</div><div class="d">Hold the ESR; client thinks of it and moves the eyes → the position that flags is the mode. Hold it there.</div></div></div>
-    <div class="step"><div class="num">6</div><div><div class="t">Correct</div><div class="d">One hand on the ESR, energy-out finger on the organ pulse point. Client looks in the eye position and replays the scene + emotion.</div></div></div>
-    <div class="step"><div class="num">7</div><div><div class="t">Wait for the release</div><div class="d">Keep replaying until it shifts. A big parasympathetic out-breath / rib expansion marks it.</div></div></div>
-    <div class="step"><div class="num">8</div><div><div class="t">Reassess</div><div class="d">Hold ESR + think of the emotion → neutral · retest the organ's muscle (both sides) → holds.</div></div></div>
-
-    <div class="box amber" style="margin-top:6px;">
-      <div class="label amber">Rules</div>
-      <p class="small"><strong>⚠ Settle an overt client first</strong> — ease the system before correcting. <strong>Emotions are layered</strong> — one permanent correction at a time; don't chase the whole stack.</p>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><div><div class="t">Confirm the emotion (ESR)</div><div class="d">Facilitated IM in the clear → client TLs the ESR. A change (5–10 s lag) = emotion present. Check priority + permission.</div></div></div>
+      <div class="step"><div class="num">2</div><div><div class="t">Diagnose on the pulse points</div><div class="d">Press the deep organ points; the one that flags names the emotion. Don't state emotions aloud.</div></div></div>
+      <div class="step"><div class="num">3</div><div><div class="t">Cross-check the organ's muscle</div><div class="d">Client TLs the ESR while you test the organ's muscle (heart → vastus lateralis). It should lock.</div></div></div>
+      <div class="step"><div class="num">4</div><div><div class="t">Current or historic, then context</div><div class="d">State it; read the indicator. If historic, bracket the timeline to the year (often 5–8 yrs). Narrow to Self / Other / Work / Home / Identity. Permission.</div></div></div>
+      <div class="step"><div class="num">5</div><div><div class="t">Eye position</div><div class="d">Hold the ESR; client thinks of it and moves the eyes → the position that flags is the mode. Hold it there.</div></div></div>
+      <div class="step"><div class="num">6</div><div><div class="t">Correct</div><div class="d">One hand on the ESR, energy-out finger on the organ pulse point. Client looks in the eye position and replays the scene + emotion.</div></div></div>
+      <div class="step"><div class="num">7</div><div><div class="t">Wait for the release</div><div class="d">Keep replaying until it shifts. A big parasympathetic out-breath / rib expansion marks it.</div></div></div>
+      <div class="step"><div class="num">8</div><div><div class="t">Reassess</div><div class="d">Hold ESR + think of the emotion → neutral · retest the organ's muscle (both sides) → holds.</div></div></div>
     </div>
 
     <div class="footer">
@@ -162,21 +66,19 @@
     </div>
   </div>
 
-  <!-- PAGE 2 -->
-  <div class="page" style="display:flex; flex-direction:column;">
-    <div class="header" style="margin-bottom:4px;">
+  <!-- PAGE 2 — ORGAN PULSE POINTS -->
+  <div class="page">
+    <div class="header">
       <div>
         <div class="eyebrow">FNH Foundations · Part 4</div>
-        <h1>Organ Points · Pulse Map</h1>
+        <h1>Organ Pulse Points</h1>
       </div>
-      <div class="right">
-        <div class="badge">Back</div>
-      </div>
+      <div class="badge">Back</div>
     </div>
-    <div style="flex:1; display:flex; align-items:center; justify-content:center;">
-      <img src="images/pulse-points.png" alt="Organ Pulse Points" style="max-width:100%; max-height:188mm; object-fit:contain;" />
+    <div class="imgwrap">
+      <img src="images/pulse-points.png" alt="Organ Pulse Points" />
     </div>
-    <div class="footer" style="margin-top:4px;">
+    <div class="footer">
       <span>© Functional Neuro Health · FNH Foundations · Licensed to enrolled members · not for redistribution</span>
       <span>Organ Points · p.2</span>
     </div>

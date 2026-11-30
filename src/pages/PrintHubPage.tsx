@@ -61,6 +61,15 @@ const PRINTABLES = [
   bgColor: "bg-chart-destructive/10"
   },
   {
+  id: "emotions-process-ref",
+  label: "Emotions Process",
+  desc: "A5 double-sided: emotions process + organ pulse points.",
+  icon: Heart,
+  path: "/resources/emotions-process/print",
+  color: "text-chart-primary",
+  bgColor: "bg-chart-primary/10"
+  },
+  {
   id: "prs-ref",
   label: "Pathway / Reflex / Stim Grid",
   desc: "Primitive reflexes & cranial nerves by pathway with stims.",

@@ -67,6 +67,7 @@ const HeartWallPrintPage = lazy(() => import("./pages/HeartWallPrintPage"));
 const BrainZonePrintPage = lazy(() => import("./pages/BrainZonePrintPage"));
 const JointActionPrintPage = lazy(() => import("./pages/JointActionPrintPage"));
 const PathwayReflexStimPage = lazy(() => import("./pages/PathwayReflexStimPage"));
+const EmotionsProcessPrintPage = lazy(() => import("./pages/EmotionsProcessPrintPage"));
 const GridSheetPage = lazy(() => import("./pages/GridSheetPage"));
 
 // --- Voice Studio ---
@@ -204,6 +205,7 @@ const AppRoutes = () => {
         <Route path="/resources/heart-wall/print" element={practitionerOnly(<HeartWallPrintPage />)} />
         <Route path="/resources/brain-zones/print" element={practitionerOnly(<BrainZonePrintPage />)} />
         <Route path="/resources/joint-actions/print" element={practitionerOnly(<JointActionPrintPage />)} />
+        <Route path="/resources/emotions-process/print" element={practitionerOnly(<EmotionsProcessPrintPage />)} />
         {/* Reference pages now live in the Library (Phase 4). */}
         <Route path="/resources/print" element={<Navigate to="/library?tab=print" replace />} />
         <Route path="/practice/corrections-manual" element={<Navigate to="/library?tab=corrections-manual" replace />} />

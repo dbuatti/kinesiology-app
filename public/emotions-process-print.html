@@ -13,6 +13,7 @@
     --accent-dark: #1d4ed8;
     --rule: #bfdbfe;
     --muted: #64748b;
+    --line: #e2e8f0;
   }
   html, body { background: #fff; }
   body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -20,7 +21,7 @@
   .page {
     width: 148mm;
     height: 210mm;
-    padding: 8mm 9mm 8mm 9mm;
+    padding: 7mm 9mm 7mm 9mm;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -33,21 +34,21 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    padding-bottom: 4mm;
-    margin-bottom: 6mm;
+    padding-bottom: 3mm;
+    margin-bottom: 4mm;
     border-bottom: 2px solid var(--accent);
   }
   .kicker {
-    font-size: 7.5pt;
+    font-size: 7pt;
     font-weight: 800;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--accent);
-    margin-bottom: 1.2mm;
+    margin-bottom: 1mm;
   }
   h1 {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 20pt;
+    font-size: 18pt;
     font-weight: 700;
     line-height: 1;
     text-transform: uppercase;
@@ -55,67 +56,87 @@
     color: #172554;
   }
   .pill {
-    font-size: 7pt;
+    font-size: 6.5pt;
     font-weight: 800;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: #fff;
     background: var(--accent-dark);
-    padding: 1.6mm 3.5mm;
+    padding: 1.4mm 3mm;
     border-radius: 999px;
   }
 
   .steps {
-    flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    gap: 1.5mm;
   }
   .step {
     display: flex;
     align-items: flex-start;
-    gap: 5mm;
-    position: relative;
+    gap: 4mm;
   }
   .step .num {
     flex: 0 0 auto;
-    width: 11mm;
-    height: 11mm;
+    width: 8.5mm;
+    height: 8.5mm;
     border-radius: 50%;
     background: var(--accent-dark);
     color: #fff;
-    font-size: 13pt;
+    font-size: 10.5pt;
     font-weight: 800;
     display: flex;
     align-items: center;
     justify-content: center;
-    position: relative;
-    z-index: 2;
   }
-  .step .body { flex: 1; padding-top: 0.5mm; }
+  .step .body { flex: 1; }
   .step .t {
-    font-size: 12pt;
+    font-size: 10.5pt;
     font-weight: 800;
     line-height: 1.15;
     color: #1e3a8a;
   }
   .step .d {
-    margin-top: 1mm;
-    font-size: 9.5pt;
-    line-height: 1.42;
+    margin-top: 0.3mm;
+    font-size: 8pt;
+    line-height: 1.28;
     color: var(--ink-soft);
   }
 
+  .refs {
+    margin-top: 2.5mm;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3.5mm;
+  }
+  .ref h2 {
+    font-size: 7pt;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.6mm;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 6.7pt; }
+  th, td { border: 0.3mm solid var(--line); padding: 0.55mm 1mm; text-align: left; vertical-align: top; line-height: 1.15; }
+  th { background: #eff6ff; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; font-size: 6.3pt; color: var(--ink); }
+  td.em { font-weight: 800; color: #1e3a8a; }
+  .eyes { display: flex; flex-direction: column; gap: 0.8mm; }
+  .eye { display: flex; gap: 2mm; align-items: baseline; }
+  .eye .pos { flex: 0 0 21mm; font-weight: 800; color: var(--accent-dark); font-size: 6.9pt; }
+  .eye .lab { font-weight: 700; color: #1e3a8a; font-size: 6.9pt; }
+  .eye .sub { color: var(--ink-soft); font-size: 6.5pt; }
+
   .footer {
-    margin-top: 5mm;
-    padding-top: 2.5mm;
-    border-top: 0.4mm solid #e2e8f0;
+    margin-top: auto;
+    padding-top: 2mm;
+    border-top: 0.4mm solid var(--line);
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
   .footer span {
-    font-size: 6.5pt;
+    font-size: 6pt;
     color: var(--muted);
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -151,13 +172,41 @@
 
     <div class="steps">
       <div class="step"><div class="num">1</div><div class="body"><div class="t">Confirm the emotion (ESR)</div><div class="d">Facilitated IM in the clear → client TLs the ESR. A change (5–10 s lag) = emotion present. Check priority + permission.</div></div></div>
-      <div class="step"><div class="num">2</div><div class="body"><div class="t">Diagnose on the pulse points</div><div class="d">Press the deep organ points; the one that flags names the emotion. Don't state emotions aloud.</div></div></div>
+      <div class="step"><div class="num">2</div><div class="body"><div class="t">Diagnose on the pulse points</div><div class="d">Press the deep organ points; the one that flags names the emotion (table below). Don't state emotions aloud.</div></div></div>
       <div class="step"><div class="num">3</div><div class="body"><div class="t">Cross-check the organ's muscle</div><div class="d">Client TLs the ESR while you test the organ's muscle (heart → vastus lateralis). It should lock.</div></div></div>
       <div class="step"><div class="num">4</div><div class="body"><div class="t">Current or historic, then context</div><div class="d">State it; read the indicator. If historic, bracket the timeline to the year (often 5–8 yrs). Narrow to Self / Other / Work / Home / Identity. Permission.</div></div></div>
-      <div class="step"><div class="num">5</div><div class="body"><div class="t">Eye position</div><div class="d">Hold the ESR; client thinks of it and moves the eyes → the position that flags is the mode. Hold it there.</div></div></div>
+      <div class="step"><div class="num">5</div><div class="body"><div class="t">Eye position</div><div class="d">Hold the ESR; client thinks of it and moves the eyes → the position that flags is the mode (list below). Hold it there.</div></div></div>
       <div class="step"><div class="num">6</div><div class="body"><div class="t">Correct</div><div class="d">One hand on the ESR, energy-out finger on the organ pulse point. Client looks in the eye position and replays the scene + emotion.</div></div></div>
       <div class="step"><div class="num">7</div><div class="body"><div class="t">Wait for the release</div><div class="d">Keep replaying until it shifts. A big parasympathetic out-breath / rib expansion marks it.</div></div></div>
       <div class="step"><div class="num">8</div><div class="body"><div class="t">Reassess</div><div class="d">Hold ESR + think of the emotion → neutral · retest the organ's muscle (both sides) → holds.</div></div></div>
+    </div>
+
+    <div class="refs">
+      <div class="ref">
+        <h2>Organs &amp; their emotions</h2>
+        <table>
+          <thead><tr><th>Emotion</th><th>Element</th><th>Organ(s)</th><th>Pulse</th><th>Muscle</th></tr></thead>
+          <tbody>
+            <tr><td class="em">Hurt</td><td>Fire</td><td>Heart · Small intestine</td><td>Left 1st</td><td>Vastus lateralis</td></tr>
+            <tr><td class="em">Anger</td><td>Wood</td><td>Liver · Gall bladder</td><td>Left 2nd</td><td>Pec major sternal</td></tr>
+            <tr><td class="em">Fear</td><td>Water</td><td>Kidney · Bladder</td><td>Left 3rd</td><td>Psoas</td></tr>
+            <tr><td class="em">Sadness</td><td>Metal</td><td>Lung · Large intestine</td><td>Right 1st</td><td>Posterior deltoid</td></tr>
+            <tr><td class="em">Worry</td><td>Earth</td><td>Spleen · Stomach</td><td>Right 2nd</td><td>Middle trapezius</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ref">
+        <h2>Eye positions (mode)</h2>
+        <div class="eyes">
+          <div class="eye"><div class="pos">Up &amp; Left</div><div><span class="lab">Visual recall</span> <span class="sub">— remembered images</span></div></div>
+          <div class="eye"><div class="pos">Level Left</div><div><span class="lab">Auditory recall</span> <span class="sub">— remembered sounds/words</span></div></div>
+          <div class="eye"><div class="pos">Down &amp; Left</div><div><span class="lab">Internal monologue</span> <span class="sub">— self-talk / beliefs</span></div></div>
+          <div class="eye"><div class="pos">Up &amp; Right</div><div><span class="lab">Visual construct</span> <span class="sub">— imagined images</span></div></div>
+          <div class="eye"><div class="pos">Level Right</div><div><span class="lab">Auditory construct</span> <span class="sub">— imagined sounds</span></div></div>
+          <div class="eye"><div class="pos">Down &amp; Right</div><div><span class="lab">Kinesthetic</span> <span class="sub">— felt sense / body</span></div></div>
+        </div>
+      </div>
     </div>
 
     <div class="footer">

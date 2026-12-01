@@ -47,21 +47,8 @@ const EmotionsProcessPrintable = () => {
 
       {/* ===== PAGE 2 — ORGAN PULSE POINTS ===== */}
       <div className="emotions-page w-[148mm] h-[210mm] mx-auto px-[9mm] py-[8mm] print:m-0 print:p-0 mt-4 print:mt-0 flex flex-col overflow-hidden">
-        <div className="flex justify-between items-end pb-1 mb-2 border-b-2 border-blue-600">
-          <div>
-            <p className="text-[7.5pt] font-extrabold uppercase tracking-[0.22em] text-blue-600 mb-0.5">FNH Foundations · Part 4</p>
-            <h1 className="text-[20pt] font-serif font-bold leading-none uppercase tracking-tight text-blue-950">Organ Pulse Points</h1>
-          </div>
-          <div className="text-[7pt] font-extrabold text-white bg-blue-700 px-2.5 py-1 rounded-full uppercase tracking-[0.14em]">Back</div>
-        </div>
-
         <div className="relative flex-1 overflow-visible">
           <img src="/images/pulse-points.png" alt="Organ Pulse Points" className="absolute top-1/2 left-1/2 w-[185mm] h-auto -translate-x-1/2 -translate-y-1/2 rotate-90" />
-        </div>
-
-        <div className="mt-2.5 pt-1 border-t border-blue-100 flex justify-between items-center">
-          <p className="text-[6.5pt] text-muted-foreground uppercase tracking-[0.1em] font-semibold">© Functional Neuro Health · FNH Foundations · Licensed to enrolled members · not for redistribution</p>
-          <p className="text-[6.5pt] text-muted-foreground uppercase tracking-[0.1em] font-semibold">Organ Points · p.2</p>
         </div>
       </div>
 

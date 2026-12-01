@@ -82,26 +82,15 @@
     width: 11mm;
     height: 11mm;
     border-radius: 50%;
-    background: radial-gradient(circle at 32% 28%, #3b82f6 0%, #2563eb 55%, #1d4ed8 100%);
+    background: var(--accent-dark);
     color: #fff;
     font-size: 13pt;
     font-weight: 800;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2mm 4mm rgba(29, 78, 216, 0.35);
     position: relative;
     z-index: 2;
-  }
-  .step:not(:last-child)::before {
-    content: "";
-    position: absolute;
-    left: 5.5mm;
-    top: 12mm;
-    bottom: -4mm;
-    width: 0.5mm;
-    background: var(--rule);
-    z-index: 1;
   }
   .step .body { flex: 1; padding-top: 0.5mm; }
   .step .t {
@@ -179,21 +168,8 @@
 
   <!-- PAGE 2 -->
   <section class="page">
-    <div class="masthead">
-      <div>
-        <div class="kicker">FNH Foundations · Part 4</div>
-        <h1>Organ Pulse Points</h1>
-      </div>
-      <div class="pill">Back</div>
-    </div>
-
     <div class="imgwrap">
       <img src="images/pulse-points.png" alt="Organ Pulse Points" />
-    </div>
-
-    <div class="footer">
-      <span>© Functional Neuro Health · FNH Foundations · Licensed to enrolled members · not for redistribution</span>
-      <span>Organ Points · p.2</span>
     </div>
   </section>
 

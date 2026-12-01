@@ -490,6 +490,18 @@ const DebugAppointmentPage = () => {
  try {
  const { data: { user } } = await supabase.auth.getUser();
  if (!user) throw new Error("Not authenticated");
+ // Guard against duplicates: this seeder has no unique constraint to lean on.
+ const { data: existing } = await supabase
+   .from('client_wins')
+   .select('id')
+   .eq('client_id', "cbce5902-375b-4d3d-8b79-0bc4857ee77b")
+   .eq('context', "Email feedback (post-session)")
+   .ilike('content', "She had a huge sleep after seeing you%")
+   .limit(1);
+ if (existing && existing.length > 0) {
+   showSuccess("Matilda's nice word is already in the Wins Vault.");
+   return;
+ }
  const { error } = await supabase.from('client_wins').insert({
  user_id: user.id,
  client_id: "cbce5902-375b-4d3d-8b79-0bc4857ee77b",

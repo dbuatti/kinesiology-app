@@ -439,6 +439,32 @@ const DebugAppointmentPage = () => {
  </CardContent>
  </Card>
  </div>
+
+ {/* Matilda's Nice Word Seeder */}
+ <Card className="border border-border shadow-sm rounded-xl bg-card text-primary-foreground overflow-hidden relative">
+ <div className="absolute top-0 right-0 p-8 opacity-10"><Heart size={120} /></div>
+ <CardHeader className="p-8 pb-4">
+ <CardTitle className="text-2xl font-semibold flex items-center gap-3">
+ <Heart size={28} className="text-destructive/70 fill-rose-400" /> Seed Matilda's Nice Word
+ </CardTitle>
+ <CardDescription className="text-rose-200 font-medium">
+ Instantly add Lydia Joyes' feedback about Matilda to your Wins Vault.
+ </CardDescription>
+ </CardHeader>
+ <CardContent className="p-8 pt-0 space-y-6">
+ <div className="p-4 bg-primary-foreground/5 rounded-xl border border-primary-foreground/10 italic text-sm text-rose-100">
+ "She had a huge sleep after seeing you and slept in the next day, which was lovely. Generally her mood has been lighter and has not been trying to avoid school..."
+ </div>
+ <Button
+ onClick={seedMatildasWin}
+ disabled={loading}
+ className="w-full h-14 rounded-xl bg-destructive hover:bg-destructive/80 text-primary-foreground font-semibold text-xs shadow-sm"
+ >
+ {loading ? <Loader2 className="mr-2 animate-spin" /> : <Sparkles size={18} className="mr-2" />}
+ Add to Wins Vault
+ </Button>
+ </CardContent>
+ </Card>
  </div>
  );
 
@@ -456,6 +482,23 @@ const DebugAppointmentPage = () => {
  });
  if (error) throw error;
  showSuccess("Susan's win added!");
+ } catch (err: any) { showError(err.message); } finally { setLoading(false); }
+ }
+
+ async function seedMatildasWin() {
+ setLoading(true);
+ try {
+ const { data: { user } } = await supabase.auth.getUser();
+ if (!user) throw new Error("Not authenticated");
+ const { error } = await supabase.from('client_wins').insert({
+ user_id: user.id,
+ client_id: "cbce5902-375b-4d3d-8b79-0bc4857ee77b",
+ client_name: "Lydia Joyes",
+ content: "She had a huge sleep after seeing you and slept in the next day, which was lovely. Generally her mood has been lighter and has not been trying to avoid school, so I’m very grateful for this. She recommended you to a teacher at school, so she must be enjoying seeing you :) finally something that’s not CBS!",
+ context: "Email feedback (post-session)"
+ });
+ if (error) throw error;
+ showSuccess("Matilda's nice word added!");
  } catch (err: any) { showError(err.message); } finally { setLoading(false); }
  }
 

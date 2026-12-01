@@ -46,6 +46,7 @@
 :where(.dark) .border-amber-200:not(:where(.keep-light, .keep-light *)){border-color:rgb(245 158 11 / 0.3)}
 :where(.dark) .border-amber-200\/50:not(:where(.keep-light, .keep-light *)){border-color:rgb(245 158 11 / 0.15)}
 :where(.dark) .border-amber-300:not(:where(.keep-light, .keep-light *)){border-color:rgb(245 158 11 / 0.4)}
+:where(.dark) .border-blue-100:not(:where(.keep-light, .keep-light *)){border-color:rgb(59 130 246 / 0.22)}
 :where(.dark) .border-blue-300:not(:where(.keep-light, .keep-light *)){border-color:rgb(59 130 246 / 0.4)}
 :where(.dark) .border-emerald-200:not(:where(.keep-light, .keep-light *)){border-color:rgb(16 185 129 / 0.3)}
 :where(.dark) .border-indigo-100:not(:where(.keep-light, .keep-light *)){border-color:rgb(99 102 241 / 0.22)}
@@ -101,6 +102,8 @@
 :where(.dark) .text-amber-950:not(:where(.keep-light, .keep-light *)){color:rgb(254 243 199)}
 :where(.dark) .text-blue-700:not(:where(.keep-light, .keep-light *)){color:rgb(147 197 253)}
 :where(.dark) .text-blue-800:not(:where(.keep-light, .keep-light *)){color:rgb(191 219 254)}
+:where(.dark) .text-blue-900:not(:where(.keep-light, .keep-light *)){color:rgb(219 234 254)}
+:where(.dark) .text-blue-950:not(:where(.keep-light, .keep-light *)){color:rgb(219 234 254)}
 :where(.dark) .text-cyan-700:not(:where(.keep-light, .keep-light *)){color:rgb(103 232 249)}
 :where(.dark) .text-indigo-700:not(:where(.keep-light, .keep-light *)){color:rgb(165 180 252)}
 :where(.dark) .text-indigo-800:not(:where(.keep-light, .keep-light *)){color:rgb(199 210 254)}

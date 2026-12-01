@@ -77,6 +77,34 @@ NOTES: Worked on the QL.`);
   it("returns null when there are no draft headings", () => {
     expect(parseSessionDraft("Just a chat about the weather.")).toBeNull();
   });
+
+  it("does not swallow an echoed session-record block as draft headings", () => {
+    const result = parseSessionDraft(`=== SESSION RECORD (exported from the CRM) ===
+Client: Susan Lord
+Session: Wed 25 Nov 2026
+Recorded so far:
+  Goal: existing goal
+  Key findings: existing findings
+  BOLT: 27s (already recorded this session)
+  Notes: existing notes
+Findings & statuses:
+  - Quadratus Lumborum (L) — Inhibited
+
+=== HOW TO REPLY ===
+Headings, in order: GOAL · KEY FINDINGS · NOTES
+
+=== TRANSCRIPT ===
+(paste here)
+
+SESSION DRAFT
+
+GOAL: New goal from the transcript.
+NOTES: Worked on the QL.`);
+    expect(result).not.toBeNull();
+    expect(result!.values.goal).toBe("New goal from the transcript.");
+    expect(result!.values.notes).toBe("Worked on the QL.");
+    expect(result!.values.keyFindings).toBeUndefined();
+  });
 });
 
 describe("buildSessionContext", () => {
@@ -92,7 +120,7 @@ describe("buildSessionContext", () => {
     expect(context).toContain("authoritative — do not reinterpret dates");
     expect(context).toContain("Do not update Notion or any other system");
     expect(context).toContain("Ignore Project knowledge files, uploads, memory and earlier sessions");
-    expect(context).toContain("never re-draft the recorded BOLT");
+    expect(context).toContain("Never re-draft the recorded BOLT");
     expect(context).toContain("=== TRANSCRIPT ===");
   });
 });

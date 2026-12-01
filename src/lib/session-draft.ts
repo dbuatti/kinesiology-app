@@ -124,7 +124,7 @@ export const buildSessionContext = (
     "=== HOW TO REPLY ===",
     "Return only a SESSION DRAFT block. Do not update Notion or any other system — your reply is imported into the app, and the app syncs Notion.",
     "Use only this record and the transcript below as sources. Ignore Project knowledge files, uploads, memory and earlier sessions — even for the same client. Leave out anything not actually present in the two blocks.",
-    "Headings, in order: GOAL · KEY FINDINGS · NOTES · HOMEWORK · NEXT SESSION · ACTION ITEMS. Omit anything already recorded above and never re-draft the recorded BOLT. If a date or number in the transcript disagrees with the record, put it in ACTION ITEMS instead of changing the session.",
+    "Headings, in order: GOAL · KEY FINDINGS · NOTES · HOMEWORK · NEXT SESSION · ACTION ITEMS. FILL GAPS ONLY: omit every field already recorded above — no restatement, no paraphrase, no 'confirmed' echo. Emit a field only when it is empty/missing, or start it with CONFLICT: if the transcript genuinely contradicts the record. Never re-draft the recorded BOLT. If a date or number in the transcript disagrees with the record, put it in ACTION ITEMS instead of changing the session.",
   );
   parts.push("", "=== TRANSCRIPT ===", "(Paste the session transcript below this line.)");
   return parts.join("\n");
@@ -172,7 +172,7 @@ type Heading = keyof typeof HEADINGS;
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const headingPattern = new RegExp(
-  "^[>\\s#*_~]*(" +
+  "^[>`\\s#*_~]*(" +
     Object.keys(HEADINGS)
       .sort((a, b) => b.length - a.length)
       .map(escapeRegExp)
@@ -204,8 +204,29 @@ export const parseSessionDraft = (text: string): ParsedSessionDraft | null => {
   const actionItems: string[] = [];
   let bolt: number | null = null;
 
-  const lines = text.replace(/\r/g, "").split("\n");
-  const marker = lines.findIndex((line) => /^\s*SESSION DRAFT\b/i.test(line));
+  const rawLines = text.replace(/\r/g, "").split("\n");
+
+  // Drop a leading exported SESSION RECORD block so its labelled lines
+  // ("Goal: ...", "Findings & statuses: ...", "BOLT: ...") can never be
+  // mistaken for draft headings, even when the paste has no SESSION DRAFT
+  // marker separating the record from the draft.
+  let lines = rawLines;
+  const recordIdx = rawLines.findIndex((l) => /===\s*SESSION RECORD/i.test(l));
+  const markerIdxEarly = rawLines.findIndex((l) =>
+    /^\s*[#>*_~`]*\s*SESSION DRAFT\b/i.test(l),
+  );
+  if (recordIdx >= 0 && (markerIdxEarly < 0 || recordIdx < markerIdxEarly)) {
+    let end = -1;
+    for (let i = recordIdx + 1; i < rawLines.length; i++) {
+      if (/===\s*(HOW TO REPLY|TRANSCRIPT|SESSION DRAFT)/i.test(rawLines[i])) {
+        end = i;
+        break;
+      }
+    }
+    if (end >= 0) lines = rawLines.slice(end);
+  }
+
+  const marker = lines.findIndex((line) => /^\s*[#>*_~`]*\s*SESSION DRAFT\b/i.test(line));
   const source = marker >= 0 ? lines.slice(marker + 1) : lines;
 
   let current: Heading | null = null;
@@ -235,7 +256,14 @@ export const parseSessionDraft = (text: string): ParsedSessionDraft | null => {
     // A bullet that happens to start with a heading word ("- BOLT daily") is
     // content, not a new section — only undecorated lines can open a heading.
     const match = itemPattern.test(rawLine) ? null : rawLine.match(headingPattern);
-    if (match) {
+    // Only treat a line as a heading when its label is uppercase (the
+    // contract) or the line carries markdown decoration. This keeps plain
+    // title-case record labels like "Goal: ..." / "Findings & statuses: ..."
+    // from being swallowed as draft headings.
+    const isHeading =
+      !!match &&
+      (match[1] === match[1].toUpperCase() || /[*#>`]/.test(rawLine));
+    if (isHeading && match) {
       flush();
       sawLabel = true;
       current = match[1].toUpperCase() as Heading;
@@ -283,14 +311,14 @@ Sources: use ONLY the pasted SESSION RECORD and TRANSCRIPT. Ignore Project knowl
 
 Rules:
 1. The SESSION RECORD is authoritative. Its "Session:" line is the appointment date — never reinterpret it from dates heard in the transcript (transcripts mangle dates, e.g. "11-06-26"). If the transcript appears to refer to a different date, put that in ACTION ITEMS; don't change the session.
-2. Fill gaps only. If a field already has a value in the record, omit it — unless the transcript genuinely contradicts it, in which case emit that field starting with "CONFLICT:" followed by what was said. Findings and corrections already listed in the record are not re-listed in KEY FINDINGS; only new items go there.
+2. FILL GAPS ONLY — this is the most important rule. The "Recorded so far:" block in the SESSION RECORD lists every field that already has a value. For each such field you MUST emit nothing: no heading, no restatement, no paraphrase, no "confirmed" echo. Emit a field ONLY when it is currently empty/missing in the record OR when the transcript genuinely contradicts the recorded value (in which case emit that field starting with "CONFLICT:" followed by what was said). Findings and corrections already listed in the record are not re-listed in KEY FINDINGS; only new items go there. If you are unsure whether a field is new, leave it out. A draft that re-states recorded fields is wrong and creates redundant work.
 3. Spoken numbers are drafts, not facts. "you got fifty one seconds" can refer to a previous session. If BOLT is already recorded, never emit a BOLT line — and never present a new BOLT score in KEY FINDINGS or NOTES. Earlier scores may be mentioned only as history ("previously 17s").
 4. Fix obvious transcription mis-hearings (e.g. "hypermobile Alice Dennis syndrome" → hypermobile Ehlers-Danlos syndrome (hEDS); "crew" → croup; "Fakuda"/"Fukuda" → Fukuda stepping test; "cacao" → cat-cow; "capital tunnel" → carpal tunnel; "mechano" → mechanoreceptor; "SDNR" → sympathetic down-regulation; "COG" → centre of gravity) but never invent findings the transcript or record does not support. Mark genuinely ambiguous items [UNCERTAIN] in the text rather than presenting them as findings.
-5. NOTES is the session narrative: what was worked on, what the client reported (life context, new diagnoses, significant events), and connections to previous sessions. Warm, clinical, concise — 5 to 10 sentences.
+5. NOTES is the session narrative: what was worked on, what the client reported (life context, new diagnoses, significant events), and connections to previous sessions. Warm, clinical, concise — 5 to 10 sentences. Only include material not already recorded.
 6. NEXT SESSION gives grounded, specific suggestions from the history plus this session: what to re-test first, unresolved leads, follow-ups to chase.
 7. ACTION ITEMS are operational reminders for the practitioner (resend a payment link, add a new diagnosis to the client record, follow up a referral). Include "add to client record:" items for new diagnoses, medications or significant events the client mentioned.
 
-Output format — exactly these headings, in this order. Omit any field you are not drafting. Do not produce a clinical catalog, findings table, PEACE mapping or other structure:
+Output format — exactly these headings, in this order. Omit any field you are not drafting (and omit every field already recorded). Do not produce a clinical catalog, findings table, PEACE mapping or other structure:
 
 SESSION DRAFT
 

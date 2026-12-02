@@ -185,6 +185,9 @@ export function ClientSideContent({
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   const lastSession = pastSessions[0];
   const homework = lastSession?.homework_given ?? null;
+  const inhibitions = lastSession ? inhibitionsForAppointment(lastSession) : [];
+  const still = inhibitions.filter((i) => !i.cleared);
+  const log = lastSession ? correctionsForAppointment(lastSession) : [];
   const [expandedHistoryId, setExpandedHistoryId] = useState<string | null>(null);
 
   const stats: [string, string][] = [
@@ -271,13 +274,50 @@ export function ClientSideContent({
         </div>
       ) : (
         <div className="space-y-5 px-5 py-5">
-          {/* Where we left off — the orienting card for the session */}
+          {/* Where we left off — pre-session orienting card */}
           {lastSession && (
-            <section>
+            <section className="space-y-4">
               <h3 className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/70">
                 Where we left off
               </h3>
-              <div className="rounded-2xl bg-muted/40 p-4">
+
+              {/* Pre-session snapshot strip */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 border border-border/60 rounded-xl bg-card p-3">
+                <div className="space-y-1">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/60">
+                    Status
+                  </p>
+                  <p className="text-[12px] font-medium text-foreground">
+                    {client?.status ?? "—"}
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/60">
+                    Programme
+                  </p>
+                  <p className="text-[12px] font-medium text-foreground">
+                    {client?.programme ?? "—"}
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/60">
+                    Corrections holding
+                  </p>
+                  <p className="text-[12px] font-medium text-foreground">
+                    {client?.corrections_holding ?? "—"}
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/60">
+                    Latest BOLT
+                  </p>
+                  <p className="text-[12px] font-medium text-foreground tabular-nums">
+                    {latestBolt != null ? `${latestBolt}s` : "—"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-muted/40 p-4 space-y-3">
                 <div className="flex items-baseline justify-between gap-2">
                   <p className="font-serif text-[15px] font-medium text-foreground">
                     {format(new Date(lastSession.date), "EEE d MMM yyyy")}
@@ -290,7 +330,60 @@ export function ClientSideContent({
                     Open session
                   </Link>
                 </div>
-                <HistoryPeek session={lastSession} planNote={planNote} />
+
+                {planNote && (
+                  <div className="rounded-lg border border-primary/20 bg-primary/5 p-3">
+                    <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-primary-strong">
+                      The plan for today
+                    </p>
+                    <p className="text-[12px] leading-relaxed text-foreground">{planNote}</p>
+                  </div>
+                )}
+
+                {homework && (
+                  <div className="rounded-lg border border-border/70 bg-muted/30 p-3">
+                    <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground/70">
+                      Homework last time
+                    </p>
+                    <p className="text-[12px] leading-relaxed text-foreground">{homework}</p>
+                  </div>
+                )}
+
+                {still.length > 0 && (
+                  <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-3">
+                    <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-destructive">
+                      Still to check
+                    </p>
+                    <p className="text-[12px] leading-relaxed text-foreground/90">
+                      {still
+                        .slice(0, 6)
+                        .map((i) => `${i.name}${i.side ? ` (${i.side})` : ""}`)
+                        .join(" · ")}
+                    </p>
+                  </div>
+                )}
+
+                {log.length > 0 && (
+                  <div className="space-y-1.5 border-t border-border/40 pt-3">
+                    {log.slice(0, 3).map((c) => (
+                      <div key={c.key} className="text-[12px] leading-snug">
+                        <p className="font-semibold text-foreground">
+                          {c.pathway ?? c.process}
+                        </p>
+                        {c.detail && (
+                          <p className="text-[11px] leading-relaxed text-muted-foreground">
+                            {c.detail}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                    {log.length > 3 && (
+                      <p className="text-[11px] text-muted-foreground">
+                        +{log.length - 3} more in the full log
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             </section>
           )}

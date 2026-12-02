@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, ClipboardCopy, Loader2, Sparkles } from "lucide-react";
+import { ArrowLeft, ClipboardCopy, ExternalLink, Loader2, Sparkles } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -132,6 +132,10 @@ const SessionDraftDialog = ({ open, onOpenChange, appointment, history, saveFiel
     }
   };
 
+  const openClaudeProject = () => {
+    window.open("https://claude.ai/project/019eb46d-7ed2-728a-96c4-a3fafc396696", "_blank");
+  };
+
   const copyInstructions = async () => {
     if (await copyText(CLAUDE_PROJECT_INSTRUCTIONS)) {
       showSuccess("Claude instructions copied — paste them into your Project's custom instructions.");
@@ -184,6 +188,9 @@ const SessionDraftDialog = ({ open, onOpenChange, appointment, history, saveFiel
                 <div className="flex flex-wrap gap-2 pt-1.5">
                   <Button variant="outline" size="sm" onClick={copyContext} className="h-7 rounded-lg gap-1.5 text-[11px] font-medium">
                     <ClipboardCopy size={12} /> Copy session context
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={openClaudeProject} className="h-7 rounded-lg gap-1.5 text-[11px] font-medium text-muted-foreground">
+                    <ExternalLink size={12} /> Open Claude project
                   </Button>
                   <Button variant="ghost" size="sm" onClick={copyInstructions} className="h-7 rounded-lg gap-1.5 text-[11px] font-medium text-muted-foreground">
                     Copy Claude instructions

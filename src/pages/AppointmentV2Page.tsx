@@ -28,6 +28,7 @@ import {
     StickyNote,
     Mail,
     MoreHorizontal,
+    ExternalLink,
     X,
   } from "lucide-react";
 import ErrorBoundary from "@/components/shared/ErrorBoundary";
@@ -606,6 +607,9 @@ const AppointmentV2Page = () => {
                 )}
                 <DropdownMenuItem onClick={handleCopySessionContext} className="flex items-center gap-2">
                   <ClipboardCopy size={14} /> Copy session context
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => window.open("https://claude.ai/project/019eb46d-7ed2-728a-96c4-a3fafc396696", "_blank")} className="flex items-center gap-2">
+                  <ExternalLink size={14} /> Open Claude project
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setDraftOpen(true)} className="flex items-center gap-2">
                   <ClipboardPaste size={14} /> Import session draft

@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, type MouseEvent } from "react";
 import { useParams, useNavigate, useSearchParams, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
+import ClientIntakeSummary from "@/components/crm/ClientIntakeSummary";
 import { getClientRollups } from "@/utils/crm-utils";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -980,6 +981,12 @@ const ClientDetailPage = () => {
                     )}
                   </CardContent>
                 </Card>
+
+                {/* The client's onboarding answers, read-only */}
+                <ClientIntakeSummary
+                  data={(client as unknown) as Record<string, unknown>}
+                  clientId={client.id}
+                />
 
                 {/* Comprehensive Clinical Profile Section */}
                 <div className="space-y-6">

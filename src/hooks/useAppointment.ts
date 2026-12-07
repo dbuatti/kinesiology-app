@@ -45,17 +45,7 @@ export function useAppointment(id: string | undefined) {
         .from('appointments')
         .select(`
           *,
-          clients (
-            id,
-            name,
-            born,
-            journal,
-            email,
-            phone,
-            is_practitioner,
-            standard_rate,
-            medical_history
-          )
+          clients (*)
         `)
         .eq('id', id)
         .single();

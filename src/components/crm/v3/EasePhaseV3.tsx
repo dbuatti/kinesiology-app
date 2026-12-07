@@ -13,6 +13,7 @@ import {
   RotateCcw,
   Check,
   ArrowRight,
+  ChevronDown,
 } from "lucide-react";
 import { safeParse } from "@/utils/safe-json";
 import type { PhaseProps } from "@/components/crm/v2/v2-types";
@@ -38,6 +39,8 @@ interface Technique {
   notesField: string;
   hasTimer?: boolean;
   protocol?: string[];
+  /** Hide the protocol behind a chevron (collapsed by default). */
+  collapsibleInstructions?: boolean;
   group: 'mechanical' | 'neuro';
 }
 
@@ -83,6 +86,7 @@ const TECHNIQUES: Technique[] = [
     icon: Wind,
     notesField: 'diaphragm_reset_notes',
     hasTimer: true,
+    collapsibleInstructions: true,
     group: 'mechanical',
     protocol: [
       'Challenge tender points either side of sternum and test indicator muscle.',
@@ -140,6 +144,7 @@ const TechniqueCard = ({
 }) => {
   const Icon = technique.icon;
   const [localNotes, setLocalNotes] = useState(notes || '');
+  const [instructionsOpen, setInstructionsOpen] = useState(false);
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [isActive, setIsActive] = useState(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -160,6 +165,19 @@ const TechniqueCard = ({
   const toggleTimer = () => setIsActive(!isActive);
   const resetTimer = () => { setIsActive(false); setTimeLeft(null); };
   const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
+
+  const protocolSteps = technique.protocol ? (
+    <ol className="space-y-2">
+      {technique.protocol.map((step, i) => (
+        <li key={i} className="flex gap-2">
+          <span className="w-4 shrink-0 text-right text-[13px] font-semibold tabular-nums text-primary">
+            {i + 1}
+          </span>
+          <p className="text-[13px] leading-snug text-foreground/80">{step}</p>
+        </li>
+      ))}
+    </ol>
+  ) : null;
 
   // Phone widths have no room for the badge beside the title, so it renders
   // under the purpose instead (same badge, one definition).
@@ -257,18 +275,29 @@ const TechniqueCard = ({
         </div>
       )}
 
-      {/* Protocol steps */}
+      {/* Protocol steps. Only the diaphragm procedure is tucked behind a
+          chevron (collapsed by default) so it takes no vertical space until
+          needed; every other technique keeps its steps visible. */}
       {technique.protocol && technique.protocol.length > 0 && (
-        <ol className="mt-3 space-y-2 border-t border-border/60 pt-3">
-          {technique.protocol.map((step, i) => (
-            <li key={i} className="flex gap-2">
-              <span className="w-4 shrink-0 text-right text-[13px] font-semibold tabular-nums text-primary">
-                {i + 1}
-              </span>
-              <p className="text-[13px] leading-snug text-foreground/80">{step}</p>
-            </li>
-          ))}
-        </ol>
+        technique.collapsibleInstructions ? (
+          <div className="mt-3 border-t border-border/60 pt-2">
+            <button
+              type="button"
+              onClick={() => setInstructionsOpen((open) => !open)}
+              aria-expanded={instructionsOpen}
+              className="flex w-full items-center justify-between gap-3 rounded-lg px-1 py-1 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+            >
+              <span className="text-meta font-medium text-muted-foreground">Instructions</span>
+              <ChevronDown
+                size={14}
+                className={cn("shrink-0 text-muted-foreground transition-transform", instructionsOpen && "rotate-180")}
+              />
+            </button>
+            {instructionsOpen && <div className="mt-2 px-1 pb-1">{protocolSteps}</div>}
+          </div>
+        ) : (
+          <div className="mt-3 border-t border-border/60 pt-3">{protocolSteps}</div>
+        )
       )}
 
       {/* Notes — always visible, visually light */}

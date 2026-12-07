@@ -58,8 +58,10 @@ export function WeeklyIncomeTool() {
   const voice = data.weeks.reduce((n, w) => n + w.voice, 0);
   const activeWeeks = data.weeks.filter((w) => w.total > 0).length;
   const total = fnh + voice;
+  const weeklyAverage = data.weeks.length ? total / data.weeks.length : 0;
   const tiles = [
     { label: `Booked in ${data.year}`, value: money(total), sub: `${data.ledger.length} sessions` },
+    { label: "Weekly average", value: money(weeklyAverage), sub: `Across ${data.weeks.length} weeks` },
     { label: "Kinesiology", value: money(fnh), sub: "Completed or scheduled" },
     { label: "Voice & piano", value: money(voice), sub: "Paid or scheduled" },
     { label: "Weeks with income", value: String(activeWeeks), sub: `of ${data.weeks.length} weeks` },
@@ -67,9 +69,9 @@ export function WeeklyIncomeTool() {
 
   return (
     <div className="space-y-8">
-      <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-border bg-card shadow-xs lg:grid-cols-4">
+      <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-border bg-card shadow-xs lg:grid-cols-5">
         {tiles.map((t, i) => (
-          <div key={t.label} className={cn("flex flex-col gap-3 p-4 sm:p-5", i % 2 === 1 && "border-l border-border", i >= 2 && "border-t border-border lg:border-t-0", i === 2 && "lg:border-l")}>
+          <div key={t.label} className={cn("flex flex-col gap-3 p-4 sm:p-5", i > 0 && "border-l border-border", i >= 2 && "border-t border-border lg:border-t-0")}>
             <span className="truncate text-[13px] text-muted-foreground">{t.label}</span>
             <span className="text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground">{t.value}</span>
             <span className="text-xs text-muted-foreground">{t.sub}</span>

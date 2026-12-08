@@ -1,21 +1,22 @@
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { format } from "date-fns";
+import {
+  Activity,
+  ArrowLeft,
+  Calendar,
+  ChevronRight,
+  ListOrdered,
+  Music,
+  Search,
+  X,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/AuthProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { LoadingState, EmptyState, ErrorState } from "@/components/shared/PageState";
-import { Search, ListOrdered, ExternalLink, User, Calendar, ArrowLeft, Music } from "lucide-react";
-import { voiceTimeDuration, parseVoiceTime } from "@/utils/availability";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { LoadingState, EmptyState, ErrorState } from "@/components/shared/PageState";
 import {
   Select,
   SelectContent,
@@ -26,12 +27,11 @@ import {
 import AppLayout from "@/components/crm/AppLayout";
 import PageHeader from "@/components/shared/PageHeader";
 import { PaymentStatusBadge } from "@/components/crm/PaymentStatusBadge";
-import { format } from "date-fns";
+import { voiceTimeDuration, parseVoiceTime } from "@/utils/availability";
+import { cn } from "@/lib/utils";
 
-const APPOINTMENT_TAGS = ["Kinesiology", "Community Kinesiology", "Consultation", "Initial Session", "Follow-up", "Quick Session"];
-const APPOINTMENT_STATUSES = ["Scheduled", "Completed", "Cancelled", "No Show"];
-
-type SourceType = "all" | "kinesiology" | "voice";
+type Source = "kinesiology" | "voice";
+type SourceFilter = "all" | Source;
 
 interface AppRow {
   id: string;
@@ -45,8 +45,202 @@ interface AppRow {
   priceAmount: number | null;
   isPaid: boolean;
   boltScore: number | null;
-  source: SourceType;
+  source: Source;
   notionUrl?: string | null;
+}
+
+/** Shape of the joined rows this page selects (the Supabase client is untyped). */
+interface AppointmentQueryRow {
+  id: string;
+  display_id: string;
+  date: string;
+  name: string;
+  status: string;
+  tag: string | null;
+  client_id: string | null;
+  price_amount: number | null;
+  payment_received: boolean | null;
+  bolt_score: number | null;
+  clients: { name: string | null; standard_rate: number | null; is_practitioner: boolean | null } | null;
+}
+
+interface VoiceBookingQueryRow {
+  calcom_booking_id: string | number | null;
+  student_name: string | null;
+  student_email: string | null;
+  lesson_date: string | null;
+  lesson_time: string | null;
+  cost: number | null;
+  status: string | null;
+  notion_lesson_id_2: string | null;
+}
+
+const STATUS_LABELS: Record<string, string> = {
+  ap: "Booked",
+  booked: "Booked",
+  scheduled: "Scheduled",
+  ch: "Completed",
+  completed: "Completed",
+  opch: "Paid",
+  paid: "Paid",
+  cancelled: "Cancelled",
+  canceled: "Cancelled",
+  "no show": "No show",
+  rescheduled: "Rescheduled",
+};
+
+/** Status language from DESIGN.md: rose = cancelled, amber = needs attention,
+ *  indigo = done/paid, muted = neutral. Never remix these. */
+function statusMeta(status: string) {
+  const key = (status || "").toLowerCase().trim();
+  const label =
+    STATUS_LABELS[key] ?? (key ? key.charAt(0).toUpperCase() + key.slice(1) : "Unknown");
+
+  if (key === "cancelled" || key === "canceled") {
+    return {
+      label,
+      dot: "bg-rose-500",
+      className: "border-rose-500/25 bg-rose-500/[0.06] text-rose-700 dark:text-rose-300",
+    };
+  }
+  if (key === "no show" || key === "rescheduled") {
+    return {
+      label,
+      dot: "bg-amber-500",
+      className: "border-amber-500/25 bg-amber-500/[0.08] text-amber-700 dark:text-amber-300",
+    };
+  }
+  if (["completed", "paid", "opch", "ch"].includes(key)) {
+    return {
+      label,
+      dot: "bg-primary",
+      className: "border-primary/30 bg-primary/10 text-primary-strong dark:text-primary",
+    };
+  }
+  return {
+    label,
+    dot: "bg-muted-foreground/40",
+    className: "border-border bg-muted/50 text-muted-foreground",
+  };
+}
+
+const money = (n: number) => `$${Math.round(n).toLocaleString("en-AU")}`;
+
+function AppointmentRow({ row }: { row: AppRow }) {
+  const status = statusMeta(row.status);
+  const opensSession = row.source === "kinesiology";
+  const href = opensSession ? `/appointments/${row.id}` : "/calendar";
+  const actionLabel = opensSession ? "Open session" : "Open in calendar";
+
+  return (
+    <li className="group flex gap-2 border-b border-border/50 last:border-b-0 sm:gap-3">
+      <time
+        dateTime={row.date.toISOString()}
+        className="flex w-11 shrink-0 flex-col items-start pt-3 sm:w-16"
+      >
+        <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/60">
+          {format(row.date, "EEE")}
+        </span>
+        <span className="font-serif text-[19px] font-medium leading-tight tracking-[-0.01em] tabular-nums text-foreground">
+          {format(row.date, "d")}
+        </span>
+        <span className="mt-0.5 text-[10px] tabular-nums text-muted-foreground">
+          {format(row.date, "h:mm a")}
+        </span>
+      </time>
+
+      <div className="relative flex w-4 shrink-0 justify-center" aria-hidden>
+        <span className="absolute inset-y-0 w-px bg-border/70" />
+        <span
+          className={cn(
+            "absolute top-[22px] h-[7px] w-[7px] -translate-y-1/2 rounded-full ring-4 ring-background",
+            status.dot,
+          )}
+        />
+      </div>
+
+      <div className="flex min-w-0 flex-1 items-start justify-between gap-3 py-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {row.clientName ? (
+              row.clientId ? (
+                <Link
+                  to={`/clients/${row.clientId}`}
+                  className="text-[13px] font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
+                >
+                  {row.clientName}
+                </Link>
+              ) : (
+                <span className="text-[13px] font-medium text-foreground">{row.clientName}</span>
+              )
+            ) : (
+              <span className="text-[13px] italic text-muted-foreground">No client</span>
+            )}
+
+            <Badge
+              variant="outline"
+              className={cn("h-[18px] gap-1.5 px-1.5 py-0 text-[10px] font-medium", status.className)}
+            >
+              <span className={cn("h-1 w-1 rounded-full", status.dot)} />
+              {status.label}
+            </Badge>
+
+            {row.tag && (
+              <Badge
+                variant="secondary"
+                className="hidden h-[18px] gap-1 px-1.5 py-0 text-[10px] font-medium text-muted-foreground sm:inline-flex"
+              >
+                {row.source === "voice" && <Music size={9} />}
+                {row.tag}
+              </Badge>
+            )}
+          </div>
+
+          <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-muted-foreground">
+            {row.source === "voice" ? (
+              <Music size={11} className="shrink-0" aria-label="Voice lesson" />
+            ) : (
+              <Activity size={11} className="shrink-0" aria-label="Kinesiology session" />
+            )}
+            <span className="truncate">{row.name}</span>
+            <span aria-hidden className="text-border">·</span>
+            <span className="font-mono text-[10px] tracking-tight text-muted-foreground/70">
+              {row.display_id}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="flex flex-col items-end gap-0.5">
+            <span className="text-[13px] font-medium tabular-nums text-foreground">
+              {row.priceAmount != null ? money(row.priceAmount) : "—"}
+            </span>
+            {row.priceAmount != null && row.priceAmount > 0 ? (
+              <PaymentStatusBadge
+                paid={row.isPaid}
+                priceAmount={row.priceAmount}
+                status={row.status}
+                size="sm"
+                showAmount={false}
+              />
+            ) : row.priceAmount === 0 ? (
+              <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground/70">
+                Free
+              </span>
+            ) : null}
+          </div>
+          <Link
+            to={href}
+            aria-label={actionLabel}
+            title={actionLabel}
+            className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-all hover:bg-muted hover:text-foreground focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+          >
+            {opensSession ? <ChevronRight size={14} /> : <Calendar size={13} />}
+          </Link>
+        </div>
+      </div>
+    </li>
+  );
 }
 
 const AllAppointmentsPage = () => {
@@ -56,10 +250,11 @@ const AllAppointmentsPage = () => {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [tagFilter, setTagFilter] = useState("all");
-  const [sourceFilter, setSourceFilter] = useState<SourceType>("all");
+  const [sourceFilter, setSourceFilter] = useState<SourceFilter>("all");
   const [apps, setApps] = useState<AppRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     const fetchAll = async () => {
@@ -76,9 +271,9 @@ const AllAppointmentsPage = () => {
 
         if (apptResult.error) throw apptResult.error;
 
-        const kinesiology: AppRow[] = (apptResult.data || [])
-          .filter((a: any) => !a.clients?.is_practitioner)
-          .map((a: any) => ({
+        const kinesiology: AppRow[] = ((apptResult.data || []) as unknown as AppointmentQueryRow[])
+          .filter((a) => !a.clients?.is_practitioner)
+          .map((a) => ({
             id: a.id,
             display_id: a.display_id,
             date: new Date(a.date),
@@ -90,19 +285,19 @@ const AllAppointmentsPage = () => {
             priceAmount: a.price_amount ?? a.clients?.standard_rate ?? null,
             isPaid: a.payment_received === true,
             boltScore: a.bolt_score ?? null,
-            source: "kinesiology" as SourceType,
+            source: "kinesiology" as Source,
           }));
 
-        const voice: AppRow[] = (voiceResult.data || [])
-          .filter((vb: any) => vb.lesson_date && vb.student_name && vb.student_email !== practitionerEmail)
-          .map((vb: any, idx: number) => {
+        const voice: AppRow[] = ((voiceResult.data || []) as unknown as VoiceBookingQueryRow[])
+          .filter((vb) => vb.lesson_date && vb.student_name && vb.student_email !== practitionerEmail)
+          .map((vb, idx) => {
             const dur = vb.lesson_time ? voiceTimeDuration(vb.lesson_time) : null;
             const derivedCost = vb.cost ?? (dur === 30 ? 50 : dur === 45 ? 75 : dur === 60 ? 95 : null);
             return {
               id: `vb-${vb.calcom_booking_id || idx}`,
               display_id: vb.calcom_booking_id ? `VB-${String(vb.calcom_booking_id).slice(0, 6)}` : `VB-${idx}`,
-              date: parseVoiceTime(vb.lesson_date, vb.lesson_time),
-              name: vb.lesson_time || "Voice Lesson",
+              date: parseVoiceTime(vb.lesson_date ?? "", vb.lesson_time),
+              name: vb.lesson_time || "Voice lesson",
               status: vb.status || "booked",
               tag: "Voice",
               clientId: null,
@@ -110,7 +305,7 @@ const AllAppointmentsPage = () => {
               priceAmount: derivedCost,
               isPaid: vb.status === "paid",
               boltScore: null,
-              source: "voice" as SourceType,
+              source: "voice" as Source,
               notionUrl: vb.notion_lesson_id_2 ? `https://notion.so/${vb.notion_lesson_id_2.replace(/-/g, "")}` : null,
             };
           });
@@ -126,222 +321,210 @@ const AllAppointmentsPage = () => {
     };
     fetchAll();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: effect/callback is keyed on its real inputs; adding this would re-run every render
-  }, []);
+  }, [reloadKey]);
 
-  const filtered = apps.filter((a) => {
-    const q = search.toLowerCase();
-    const matchSearch =
-      !q ||
-      a.clientName?.toLowerCase().includes(q) ||
-      a.name?.toLowerCase().includes(q) ||
-      a.display_id?.toLowerCase().includes(q);
+  const counts = useMemo(
+    () => ({
+      all: apps.length,
+      kinesiology: apps.filter((a) => a.source === "kinesiology").length,
+      voice: apps.filter((a) => a.source === "voice").length,
+    }),
+    [apps],
+  );
 
-    const matchStatus = statusFilter === "all" || a.status === statusFilter;
-    const matchTag = tagFilter === "all" || a.tag === tagFilter;
-    const matchSource = sourceFilter === "all" || a.source === sourceFilter;
+  const statusOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    apps.forEach((a) => map.set(a.status, statusMeta(a.status).label));
+    return [...map.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+  }, [apps]);
 
-    return matchSearch && matchStatus && matchTag && matchSource;
-  });
+  const tagOptions = useMemo(
+    () => [...new Set(apps.map((a) => a.tag).filter((t): t is string => !!t))].sort(),
+    [apps],
+  );
 
-  const statusBadge = (status: string, source: SourceType) => {
-    const voiceStatusColors: Record<string, string> = {
-      booked: "bg-chart-primary/10 text-chart-primary border-chart-primary/20",
-      paid: "bg-primary/15 text-primary-strong border-primary/30",
-      cancelled: "bg-red-100 text-red-700 border-destructive/20",
-      rescheduled: "bg-amber-100 text-amber-700 border-amber-200",
-    };
-    const kinesiologyColors: Record<string, string> = {
-      Scheduled: "bg-chart-primary/10 text-chart-primary border-chart-primary/20",
-      Completed: "bg-primary/15 text-primary-strong border-primary/30",
-      Cancelled: "bg-red-100 text-red-700 border-destructive/20",
-      "No Show": "bg-amber-100 text-amber-700 border-amber-200",
-      AP: "bg-muted text-muted-foreground border-border",
-    };
-    const colors = source === "voice" ? voiceStatusColors : kinesiologyColors;
-    const label = source === "voice" ? status.charAt(0).toUpperCase() + status.slice(1) : status;
-    return (
-      <Badge variant="outline" className={colors[status] || "bg-muted text-muted-foreground"}>
-        {label}
-      </Badge>
-    );
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return apps.filter((a) => {
+      const matchSearch =
+        !q ||
+        a.clientName?.toLowerCase().includes(q) ||
+        a.name?.toLowerCase().includes(q) ||
+        a.display_id?.toLowerCase().includes(q);
+      const matchStatus = statusFilter === "all" || a.status === statusFilter;
+      const matchTag = tagFilter === "all" || a.tag === tagFilter;
+      const matchSource = sourceFilter === "all" || a.source === sourceFilter;
+      return matchSearch && matchStatus && matchTag && matchSource;
+    });
+  }, [apps, search, statusFilter, tagFilter, sourceFilter]);
+
+  const groups = useMemo(() => {
+    const map = new Map<string, AppRow[]>();
+    for (const a of filtered) {
+      const key = format(a.date, "yyyy-MM");
+      const list = map.get(key);
+      if (list) list.push(a);
+      else map.set(key, [a]);
+    }
+    return [...map.entries()].map(([key, rows]) => ({
+      key,
+      label: format(rows[0].date, "MMMM yyyy"),
+      rows,
+    }));
+  }, [filtered]);
+
+  const hasFilters =
+    search !== "" || statusFilter !== "all" || tagFilter !== "all" || sourceFilter !== "all";
+
+  const resetFilters = () => {
+    setSearch("");
+    setStatusFilter("all");
+    setTagFilter("all");
+    setSourceFilter("all");
   };
+
+  const subtitle = hasFilters
+    ? `${filtered.length} of ${apps.length} appointments`
+    : `${counts.all} appointments · ${counts.kinesiology} kinesiology · ${counts.voice} voice`;
+
+  const sources: { value: SourceFilter; label: string }[] = [
+    { value: "all", label: "All" },
+    { value: "kinesiology", label: "Kinesiology" },
+    { value: "voice", label: "Voice" },
+  ];
 
   return (
     <AppLayout variant="wide">
       <div className="flex flex-col gap-6">
         <PageHeader
-          title="All Appointments"
-          subtitle={`${filtered.length} of ${apps.length} total`}
+          title="All appointments"
+          subtitle={subtitle}
           icon={ListOrdered}
           actions={
-            <Button variant="outline" size="sm" onClick={() => navigate(-1)} className="rounded-xl text-xs gap-2">
+            <Button variant="outline" size="sm" onClick={() => navigate(-1)} className="gap-2 rounded-xl text-xs">
               <ArrowLeft size={14} /> Back
             </Button>
           }
         />
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 min-w-[200px] max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-[200px] flex-1 sm:max-w-sm">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search client or appointment..."
+              placeholder="Search client, appointment or ID…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9"
+              className="pl-9 pr-8"
             />
+            {search && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => setSearch("")}
+                className="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <X size={13} />
+              </button>
+            )}
           </div>
 
-          <Select value={sourceFilter} onValueChange={(v) => setSourceFilter(v as SourceType)}>
-            <SelectTrigger className="w-[140px]">
-              <SelectValue placeholder="Type" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Types</SelectItem>
-              <SelectItem value="kinesiology">Kinesiology</SelectItem>
-              <SelectItem value="voice">Voice</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="flex items-center gap-1.5" role="group" aria-label="Appointment type">
+            {sources.map((s) => {
+              const active = sourceFilter === s.value;
+              return (
+                <button
+                  key={s.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSourceFilter(s.value)}
+                  className={cn(
+                    "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium transition-colors",
+                    active
+                      ? "border-primary/30 bg-primary/10 text-primary-strong dark:text-primary"
+                      : "border-border bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground",
+                  )}
+                >
+                  {s.label}
+                  <span className={cn("text-[10px] tabular-nums", active ? "opacity-70" : "opacity-50")}>
+                    {counts[s.value]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[140px]">
+            <SelectTrigger className="h-9 w-[160px]" aria-label="Filter by status">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Statuses</SelectItem>
-              {APPOINTMENT_STATUSES.map((s) => (
-                <SelectItem key={s} value={s}>{s}</SelectItem>
+              <SelectItem value="all">All statuses</SelectItem>
+              {statusOptions.map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
 
           <Select value={tagFilter} onValueChange={setTagFilter}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="h-9 w-[170px]" aria-label="Filter by tag">
               <SelectValue placeholder="Tag" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Tags</SelectItem>
-              {APPOINTMENT_TAGS.map((t) => (
-                <SelectItem key={t} value={t}>{t}</SelectItem>
+              <SelectItem value="all">All tags</SelectItem>
+              {tagOptions.map((t) => (
+                <SelectItem key={t} value={t}>
+                  {t}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
+
+          {hasFilters && (
+            <Button variant="ghost" size="sm" onClick={resetFilters} className="gap-1.5 text-muted-foreground">
+              <X size={13} /> Clear
+            </Button>
+          )}
         </div>
 
         {error ? (
-          <ErrorState message={error} onRetry={() => { setError(null); setLoading(true); }} />
+          <ErrorState
+            message={error}
+            onRetry={() => {
+              setError(null);
+              setLoading(true);
+              setReloadKey((k) => k + 1);
+            }}
+          />
         ) : loading ? (
           <LoadingState label="Loading appointments…" />
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={ListOrdered}
             title="No appointments found"
-            hint={search ? "Try a different search term." : "No appointments match the selected filters."}
+            hint={hasFilters ? "No appointments match these filters." : "Nothing has been booked yet."}
+            action={hasFilters ? { label: "Clear filters", onClick: resetFilters } : undefined}
           />
         ) : (
-          <div className="rounded-xl border bg-card overflow-hidden">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-[100px]">ID</TableHead>
-                  <TableHead className="w-[140px]">Date</TableHead>
-                  <TableHead>Client</TableHead>
-                  <TableHead className="hidden md:table-cell">Appointment</TableHead>
-                  <TableHead className="w-[100px]">Status</TableHead>
-                  <TableHead className="hidden lg:table-cell w-[140px]">Tag</TableHead>
-                  <TableHead className="hidden sm:table-cell w-[80px] text-right">Price</TableHead>
-                  <TableHead className="w-[50px]"></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.map((a) => (
-                  <TableRow key={a.id} className="group">
-                    <TableCell className="font-mono text-xs text-muted-foreground">
-                      {a.display_id}
-                    </TableCell>
-                    <TableCell>
-                      <span className="font-medium text-sm">
-                        {format(a.date, "MMM d, yyyy")}
-                      </span>
-                      <span className="block text-xs text-muted-foreground">
-                        {format(a.date, "h:mm a")}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      {a.clientName ? (
-                        a.source === "voice" ? (
-                          <span className="flex items-center gap-1.5 text-sm font-medium">
-                            <Music size={14} className="text-muted-foreground shrink-0" />
-                            <span>{a.clientName}</span>
-                          </span>
-                        ) : (
-                          <Link
-                            to={`/clients/${a.clientId}`}
-                            className="flex items-center gap-1.5 text-sm font-medium hover:text-primary transition-colors"
-                          >
-                            <User size={14} className="text-muted-foreground shrink-0" />
-                            <span>{a.clientName}</span>
-                          </Link>
-                        )
-                      ) : (
-                        <span className="text-sm text-muted-foreground italic">No client</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell text-sm text-muted-foreground max-w-[240px] truncate">
-                      {a.name}
-                    </TableCell>
-                    <TableCell>{statusBadge(a.status, a.source)}</TableCell>
-                    <TableCell className="hidden lg:table-cell">
-                      {a.tag && (
-                        <Badge variant="secondary" className={`text-xs ${a.source === "voice" ? "bg-destructive/10 text-destructive-strong border-destructive/20" : ""}`}>
-                          {a.source === "voice" ? <Music size={10} className="mr-1" /> : null}
-                          {a.tag}
-                        </Badge>
-                      )}
-                    </TableCell>
-                    <TableCell className="hidden sm:table-cell text-right">
-                      <span className="text-sm font-medium tabular-nums">
-                        {a.priceAmount != null ? `$${a.priceAmount}` : "—"}
-                      </span>
-                      {a.priceAmount != null && a.priceAmount > 0 && (
-                        <div className="mt-0.5 flex justify-end">
-                          <PaymentStatusBadge
-                            paid={a.isPaid}
-                            priceAmount={a.priceAmount}
-                            status={a.status}
-                            size="sm"
-                            showAmount={false}
-                          />
-                        </div>
-                      )}
-                      {a.priceAmount === 0 && (
-                        <span className="block text-xs font-medium text-muted-foreground">Free</span>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      {a.source === "kinesiology" ? (
-                        <Link
-                          to={`/appointments/${a.id}`}
-                          className="opacity-0 group-hover:opacity-100 transition-opacity"
-                        >
-                          <Button variant="ghost" size="icon" className="h-8 w-8">
-                            <ExternalLink size={14} />
-                          </Button>
-                        </Link>
-                      ) : (
-                        <Link
-                          to="/calendar"
-                          className="opacity-0 group-hover:opacity-100 transition-opacity"
-                        >
-                          <Button variant="ghost" size="icon" className="h-8 w-8">
-                            <Calendar size={14} />
-                          </Button>
-                        </Link>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+          <div className="space-y-8">
+            {groups.map((g) => (
+              <section key={g.key} aria-label={g.label}>
+                <div className="flex items-baseline justify-between gap-3 border-b border-border pb-2">
+                  <h2 className="font-serif text-[18px] font-medium tracking-[-0.01em] text-foreground">
+                    {g.label}
+                  </h2>
+                  <span className="text-[11px] tabular-nums text-muted-foreground">
+                    {g.rows.length} appointment{g.rows.length === 1 ? "" : "s"}
+                  </span>
+                </div>
+                <ul>
+                  {g.rows.map((a) => (
+                    <AppointmentRow key={a.id} row={a} />
+                  ))}
+                </ul>
+              </section>
+            ))}
           </div>
         )}
       </div>

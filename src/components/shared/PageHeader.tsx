@@ -33,7 +33,7 @@ export function PageHeader({
           </div>
         )}
         <div className="min-w-0">
-          <h1 className="font-serif sm:truncate text-[26px] font-medium leading-[1.15] tracking-[-0.02em] text-foreground">{title}</h1>
+          <h1 className="font-serif text-[26px] font-medium leading-[1.15] tracking-[-0.02em] text-foreground">{title}</h1>
           {subtitle && <p className="mt-0.5 line-clamp-2 text-[13px] text-muted-foreground">{subtitle}</p>}
         </div>
       </div>

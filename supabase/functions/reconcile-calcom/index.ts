@@ -10,12 +10,18 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-// Cal.com is the single source of truth. This sweep pulls the full set of upcoming
+// Cal.com is the single source of truth. This sweep pulls upcoming AND past
 // bookings and reconciles the app + Notion to match:
 //   • REMOVE  — hard-delete app rows (+ archive Notion) whose booking is gone/cancelled
-//   • ADD     — replay any live booking missing from the app through its create webhook
+//   • ADD     — replay any UPCOMING booking missing from the app through its create webhook
 // The safety net that catches missed webhooks, deletions, and dropped creations.
 // Runs on a schedule (pg_cron) and can be triggered manually.
+//
+// IMPORTANT: "past" must be part of the live set. Cal.com drops a booking from
+// "upcoming" the moment its end time passes. Treating that as a ghost archives
+// the Notion lesson and hard-deletes the app row within minutes of the lesson
+// finishing (8 Dec 2026: Bernardo + Rotenstein lessons vanished). Completed
+// bookings are never ghosts — only genuinely cancelled/absent ones are.
 
 const GRACE_MS = 15 * 60 * 1000; // don't touch rows created in the last 15 min (avoid racing a fresh booking)
 
@@ -34,14 +40,14 @@ async function archiveNotionPages(notionKey: string, pageIds: (string | null | u
   }
 }
 
-async function fetchLiveBookings(calKey: string): Promise<any[]> {
+async function fetchBookingsByStatus(calKey: string, status: "upcoming" | "past"): Promise<any[]> {
   const all: any[] = [];
   const headers = { Authorization: `Bearer ${calKey}`, "cal-api-version": "2024-08-13", "Content-Type": "application/json" };
   let skip = 0;
   const take = 100;
-  for (let page = 0; page < 20; page++) { // hard cap: 2000 bookings
+  for (let page = 0; page < 20; page++) { // hard cap: 2000 bookings per status
     const url = new URL("https://api.cal.com/v2/bookings");
-    url.searchParams.set("status", "upcoming");
+    url.searchParams.set("status", status);
     url.searchParams.set("take", String(take));
     url.searchParams.set("skip", String(skip));
     const res = await fetch(url.toString(), { method: "GET", headers });
@@ -56,6 +62,14 @@ async function fetchLiveBookings(calKey: string): Promise<any[]> {
     skip += take;
   }
   return all;
+}
+
+// Both statuses count as "live" for the REMOVE sweep. Only "upcoming" is used
+// for the ADD replay, so ancient bookings are never resurrected into the CRM.
+async function fetchLiveBookings(calKey: string) {
+  const upcoming = await fetchBookingsByStatus(calKey, "upcoming");
+  const past = await fetchBookingsByStatus(calKey, "past");
+  return { upcoming, all: [...upcoming, ...past] };
 }
 
 serve(async (req) => {
@@ -74,14 +88,17 @@ serve(async (req) => {
 
     const supabase = createClient(SUPABASE_URL ?? "", SERVICE);
 
-    const liveBookings = await fetchLiveBookings(CAL_KEY);
+    const { upcoming: upcomingBookings, all: liveBookings } = await fetchLiveBookings(CAL_KEY);
     const live = new Set<string>();
     for (const b of liveBookings) { if (b.uid) live.add(String(b.uid)); if (b.id) live.add(String(b.id)); }
 
     const nowIso = new Date().toISOString();
     const graceIso = new Date(Date.now() - GRACE_MS).toISOString();
     const todayStr = new Date().toISOString().split("T")[0];
-    const isGhost = (uid: string | null) => uid && !uid.startsWith("force-") && !live.has(String(uid));
+    // "force-" = manual FNH booking, "notion_" = backfilled voice lesson.
+    // Neither has a Cal.com booking to reconcile against, so never ghost them.
+    const isGhost = (uid: string | null) =>
+      uid && !uid.startsWith("force-") && !uid.startsWith("notion_") && !live.has(String(uid));
 
     const removed = { appointments: 0, voice: 0 };
 
@@ -106,7 +123,9 @@ serve(async (req) => {
       .from("voice_bookings")
       .select("calcom_booking_id, notion_lesson_id_1, notion_lesson_id_2, status, lesson_date, created_at")
       .not("calcom_booking_id", "is", null)
-      .gte("lesson_date", todayStr)
+      // Strictly future only: a lesson happening or completed today must never
+      // be swept, whatever Cal.com's "upcoming" feed happens to return.
+      .gt("lesson_date", todayStr)
       .lt("created_at", graceIso);
     for (const b of vb || []) {
       const st = (b.status || "").toLowerCase();
@@ -126,7 +145,9 @@ serve(async (req) => {
     for (const r of apptUids || []) known.add(String(r.calcom_booking_id));
     for (const r of vbUids || []) known.add(String(r.calcom_booking_id));
 
-    for (const b of liveBookings) {
+    // Only upcoming bookings are ever replayed — past ones are already recorded
+    // (or deliberately not in the CRM) and must not be resurrected.
+    for (const b of upcomingBookings) {
       const uid = String(b.uid || b.id || "");
       if (!uid || known.has(uid)) continue;
       if ((b.status || "").toLowerCase() === "cancelled") continue;
@@ -186,7 +207,8 @@ serve(async (req) => {
 
     const summary = {
       success: true,
-      liveBookings: liveBookings.length,
+      upcomingBookings: upcomingBookings.length,
+      pastBookings: liveBookings.length - upcomingBookings.length,
       removedAppointments: removed.appointments,
       removedVoice: removed.voice,
       addedAppointments: added.appointments,

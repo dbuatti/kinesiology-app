@@ -124,6 +124,16 @@ function parseTimeToEvent(item: CalendarItem): CalendarEvent | null {
   };
 }
 
+/** Supabase PostgrestErrors are plain objects with a message, not Error instances. */
+const errorMessage = (err: unknown, fallback: string): string => {
+  if (err instanceof Error) return err.message || fallback;
+  if (typeof err === "object" && err !== null && "message" in err) {
+    const m = (err as { message: unknown }).message;
+    if (typeof m === "string" && m) return m;
+  }
+  return fallback;
+};
+
 // Bookable services for the slot-click flow (Week/Overview calendars).
 const SLOT_SERVICES = [
   { key: "voice60", group: "Voice", label: "Voice & Piano — 60 min", kind: "voice", duration: "60" },
@@ -246,7 +256,7 @@ const UnifiedCalendarPage = () => {
       const isoTime = date.toISOString();
       // Use the price/event type chosen in the slot dialog; fall back to the
       // client's standing rate (then $50) when not specified.
-      const client = (clients || []).find((c: any) => c.id === clientId);
+      const client = (clients || []).find((c) => c.id === clientId);
       const clientName = client?.name || "Unknown Client";
       const rate = price !== undefined ? price : (client?.standard_rate ?? 50);
       const isPaidSession = rate > 0;
@@ -305,7 +315,7 @@ const UnifiedCalendarPage = () => {
       setBookClient(null);
       setBookSvc(null);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       showError(err.message || "Failed to book session");
     },
   });
@@ -335,8 +345,8 @@ const UnifiedCalendarPage = () => {
       if (error) throw error;
       showSuccess(paid ? "Marked as paid." : "Marked as unpaid.");
       refreshVoiceData();
-    } catch (err: any) {
-      showError(err.message || "Failed to update payment status");
+    } catch (err) {
+      showError(errorMessage(err, "Failed to update payment status"));
     } finally {
       setVoiceBusyId(null);
     }
@@ -361,8 +371,8 @@ const UnifiedCalendarPage = () => {
       } else {
         showSuccess("Payment link created.");
       }
-    } catch (err: any) {
-      showError(err.message || "Failed to create payment link");
+    } catch (err) {
+      showError(errorMessage(err, "Failed to create payment link"));
     } finally {
       setVoiceBusyId(null);
     }
@@ -387,8 +397,8 @@ const UnifiedCalendarPage = () => {
       showSuccess("Converted to an FNH appointment.");
       queryClient.invalidateQueries({ queryKey: ["unified-kinesiology-appts"] });
       refetchKinesiology();
-    } catch (err: any) {
-      showError(err.message || "Failed to convert");
+    } catch (err) {
+      showError(errorMessage(err, "Failed to convert"));
     } finally {
       setVoiceBusyId(null);
     }
@@ -1035,12 +1045,12 @@ const UnifiedCalendarPage = () => {
         </div>
         <div className="max-h-64 overflow-y-auto space-y-1.5">
           {(clients || [])
-            .filter((c: any) => {
+            .filter((c) => {
               if (!fnhClientSearch.trim()) return true;
               const q = fnhClientSearch.toLowerCase();
               return c.name?.toLowerCase().includes(q);
             })
-            .map((c: any) => (
+            .map((c) => (
             <button
               key={c.id}
               onClick={() => { setFnhClientId(c.id); setFnhPickOpen(false); }}
@@ -1052,7 +1062,7 @@ const UnifiedCalendarPage = () => {
               <span className="text-sm font-medium truncate">{c.name}</span>
             </button>
           ))}
-          {(clients || []).filter((c: any) => !fnhClientSearch.trim() || c.name?.toLowerCase().includes(fnhClientSearch.toLowerCase())).length === 0 && (
+          {(clients || []).filter((c) => !fnhClientSearch.trim() || c.name?.toLowerCase().includes(fnhClientSearch.toLowerCase())).length === 0 && (
             <p className="text-xs text-muted-foreground text-center py-4">No clients found</p>
           )}
         </div>
@@ -1102,7 +1112,7 @@ const UnifiedCalendarPage = () => {
                       const dateStr = format(bookSlot.date, "yyyy-MM-dd");
                       const timeStr = `${String(bookSlot.hour).padStart(2, "0")}:00`;
                       setBookSlot(null);
-                      openVoiceBooking((s as any).duration, dateStr, timeStr);
+                      openVoiceBooking("duration" in s ? s.duration : "60", dateStr, timeStr);
                     } else {
                       setBookSvc(s.key);
                     }
@@ -1137,11 +1147,11 @@ const UnifiedCalendarPage = () => {
                  </div>
                  <div className="max-h-56 overflow-y-auto space-y-1.5">
                    {(clients || [])
-                     .filter((c: any) => {
+                     .filter((c) => {
                        if (!bookClientSearch.trim()) return true;
                        return c.name?.toLowerCase().includes(bookClientSearch.toLowerCase());
                      })
-                     .map((c: any) => (
+                     .map((c) => (
                      <button
                        key={c.id}
                        onClick={() => setBookClient(c.id)}
@@ -1156,7 +1166,7 @@ const UnifiedCalendarPage = () => {
                        <span className="text-sm font-medium truncate">{c.name}</span>
                      </button>
                    ))}
-                   {(clients || []).filter((c: any) => !bookClientSearch.trim() || c.name?.toLowerCase().includes(bookClientSearch.toLowerCase())).length === 0 && (
+                   {(clients || []).filter((c) => !bookClientSearch.trim() || c.name?.toLowerCase().includes(bookClientSearch.toLowerCase())).length === 0 && (
                      <p className="text-xs text-muted-foreground text-center py-4">No clients found</p>
                    )}
                  </div>
@@ -1169,9 +1179,11 @@ const UnifiedCalendarPage = () => {
               <Button
                 onClick={() => {
                   if (!bookSlot || !bookClient) return;
-                  const svc = SLOT_SERVICES.find((s) => s.key === bookSvc) as any;
+                  const svc = SLOT_SERVICES.find((s) => s.key === bookSvc);
+                  const svcEventTypeId = svc && "eventTypeId" in svc ? svc.eventTypeId : undefined;
+                  const svcPrice = svc && "price" in svc ? svc.price : undefined;
                   const date = setMinutes(setHours(bookSlot.date, bookSlot.hour), 0);
-                  bookMutation.mutate({ clientId: bookClient, date, eventTypeId: svc?.eventTypeId, price: svc?.price });
+                  bookMutation.mutate({ clientId: bookClient, date, eventTypeId: svcEventTypeId, price: svcPrice });
                 }}
                 disabled={!bookClient || bookMutation.isPending}
                 className="flex-1 h-12 rounded-xl font-semibold text-sm"

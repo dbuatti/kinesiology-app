@@ -68,6 +68,16 @@ import { ClientRow, ClientRowMobileCard } from "@/components/crm/settings/Client
 import TimetableVisualizer from "@/components/crm/settings/TimetableVisualizer";
 import RoadmapTasks from "@/components/crm/settings/RoadmapTasks";
 
+/** Supabase PostgrestErrors are plain objects with a message, not Error instances. */
+const errorMessage = (err: unknown, fallback: string): string => {
+  if (err instanceof Error) return err.message || fallback;
+  if (typeof err === "object" && err !== null && "message" in err) {
+    const m = (err as { message: unknown }).message;
+    if (typeof m === "string" && m) return m;
+  }
+  return fallback;
+};
+
 interface ClientWithAppointments extends Client {
   appointments: Appointment[];
   lastSeenDate: Date | null;
@@ -264,7 +274,7 @@ export function ClientAuditTool({
         const reengagementTagsMap = cachedReengagementTags ? JSON.parse(cachedReengagementTags) : {};
 
         for (const client of filteredRawClients) {
-          const updates: any = {};
+          const updates: { target_rate?: number; rate_updated_at?: string; reengagement_tag?: string } = {};
           if (targetRatesMap[client.id] && !client.target_rate) {
             updates.target_rate = targetRatesMap[client.id];
           }
@@ -347,7 +357,7 @@ export function ClientAuditTool({
         const avgRate = processedClients.reduce((acc, c) => acc + (c.standard_rate || 50), 0) / processedClients.length;
         setTargetRate(Math.max(Math.round(avgRate), 50));
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error fetching client audit data:", error);
       showError("Failed to load client audit data.");
     } finally {
@@ -374,15 +384,15 @@ export function ClientAuditTool({
       }));
 
       showSuccess("AI Audit Suggestions generated successfully!");
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error generating audit suggestions:", err);
-      showError(err.message || "Failed to generate AI suggestions.");
+      showError(errorMessage(err, "Failed to generate AI suggestions."));
     } finally {
       setIsAnalyzing(false);
     }
   };
 
-  const analyzePreferredTime = (appointments: any[]) => {
+  const analyzePreferredTime = (appointments: Array<{ date?: string | Date | null }>) => {
     if (!appointments || appointments.length === 0) {
       return { text: "No data", isLowData: true };
     }
@@ -466,7 +476,7 @@ export function ClientAuditTool({
 
       if (error) throw error;
       showSuccess("Standard rate updated successfully.");
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error updating rate:", error);
       showError("Failed to update standard rate.");
       fetchData();
@@ -495,7 +505,7 @@ export function ClientAuditTool({
 
       if (error) throw error;
       showSuccess(`Custom rate of $${rateNum} set successfully.`);
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error saving custom rate:", error);
       showError("Failed to save custom rate.");
       fetchData();
@@ -523,7 +533,7 @@ export function ClientAuditTool({
 
       if (error) throw error;
       showSuccess("Preferred time override updated successfully.");
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error saving preferred time override:", error);
       showError("Failed to save preferred time override.");
       fetchData();
@@ -550,7 +560,7 @@ export function ClientAuditTool({
 
       if (error) throw error;
       showSuccess("Target rate updated.");
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error updating target rate:", error);
       showError("Failed to update target rate.");
       fetchData();
@@ -568,7 +578,7 @@ export function ClientAuditTool({
         .eq("id", clientId);
 
       if (error) throw error;
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error updating rate updated date:", error);
     }
   };
@@ -942,7 +952,7 @@ export function ClientAuditTool({
     return { thisWeekRevenue: weekRev, thisWeekSessions: weekCount, thisMonthRevenue: monthRev, thisMonthSessions: monthCount, daysLeftInWeek: daysLeft };
   }, [clients]);
 
-  const handleClientOverrideChange = (clientId: string, field: 'rate' | 'frequency' | 'active', value: any) => {
+  const handleClientOverrideChange = (clientId: string, field: 'rate' | 'frequency' | 'active', value: number | boolean) => {
     setClientOverrides(prev => {
       const current = prev[clientId] || {};
       return {
@@ -1047,7 +1057,7 @@ export function ClientAuditTool({
     if (preset === 'conservative') {
       setGlobalSimRate(Math.round(averageSessionRate * 1.1));
       setGlobalSimFrequency(1.5);
-      const overrides: Record<string, any> = {};
+      const overrides: Record<string, { rate?: number; frequency?: number; active?: boolean }> = {};
       clients.forEach(c => {
         overrides[c.id] = {
           rate: Math.round((c.standard_rate ?? 50) * 1.1),
@@ -1060,7 +1070,7 @@ export function ClientAuditTool({
     } else if (preset === 'moderate') {
       setGlobalSimRate(Math.round(averageSessionRate * 1.25));
       setGlobalSimFrequency(1.5);
-      const overrides: Record<string, any> = {};
+      const overrides: Record<string, { rate?: number; frequency?: number; active?: boolean }> = {};
       clients.forEach(c => {
         overrides[c.id] = {
           rate: Math.round((c.standard_rate ?? 50) * 1.25),
@@ -1073,7 +1083,7 @@ export function ClientAuditTool({
     } else if (preset === 'target') {
       setGlobalSimRate(150);
       setGlobalSimFrequency(1.5);
-      const overrides: Record<string, any> = {};
+      const overrides: Record<string, { rate?: number; frequency?: number; active?: boolean }> = {};
       clients.forEach(c => {
         overrides[c.id] = {
           rate: 150,
@@ -1383,7 +1393,7 @@ export function ClientAuditTool({
                       </Select>
 
                       {/* Sort By */}
-                      <Select value={sortBy} onValueChange={(value: any) => setSortBy(value)}>
+                      <Select value={sortBy} onValueChange={(value: string) => setSortBy(value as "name" | "lastSeen" | "rate" | "age")}>
                         <SelectTrigger className="w-[130px] rounded-xl border-border/60 bg-muted/30">
                           <SelectValue placeholder="Sort By" />
                         </SelectTrigger>

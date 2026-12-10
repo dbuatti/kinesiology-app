@@ -13,7 +13,7 @@ import { ReflexCorrectionModal } from "@/components/crm/reflex-corrections/Refle
 import { itemCorrectionKey, itemPriorityKey, type ItemCorrection, type ReflexCorrectionDirection, type ReflexCorrectionPathway } from "@/components/crm/reflex-corrections/types";
 import { normalizeFindingPriority, type FindingPriority } from "@/components/crm/v2/v2-utils";
 import { categoryTone } from "@/components/crm/v2/categoryConstants";
-import { collectCorrectionRecords, correctionSummary, removeQuickCorrectionRecord, upsertQuickCorrectionRecord } from "@/lib/corrections";
+import { collectCorrectionRecords, correctionSummary, removeQuickCorrectionRecord, upsertQuickCorrectionRecord, type CorrectionRecord } from "@/lib/corrections";
 import { showUndo } from "@/utils/toast";
 import { CRANIAL_NERVES } from "@/data/cranial-nerve-data";
 import {
@@ -36,17 +36,28 @@ interface Finding {
 }
 
 interface SessionMetadata {
-  corrections?: any[];
+  corrections?: CorrectionRecord[];
   cleared_findings?: string[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
+
+/** A zone1/zone2 value as stored in correction details. */
+type ZoneValueShape = { name?: string; side?: string; category?: string };
+
+/** One correction as grouped for the Pathways tab (record + display fields). */
+type PathwayEntry = CorrectionRecord & {
+  summary: string;
+  timestamp?: string;
+  savedAt?: string;
+  values: Record<string, unknown>;
+};
 
 interface SessionReportModalProps {
   open: boolean;
   onClose: () => void;
-  appointment: any;
-  updateMetadata: (metadata: any) => Promise<void>;
-  saveField: (field: string, value: any) => Promise<void>;
+  appointment: { priority_pattern?: string | null; metadata?: string | null };
+  updateMetadata: (metadata: Record<string, unknown>) => Promise<void>;
+  saveField: (field: string, value: unknown) => Promise<void>;
   onUpdate: () => void;
 }
 
@@ -75,14 +86,14 @@ export default function SessionReportModal({ open, onClose, appointment, updateM
   const [correctionTarget, setCorrectionTarget] = useState<CorrectionTarget | null>(null);
   const [sortPriority, setSortPriorityState] = useState(() => getReportSortPriority());
 
-  const pattern = useMemo(() => safeParse(appointment?.priority_pattern, {}) as Record<string, any>, [appointment?.priority_pattern]);
+  const pattern = useMemo(() => safeParse(appointment?.priority_pattern, {}) as Record<string, unknown>, [appointment?.priority_pattern]);
   const metadata = useMemo(() => safeParse(appointment?.metadata, {}) as SessionMetadata, [appointment?.metadata]);
   const correctionRecords = useMemo(() => collectCorrectionRecords({ priority_pattern: appointment?.priority_pattern, metadata: appointment?.metadata }), [appointment?.priority_pattern, appointment?.metadata]);
 
   useEffect(() => { if (open) setSortPriorityState(getReportSortPriority()); }, [open]);
 
   const patchPattern = useCallback(async (patchObj: Record<string, unknown>) => {
-    const current = safeParse<Record<string, any>>(appointment?.priority_pattern, {});
+    const current = safeParse<Record<string, unknown>>(appointment?.priority_pattern, {});
     await saveField("priority_pattern", JSON.stringify({ ...current, ...patchObj }));
     onUpdate();
   }, [appointment?.priority_pattern, onUpdate, saveField]);
@@ -116,7 +127,7 @@ export default function SessionReportModal({ open, onClose, appointment, updateM
     // Fallback to normalized records from mirrored stores for legacy/incomplete data.
     return correctionRecords
       .filter((c) => (c.category === finding.patternCategory || !c.category) && (c.finding === finding.key || c.finding === `${finding.name}${finding.side ? ` (${finding.side})` : ""}` || c.name === finding.name))
-      .map((c) => ({ id: c.id, pathway: (c.pathway as any) || 'mechanoreceptor', direction: (c.direction as any) || 'afferent', holding: c.status === 'clear' || !!c.holding, note: c.note, details: c.details, createdAt: c.createdAt || c.timestamp || new Date().toISOString(), updatedAt: c.updatedAt || c.timestamp || new Date().toISOString() } as ItemCorrection));
+      .map((c) => ({ id: c.id, pathway: (c.pathway as ReflexCorrectionPathway | undefined) || 'mechanoreceptor', direction: (c.direction as ReflexCorrectionDirection | undefined) || 'afferent', holding: c.status === 'clear' || !!c.holding, note: c.note, details: c.details, createdAt: c.createdAt || c.timestamp || new Date().toISOString(), updatedAt: c.updatedAt || c.timestamp || new Date().toISOString() } as ItemCorrection));
   }, [pattern, correctionRecords]);
 
   const findings = useMemo(() => {
@@ -135,21 +146,21 @@ export default function SessionReportModal({ open, onClose, appointment, updateM
       items.push({ type, key, name, status: val, side, category, correction: correctionEntry ? correctionSummary(correctionEntry) : undefined, cleared: clearedSet.has(`${patternCategory}-${key}`), patternCategory, priorityTier });
     };
 
-    Object.entries(pattern.muscles || {}).forEach(([key, val]) => {
+    Object.entries((pattern.muscles ?? {}) as Record<string, unknown>).forEach(([key, val]) => {
       if (['Inhibited','Inhibition','Hypertonic','Clear','Normotonic'].includes(String(val))) mk('muscle','Muscles','muscles',key,String(val));
     });
-    Object.entries(pattern.primitiveReflexes || {}).forEach(([key, val]) => {
+    Object.entries((pattern.primitiveReflexes ?? {}) as Record<string, unknown>).forEach(([key, val]) => {
       if (['Inhibited','Inhibition'].includes(String(val))) mk('reflex','Reflexes','primitiveReflexes',key,'Inhibited');
     });
     // A checked stim implies its nerve is dysfunctional; split the pattern so
     // only the nerve is a finding and the stim stays as its information.
-    Object.entries(splitCranialNervePattern(pattern.cranialNerves).findings).forEach(([key, val]) => {
+    Object.entries(splitCranialNervePattern(pattern.cranialNerves as Record<string, unknown>).findings).forEach(([key, val]) => {
       if (['Inhibited','Inhibition','Hypertonic'].includes(String(val))) mk('nerve','Cranial Nerves','cranialNerves',key,String(val));
     });
-    Object.entries(pattern.brainZones || {}).forEach(([key, val]) => {
+    Object.entries((pattern.brainZones ?? {}) as Record<string, unknown>).forEach(([key, val]) => {
       if (['Inhibited','Inhibition','Hypertonic'].includes(String(val))) mk('brain','Brain Zones','brainZones',key,String(val));
     });
-    Object.entries(pattern.eyeSystems || {}).forEach(([key, val]) => {
+    Object.entries((pattern.eyeSystems ?? {}) as Record<string, unknown>).forEach(([key, val]) => {
       if (['Inhibited','Inhibition','Hypertonic'].includes(String(val))) mk('eye','Eye Systems','eyeSystems',key,String(val));
     });
 
@@ -172,7 +183,7 @@ export default function SessionReportModal({ open, onClose, appointment, updateM
   }, [pattern]);
 
   const pathways = useMemo(() => {
-    const groups = new Map<string, any[]>();
+    const groups = new Map<string, PathwayEntry[]>();
     for (const c of correctionRecords) {
       const name = String(c.pathway || c.processId || "Correction");
       if (!groups.has(name)) groups.set(name, []);
@@ -200,7 +211,7 @@ export default function SessionReportModal({ open, onClose, appointment, updateM
 
   const applyCorrection = useCallback(async (target: CorrectionTarget, correction: ItemCorrection) => {
     const finding = target.finding;
-    const previous = (getCorrectionsFor(finding) as any[]).find((c) => c.id === correction.id);
+    const previous = getCorrectionsFor(finding).find((c) => c.id === correction.id);
     const next = upsertQuickCorrectionRecord({
       appointment: { priority_pattern: appointment?.priority_pattern, metadata: appointment?.metadata },
       category: finding.patternCategory,
@@ -216,7 +227,7 @@ export default function SessionReportModal({ open, onClose, appointment, updateM
 
   const removeCorrection = useCallback(async (finding: Finding, correctionId: string) => {
     if (!window.confirm("Remove this correction?")) return;
-    const removed = (getCorrectionsFor(finding) as any[]).find((c) => c.id === correctionId) || null;
+    const removed = getCorrectionsFor(finding).find((c) => c.id === correctionId) || null;
     const next = removeQuickCorrectionRecord({
       appointment: { priority_pattern: appointment?.priority_pattern, metadata: appointment?.metadata },
       category: finding.patternCategory,
@@ -614,10 +625,14 @@ export default function SessionReportModal({ open, onClose, appointment, updateM
                         </div>
                         {pathway.entries?.length > 0 && (
                           <div className="p-3 space-y-2">
-                            {pathway.entries.map((entry: any, idx: number) => {
-                              const values = (entry?.values ?? entry?.details ?? {}) as Record<string, any>;
-                              const zone1 = values.zone1?.name ? values.zone1 : null;
-                              const zone2 = values.zone2?.name ? values.zone2 : null;
+                            {pathway.entries.map((entry, idx: number) => {
+                              const values = (entry?.values ?? entry?.details ?? {}) as Record<string, unknown>;
+                              const asZone = (v: unknown): ZoneValueShape | null =>
+                                typeof v === "object" && v !== null && "name" in v
+                                  ? (v as ZoneValueShape)
+                                  : null;
+                              const zone1 = values.zone1 && asZone(values.zone1)?.name ? asZone(values.zone1) : null;
+                              const zone2 = values.zone2 && asZone(values.zone2)?.name ? asZone(values.zone2) : null;
                               const summary = String(entry.summary || "");
                               const raw = summary.includes('zone1:') || summary.includes('{');
                               const bits = [!raw ? summary : null, values.method, values.retest, values.emotion, values.organ, values.correctionTimerMinutes ? `${values.correctionTimerMinutes} min${values.correctionTimerCompleted ? " done" : ""}` : null].filter(Boolean) as string[];

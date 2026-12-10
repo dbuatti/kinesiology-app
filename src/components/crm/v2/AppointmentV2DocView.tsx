@@ -23,12 +23,31 @@ import { safeParse } from "@/utils/safe-json";
 import { supabase } from "@/integrations/supabase/client";
 import { correctionDisplayText } from "@/lib/corrections";
 
+/** A correction stored in appointment.metadata.corrections. */
+interface StoredCorrection {
+  finding?: string;
+  pathway?: string;
+  summary?: string;
+  timestamp?: string;
+  status?: string;
+  recheckTimestamp?: string;
+  process?: string;
+  processId?: string;
+  [key: string]: unknown;
+}
+
+interface StoredMetadata {
+  corrections?: StoredCorrection[];
+  cleared_findings?: string[];
+  [key: string]: unknown;
+}
+
 interface DocViewProps {
   appointment: AppointmentWithClient;
-  history: any[];
+  history: AppointmentWithClient[];
   onBack: () => void;
-  saveField: (field: string, value: any) => Promise<void>;
-  updatePriorityPattern: (category: string, itemName: string, status: any, side?: 'L' | 'R') => Promise<void>;
+  saveField: (field: string, value: unknown) => Promise<void>;
+  updatePriorityPattern: (category: string, itemName: string, status: string | null, side?: 'L' | 'R') => Promise<void>;
   hideToolbar?: boolean;
   editable?: boolean;
 }
@@ -51,7 +70,7 @@ const EditableField = ({ label, value, field, onSave, editable = false }: {
   label: string;
   value?: string | null;
   field: string;
-  onSave?: (field: string, value: any) => Promise<void>;
+  onSave?: (field: string, value: unknown) => Promise<void>;
   editable?: boolean;
 }) => {
   const [draft, setDraft] = useState(value || "");
@@ -97,7 +116,7 @@ const EditableNumberField = ({ label, value, field, onSave, editable = false, su
   label: string;
   value?: number | null;
   field: string;
-  onSave?: (field: string, value: any) => Promise<void>;
+  onSave?: (field: string, value: unknown) => Promise<void>;
   editable?: boolean;
   suffix?: string;
 }) => {
@@ -137,12 +156,12 @@ const AppointmentV2DocView = ({ appointment, history, onBack, hideToolbar, edita
   const [clientName, setClientName] = useState(appointment.clients?.name || "");
   const [copied, setCopied] = useState(false);
   const [correctionEntries, setCorrectionEntries] = useState<CorrectionEntry[]>(() => {
-    const meta = safeParse(appointment.metadata, {} as any);
-    return (meta?.corrections || []).map((c: any) => ({
+    const meta = safeParse<StoredMetadata>(appointment.metadata, {});
+    return (meta?.corrections || []).map((c) => ({
       finding: c.finding || c.pathway || 'Unknown',
       summary: c.summary || '',
       timestamp: c.timestamp || new Date().toISOString(),
-      status: c.status || 'pending',
+      status: (c.status === 'cleared' || c.status === 'still_showing' ? c.status : 'pending') as CorrectionEntry['status'],
       recheckTimestamp: c.recheckTimestamp,
     }));
   });
@@ -177,7 +196,7 @@ const AppointmentV2DocView = ({ appointment, history, onBack, hideToolbar, edita
   const hasAnyNeuro = appointment.fakuda_notes || appointment.sharpened_rhombergs_notes || appointment.frontal_lobe_notes || appointment.righting_reflex_notes;
   const hasAnySns = appointment.harmonic_rocking_notes || appointment.t1_reset_notes || appointment.diaphragm_reset_notes || appointment.vagus_nerve_notes || appointment.lymphatic_notes;
 
-  const metadata = safeParse<Record<string, any>>(appointment.metadata, {});
+  const metadata = safeParse<StoredMetadata>(appointment.metadata, {});
     const priorityPathway = (metadata?.priority_pathway as string) || "";
 
   const correctionsHistory = metadata?.corrections || [];
@@ -187,7 +206,7 @@ const AppointmentV2DocView = ({ appointment, history, onBack, hideToolbar, edita
   const hasAnyCorrect = !!correctionText || !!appointment.acupoints || correctionsHistory.length > 0;
   const hasAnyEmbed = !!appointment.session_north_star || !!appointment.next_session_note || (metadata?.cleared_findings?.length > 0);
 
-  const sb = useCallback((field: string, value: any) => saveField?.(field, value), [saveField]);
+  const sb = useCallback((field: string, value: unknown) => saveField?.(field, value), [saveField]);
 
   const handleAssessmentToggle = useCallback((category: string, name: string, nextStatus: string, side?: 'L' | 'R') => {
     updatePriorityPattern(category, name, nextStatus === 'Clear' ? null : nextStatus, side);
@@ -200,8 +219,8 @@ const AppointmentV2DocView = ({ appointment, history, onBack, hideToolbar, edita
       const next = [...prev];
       next[index] = { ...next[index], status, recheckTimestamp: new Date().toISOString() };
       // Persist back to metadata
-      const meta = safeParse(appointment.metadata, {} as any);
-      const corrections = (meta?.corrections || []).map((c: any, i: number) => {
+      const meta = safeParse<StoredMetadata>(appointment.metadata, {});
+      const corrections = (meta?.corrections || []).map((c, i: number) => {
         if (i === index) return { ...c, status, recheckTimestamp: new Date().toISOString() };
         return c;
       });
@@ -218,7 +237,7 @@ const AppointmentV2DocView = ({ appointment, history, onBack, hideToolbar, edita
   }, [appointment.metadata, saveField]);
 
   const handleRecheckResolved = useCallback(async (finding: string) => {
-    const meta = safeParse(appointment.metadata, {} as any);
+    const meta = safeParse<StoredMetadata>(appointment.metadata, {});
     const cleared = [...(meta?.cleared_findings || [])];
     if (!cleared.includes(finding)) cleared.push(finding);
     await saveField('metadata', { ...meta, cleared_findings: cleared });
@@ -494,7 +513,7 @@ const AppointmentV2DocView = ({ appointment, history, onBack, hideToolbar, edita
               <>
                 {correctionsHistory.length > 0 && (
                   <div className="mb-4 pb-4 border-b border-border/30 space-y-3">
-                    {correctionsHistory.map((c: any, i: number) => {
+                    {correctionsHistory.map((c, i: number) => {
                       const direction = directionForProcess(c.process || '', c.processId)
                         ?? directionFromText(`${c.pathway || ''} ${c.process || ''}`);
                       const dirStyle = direction ? PATHWAY_DIRECTION[direction] : null;

@@ -202,15 +202,15 @@ const AppointmentV2Page = () => {
     (processId: string, patch: ProtocolLogPatch) => {
       updateMetadata((current) => {
         const next = applyProtocolLogPatch({
-          metadata: current as any,
+          metadata: current,
           processId,
           patch,
-          activeInhibitionPathway: (current as any).inhibition_pathway ?? null,
+          activeInhibitionPathway: (current.inhibition_pathway as InhibitionPathwayState | null | undefined) ?? null,
         });
-        const md = next.metadata as any;
+        const md = next.metadata;
         const linkId = next.linkId;
         if (linkId) {
-          const inhState = { ...((md.inhibition_pathway_state as Record<string, any>) ?? {}) };
+          const inhState = { ...((md.inhibition_pathway_state as Record<string, InhibitionPathwayState>) ?? {}) };
           let active = md.inhibition_pathway;
           if (inhState[processId]) {
             inhState[processId] = { ...inhState[processId], correctionId: inhState[processId].correctionId || linkId, entryId: linkId, updatedAt: md.updatedAt || new Date().toISOString() };
@@ -233,7 +233,7 @@ const AppointmentV2Page = () => {
         inhibition_pathway: pathway,
         inhibition_pathway_state: state,
         correction_model_version: 2,
-      } as any));
+      }));
     },
     [updateMetadata]
   );
@@ -271,13 +271,13 @@ const AppointmentV2Page = () => {
   const correctionCount = useMemo(() => {
     const ids = new Set<string>();
     for (const log of Object.values(protocolLogs)) {
-      if (Array.isArray(log.entries)) log.entries.forEach((e: any) => e?.id && ids.add(String(e.id)));
-      else if (log.values && Object.keys(log.values).length > 0) ids.add(String((log as any).processId || (log as any).id || "live"));
+      if (Array.isArray(log.entries)) log.entries.forEach((e) => e?.id && ids.add(String(e.id)));
+      else if (log.values && Object.keys(log.values).length > 0) ids.add(String((log as ProtocolLog & { processId?: unknown; id?: unknown }).processId || (log as ProtocolLog & { processId?: unknown; id?: unknown }).id || "live"));
     }
-    const pattern = safeParse<Record<string, any>>(appointment?.priority_pattern, {});
-    const itemCorrections = (pattern.itemCorrections ?? {}) as Record<string, any[]>;
-    for (const list of Object.values(itemCorrections)) if (Array.isArray(list)) list.forEach((c: any) => c?.id && ids.add(String(c.id)));
-    if (Array.isArray(metadata.corrections)) metadata.corrections.forEach((c: any) => c?.id && ids.add(String(c.id)));
+    const pattern = safeParse<Record<string, unknown>>(appointment?.priority_pattern, {});
+    const itemCorrections = (pattern.itemCorrections ?? {}) as Record<string, unknown[]>;
+    for (const list of Object.values(itemCorrections)) if (Array.isArray(list)) list.forEach((c) => { const id = (c as { id?: unknown })?.id; if (id) ids.add(String(id)); });
+    if (Array.isArray(metadata.corrections)) metadata.corrections.forEach((c) => { const id = (c as { id?: unknown })?.id; if (id) ids.add(String(id)); });
     return ids.size;
   }, [protocolLogs, metadata, appointment?.priority_pattern]);
 
@@ -918,7 +918,7 @@ const AppointmentV2Page = () => {
         open={reportOpen}
         onClose={() => setReportOpen(false)}
         appointment={appointment}
-        updateMetadata={async (metadata) => { await updateMetadata(metadata); }}
+        updateMetadata={async (metadata) => { await updateMetadata(() => metadata); }}
         saveField={saveField}
         onUpdate={refresh}
       />

@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { StimXMark } from "./StimXMark";
 import { PathwayRow } from "@/components/crm/reflex-corrections/PathwayRow";
+import type { ItemCorrection } from "@/components/crm/reflex-corrections/types";
 import { getMuscleInfo } from "@/data/muscle-info-data";
 import type { CranialNerve } from "@/data/cranial-nerve-data";
 import {
@@ -218,17 +219,17 @@ const ReflexRow = ({
               corr.setPriorityTier(category, itemName, "R", next ? "priority" : null);
             } else corr.togglePriority(category, itemName, side);
           },
-          onAddCorrection: (c: any) => corr.addCorrection(category, itemName, c, lateral ? "L" : side),
-          onUpdateCorrection: (c: any) => { const s = lateral ? (corr.getCorrections(category, itemName, "L").some((x:any)=>x.id===c.id) ? "L" : corr.getCorrections(category, itemName, "R").some((x:any)=>x.id===c.id) ? "R" : "L") : side; corr.updateCorrection(category, itemName, c, s); },
+          onAddCorrection: (c: ItemCorrection) => corr.addCorrection(category, itemName, c, lateral ? "L" : side),
+          onUpdateCorrection: (c: any) => { const s = lateral ? (corr.getCorrections(category, itemName, "L").some((x)=>x.id===c.id) ? "L" : corr.getCorrections(category, itemName, "R").some((x)=>x.id===c.id) ? "R" : "L") : side; corr.updateCorrection(category, itemName, c, s); },
           onToggleHolding: (id: string) => {
             if (lateral) {
-              if (corr.getCorrections(category, itemName, "L").some((c:any)=>c.id===id)) corr.toggleHolding(category, itemName, id, "L");
+              if (corr.getCorrections(category, itemName, "L").some((c)=>c.id===id)) corr.toggleHolding(category, itemName, id, "L");
               else corr.toggleHolding(category, itemName, id, "R");
             } else corr.toggleHolding(category, itemName, id, side);
           },
           onRemoveCorrection: (id: string) => {
             if (lateral) {
-              if (corr.getCorrections(category, itemName, "L").some((c:any)=>c.id===id)) corr.removeCorrection(category, itemName, id, "L");
+              if (corr.getCorrections(category, itemName, "L").some((c)=>c.id===id)) corr.removeCorrection(category, itemName, id, "L");
               else corr.removeCorrection(category, itemName, id, "R");
             } else corr.removeCorrection(category, itemName, id, side);
           },
@@ -363,16 +364,16 @@ const NerveBlock = ({
               corr.setPriorityTier(category, itemName, "R", next ? "priority" : null);
             } else corr.togglePriority(category, itemName);
           },
-          onAddCorrection: (c: any) => corr.addCorrection(category, itemName, c, lateral ? "L" : undefined),
+          onAddCorrection: (c: ItemCorrection) => corr.addCorrection(category, itemName, c, lateral ? "L" : undefined),
           onToggleHolding: (id: string) => {
             if (lateral) {
-              if (corr.getCorrections(category, itemName, "L").some((c:any)=>c.id===id)) corr.toggleHolding(category, itemName, id, "L");
+              if (corr.getCorrections(category, itemName, "L").some((c)=>c.id===id)) corr.toggleHolding(category, itemName, id, "L");
               else corr.toggleHolding(category, itemName, id, "R");
             } else corr.toggleHolding(category, itemName, id);
           },
           onRemoveCorrection: (id: string) => {
             if (lateral) {
-              if (corr.getCorrections(category, itemName, "L").some((c:any)=>c.id===id)) corr.removeCorrection(category, itemName, id, "L");
+              if (corr.getCorrections(category, itemName, "L").some((c)=>c.id===id)) corr.removeCorrection(category, itemName, id, "L");
               else corr.removeCorrection(category, itemName, id, "R");
             } else corr.removeCorrection(category, itemName, id);
           },
@@ -524,15 +525,15 @@ const MuscleRow = ({
         corr.setPriorityTier(category, itemName, "R", next ? "priority" : null);
       }
     },
-    onAddCorrection: (c: any) => corr.addCorrection(category, itemName, c, midline ? undefined : "L"),
+    onAddCorrection: (c: ItemCorrection) => corr.addCorrection(category, itemName, c, midline ? undefined : "L"),
     onToggleHolding: (id: string) => {
       if (midline) corr.toggleHolding(category, itemName, id);
-      else if (corr.getCorrections(category, itemName, "L").some((c:any)=>c.id===id)) corr.toggleHolding(category, itemName, id, "L");
+      else if (corr.getCorrections(category, itemName, "L").some((c)=>c.id===id)) corr.toggleHolding(category, itemName, id, "L");
       else corr.toggleHolding(category, itemName, id, "R");
     },
     onRemoveCorrection: (id: string) => {
       if (midline) corr.removeCorrection(category, itemName, id);
-      else if (corr.getCorrections(category, itemName, "L").some((c:any)=>c.id===id)) corr.removeCorrection(category, itemName, id, "L");
+      else if (corr.getCorrections(category, itemName, "L").some((c)=>c.id===id)) corr.removeCorrection(category, itemName, id, "L");
       else corr.removeCorrection(category, itemName, id, "R");
     },
   } : null;

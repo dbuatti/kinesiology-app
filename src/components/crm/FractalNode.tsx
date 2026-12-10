@@ -27,15 +27,17 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Progress } from "@/components/ui/progress";
 
+import type { BacklogItem } from './FractalTool';
+
 interface FractalNodeProps {
-  item: any;
+  item: BacklogItem;
   children?: ReactNode;
   level: number;
   onUpdateRating: (id: string, rating: number) => void;
   onDelete: (id: string) => void;
   onMove: (id: string, parentId: string | null) => void;
-  onProcess: (item: any) => void;
-  allPossibleParents: any[];
+  onProcess: (item: BacklogItem) => void;
+  allPossibleParents: BacklogItem[];
   sessionCount: number;
 }
 

@@ -13,14 +13,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { Merge, Loader2, CheckCircle2, Edit3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+import type { ClientRow } from "./DuplicateResolutionCenter";
+
 interface MergeConflictDialogProps {
   activeMerge: {
-    primary: any;
-    duplicate: any;
-    fields: Record<string, any>;
+    primary: ClientRow;
+    duplicate: ClientRow;
+    fields: Record<string, unknown>;
   } | null;
   onClose: () => void;
-  onFieldsChange: (fields: Record<string, any>) => void;
+  onFieldsChange: (fields: Record<string, unknown>) => void;
   onConfirmMerge: () => Promise<void>;
   merging: boolean;
 }
@@ -148,7 +150,7 @@ const MergeConflictDialog = ({
                 <div className="space-y-1.5">
                   <Label className="text-xs font-medium text-muted-foreground">Name</Label>
                   <Input
-                    value={activeMerge.fields.name || ""}
+                    value={(activeMerge.fields.name as string) || ""}
                     onChange={(e) => handleFieldEdit('name', e.target.value)}
                     className="h-10 rounded-xl bg-card"
                   />
@@ -156,7 +158,7 @@ const MergeConflictDialog = ({
                 <div className="space-y-1.5">
                   <Label className="text-xs font-medium text-muted-foreground">Email</Label>
                   <Input
-                    value={activeMerge.fields.email || ""}
+                    value={(activeMerge.fields.email as string) || ""}
                     onChange={(e) => handleFieldEdit('email', e.target.value)}
                     className="h-10 rounded-xl bg-card"
                   />
@@ -164,7 +166,7 @@ const MergeConflictDialog = ({
                 <div className="space-y-1.5">
                   <Label className="text-xs font-medium text-muted-foreground">Phone</Label>
                   <Input
-                    value={activeMerge.fields.phone || ""}
+                    value={(activeMerge.fields.phone as string) || ""}
                     onChange={(e) => handleFieldEdit('phone', e.target.value)}
                     className="h-10 rounded-xl bg-card"
                   />
@@ -172,7 +174,7 @@ const MergeConflictDialog = ({
                 <div className="space-y-1.5">
                   <Label className="text-xs font-medium text-muted-foreground">Suburbs</Label>
                   <Input
-                    value={Array.isArray(activeMerge.fields.suburbs) ? activeMerge.fields.suburbs.join(", ") : activeMerge.fields.suburbs || ""}
+                    value={Array.isArray(activeMerge.fields.suburbs) ? (activeMerge.fields.suburbs as string[]).join(", ") : (activeMerge.fields.suburbs as string) || ""}
                     onChange={(e) => handleFieldEdit('suburbs', e.target.value.split(",").map(s => s.trim()).filter(Boolean))}
                     className="h-10 rounded-xl bg-card"
                   />
@@ -180,7 +182,7 @@ const MergeConflictDialog = ({
                 <div className="space-y-1.5 sm:col-span-2">
                   <Label className="text-xs font-medium text-muted-foreground">Medical History</Label>
                   <Textarea
-                    value={activeMerge.fields.medical_history || ""}
+                    value={(activeMerge.fields.medical_history as string) || ""}
                     onChange={(e) => handleFieldEdit('medical_history', e.target.value)}
                     className="min-h-[80px] rounded-xl bg-card resize-none"
                   />
@@ -188,7 +190,7 @@ const MergeConflictDialog = ({
                 <div className="space-y-1.5 sm:col-span-2">
                   <Label className="text-xs font-medium text-muted-foreground">Medications & Supplements</Label>
                   <Textarea
-                    value={activeMerge.fields.medications_supplements || ""}
+                    value={(activeMerge.fields.medications_supplements as string) || ""}
                     onChange={(e) => handleFieldEdit('medications_supplements', e.target.value)}
                     className="min-h-[80px] rounded-xl bg-card resize-none"
                   />

@@ -17,10 +17,24 @@ import MergeConflictDialog from "./MergeConflictDialog";
 import ManualMergeForm from "./ManualMergeForm";
 import DetectedDuplicatesList from "./DetectedDuplicatesList";
 
-interface DuplicateGroup {
+/** A `clients` row as fetched by fetchClients (untyped Supabase client). */
+export interface ClientRow {
+  id: string;
   name: string;
-  primary: any;
-  duplicates: any[];
+  email: string | null;
+  phone: string | null;
+  born: string | null;
+  suburbs: string[] | null;
+  stripe_customer_id: string | null;
+  notion_page_id: string | null;
+  created_at: string;
+  [key: string]: unknown;
+}
+
+export interface DuplicateGroup {
+  name: string;
+  primary: ClientRow;
+  duplicates: ClientRow[];
   matchReason: string;
   confidence: number; // 0-100%
 }
@@ -36,16 +50,16 @@ const FIELDS_TO_MERGE = [
 ];
 
 const DuplicateResolutionCenter = () => {
-  const [clients, setClients] = useState<any[]>([]);
+  const [clients, setClients] = useState<ClientRow[]>([]);
   const [loadingClients, setLoadingClients] = useState(true);
   const [merging, setMerging] = useState(false);
   const [isDetecting, setIsDetecting] = useState(false);
   const [pullingNotion, setPullingNotion] = useState(false);
   const [detectedDuplicates, setDetectedDuplicates] = useState<DuplicateGroup[]>([]);
   const [activeMerge, setActiveMerge] = useState<{
-    primary: any;
-    duplicate: any;
-    fields: Record<string, any>;
+    primary: ClientRow;
+    duplicate: ClientRow;
+    fields: Record<string, unknown>;
   } | null>(null);
 
   const fetchClients = async () => {
@@ -82,7 +96,7 @@ const DuplicateResolutionCenter = () => {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: effect/callback is keyed on its real inputs; adding this would re-run every render
   }, []);
 
-  const detectDuplicates = (clientsList: any[]) => {
+  const detectDuplicates = (clientsList: ClientRow[]) => {
     setIsDetecting(true);
     const visited = new Set<string>();
     const duplicatesFound: DuplicateGroup[] = [];
@@ -91,7 +105,7 @@ const DuplicateResolutionCenter = () => {
       const clientA = clientsList[i];
       if (visited.has(clientA.id)) continue;
 
-      const duplicates: any[] = [];
+      const duplicates: ClientRow[] = [];
       let matchReason = "";
       let maxConfidence = 0;
 
@@ -176,7 +190,7 @@ const DuplicateResolutionCenter = () => {
         duplicates.forEach(d => visited.add(d.id));
 
         const allInGroup = [clientA, ...duplicates];
-        const getPopulatedFieldCount = (c: any) => {
+        const getPopulatedFieldCount = (c: ClientRow) => {
           return Object.entries(c).filter(([key, val]) => {
             if (key === 'id' || key === 'created_at' || key === 'user_id') return false;
             return val !== null && val !== undefined && val !== "" && (Array.isArray(val) ? val.length > 0 : true);
@@ -223,24 +237,24 @@ const DuplicateResolutionCenter = () => {
       if (error) throw error;
       showSuccess(data.message || "Successfully pulled all clients from Notion!");
       fetchClients();
-    } catch (err: any) {
-      showError(err.message || "Failed to pull clients from Notion.");
+    } catch (err) {
+      showError(err instanceof Error && err.message ? err.message : "Failed to pull clients from Notion.");
     } finally {
       setPullingNotion(false);
     }
   };
 
-  const cleanFieldsForDb = (fields: Record<string, any>) => {
-    const cleaned: Record<string, any> = {};
+  const cleanFieldsForDb = (fields: Record<string, unknown>) => {
+    const cleaned: Record<string, unknown> = {};
     Object.entries(fields).forEach(([key, val]) => {
       if (val === "" || val === undefined) {
         cleaned[key] = null;
       } else if (key === 'current_stress_level') {
-        const num = parseInt(val);
+        const num = parseInt(String(val));
         cleaned[key] = isNaN(num) ? null : num;
       } else if (key === 'born') {
         try {
-          cleaned[key] = val ? new Date(val).toISOString().split('T')[0] : null;
+          cleaned[key] = val ? new Date(String(val)).toISOString().split('T')[0] : null;
         } catch {
           cleaned[key] = null;
         }
@@ -251,7 +265,7 @@ const DuplicateResolutionCenter = () => {
     return cleaned;
   };
 
-  const executeMerge = async (sourceId: string, targetId: string, mergedFields?: Record<string, any>) => {
+  const executeMerge = async (sourceId: string, targetId: string, mergedFields?: Record<string, unknown>) => {
     const cleaned = mergedFields ? cleanFieldsForDb(mergedFields) : undefined;
     const { error } = await supabase.functions.invoke('sync-to-notion', {
       body: {
@@ -270,8 +284,8 @@ const DuplicateResolutionCenter = () => {
     return Array.from(new Set(combined.map((s) => String(s).trim()).filter(Boolean)));
   };
 
-  const startMergeSession = (primary: any, duplicate: any) => {
-    const initialFields: Record<string, any> = {};
+  const startMergeSession = (primary: ClientRow, duplicate: ClientRow) => {
+    const initialFields: Record<string, unknown> = {};
 
     FIELDS_TO_MERGE.forEach(field => {
       const valPrimary = primary[field];
@@ -295,8 +309,8 @@ const DuplicateResolutionCenter = () => {
     });
   };
 
-  const getAutoMergedFields = (primary: any, duplicate: any) => {
-    const merged: Record<string, any> = {};
+  const getAutoMergedFields = (primary: ClientRow, duplicate: ClientRow) => {
+    const merged: Record<string, unknown> = {};
 
     FIELDS_TO_MERGE.forEach(field => {
       const valPrimary = primary[field];
@@ -341,8 +355,8 @@ const DuplicateResolutionCenter = () => {
       }
       showSuccess(`Successfully merged duplicates for "${group.name}"!`);
       fetchClients();
-    } catch (err: any) {
-      showError(err.message || "Failed to auto-merge group.");
+    } catch (err) {
+      showError(err instanceof Error && err.message ? err.message : "Failed to auto-merge group.");
     } finally {
       setMerging(false);
     }
@@ -365,8 +379,8 @@ const DuplicateResolutionCenter = () => {
       }
       showSuccess(`Successfully merged ${successCount} duplicate groups!`);
       fetchClients();
-    } catch (err: any) {
-      showError(err.message || "Failed during bulk merge operation.");
+    } catch (err) {
+      showError(err instanceof Error && err.message ? err.message : "Failed during bulk merge operation.");
     } finally {
       setMerging(false);
     }
@@ -444,8 +458,8 @@ const DuplicateResolutionCenter = () => {
             showSuccess(`Successfully merged "${activeMerge.duplicate.name}" into "${activeMerge.primary.name}"!`);
             setActiveMerge(null);
             fetchClients();
-          } catch (err: any) {
-            showError(err.message || "Failed to merge clients.");
+          } catch (err) {
+            showError(err instanceof Error && err.message ? err.message : "Failed to merge clients.");
           } finally {
             setMerging(false);
           }

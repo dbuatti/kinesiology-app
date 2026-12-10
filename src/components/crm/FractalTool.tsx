@@ -27,9 +27,45 @@ import { formatDistanceToNow } from 'date-fns';
 
 const SUGGESTIONS_CACHE_KEY = "rk_fractal_suggestions_cache";
 
+/** An identity_backlog row (untyped Supabase client). */
+export interface BacklogItem {
+  id: string;
+  content?: string;
+  type?: string;
+  parent_id?: string | null;
+  is_primary_primary?: boolean;
+  priority_score?: number | null;
+  muscle_test_stars?: number | null;
+  [key: string]: unknown;
+}
+
+/** A backlog item with its resolved children, for tree rendering. */
+export interface FractalTreeNode extends BacklogItem {
+  children: FractalTreeNode[];
+}
+
+/** One parent→child suggestion from the analyze-fractals edge function. */
+export interface ProposedRelationship {
+  parent_id: string;
+  child_id: string;
+  reasoning?: string;
+  [key: string]: unknown;
+}
+
+/** One merge suggestion from analyze-fractals. */
+export interface ProposedMerge {
+  ids: string[];
+  suggested_content?: string;
+  reasoning?: string;
+  [key: string]: unknown;
+}
+
+/** The proposed primary-primary backlog item (with the AI's reasoning). */
+export type ProposedPrimary = BacklogItem & { reasoning?: string };
+
 const FractalTool = () => {
   const navigate = useNavigate();
-  const [backlog, setBacklog] = useState<any[]>([]);
+  const [backlog, setBacklog] = useState<BacklogItem[]>([]);
   const [sessionCounts, setSessionCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [isScanning, setIsScanning] = useState(false);
@@ -37,9 +73,9 @@ const FractalTool = () => {
   const [lastScanned, setLastScanned] = useState<string | null>(null);
   
   // Suggestions State
-  const [proposedRelationships, setProposedRelationships] = useState<any[]>([]);
-  const [proposedMerges, setProposedMerges] = useState<any[]>([]);
-  const [proposedPrimary, setProposedPrimary] = useState<any>(null);
+  const [proposedRelationships, setProposedRelationships] = useState<ProposedRelationship[]>([]);
+  const [proposedMerges, setProposedMerges] = useState<ProposedMerge[]>([]);
+  const [proposedPrimary, setProposedPrimary] = useState<ProposedPrimary | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
 
@@ -111,16 +147,17 @@ const FractalTool = () => {
       
       localStorage.setItem(SUGGESTIONS_CACHE_KEY, JSON.stringify(data));
       showSuccess("AI analysis complete. Review the suggestions below.");
-    } catch (err: any) {
+    } catch (err) {
       console.error("[FractalTool] Scan Error:", err);
-      setScanError(err.message || "An unexpected error occurred during the scan.");
-      showError(err.message || "Scan failed.");
+      const msg = err instanceof Error && err.message ? err.message : null;
+      setScanError(msg || "An unexpected error occurred during the scan.");
+      showError(msg || "Scan failed.");
     } finally {
       setIsScanning(false);
     }
   };
 
-  const handleAcceptRelationship = async (rel: any) => {
+  const handleAcceptRelationship = async (rel: ProposedRelationship) => {
     try {
       const { error } = await supabase
         .from('identity_backlog')
@@ -138,7 +175,7 @@ const FractalTool = () => {
     }
   };
 
-  const handleAcceptMerge = async (merge: any) => {
+  const handleAcceptMerge = async (merge: ProposedMerge) => {
     try {
       const [keepId, ...removeIds] = merge.ids;
       
@@ -167,7 +204,7 @@ const FractalTool = () => {
     }
   };
 
-  const handleAcceptAll = async (parentId: string, rels: any[]) => {
+  const handleAcceptAll = async (parentId: string, rels: ProposedRelationship[]) => {
     try {
       const promises = rels.map(rel => 
         supabase
@@ -209,7 +246,7 @@ const FractalTool = () => {
     }
   };
 
-  const updateCache = (rels: any[], merges: any[], primary: any) => {
+  const updateCache = (rels: ProposedRelationship[], merges: ProposedMerge[], primary: ProposedPrimary | null) => {
     localStorage.setItem(SUGGESTIONS_CACHE_KEY, JSON.stringify({
       suggestions: rels,
       merges: merges,
@@ -266,7 +303,7 @@ const FractalTool = () => {
     }
   };
 
-  const handleProcess = (item: any) => {
+  const handleProcess = (item: BacklogItem) => {
     const path = item.type === 'alignment' ? '/identity-alignment' : 
                  item.type === 'belief' ? '/limiting-beliefs' : 
                  '/identity-shifting';
@@ -274,12 +311,12 @@ const FractalTool = () => {
   };
 
   const hierarchicalData = useMemo(() => {
-    const itemMap: Record<string, any> = {};
+    const itemMap: Record<string, FractalTreeNode> = {};
     backlog.forEach(item => {
       itemMap[item.id] = { ...item, children: [] };
     });
 
-    const roots: any[] = [];
+    const roots: FractalTreeNode[] = [];
     Object.values(itemMap).forEach(item => {
       if (item.parent_id && itemMap[item.parent_id]) {
         itemMap[item.parent_id].children.push(item);
@@ -296,7 +333,7 @@ const FractalTool = () => {
   }, [backlog]);
 
   const groupedSuggestions = useMemo(() => {
-    const groups: Record<string, any[]> = {};
+    const groups: Record<string, ProposedRelationship[]> = {};
     proposedRelationships.forEach(rel => {
       if (!groups[rel.parent_id]) groups[rel.parent_id] = [];
       groups[rel.parent_id].push(rel);
@@ -304,7 +341,7 @@ const FractalTool = () => {
     return groups;
   }, [proposedRelationships]);
 
-  const renderTree = (nodes: any[], level = 0) => {
+  const renderTree = (nodes: FractalTreeNode[], level = 0) => {
     return nodes.map(node => (
       <FractalNode 
         key={node.id} 

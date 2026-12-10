@@ -50,6 +50,60 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import PageHeader from "@/components/shared/PageHeader";
 import { cn } from "@/lib/utils";
 
+/** Shape of one AI extraction stored in practitioner_reflections.ai_extractions. */
+interface JournalExtraction {
+  type?: string;
+  content?: string;
+  status?: string;
+  response?: string;
+  [key: string]: unknown;
+}
+
+/** A practitioner_reflections row (untyped Supabase client). */
+interface JournalReflection {
+  id: string;
+  category?: string | null;
+  content?: string | null;
+  created_at: string;
+  response?: string | null;
+  ai_extractions?: JournalExtraction[] | null;
+  appointments?: {
+    id?: string;
+    clients?: { name?: string } | null;
+  } | null;
+}
+
+/** An appointments row for the link picker. */
+interface JournalAppointmentOption {
+  id: string;
+  name?: string | null;
+  date?: string | null;
+  clients?: { name?: string } | null;
+}
+
+/** A meetup question derived from a reflection or one of its extractions. */
+interface MeetupQuestion {
+  id: string;
+  reflectionId: string;
+  content?: string;
+  date?: string;
+  source: string;
+  status: string;
+  response?: string | null;
+  clientName?: string;
+  extractionIndex?: number;
+}
+
+/** Supabase PostgrestErrors are plain objects with a message, not Error instances. */
+const errorMessage = (err: unknown, fallback: string): string => {
+  if (err instanceof Error) return err.message || fallback;
+  if (typeof err === "object" && err !== null && "message" in err) {
+    const m = (err as { message: unknown }).message;
+    if (typeof m === "string" && m) return m;
+  }
+  return fallback;
+};
+
 const CATEGORIES = [
   { id: 'General', icon: Lock, color: 'text-muted-foreground', bg: 'bg-muted' },
   { id: 'Meetup Question', icon: HelpCircle, color: 'text-chart-primary', bg: 'bg-muted' },
@@ -63,8 +117,8 @@ const JournalPage = () => {
   const preselectedAppId = location.state?.appointmentId;
 
   const [activeTab, setActiveTab] = useState("log");
-  const [reflections, setReflections] = useState<any[]>([]);
-  const [appointments, setAppointments] = useState<any[]>([]);
+  const [reflections, setReflections] = useState<JournalReflection[]>([]);
+  const [appointments, setAppointments] = useState<JournalAppointmentOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -104,9 +158,13 @@ const JournalPage = () => {
       if (appRes.error) throw appRes.error;
 
       setReflections(refRes.data || []);
-      setAppointments(appRes.data || []);
-    } catch (err: any) {
-      setError(err.message || "Failed to load journal data");
+      // Supabase infers the many-to-one `clients` embed as an array; normalise to one object.
+      setAppointments((appRes.data || []).map((a) => ({
+        ...a,
+        clients: Array.isArray(a.clients) ? (a.clients[0] ?? null) : a.clients,
+      })));
+    } catch (err) {
+      setError(errorMessage(err, "Failed to load journal data"));
     } finally {
       setLoading(false);
     }
@@ -117,7 +175,7 @@ const JournalPage = () => {
   }, []);
 
   const meetupQuestions = useMemo(() => {
-    const questions: any[] = [];
+    const questions: MeetupQuestion[] = [];
     reflections.forEach(ref => {
       if (ref.category === 'Meetup Question') {
         questions.push({
@@ -132,7 +190,7 @@ const JournalPage = () => {
         });
       }
       const extractions = ref.ai_extractions || [];
-      extractions.forEach((ext: any, idx: number) => {
+      extractions.forEach((ext, idx: number) => {
         if (ext.type === 'question') {
           questions.push({
             id: `ai-${ref.id}-${idx}`,
@@ -177,14 +235,14 @@ const JournalPage = () => {
       setContent("");
       if (data) handleAnalyze(data);
       fetchData();
-    } catch (err: any) {
-      showError(err.message);
+    } catch (err) {
+      showError(errorMessage(err, "Failed to save journal entry."));
     } finally {
       setSaving(false);
     }
   };
 
-  const handleAnalyze = async (reflection: any) => {
+  const handleAnalyze = async (reflection: JournalReflection) => {
     setAnalyzingIds(prev => new Set(prev).add(reflection.id));
     try {
       const { data, error } = await supabase.functions.invoke('analyze-reflections', {
@@ -203,7 +261,7 @@ const JournalPage = () => {
         return data.extractions.length;
       }
       return 0;
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
       return 0;
     } finally {
@@ -237,7 +295,7 @@ const JournalPage = () => {
     }
   };
 
-  const handleAddToBacklog = async (reflectionId: string, item: any, index: number) => {
+  const handleAddToBacklog = async (reflectionId: string, item: JournalExtraction, index: number) => {
     setAddingToBacklog(`${reflectionId}-${index}`);
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -259,7 +317,7 @@ const JournalPage = () => {
 
       const reflection = reflections.find(r => r.id === reflectionId);
       if (reflection) {
-        const newExtractions = [...reflection.ai_extractions];
+        const newExtractions = [...(reflection.ai_extractions ?? [])];
         newExtractions[index].status = 'added';
         
         await supabase
@@ -269,8 +327,8 @@ const JournalPage = () => {
       }
 
       fetchData();
-    } catch (err: any) {
-      showError(err.message);
+    } catch (err) {
+      showError(errorMessage(err, "Failed to add to backlog."));
     } finally {
       setAddingToBacklog(null);
     }
@@ -290,13 +348,13 @@ const JournalPage = () => {
       for (const ref of targetReflections) {
         if (!ref.ai_extractions) continue;
 
-        const itemsToAdd = ref.ai_extractions.filter((item: any) => 
+        const itemsToAdd = ref.ai_extractions.filter((item) =>
           item.type !== 'question' && item.status !== 'added'
         );
 
         if (itemsToAdd.length === 0) continue;
 
-        const inserts = itemsToAdd.map((item: any) => ({
+        const inserts = itemsToAdd.map((item) => ({
           user_id: user.id,
           content: item.content,
           type: item.type === 'belief' ? 'belief' : (item.type === 'alignment' || item.type === 'goal' ? 'alignment' : 'shifting'),
@@ -307,7 +365,7 @@ const JournalPage = () => {
         const { error } = await supabase.from('identity_backlog').insert(inserts);
         if (error) throw error;
 
-        const newExtractions = ref.ai_extractions.map((item: any) => {
+        const newExtractions = ref.ai_extractions.map((item) => {
           if (item.type !== 'question' && item.status !== 'added') {
             return { ...item, status: 'added' };
           }
@@ -328,14 +386,14 @@ const JournalPage = () => {
       } else {
         showSuccess("No new items to add.");
       }
-    } catch (err: any) {
-      showError(err.message);
+    } catch (err) {
+      showError(errorMessage(err, "Failed to add items to backlog."));
     } finally {
       setIsAddingAll(false);
     }
   };
 
-  const handleSaveResponse = async (question: any) => {
+  const handleSaveResponse = async (question: MeetupQuestion) => {
     if (!tempResponse.trim()) return;
     try {
       if (question.id.startsWith('manual-')) {
@@ -344,9 +402,10 @@ const JournalPage = () => {
       } else {
         const reflection = reflections.find(r => r.id === question.reflectionId);
         if (reflection) {
-          const newExtractions = [...reflection.ai_extractions];
-          newExtractions[question.extractionIndex].status = 'asked';
-          newExtractions[question.extractionIndex].response = tempResponse.trim();
+          const newExtractions = [...(reflection.ai_extractions ?? [])];
+          const extractionIndex = question.extractionIndex ?? 0;
+          newExtractions[extractionIndex].status = 'asked';
+          newExtractions[extractionIndex].response = tempResponse.trim();
           const { error } = await supabase.from('practitioner_reflections').update({ ai_extractions: newExtractions }).eq('id', reflection.id);
           if (error) throw error;
         }
@@ -370,15 +429,15 @@ const JournalPage = () => {
     }
   };
 
-  const executeDeleteQuestion = async (question: any) => {
+  const executeDeleteQuestion = async (question: MeetupQuestion) => {
     try {
       if (question.id.startsWith('manual-')) {
         await supabase.from('practitioner_reflections').delete().eq('id', question.reflectionId);
       } else {
         const reflection = reflections.find(r => r.id === question.reflectionId);
         if (reflection) {
-          const newExtractions = [...reflection.ai_extractions];
-          newExtractions.splice(question.extractionIndex, 1);
+          const newExtractions = [...(reflection.ai_extractions ?? [])];
+          newExtractions.splice(question.extractionIndex ?? 0, 1);
           const { error } = await supabase
             .from('practitioner_reflections')
             .update({ ai_extractions: newExtractions })
@@ -537,7 +596,7 @@ const JournalPage = () => {
                 const catInfo = CATEGORIES.find(c => c.id === ref.category) || CATEGORIES[0];
                 const extractions = ref.ai_extractions || [];
                 const isAnalyzing = analyzingIds.has(ref.id);
-                const pendingExtractions = extractions.filter((e: any) => e.type !== 'question' && e.status !== 'added');
+                const pendingExtractions = extractions.filter((e) => e.type !== 'question' && e.status !== 'added');
 
                 return (
                   <Card key={ref.id} className="border-none shadow-md rounded-xl bg-card group hover:shadow-sm transition-all duration-500 overflow-hidden">
@@ -611,7 +670,7 @@ const JournalPage = () => {
                             )}
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            {extractions.map((item: any, i: number) => {
+                            {extractions.map((item, i: number) => {
                               const tool = getToolRecommendation(item.type);
                               const isAddingThis = addingToBacklog === `${ref.id}-${i}`;
 

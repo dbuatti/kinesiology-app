@@ -3,19 +3,13 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sparkles, UserCheck, Loader2, Merge } from "lucide-react";
 
-interface DuplicateGroup {
- name: string;
- primary: any;
- duplicates: any[];
- matchReason: string;
- confidence: number;
-}
+import type { ClientRow, DuplicateGroup } from "./DuplicateResolutionCenter";
 
 interface DetectedDuplicatesListProps {
  detectedDuplicates: DuplicateGroup[];
  isDetecting: boolean;
  merging: boolean;
- onReviewMerge: (primary: any, duplicate: any) => void;
+ onReviewMerge: (primary: ClientRow, duplicate: ClientRow) => void;
  onAutoMerge: (group: DuplicateGroup) => void;
 }
 

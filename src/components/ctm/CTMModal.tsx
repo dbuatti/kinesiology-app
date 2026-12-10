@@ -160,9 +160,14 @@ function SubModalBody({ children, wide = false }: { children: React.ReactNode; w
 /* ------------------------------------------------------------------ */
 /*  Selection chip that writes into ctm_state                          */
 /* ------------------------------------------------------------------ */
+/** A CTM selection value: picks are stored flat (objects spread into the
+ *  selection record), so leaves are primitives — names, codes, indices. */
+export type CTMSelectionValue = string | number | boolean;
+export type CTMSelection = Record<string, CTMSelectionValue>;
+
 interface UseCTMSelectionReturn {
-  selected: Record<string, any>;
-  select: (category: string, value: string | any) => void;
+  selected: CTMSelection;
+  select: (category: string, value: CTMSelectionValue | CTMSelection) => void;
   deselect: (category: string) => void;
 }
 
@@ -172,9 +177,9 @@ function useCTMSelection(category: string): UseCTMSelectionReturn {
   // `selected?.groupIdx`, etc. Nesting the value under `selected[category]`
   // silently made all of those undefined (nothing ever highlighted or
   // expanded when you clicked a tab).
-  const [selected, setSelected] = useState<Record<string, any> | null>(null);
+  const [selected, setSelected] = useState<CTMSelection | null>(null);
   const select = useCallback(
-    (_key: string, value: string | Record<string, any>) => {
+    (_key: string, value: string | CTMSelection) => {
       setSelected(
         typeof value === "string"
           ? { [category]: value, selectedAt: new Date().toISOString() }
@@ -190,7 +195,7 @@ function useCTMSelection(category: string): UseCTMSelectionReturn {
 /* ------------------------------------------------------------------ */
 /*  Heart-Wall Emotions sub-modal                                      */
 /* ------------------------------------------------------------------ */
-function HeartWallSubModal({ onClose, saveSelection }: { onClose: () => void; saveSelection: (sel: Record<string, any>) => void }) {
+function HeartWallSubModal({ onClose, saveSelection }: { onClose: () => void; saveSelection: (sel: CTMSelection) => void }) {
   const { selected: emotionSel, select: selectEmotion } = useCTMSelection("heartWall");
   const { selected: organSel, select: selectOrgan } = useCTMSelection("heartWallOrgan");
   const { selected: muscleSel, select: selectMuscle } = useCTMSelection("heartWallMuscle");
@@ -331,10 +336,10 @@ function HeartWallSubModal({ onClose, saveSelection }: { onClose: () => void; sa
           </div>
 
           {/* Current group detail */}
-          {emotionSel?.groupIdx != null && HEART_WALL_GROUPS[emotionSel.groupIdx] && (
+          {emotionSel?.groupIdx != null && HEART_WALL_GROUPS[Number(emotionSel.groupIdx)] && (
             <div className="space-y-3">
               {(() => {
-                const group = HEART_WALL_GROUPS[emotionSel.groupIdx];
+                const group = HEART_WALL_GROUPS[Number(emotionSel.groupIdx)];
                 return (
                   <>
                     <h4 className="text-[10px] font-semibold uppercase text-muted-foreground mb-2">
@@ -412,7 +417,7 @@ function HeartWallSubModal({ onClose, saveSelection }: { onClose: () => void; sa
 /* ------------------------------------------------------------------ */
 /*  Brain Zones sub-modal                                              */
 /* ------------------------------------------------------------------ */
-function BrainZonesSubModal({ onClose, saveSelection }: { onClose: () => void; saveSelection: (sel: Record<string, any>) => void }) {
+function BrainZonesSubModal({ onClose, saveSelection }: { onClose: () => void; saveSelection: (sel: CTMSelection) => void }) {
   const { selected, select } = useCTMSelection("brainZone");
   const { selected: cnSel, select: selectCN } = useCTMSelection("cranialNerve");
 
@@ -513,7 +518,7 @@ function BrainZonesSubModal({ onClose, saveSelection }: { onClose: () => void; s
 /* ------------------------------------------------------------------ */
 /*  Organs / Glands sub-modal (pulse points + selection)               */
 /* ------------------------------------------------------------------ */
-function OrgansSubModal({ onClose, saveSelection }: { onClose: () => void; saveSelection: (sel: Record<string, any>) => void }) {
+function OrgansSubModal({ onClose, saveSelection }: { onClose: () => void; saveSelection: (sel: CTMSelection) => void }) {
   const { selected, select } = useCTMSelection("organ");
   const [zoom, setZoom] = useState<string | null>(null);
 
@@ -671,7 +676,7 @@ function OrgansSubModal({ onClose, saveSelection }: { onClose: () => void; saveS
 /* ------------------------------------------------------------------ */
 /*  Joints sub-modal (axial + appendicular, select action)             */
 /* ------------------------------------------------------------------ */
-function JointsSubModal({ onClose, saveSelection }: { onClose: () => void; saveSelection: (sel: Record<string, any>) => void }) {
+function JointsSubModal({ onClose, saveSelection }: { onClose: () => void; saveSelection: (sel: CTMSelection) => void }) {
   const { selected, select } = useCTMSelection("joint");
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<"all" | "Axial" | "Appendicular">("all");
@@ -804,7 +809,7 @@ function JointsSubModal({ onClose, saveSelection }: { onClose: () => void; saveS
 /* ------------------------------------------------------------------ */
 /*  Cranial Sutures sub-modal (image + selection)                      */
 /* ------------------------------------------------------------------ */
-function CranialSuturesSubModal({ onClose, saveSelection }: { onClose: () => void; saveSelection: (sel: Record<string, any>) => void }) {
+function CranialSuturesSubModal({ onClose, saveSelection }: { onClose: () => void; saveSelection: (sel: CTMSelection) => void }) {
   const { selected, select } = useCTMSelection("suture");
   const [zoom, setZoom] = useState<string | null>(null);
 
@@ -908,7 +913,7 @@ function CranialSuturesSubModal({ onClose, saveSelection }: { onClose: () => voi
 /* ------------------------------------------------------------------ */
 /*  Fascia sub-modal (PSIS → ASIS swipe)                               */
 /* ------------------------------------------------------------------ */
-function FasciaSubModal({ onClose, saveSelection }: { onClose: () => void; saveSelection: (sel: Record<string, any>) => void }) {
+function FasciaSubModal({ onClose, saveSelection }: { onClose: () => void; saveSelection: (sel: CTMSelection) => void }) {
   const { selected, select } = useCTMSelection("fascia");
 
   return (
@@ -963,7 +968,7 @@ function FasciaSubModal({ onClose, saveSelection }: { onClose: () => void; saveS
 /* ------------------------------------------------------------------ */
 /*  Meridians sub-modal (TCM_CHANNELS + alarm/Yuan points)             */
 /* ------------------------------------------------------------------ */
-function MeridiansSubModal({ onClose, saveSelection }: { onClose: () => void; saveSelection: (sel: Record<string, any>) => void }) {
+function MeridiansSubModal({ onClose, saveSelection }: { onClose: () => void; saveSelection: (sel: CTMSelection) => void }) {
   const { selected, select } = useCTMSelection("meridian");
 
   const ALARM_POINTS: Record<string, string> = {
@@ -1026,8 +1031,8 @@ function MeridiansSubModal({ onClose, saveSelection }: { onClose: () => void; sa
 export interface CTMModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  inhibitionState?: Record<string, any>;
-  onSaveCTMState?: (state: Record<string, any>) => void;
+  inhibitionState?: Record<string, unknown>;
+  onSaveCTMState?: (state: CTMSelection) => void;
 }
 
 export function CTMModal({
@@ -1040,7 +1045,7 @@ export function CTMModal({
   const [selectedSystems, setSelectedSystems] = useState<string[]>([]);
   const [activeSubModal, setActiveSubModal] = useState<CTMPhase["id"] | null>(null);
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
-  const [ctmState, setCTMState] = useState<Record<string, any>>({});
+  const [ctmState, setCTMState] = useState<CTMSelection>({});
 
   const goNext = useCallback(() => setStep((s) => Math.min(s + 1, CTM_PHASES.length - 1)), []);
   const goBack = useCallback(() => setStep((s) => Math.max(s - 1, 0)), []);
@@ -1069,7 +1074,7 @@ export function CTMModal({
     setActiveSubModal(null);
   }, []);
 
-  const saveSubSelection = useCallback((sel: Record<string, any>) => {
+  const saveSubSelection = useCallback((sel: CTMSelection) => {
     setCTMState((prev) => ({ ...prev, ...sel }));
     onSaveCTMState?.({ ...ctmState, ...sel });
   }, [ctmState, onSaveCTMState]);

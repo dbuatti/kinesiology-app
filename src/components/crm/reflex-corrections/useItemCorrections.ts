@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { safeParse } from "@/utils/safe-json";
 import {
   normalizeFindingPriority,
@@ -20,10 +20,25 @@ export function useItemCorrections(
   saveField: (field: string, value: any) => Promise<void>,
   onUpdate: () => void,
 ) {
-  const pattern = safeParse<Pattern>(appointment.priority_pattern, {});
-  const itemCorrections = (pattern.itemCorrections ?? {}) as Record<string, ItemCorrection[]>;
-  const legacyReflexCorrections = (pattern.reflexCorrections ?? {}) as Record<string, ItemCorrection[]>;
-  const priorities = (pattern.priorities ?? {}) as Record<string, string | undefined>;
+  // Memoised on the raw string: safeParse returns a fresh object every
+  // render, which made every callback depending on these recompute (and
+  // lint flag the `?? {}` fallbacks as unstable dependencies).
+  const pattern = useMemo(
+    () => safeParse<Pattern>(appointment.priority_pattern, {}),
+    [appointment.priority_pattern],
+  );
+  const itemCorrections = useMemo(
+    () => (pattern.itemCorrections ?? {}) as Record<string, ItemCorrection[]>,
+    [pattern],
+  );
+  const legacyReflexCorrections = useMemo(
+    () => (pattern.reflexCorrections ?? {}) as Record<string, ItemCorrection[]>,
+    [pattern],
+  );
+  const priorities = useMemo(
+    () => (pattern.priorities ?? {}) as Record<string, string | undefined>,
+    [pattern],
+  );
 
   const patch = useCallback(async (patchObj: Record<string, unknown>, metaPatch?: Record<string, unknown>) => {
     const current = safeParse<Pattern>(appointment.priority_pattern, {});

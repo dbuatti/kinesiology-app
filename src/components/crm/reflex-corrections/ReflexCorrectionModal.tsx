@@ -336,6 +336,11 @@ export function ReflexCorrectionModal({
   const [saving, setSaving] = useState(false);
   const [timerMinutes, setTimerMinutes] = useState<number | null>(null);
   const [timerRemaining, setTimerRemaining] = useState(0);
+  // The interval effect below must start from the remaining time at the
+  // moment it starts running, without depending on timerRemaining (that
+  // would recreate the interval on every tick). Mirror it into a ref.
+  const timerRemainingRef = useRef(0);
+  useEffect(() => { timerRemainingRef.current = timerRemaining; }, [timerRemaining]);
   const [timerRunning, setTimerRunning] = useState(false);
   const timerRef = useRef<number | null>(null);
   const timerEndRef = useRef<number | null>(null);
@@ -359,8 +364,8 @@ export function ReflexCorrectionModal({
   useEffect(() => () => { if (timerRef.current) window.clearInterval(timerRef.current); }, []);
 
   useEffect(() => {
-    if (!timerRunning || timerRemaining <= 0) return;
-    timerEndRef.current = Date.now() + timerRemaining * 1000;
+    if (!timerRunning || timerRemainingRef.current <= 0) return;
+    timerEndRef.current = Date.now() + timerRemainingRef.current * 1000;
     timerRef.current = window.setInterval(() => {
       const end = timerEndRef.current;
       if (!end) return;

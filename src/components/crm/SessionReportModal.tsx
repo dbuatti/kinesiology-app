@@ -156,7 +156,7 @@ export default function SessionReportModal({ open, onClose, appointment, updateM
     const rank = (t: FindingPriority | null) => t === 'primary' ? 0 : t === 'priority' ? 1 : 2;
     if (sortPriority) items.sort((a,b) => rank(a.priorityTier) - rank(b.priorityTier) || a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
     return items;
-  }, [pattern, metadata, sortPriority]);
+  }, [pattern, metadata, sortPriority, correctionRecords]);
 
   const stimsForNerveFinding = useCallback((finding: Finding): string[] => {
     if (finding.category !== 'Cranial Nerves') return [];

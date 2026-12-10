@@ -17,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, CheckCircle2, Heart, ShieldAlert, Activity, Zap, User, Brain, Bed, AlertTriangle } from "lucide-react";
+import { Loader2, CheckCircle2, Heart, ShieldAlert, Activity, Zap, User, Brain, Bed, AlertTriangle, type LucideIcon } from "lucide-react";
 import { Client } from "@/types/crm";
 import { cn } from "@/lib/utils";
 import { getUtmParams, utmToReferralSource } from "@/lib/utm";
@@ -71,10 +71,50 @@ import { trackEvent, trackConversion } from "@/lib/analytics";const formSchema =
   additional_notes: z.string().optional(),
 });
 
+/** Intake answers stored on the client record but not part of the core
+ *  `Client` type — declared here so initialData needs no `as any` casts. */
+interface IntakeInitialData {
+  home_address?: string;
+  emergency_contact_relationship?: string;
+  change_one_thing?: string;
+  never_been_same_since?: string;
+  chief_complaint?: string;
+  health_problem_severity?: string;
+  seen_medical_doctor?: boolean | number;
+  symptoms_worse_stress?: boolean | number;
+  symptoms_worse_fatigue?: boolean | number;
+  pain_movement?: string;
+  therapies_used?: string[];
+  therapies_other?: string;
+  therapies_success?: string;
+  specific_illnesses?: string;
+  covid_vaccinated?: boolean | number;
+  covid_shots?: boolean | number;
+  allergies_asthma?: string;
+  energy_worse_time?: string;
+  family_medical_history?: string[];
+  alcohol_frequency?: string;
+  sleep_schedule?: string;
+  sleep_quality_details?: string[];
+  concussion_history?: boolean | number;
+  concussion_details?: string;
+  birthing_experience?: string;
+  avoided_emotion?: string;
+  craved_emotion?: string;
+  stress_response?: string;
+  most_craved_human_need?: string;
+  startled_by_loud_noises?: string;
+  emotional_regulation_time?: string;
+  goal_working?: string;
+  goal_12_sessions?: string;
+  goal_safe_feeling?: string;
+  additional_notes?: string;
+}
+
 interface PublicIntakeFormProps {
   clientId: string;
   appointmentId?: string | null;
-  initialData: Partial<Client>;
+  initialData: Partial<Client> & IntakeInitialData;
   onSuccess: () => void;
 }
 
@@ -117,47 +157,47 @@ const PublicIntakeForm = ({ clientId, appointmentId: _appointmentId, initialData
       phone: initialData?.phone || "",
       suburbs: initialData?.suburbs?.join(", ") || "",
       born: initialData?.born ? new Date(initialData.born).toISOString().split('T')[0] : "",
-      home_address: (initialData as any)?.home_address || "",
+      home_address: initialData?.home_address || "",
       referral_source: initialData?.referral_source || "",
       emergency_contact_name: initialData?.emergency_contact_name || "",
       emergency_contact_phone: initialData?.emergency_contact_phone || "",
-      emergency_contact_relationship: (initialData as any)?.emergency_contact_relationship || "",
+      emergency_contact_relationship: initialData?.emergency_contact_relationship || "",
       occupation: initialData?.occupation || "",
       children: initialData?.children || "",
-      change_one_thing: (initialData as any)?.change_one_thing || "",
-      never_been_same_since: (initialData as any)?.never_been_same_since || "",
-      chief_complaint: (initialData as any)?.chief_complaint || "",
-      health_problem_severity: (initialData as any)?.health_problem_severity || "",
-      seen_medical_doctor: (initialData as any)?.seen_medical_doctor?.toString() || "",
-      symptoms_worse_stress: (initialData as any)?.symptoms_worse_stress?.toString() || "",
-      symptoms_worse_fatigue: (initialData as any)?.symptoms_worse_fatigue?.toString() || "",
-      pain_movement: (initialData as any)?.pain_movement || "",
+      change_one_thing: initialData?.change_one_thing || "",
+      never_been_same_since: initialData?.never_been_same_since || "",
+      chief_complaint: initialData?.chief_complaint || "",
+      health_problem_severity: initialData?.health_problem_severity || "",
+      seen_medical_doctor: initialData?.seen_medical_doctor?.toString() || "",
+      symptoms_worse_stress: initialData?.symptoms_worse_stress?.toString() || "",
+      symptoms_worse_fatigue: initialData?.symptoms_worse_fatigue?.toString() || "",
+      pain_movement: initialData?.pain_movement || "",
       current_stress_level: initialData?.current_stress_level || 5,
-      therapies_used: (initialData as any)?.therapies_used || [],
-      therapies_other: (initialData as any)?.therapies_other || "",
-      therapies_success: (initialData as any)?.therapies_success || "",
-      specific_illnesses: (initialData as any)?.specific_illnesses || "",
-      covid_vaccinated: (initialData as any)?.covid_vaccinated?.toString() || "",
-      covid_shots: (initialData as any)?.covid_shots?.toString() || "",
-      allergies_asthma: (initialData as any)?.allergies_asthma || "",
-      energy_worse_time: (initialData as any)?.energy_worse_time || "",
-      family_medical_history: (initialData as any)?.family_medical_history || [],
-      alcohol_frequency: (initialData as any)?.alcohol_frequency || "",
-      sleep_schedule: (initialData as any)?.sleep_schedule || "",
-      sleep_quality_details: (initialData as any)?.sleep_quality_details || [],
-      concussion_history: (initialData as any)?.concussion_history?.toString() || "",
-      concussion_details: (initialData as any)?.concussion_details || "",
-      birthing_experience: (initialData as any)?.birthing_experience || "",
-      avoided_emotion: (initialData as any)?.avoided_emotion || "",
-      craved_emotion: (initialData as any)?.craved_emotion || "",
-      stress_response: (initialData as any)?.stress_response || "",
-      most_craved_human_need: (initialData as any)?.most_craved_human_need || "",
-      startled_by_loud_noises: (initialData as any)?.startled_by_loud_noises || "",
-      emotional_regulation_time: (initialData as any)?.emotional_regulation_time || "",
-      goal_working: (initialData as any)?.goal_working || "",
-      goal_12_sessions: (initialData as any)?.goal_12_sessions || "",
-      goal_safe_feeling: (initialData as any)?.goal_safe_feeling || "",
-      additional_notes: (initialData as any)?.additional_notes || "",
+      therapies_used: initialData?.therapies_used || [],
+      therapies_other: initialData?.therapies_other || "",
+      therapies_success: initialData?.therapies_success || "",
+      specific_illnesses: initialData?.specific_illnesses || "",
+      covid_vaccinated: initialData?.covid_vaccinated?.toString() || "",
+      covid_shots: initialData?.covid_shots?.toString() || "",
+      allergies_asthma: initialData?.allergies_asthma || "",
+      energy_worse_time: initialData?.energy_worse_time || "",
+      family_medical_history: initialData?.family_medical_history || [],
+      alcohol_frequency: initialData?.alcohol_frequency || "",
+      sleep_schedule: initialData?.sleep_schedule || "",
+      sleep_quality_details: initialData?.sleep_quality_details || [],
+      concussion_history: initialData?.concussion_history?.toString() || "",
+      concussion_details: initialData?.concussion_details || "",
+      birthing_experience: initialData?.birthing_experience || "",
+      avoided_emotion: initialData?.avoided_emotion || "",
+      craved_emotion: initialData?.craved_emotion || "",
+      stress_response: initialData?.stress_response || "",
+      most_craved_human_need: initialData?.most_craved_human_need || "",
+      startled_by_loud_noises: initialData?.startled_by_loud_noises || "",
+      emotional_regulation_time: initialData?.emotional_regulation_time || "",
+      goal_working: initialData?.goal_working || "",
+      goal_12_sessions: initialData?.goal_12_sessions || "",
+      goal_safe_feeling: initialData?.goal_safe_feeling || "",
+      additional_notes: initialData?.additional_notes || "",
     },
   });
 
@@ -170,7 +210,7 @@ const PublicIntakeForm = ({ clientId, appointmentId: _appointmentId, initialData
         ? values.suburbs.split(",").map(s => s.trim()).filter(s => s.length > 0)
         : [];
 
-      const clientPayload: Record<string, any> = {
+      const clientPayload: Record<string, unknown> = {
         name: fullName,
         // Normalise casing/whitespace so a client re-typing their email with
         // different capitalisation doesn't split them into a duplicate record
@@ -263,7 +303,7 @@ const PublicIntakeForm = ({ clientId, appointmentId: _appointmentId, initialData
           body: {
             action: 'sync-customer',
             clientId,
-            clientData: { ...clientPayload, stripe_customer_id: (initialData as any)?.stripe_customer_id }
+            clientData: { ...clientPayload, stripe_customer_id: initialData?.stripe_customer_id }
           }
         });
       } catch (err) {
@@ -275,14 +315,14 @@ const PublicIntakeForm = ({ clientId, appointmentId: _appointmentId, initialData
       trackEvent("submit_intake", { ...getUtmParams() });
       trackConversion(undefined, 1, "AUD");
       onSuccess();
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
     } finally {
       setSubmitting(false);
     }
   };
 
-  const SectionHeader = ({ icon: Icon, title, color }: { icon: any; title: string; color: string }) => (
+  const SectionHeader = ({ icon: Icon, title, color }: { icon: LucideIcon; title: string; color: string }) => (
     <div className="flex items-center gap-3 mb-6 pt-4 border-t border-border first:border-t-0 first:pt-0">
       <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0", color)}>
         <Icon size={20} className="text-primary-foreground" />
@@ -291,7 +331,7 @@ const PublicIntakeForm = ({ clientId, appointmentId: _appointmentId, initialData
     </div>
   );
 
-  const CheckboxGroup = ({ field, options }: { field: any; options: string[] }) => (
+  const CheckboxGroup = ({ field, options }: { field: { value?: string[]; onChange: (value: string[]) => void }; options: string[] }) => (
     <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
       {options.map((opt) => (
         <label key={opt} className="flex items-start gap-2 p-2 rounded-lg hover:bg-muted/30 cursor-pointer text-sm">

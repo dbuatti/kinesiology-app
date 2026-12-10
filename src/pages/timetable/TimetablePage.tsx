@@ -465,10 +465,13 @@ const TimetablePage = () => {
     staleTime: 2 * 60 * 1000,
   });
 
-  const slots = calcomData?.slots ?? {};
-  const bookings = calcomData?.bookings ?? {};
-  const blockedDates = calcomData?.blockedDates ?? [];
-  const voiceSlotsByDur = calcomData?.voiceSlotsByDur ?? {};
+  // Memoised: the `?? {}` / `?? []` fallbacks otherwise mint a fresh empty
+  // collection on every render, defeating the downstream useMemos that
+  // depend on these (slots/bookings/blockedDates/voiceSlotsByDur).
+  const slots = useMemo(() => calcomData?.slots ?? {}, [calcomData]);
+  const bookings = useMemo(() => calcomData?.bookings ?? {}, [calcomData]);
+  const blockedDates = useMemo(() => calcomData?.blockedDates ?? [], [calcomData]);
+  const voiceSlotsByDur = useMemo(() => calcomData?.voiceSlotsByDur ?? {}, [calcomData]);
   const loading = calcomLoading;
   const error = calcomError
     ? calcomError instanceof Error

@@ -195,7 +195,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
     return rows
       .filter(r => (r.live ? !bankedSummaries.has(r.summary) : true))
       .sort((a, b) => (a.savedAt ?? "").localeCompare(b.savedAt ?? ""));
-  }, [protocolLogs, stampedPathway, meta]);
+  }, [protocolLogs, stampedPathway, appointment.metadata, appointment.priority_pattern]);
 
   /** What the corrections cluster into — the practitioner reads the pattern. */
   const patterns = useMemo(() => {

@@ -5,7 +5,7 @@ import { scanForbiddenTerms } from "@/lib/session-summary-forbidden";
 
 describe("session summary email", () => {
   it("contains no forbidden clinical terms", () => {
-    const appt: any = {
+    const appt: Record<string, unknown> = {
       clients: { name: "Reuben Douglas", email: "reuben@example.com" },
       date: new Date("2026-11-02T23:30:00Z"),
       status: "Completed",
@@ -21,7 +21,7 @@ describe("session summary email", () => {
   });
 
   it("omits BOLT trend with a single reading", () => {
-    const appt: any = {
+    const appt: Record<string, unknown> = {
       clients: { name: "Sonia", email: "s@example.com" },
       date: new Date("2026-11-01T01:00:00Z"),
       status: "Completed",
@@ -32,7 +32,7 @@ describe("session summary email", () => {
   });
 
   it("joins 1, 2 and 3+ techniques cleanly under one stem", () => {
-    const base: any = { clients: { name: "Reuben" }, date: new Date(), status: "Completed" };
+    const base: Record<string, unknown> = { clients: { name: "Reuben" }, date: new Date(), status: "Completed" };
     const one = generateSessionSummaryEmail({ appointment: { ...base, priority_pattern: { a: 1 } } });
     expect(one).toContain("We checked how your nervous system is running.");
     const two = generateSessionSummaryEmail({ appointment: { ...base, priority_pattern: { a: 1 }, harmonic_rocking_notes: "x" } });
@@ -41,7 +41,7 @@ describe("session summary email", () => {
     expect(three).toContain("We checked how your nervous system is running, helped your system settle and down-regulate, and looked at your breathing.");
   });
   it("treats placeholder homework/personal_note as missing", () => {
-    const appt: any = {
+    const appt: Record<string, unknown> = {
       clients: { name: "Reuben" },
       date: new Date(),
       status: "Completed",
@@ -54,7 +54,7 @@ describe("session summary email", () => {
   });
 
   it("detects the four Recorded SNS protocols (metadata.sns_resets)", () => {
-    const appt: any = {
+    const appt: Record<string, unknown> = {
       clients: { name: "Reuben" },
       date: new Date("2026-11-03T00:00:00Z"),
       status: "Completed",
@@ -66,7 +66,7 @@ describe("session summary email", () => {
   });
 
   it("combines PEACE records with assessment/BOLT sources (Reuben regression)", () => {
-    const appt: any = {
+    const appt: Record<string, unknown> = {
       clients: { name: "Reuben" },
       date: new Date("2026-11-03T00:00:00Z"),
       status: "Completed",
@@ -97,7 +97,7 @@ describe("session summary email", () => {
   });
 
   it("degrades gracefully with missing fields", () => {
-    const appt: any = {
+    const appt: Record<string, unknown> = {
       clients: { name: "Elizabeth", email: "e@example.com" },
       date: new Date("2026-10-29T06:15:00Z"),
       status: "Completed",

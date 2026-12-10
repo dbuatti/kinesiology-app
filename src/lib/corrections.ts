@@ -2,7 +2,7 @@ import { safeParse } from "@/utils/safe-json";
 import { itemCorrectionKey, type ItemCorrection } from "@/components/crm/reflex-corrections/types";
 import { normalizeFindingPriority, type FindingPriority } from "@/components/crm/v2/v2-utils";
 import { directionForProcess, directionFromText, type PathwayDirection } from "@/lib/pathway-direction";
-import { summariseValues, type ProtocolLog, type ProtocolLogPatch } from "@/data/protocol-log";
+import { summariseValues, type ProtocolEntry, type ProtocolLog, type ProtocolLogPatch } from "@/data/protocol-log";
 import type { InhibitionPathwayState, InhibitionPathwayStatus } from "@/components/crm/corrections/CorrectionDockContext";
 
 export const CORRECTION_MODEL_VERSION = 2;
@@ -39,7 +39,7 @@ export interface CorrectionStores {
   priorities: Record<string, string | undefined>;
 }
 
-const isObj = (v: unknown): v is Record<string, any> => !!v && typeof v === "object" && !Array.isArray(v);
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const asArray = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 
 export function parseCorrectionStores(appointment: { priority_pattern?: string | null; metadata?: string | null }): CorrectionStores {
@@ -58,9 +58,24 @@ export function getCorrectionModelVersion(meta: Meta): number {
   return Number.isFinite(v) ? v : 0;
 }
 
+/** Shape written into metadata.corrections by buildLegacyMirrors. */
+export interface LegacyMirrorCorrection {
+  id: string;
+  processId: string | undefined;
+  finding: string;
+  pathway: string;
+  direction: PathwayDirection | undefined;
+  summary: string;
+  timestamp: string;
+  status: string;
+  source: string;
+  category: string | undefined;
+  details: Record<string, unknown>;
+}
+
 export function buildLegacyMirrors(records: CorrectionRecord[]) {
-  const corrections: any[] = [];
-  const byPathway: Record<string, any> = {};
+  const corrections: LegacyMirrorCorrection[] = [];
+  const byPathway: Record<string, ProtocolLog> = {};
   for (const r of records) {
     const details = isObj(r.details) ? r.details : {};
     const ts = r.timestamp || r.updatedAt || r.createdAt || new Date().toISOString();
@@ -81,7 +96,7 @@ export function buildLegacyMirrors(records: CorrectionRecord[]) {
     });
     const log = byPathway[pathway] ?? { entries: [] };
     const entries = Array.isArray(log.entries) ? [...log.entries] : [];
-    if (!entries.some((e: any) => e?.id === r.id)) {
+    if (!entries.some((e) => e?.id === r.id)) {
       entries.push({
         id: r.id,
         values: { ...details, finding, direction: r.direction, note: r.note ?? "", status: r.status === "clear" || r.holding ? "clear" : undefined },
@@ -100,17 +115,19 @@ export function backfillCorrectionModel(appointment: { priority_pattern?: string
   if (version >= CORRECTION_MODEL_VERSION) return null;
   const records = collectCorrectionRecords({ priority_pattern: appointment.priority_pattern, metadata: appointment.metadata });
   const mirrors = buildLegacyMirrors(records);
-  const protocolLogs = { ...(isObj(metadata.protocol_logs) ? metadata.protocol_logs : {}) };
+  const protocolLogs: Record<string, ProtocolLog> = {
+    ...((isObj(metadata.protocol_logs) ? metadata.protocol_logs : {}) as Record<string, ProtocolLog>),
+  };
   for (const [k, v] of Object.entries(mirrors.byPathway)) {
-    const prev = isObj(protocolLogs[k]) ? protocolLogs[k] : {};
-    const prevEntries = Array.isArray((prev as any).entries) ? (prev as any).entries : [];
-    const nextEntries = Array.isArray((v as any).entries) ? (v as any).entries : [];
-    const byId = new Map<string, any>();
+    const prev: ProtocolLog = protocolLogs[k] ?? {};
+    const prevEntries = prev.entries ?? [];
+    const nextEntries = v.entries ?? [];
+    const byId = new Map<string, ProtocolEntry>();
     for (const e of [...prevEntries, ...nextEntries]) if (e?.id) byId.set(String(e.id), { ...(byId.get(String(e.id)) ?? {}), ...e });
     protocolLogs[k] = { ...prev, ...v, entries: [...byId.values()] };
   }
-  const metaCorrections = Array.isArray(metadata.corrections) ? metadata.corrections : [];
-  const byId = new Map<string, any>();
+  const metaCorrections: Array<Record<string, unknown>> = Array.isArray(metadata.corrections) ? metadata.corrections : [];
+  const byId = new Map<string, Record<string, unknown>>();
   for (const c of [...metaCorrections, ...mirrors.corrections]) if (c?.id) byId.set(String(c.id), { ...(byId.get(String(c.id)) ?? {}), ...c });
   return {
     priority_pattern: JSON.stringify({ ...pattern, correction_model_version: CORRECTION_MODEL_VERSION }),
@@ -156,29 +173,31 @@ export function summarizeCorrectionDetails(details?: Record<string, unknown>): s
     .join("; ");
 }
 
-export function correctionSummary(c: Partial<CorrectionRecord> | Partial<ItemCorrection> | any): string {
-  const d = isObj(c?.details) ? c.details : (isObj(c?.values) ? c.values : {});
+export function correctionSummary(
+  c: Partial<CorrectionRecord> & { values?: Record<string, unknown> },
+): string {
+  const d: Record<string, unknown> = isObj(c?.details) ? c.details : (isObj(c?.values) ? c.values : {});
   const finding = typeof c?.finding === "string" ? c.finding : undefined;
   const parts: string[] = [];
   if (finding) parts.push(finding);
-  const z1 = isObj((d as any).zone1) ? (d as any).zone1 : null;
-  const z2 = isObj((d as any).zone2) ? (d as any).zone2 : null;
+  const z1 = isObj(d.zone1) ? d.zone1 : null;
+  const z2 = isObj(d.zone2) ? d.zone2 : null;
   if (z1?.name) parts.push(`Z1 ${z1.name}${z1.side ? ` (${z1.side})` : ""}`);
   if (z2?.name) parts.push(`Z2 ${z2.name}${z2.side ? ` (${z2.side})` : ""}`);
-  const method = typeof (d as any).method === "string" ? String((d as any).method) : "";
-  const timer = (d as any).correctionTimerMinutes ? `${(d as any).correctionTimerMinutes} min${(d as any).correctionTimerCompleted ? " done" : ""}` : "";
+  const method = typeof d.method === "string" ? String(d.method) : "";
+  const timer = d.correctionTimerMinutes ? `${d.correctionTimerMinutes} min${d.correctionTimerCompleted ? " done" : ""}` : "";
   if (method && timer && method !== timer) parts.push(method, timer);
   else if (method || timer) parts.push(method || timer);
-  if ((d as any).retest) parts.push(String((d as any).retest));
-  if ((d as any).emotion) parts.push(String((d as any).emotion));
-  if ((d as any).organ) parts.push(String((d as any).organ));
+  if (d.retest) parts.push(String(d.retest));
+  if (d.emotion) parts.push(String(d.emotion));
+  if (d.organ) parts.push(String(d.organ));
   if (parts.length) return parts.join(" · ");
   const s = typeof c?.summary === "string" ? c.summary : "";
   if (s && !s.includes("{") && !s.includes("zone1:")) return s;
-  return summarizeCorrectionDetails(d as Record<string, unknown>) || s || (typeof c?.pathway === "string" ? `${c.pathway} correction` : "Logged correction");
+  return summarizeCorrectionDetails(d) || s || (typeof c?.pathway === "string" ? `${c.pathway} correction` : "Logged correction");
 }
 
-export function normalizeDirection(c: Partial<CorrectionRecord> | any): PathwayDirection | undefined {
+export function normalizeDirection(c: Partial<CorrectionRecord> & { process?: unknown }): PathwayDirection | undefined {
   const explicit = c?.direction;
   if (explicit === "afferent" || explicit === "efferent") return explicit;
   const byProcess = directionForProcess(String(c?.pathway ?? c?.process ?? ""), String(c?.processId ?? c?.pathway ?? ""));
@@ -187,7 +206,7 @@ export function normalizeDirection(c: Partial<CorrectionRecord> | any): PathwayD
   return directionFromText(text) ?? undefined;
 }
 
-function normalizeStatus(c: any): CorrectionRecord["status"] {
+function normalizeStatus(c: { status?: unknown; holding?: unknown }): CorrectionRecord["status"] {
   const s = String(c?.status ?? "").toLowerCase();
   if (s === "clear" || s === "holding" || c?.holding === true) return "clear";
   if (s === "pending" || s === "not_holding" || c?.holding === false) return "pending";
@@ -196,7 +215,7 @@ function normalizeStatus(c: any): CorrectionRecord["status"] {
 
 function recordFromItem(category: string, rawName: string, item: ItemCorrection): CorrectionRecord {
   const { name, side } = parseFindingLabel(rawName.replace(`${category}:`, ""));
-  const c: any = item;
+  const c = item;
   return {
     id: String(c.id),
     category,
@@ -216,11 +235,12 @@ function recordFromItem(category: string, rawName: string, item: ItemCorrection)
   };
 }
 
-function recordFromMetadata(c: any): CorrectionRecord | null {
+function recordFromMetadata(c: unknown): CorrectionRecord | null {
   if (!isObj(c)) return null;
   const findingLabel = typeof c.finding === "string" ? c.finding : typeof c.name === "string" ? c.name : "";
   const parsed = parseFindingLabel(findingLabel);
   const details = isObj(c.details) ? c.details : (isObj(c.values) ? c.values : {});
+  const ts = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
   return {
     id: String(c.id ?? c.processId ?? `meta-${Math.random().toString(36).slice(2)}`),
     category: typeof c.category === "string" ? c.category : undefined,
@@ -235,30 +255,32 @@ function recordFromMetadata(c: any): CorrectionRecord | null {
     note: typeof c.note === "string" ? c.note : undefined,
     summary: typeof c.summary === "string" ? c.summary : undefined,
     details,
-    createdAt: c.createdAt || c.timestamp || c.savedAt,
-    updatedAt: c.updatedAt || c.timestamp || c.savedAt,
-    timestamp: c.timestamp || c.updatedAt || c.savedAt || c.createdAt,
+    createdAt: ts(c.createdAt) ?? ts(c.timestamp) ?? ts(c.savedAt),
+    updatedAt: ts(c.updatedAt) ?? ts(c.timestamp) ?? ts(c.savedAt),
+    timestamp: ts(c.timestamp) ?? ts(c.updatedAt) ?? ts(c.savedAt) ?? ts(c.createdAt),
     source: c.source === "quick-correction" ? "item" : "metadata",
   };
 }
 
-function recordFromProtocol(processId: string, log: ProtocolLog, entry: any, _live = false): CorrectionRecord | null {
-  if (!isObj(entry)) return null;
-  const values = isObj(entry.values) ? entry.values : {};
+function recordFromProtocol(processId: string, log: ProtocolLog, entry: ProtocolEntry, _live = false): CorrectionRecord | null {
+  if (!entry) return null;
+  const values: Record<string, unknown> = isObj(entry.values) ? entry.values : {};
   const finding = typeof values.finding === "string" ? values.finding : typeof entry.pathway === "string" ? entry.pathway : undefined;
   const parsed = parseFindingLabel(finding);
   const summary = summariseValues(processId, values).join(" · ") || (typeof values.note === "string" ? values.note : "") || "Logged";
+  // Legacy JSON entries may carry a category the ProtocolEntry type doesn't declare.
+  const entryCategory = (entry as ProtocolEntry & { category?: unknown }).category;
   return {
     id: String(entry.id ?? `${processId}-${entry.savedAt ?? "live"}`),
-    category: typeof (entry as any).category === "string" ? (entry as any).category : undefined,
+    category: typeof entryCategory === "string" ? entryCategory : undefined,
     name: parsed.name || undefined,
     side: parsed.side,
     finding,
     direction: normalizeDirection({ ...values, processId, pathway: processId }),
-    pathway: typeof (entry as any).pathway === "string" ? (entry as any).pathway : processId,
+    pathway: typeof entry.pathway === "string" ? entry.pathway : processId,
     processId,
-    holding: String((values as any).status ?? "").toLowerCase() === "clear",
-    status: String((values as any).status ?? "").toLowerCase() === "clear" ? "clear" : undefined,
+    holding: String(values.status ?? "").toLowerCase() === "clear",
+    status: String(values.status ?? "").toLowerCase() === "clear" ? "clear" : undefined,
     note: typeof values.note === "string" ? values.note : undefined,
     summary,
     details: values,
@@ -296,20 +318,20 @@ export function collectCorrectionRecords(appointment: { priority_pattern?: strin
     }
   }
 
-  for (const c of asArray<any>(metadata?.corrections)) {
+  for (const c of asArray<unknown>(metadata?.corrections)) {
     const rec = recordFromMetadata(c);
     if (rec) records.push(rec);
   }
 
   const logs = isObj(metadata?.protocol_logs) ? metadata.protocol_logs as Record<string, ProtocolLog> : {};
   for (const [processId, log] of Object.entries(logs)) {
-    if (!isObj(log)) continue;
-    for (const entry of asArray<any>((log as any).entries)) {
-      const rec = recordFromProtocol(processId, log as ProtocolLog, entry);
+    if (!log || typeof log !== "object") continue;
+    for (const entry of log.entries ?? []) {
+      const rec = recordFromProtocol(processId, log, entry);
       if (rec) records.push(rec);
     }
-    if (isObj((log as any).values) && Object.keys((log as any).values).length > 0) {
-      const rec = recordFromProtocol(processId, log as ProtocolLog, { id: `${processId}-live`, values: (log as any).values, savedAt: (log as any).updatedAt }, true);
+    if (isObj(log.values) && Object.keys(log.values).length > 0) {
+      const rec = recordFromProtocol(processId, log, { id: `${processId}-live`, values: log.values, savedAt: log.updatedAt ?? "" }, true);
       if (rec) records.push(rec);
     }
   }
@@ -336,7 +358,7 @@ function ensureWriteStores(appointment: { priority_pattern?: string | null; meta
   };
 }
 
-function upsertById<T extends Record<string, any>>(arr: T[], item: T): T[] {
+function upsertById<T extends { id?: unknown }>(arr: T[], item: T): T[] {
   const idx = arr.findIndex((x) => String(x?.id) === String(item?.id));
   if (idx >= 0) { const next = [...arr]; next[idx] = { ...next[idx], ...item }; return next; }
   return [...arr, item];
@@ -354,7 +376,7 @@ export function upsertQuickCorrectionRecord(args: {
   const { pattern, metadata } = ensureWriteStores(args.appointment);
   const key = itemCorrectionKey(category, name, side);
   const list = Array.isArray(pattern.itemCorrections[key]) ? [...pattern.itemCorrections[key]] : [];
-  pattern.itemCorrections[key] = upsertById(list as any[], { ...correction, updatedAt: correction.updatedAt || new Date().toISOString() }) as any;
+  pattern.itemCorrections[key] = upsertById(list, { ...correction, updatedAt: correction.updatedAt || new Date().toISOString() });
 
   const finding = findingFromCategoryName(name, side);
   const ts = correction.updatedAt || correction.createdAt || new Date().toISOString();
@@ -375,7 +397,8 @@ export function upsertQuickCorrectionRecord(args: {
   };
   metadata.corrections = upsertById(metadata.corrections, metaEntry);
 
-  const protocolLogs = { ...(metadata.protocol_logs ?? {}) };
+  // Legacy mirror logs carry extra fields (finding/category/…) beyond ProtocolLog.
+  const protocolLogs: Record<string, ProtocolLog & Record<string, unknown>> = { ...(metadata.protocol_logs ?? {}) };
   protocolLogs[`quick:${correction.id}`] = {
     ...(protocolLogs[`quick:${correction.id}`] ?? {}),
     processId: `quick:${correction.id}`,
@@ -390,14 +413,14 @@ export function upsertQuickCorrectionRecord(args: {
   };
   if (previousPathway && previousPathway !== correction.pathway) {
     const oldLog = protocolLogs[previousPathway];
-    if (oldLog && Array.isArray((oldLog as any).entries)) {
-      protocolLogs[previousPathway] = { ...oldLog, entries: (oldLog as any).entries.filter((e: any) => e?.id !== correction.id), updatedAt: ts };
+    if (oldLog && Array.isArray(oldLog.entries)) {
+      protocolLogs[previousPathway] = { ...oldLog, entries: oldLog.entries.filter((e) => e?.id !== correction.id), updatedAt: ts };
     }
   }
   const pathwayLog = { ...(protocolLogs[correction.pathway] ?? {}) };
-  const entries = Array.isArray((pathwayLog as any).entries) ? [...(pathwayLog as any).entries] : [];
-  const pEntry = { id: correction.id, values: { ...details, finding, direction: correction.direction, note: correction.note ?? "", status: correction.holding ? "clear" : undefined }, steps: Array.isArray((pathwayLog as any).steps) ? (pathwayLog as any).steps : [], savedAt: correction.createdAt || ts, source: "quick-correction" };
-  const eidx = entries.findIndex((e: any) => e?.id === correction.id);
+  const entries: ProtocolEntry[] = Array.isArray(pathwayLog.entries) ? [...pathwayLog.entries] : [];
+  const pEntry: ProtocolEntry = { id: correction.id, values: { ...details, finding, direction: correction.direction, note: correction.note ?? "", status: correction.holding ? "clear" : undefined }, steps: Array.isArray(pathwayLog.steps) ? pathwayLog.steps : [], savedAt: correction.createdAt || ts, source: "quick-correction" };
+  const eidx = entries.findIndex((e) => e?.id === correction.id);
   if (eidx >= 0) entries[eidx] = { ...entries[eidx], ...pEntry }; else entries.push(pEntry);
   protocolLogs[correction.pathway] = { ...pathwayLog, entries, updatedAt: ts };
   metadata.protocol_logs = protocolLogs;
@@ -416,15 +439,15 @@ export function removeQuickCorrectionRecord(args: {
   const { category, name, side, correctionId } = args;
   const { pattern, metadata } = ensureWriteStores(args.appointment);
   const key = itemCorrectionKey(category, name, side);
-  const list = Array.isArray(pattern.itemCorrections[key]) ? pattern.itemCorrections[key].filter((c: any) => c?.id !== correctionId) : [];
+  const list: ItemCorrection[] = Array.isArray(pattern.itemCorrections[key]) ? pattern.itemCorrections[key].filter((c: ItemCorrection) => c?.id !== correctionId) : [];
   if (list.length) pattern.itemCorrections[key] = list; else delete pattern.itemCorrections[key];
-  metadata.corrections = (metadata.corrections as any[]).filter((c: any) => c?.id !== correctionId && c?.processId !== `quick:${correctionId}`);
-  const protocolLogs = { ...(metadata.protocol_logs ?? {}) };
+  metadata.corrections = (metadata.corrections as Array<{ id?: unknown; processId?: unknown }>).filter((c) => c?.id !== correctionId && c?.processId !== `quick:${correctionId}`);
+  const protocolLogs: Record<string, ProtocolLog & Record<string, unknown>> = { ...(metadata.protocol_logs ?? {}) };
   delete protocolLogs[`quick:${correctionId}`];
   for (const [k, v] of Object.entries(protocolLogs)) {
-    if (!v || !Array.isArray((v as any).entries)) continue;
-    const entries = (v as any).entries.filter((e: any) => e?.id !== correctionId);
-    if (entries.length !== (v as any).entries.length) protocolLogs[k] = { ...(v as any), entries, updatedAt: new Date().toISOString() };
+    if (!v || !Array.isArray(v.entries)) continue;
+    const entries = v.entries.filter((e) => e?.id !== correctionId);
+    if (entries.length !== v.entries.length) protocolLogs[k] = { ...v, entries, updatedAt: new Date().toISOString() };
   }
   metadata.protocol_logs = protocolLogs;
   metadata.correction_model_version = CORRECTION_MODEL_VERSION;
@@ -453,20 +476,20 @@ export function appendManualCorrectionRecord(args: {
     source: "manual",
     details: { note: summary },
   };
-  metadata.corrections = upsertById(metadata.corrections as any[], entry as any);
+  metadata.corrections = upsertById(metadata.corrections, entry);
   metadata.correction_model_version = CORRECTION_MODEL_VERSION;
   pattern.correction_model_version = CORRECTION_MODEL_VERSION;
   return { pattern, metadata: enrichInhibitionLinks(metadata, args.pathway ? [resolvePathwayIdentity({ name: args.pathway, pathway: args.pathway, notes: args.pathway, correctionId: entry.id }).processId] : []), entry };
 }
 
 export function mergeProtocolLogCorrections(metadata: Meta, processId: string, log: ProtocolLog): Meta {
-  const entries = Array.isArray((log as any).entries) ? (log as any).entries : [];
-  const liveHasValues = isObj((log as any).values) && Object.keys((log as any).values).length > 0;
-  let corrections = Array.isArray(metadata.corrections) ? [...metadata.corrections] : [];
+  const entries: ProtocolEntry[] = Array.isArray(log.entries) ? log.entries : [];
+  const liveHasValues = isObj(log.values) && Object.keys(log.values).length > 0;
+  let corrections: Array<Record<string, unknown>> = Array.isArray(metadata.corrections) ? [...metadata.corrections] : [];
 
-  const keepIds = new Set<string>(entries.map((e: any) => String(e?.id)).filter(Boolean));
+  const keepIds = new Set<string>(entries.map((e) => String(e?.id)).filter(Boolean));
   if (entries.length === 0 && liveHasValues) keepIds.add(`${processId}-live`);
-  corrections = corrections.filter((c: any) => {
+  corrections = corrections.filter((c: Record<string, unknown>) => {
     if (String(c?.source) !== "protocol-log") return true;
     if (String(c?.processId ?? "") !== String(processId)) return true;
     return keepIds.has(String(c?.id));
@@ -475,7 +498,7 @@ export function mergeProtocolLogCorrections(metadata: Meta, processId: string, l
   for (const entry of entries) {
     const rec = recordFromProtocol(processId, log as ProtocolLog, entry);
     if (!rec) continue;
-    corrections = upsertById(corrections as any[], {
+    corrections = upsertById(corrections, {
       id: rec.id,
       processId,
       finding: rec.finding,
@@ -487,14 +510,14 @@ export function mergeProtocolLogCorrections(metadata: Meta, processId: string, l
       source: "protocol-log",
       details: rec.details,
       category: rec.category,
-    } as any);
+    });
   }
   if (entries.length === 0 && liveHasValues) {
-    const rec = recordFromProtocol(processId, log as ProtocolLog, { id: `${processId}-live`, values: (log as any).values, savedAt: (log as any).updatedAt }, true);
-    if (rec) corrections = upsertById(corrections as any[], {
+    const rec = recordFromProtocol(processId, log, { id: `${processId}-live`, values: log.values ?? {}, savedAt: log.updatedAt ?? "" }, true);
+    if (rec) corrections = upsertById(corrections, {
       id: rec.id, processId, finding: rec.finding, pathway: rec.pathway || processId, direction: rec.direction, summary: rec.summary,
       timestamp: rec.timestamp, status: rec.status || "pending", source: "protocol-log", details: rec.details, category: rec.category,
-    } as any);
+    });
   }
   return { ...metadata, corrections, correction_model_version: CORRECTION_MODEL_VERSION };
 }
@@ -516,12 +539,12 @@ export function applyProtocolLogPatch(args: {
   };
   logs[args.processId] = nextLog;
 
-  const prevEntries = Array.isArray((previous as any).entries) ? (previous as any).entries : [];
-  const nextEntries = Array.isArray((nextLog as any).entries) ? (nextLog as any).entries : [];
-  const prevIds = new Set(prevEntries.map((e: any) => String(e?.id)));
-  const added = nextEntries.filter((e: any) => e?.id && !prevIds.has(String(e.id)));
+  const prevEntries = previous.entries ?? [];
+  const nextEntries = nextLog.entries ?? [];
+  const prevIds = new Set(prevEntries.map((e) => String(e?.id)));
+  const added = nextEntries.filter((e) => e?.id && !prevIds.has(String(e.id)));
   const lastAdded = added.length > 0 ? added[added.length - 1] : null;
-  const linkId = lastAdded ? String((lastAdded as any).correctionId || (lastAdded as any).id) : undefined;
+  const linkId = lastAdded ? String(lastAdded.correctionId || lastAdded.id) : undefined;
 
   const inhState = { ...((metadata.inhibition_pathway_state as Record<string, InhibitionPathwayState>) ?? {}) };
   let inhibitionPathway = (metadata.inhibition_pathway as InhibitionPathwayState | null | undefined) ?? args.activeInhibitionPathway ?? null;
@@ -555,7 +578,7 @@ export function applyProtocolLogPatch(args: {
     inhibition_pathway_state: inhState,
     inhibition_pathway: inhibitionPathway,
     correction_model_version: CORRECTION_MODEL_VERSION,
-  } as any, linkId ? [resolvePathwayIdentity({ name: undefined, processId: args.processId, pathway: inhibitionPathway?.pathway?.processId, notes: inhibitionPathway?.pathway?.notes, correctionId: linkId || undefined }).processId] : []);
+  }, linkId ? [resolvePathwayIdentity({ name: undefined, processId: args.processId, pathway: inhibitionPathway?.pathway?.processId, notes: inhibitionPathway?.pathway?.notes, correctionId: linkId || undefined }).processId] : []);
 
   return {
     metadata: finalMetadata,
@@ -639,13 +662,13 @@ export function correctionDisplayText(appointment: { priority_pattern?: string |
 }
 
 export function latestCorrectionLinkForProcess(metadata: Meta, processId: string, pathwayName?: string) {
-  const logs = isObj(metadata?.protocol_logs) ? (metadata.protocol_logs as Record<string, any>) : {};
+  const logs = isObj(metadata?.protocol_logs) ? (metadata.protocol_logs as Record<string, ProtocolLog>) : {};
   const log = logs[processId];
   const entries = Array.isArray(log?.entries) ? log.entries : [];
   const lastEntry = entries.length > 0 ? entries[entries.length - 1] : null;
   if (lastEntry?.id) return { correctionId: String(lastEntry.correctionId || lastEntry.id), entryId: String(lastEntry.id) };
   if (log && isObj(log.values) && Object.keys(log.values).length > 0) return { correctionId: `${processId}-live`, entryId: `${processId}-live` };
-  const corrections = Array.isArray(metadata?.corrections) ? (metadata.corrections as any[]) : [];
+  const corrections: Array<Record<string, unknown>> = Array.isArray(metadata?.corrections) ? metadata.corrections : [];
   const name = (pathwayName || "").toLowerCase();
   for (let i = corrections.length - 1; i >= 0; i--) {
     const c = corrections[i];

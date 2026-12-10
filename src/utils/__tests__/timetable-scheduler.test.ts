@@ -6,6 +6,8 @@ import {
   parseAvailabilityText,
   slotMatchesAvailability,
   computeCapacityInsights,
+  type OpenSlot,
+  type SchedulerClient,
 } from "@/utils/timetable-scheduler";
 
 describe("parseAvailabilityText", () => {
@@ -139,7 +141,7 @@ describe("autoDraftScheduleAnchored - same week placement", () => {
 
 describe("slotMatchesAvailability", () => {
   it("returns true with no windows", () => {
-    const slot = { start: new Date(), durationMin: 60 } as any;
+    const slot: OpenSlot = { start: new Date(), durationMin: 60 };
     expect(slotMatchesAvailability(slot)).toBe(true);
     expect(slotMatchesAvailability(slot, [])).toBe(true);
   });
@@ -166,8 +168,8 @@ describe("parseAvailabilityText - more cases", () => {
 
 describe("computeCapacityInsights", () => {
   it("returns empty when no overdue clients", () => {
-    const clients: any[] = [];
-    const slots: any[] = [];
+    const clients: SchedulerClient[] = [];
+    const slots: OpenSlot[] = [];
     const insights = computeCapacityInsights(clients, slots);
     expect(insights).toEqual([]);
   });
@@ -175,7 +177,7 @@ describe("computeCapacityInsights", () => {
   it("flags a weekday with more overdue than open slots", () => {
     const now = Date.now();
     const past = new Date(now - 30 * 86400000);
-    const client: any = {
+    const client: SchedulerClient = {
       id: "c1",
       kind: "fnh",
       name: "Alice",
@@ -216,28 +218,28 @@ describe("computePreferredTime - multiple sessions", () => {
 describe("slotMatchesAvailability - windows", () => {
   it("filters by day of week", () => {
     const monday = new Date("2026-11-02T10:00:00"); // Monday
-    const slot = { start: monday, durationMin: 60 } as any;
+    const slot: OpenSlot = { start: monday, durationMin: 60 };
     const windows = [{ days: [1], from: null, to: null }]; // Monday only
     expect(slotMatchesAvailability(slot, windows)).toBe(true);
   });
 
   it("rejects slot on wrong day", () => {
     const tuesday = new Date("2026-11-03T10:00:00"); // Tuesday
-    const slot = { start: tuesday, durationMin: 60 } as any;
+    const slot: OpenSlot = { start: tuesday, durationMin: 60 };
     const windows = [{ days: [1], from: null, to: null }]; // Monday only
     expect(slotMatchesAvailability(slot, windows)).toBe(false);
   });
 
   it("filters by time range", () => {
     const morning = new Date("2026-11-02T09:00:00");
-    const slot = { start: morning, durationMin: 60 } as any;
+    const slot: OpenSlot = { start: morning, durationMin: 60 };
     const windows = [{ days: [], from: "10:00", to: "14:00" }];
     expect(slotMatchesAvailability(slot, windows)).toBe(false);
   });
 
   it("accepts slot within time range", () => {
     const midday = new Date("2026-11-02T12:00:00");
-    const slot = { start: midday, durationMin: 60 } as any;
+    const slot: OpenSlot = { start: midday, durationMin: 60 };
     const windows = [{ days: [], from: "10:00", to: "14:00" }];
     expect(slotMatchesAvailability(slot, windows)).toBe(true);
   });

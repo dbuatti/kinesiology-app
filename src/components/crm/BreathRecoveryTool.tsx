@@ -23,7 +23,7 @@ const C = {
   card: "bg-white/[0.03] backdrop-blur-md border-white/[0.03]",
   border: "border-white/[0.04]",
   accent: "bg-primary/15 border-primary/40 text-primary",
-  accentSolid: "bg-primary text-[#07120D]",
+  accentSolid: "bg-primary text-primary-foreground",
   muted: "bg-white/[0.04] border-white/[0.06] text-white/60",
 };
 
@@ -224,7 +224,7 @@ export default function BreathRecoveryTool({ onSave, onDone }: Props) {
 
         <button
           onClick={begin}
-          className="w-full rounded-2xl py-5 px-6 text-lg font-semibold uppercase tracking-[0.14em] transition-all min-h-[60px] flex items-center justify-center gap-3 bg-primary text-[#07120D] hover:bg-primary/20 active:bg-primary/20 active:scale-[0.99]"
+          className="w-full rounded-2xl py-5 px-6 text-lg font-semibold uppercase tracking-[0.14em] transition-all min-h-[60px] flex items-center justify-center gap-3 bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/90 active:scale-[0.99]"
         >
           <Play size={22} className="shrink-0" /> Begin Practice
         </button>
@@ -242,7 +242,7 @@ export default function BreathRecoveryTool({ onSave, onDone }: Props) {
           </div>
           <h2 className="text-xl font-sans font-bold mb-1 text-primary">Practice Complete</h2>
           <p className="text-[11px] text-primary/80 mb-6">Logged — twice daily builds CO₂ tolerance.</p>
-          <button onClick={() => { haptic("light"); onDone(); }} className="w-full rounded-xl px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] transition-all min-h-[48px] bg-primary text-[#07120D] hover:bg-primary/20 active:bg-primary/20 active:scale-[0.99]">Finish practice</button>
+          <button onClick={() => { haptic("light"); onDone(); }} className="w-full rounded-xl px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] transition-all min-h-[48px] bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/90 active:scale-[0.99]">Finish practice</button>
         </div>
       );
     }
@@ -271,7 +271,7 @@ export default function BreathRecoveryTool({ onSave, onDone }: Props) {
             onSave(b || a ? `BOLT ${b || "?"}→${a || "?"}` : "No BOLT recorded");
             setSaved(true);
           }}
-          className="w-full rounded-xl px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] transition-all min-h-[48px] bg-primary text-[#07120D] hover:bg-primary/20 active:bg-primary/20 active:scale-[0.99]"
+          className="w-full rounded-xl px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] transition-all min-h-[48px] bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/90 active:scale-[0.99]"
         >
           Save to Session Log
         </button>
@@ -311,7 +311,7 @@ export default function BreathRecoveryTool({ onSave, onDone }: Props) {
                 </p>
                 <button
                   onClick={() => { haptic(); setHolding(true); setHoldSecs(0); }}
-                  className="w-full rounded-xl px-6 py-4 text-sm font-semibold uppercase tracking-[0.14em] transition-all min-h-[56px] bg-primary text-[#07120D] hover:bg-primary/20 active:bg-primary/20 active:scale-[0.99]"
+                  className="w-full rounded-xl px-6 py-4 text-sm font-semibold uppercase tracking-[0.14em] transition-all min-h-[56px] bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/90 active:scale-[0.99]"
                 >
                   Start Hold
                 </button>
@@ -322,7 +322,7 @@ export default function BreathRecoveryTool({ onSave, onDone }: Props) {
                 <p className="text-[12px]" style={{ color: "rgba(255,255,255,0.6)" }}>Holding… release at the first mild urge</p>
                 <button
                   onClick={() => { haptic("medium"); setHolding(false); setRecoverLeft(HOLD_RECOVER_SECS); }}
-                  className="w-full rounded-xl px-6 py-4 text-sm font-semibold uppercase tracking-[0.14em] transition-all min-h-[56px] bg-primary text-[#07120D] active:scale-[0.99]"
+                  className="w-full rounded-xl px-6 py-4 text-sm font-semibold uppercase tracking-[0.14em] transition-all min-h-[56px] bg-primary text-primary-foreground active:scale-[0.99]"
                 >
                   I Feel the Urge — Release
                 </button>
@@ -348,7 +348,7 @@ export default function BreathRecoveryTool({ onSave, onDone }: Props) {
           <button
             onClick={() => { haptic("light"); setRunning((r) => !r); }}
             aria-label={running ? "Pause" : "Resume"}
-            className="w-14 h-14 rounded-full flex items-center justify-center bg-primary text-[#07120D] active:scale-95 transition-transform"
+            className="w-14 h-14 rounded-full flex items-center justify-center bg-primary text-primary-foreground active:scale-95 transition-transform"
           >
             {running ? <Pause size={24} /> : <Play size={24} className="ml-0.5" />}
           </button>

@@ -20,7 +20,6 @@ import { PhaseHeader, PhasePanel, SectionHeading } from "@/components/crm/v2/Pha
 import { CRANIAL_NERVES } from "@/data/cranial-nerve-data";
 import { PRIMITIVE_REFLEXES } from "@/data/primitive-reflex-data";
 import { MUSCLE_GROUPS, MIDLINE_MUSCLES } from "@/data/muscle-data";
-import { getMuscleInfo } from "@/data/muscle-info-data";
 import { safeParse } from "@/utils/safe-json";
 import type { PhaseProps } from "@/components/crm/v2/v2-types";
 import { ReflexQuickRow } from "@/components/crm/reflex-corrections/ReflexQuickRow";
@@ -48,9 +47,6 @@ const MuscleGroupGrid = ({ muscles, pattern, onToggle, corr }: {
   return (
   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-1.5">
     {muscles.map(m => {
-      const info = getMuscleInfo(m);
-      const description = info.meridian || undefined;
-      const testingInstructions = info.testingPosition || undefined;
       if (MIDLINE_MUSCLES.includes(m)) {
         return (
           <ReflexQuickRow key={m} category="muscles" name={m} pattern={pattern} onToggle={onToggle} corrections={getCorrections("muscles", m)} isPriority={isPriority("muscles", m)} priorityTier={getPriorityTier("muscles", m)} onSetPriorityTier={(t)=>setPriorityTier("muscles", m, undefined, t)} onTogglePriority={()=>togglePriority("muscles", m)} onAddCorrection={(c)=>addCorrection("muscles", m, c)} onUpdateCorrection={(c)=>updateCorrection("muscles", m, c)} onToggleHolding={(id)=>toggleHolding("muscles", m, id)} onRemoveCorrection={(id)=>removeCorrection("muscles", m, id)} />

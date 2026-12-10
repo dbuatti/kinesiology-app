@@ -1102,9 +1102,8 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
                                 {hasSubs && (
                                   <div className="ml-2 pl-3 border-l-2 border-border/40 space-y-1.5 mt-2">
                                     {eye.subs!.map((sub) => {
-                                      const subStatus = eyePattern[sub.name];
-                                      const subInhibited = subStatus === 'Inhibited';
-                                      const subClear = subStatus === 'Clear';
+                                                                            
+                                      
                                       const subPri = isPriority("eyeSystems", sub.name);
                                       return (
                                         <PathwayRow key={sub.name} itemName={sub.name} corrections={getCorrections("eyeSystems", sub.name)} isPriority={subPri} onTogglePriority={() => togglePriority("eyeSystems", sub.name)} onAddCorrection={(c) => addCorrection("eyeSystems", sub.name, c)} onUpdateCorrection={(c)=>updateCorrection("eyeSystems", sub.name, c)} onToggleHolding={(id) => toggleHolding("eyeSystems", sub.name, id)} onRemoveCorrection={(id) => removeCorrection("eyeSystems", sub.name, id)} glow={false}>

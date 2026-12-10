@@ -171,7 +171,7 @@ The day across kinesiology, voice and piano: stats (today, booked this week, ear
 - **Paid**: kinesiology = `payment_received` (NOT `is_paid`, which only means "chargeable" and is set at booking); voice = Notion Payment or a `voice_bookings` row marked paid. Raw appointment rows: `appointmentRowIsPaid`.
 - **Unpaid** (`isUnpaid` / `unpaidItems`): already happened, not cancelled, not free, has a price, not paid; Today and the metrics look back `UNPAID_LOOKBACK_DAYS` (60).
 - Kinesiology statuses are capitalised (`"Cancelled"`) — compare case-insensitively.
-- **At-a-glance badge**: `<PaymentStatusBadge/>` (`src/components/crm/PaymentStatusBadge.tsx`) is the visual form of those rules — `paid` → green "Paid", free → "Free", otherwise amber "Due $X". Used in the session header, `ClientAppointmentCard` (client page) and All Appointments; never invent a second paid/unpaid test.
+- **At-a-glance badge**: `<PaymentStatusBadge/>` (`src/components/crm/PaymentStatusBadge.tsx`) is the visual form of those rules — `paid` → indigo tinted "Paid" (the badge `default` variant: `bg-primary/10 text-primary-strong` — DESIGN.md says green is banned, paid/clear uses the indigo accent), free → "Free", otherwise amber "Due $X". Used in the session header, `ClientAppointmentCard` (client page) and All Appointments; never invent a second paid/unpaid test.
 
 Calendar deep links (read once, then internal state): `/calendar?show=unpaid` (Past, Unpaid filter), `/calendar?show=lessons` (voice & piano only).
 

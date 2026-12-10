@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
-import { Loader2, ArrowUpRight, ScrollText, PanelRightClose, Calendar, Clock, Timer, ChevronDown } from "lucide-react";
+import { ArrowUpRight, ScrollText, PanelRightClose, Calendar, Clock, Timer, ChevronDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import PaymentStatusBadge from "@/components/crm/PaymentStatusBadge";

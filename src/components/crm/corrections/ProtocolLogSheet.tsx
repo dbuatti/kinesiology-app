@@ -95,6 +95,21 @@ const ProtocolLogSheet = ({
   pathwayLabel,
 }: ProtocolLogSheetProps) => {
   const values = log?.values ?? {};
+  const savedCount = log?.entries?.length ?? 0;
+  const live = hasLogData(log);
+  // Hooks must run unconditionally, before the early returns below
+  // (react-hooks/rules-of-hooks): a sheet that mounts without onChange,
+  // or with no visible fields, still has to call them in the same order.
+  const [showLive, setShowLive] = useState(() => live || savedCount === 0);
+
+  useEffect(() => {
+    if (hasLogData(log)) setShowLive(true);
+  }, [log]);
+
+  useEffect(() => {
+    // After "Save & new" or clear, collapse the empty form back to the saved log.
+    if (!hasLogData(log) && (log?.entries?.length ?? 0) > 0) setShowLive(false);
+  }, [log]);
 
   if (!onChange) return null;
 
@@ -106,18 +121,6 @@ const ProtocolLogSheet = ({
   if (visibleFields.length === 0) return null;
 
   const inline = variant === "inline";
-  const savedCount = log?.entries?.length ?? 0;
-  const live = hasLogData(log);
-  const [showLive, setShowLive] = useState(() => live || savedCount === 0);
-
-  useEffect(() => {
-    if (hasLogData(log)) setShowLive(true);
-  }, [log]);
-
-  useEffect(() => {
-    // After "Save & new" or clear, collapse the empty form back to the saved log.
-    if (!hasLogData(log) && (log?.entries?.length ?? 0) > 0) setShowLive(false);
-  }, [log]);
 
   const setField = (fieldId: string, value: unknown) => {
     // Functional so two controls edited in the same tick don't clobber

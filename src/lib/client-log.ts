@@ -1,7 +1,7 @@
 import type { Appointment } from "@/types/crm";
 import { parsePattern, parseSideFromName } from "@/components/crm/v2/v2-utils";
 import { processLabel } from "@/data/correction-process-list";
-import { summariseValues, PROTOCOL_FIELDS, formatZone, isZoneValue, type ProtocolLog } from "@/data/protocol-log";
+import { formatZone, isZoneValue } from "@/data/protocol-log";
 import { collectCorrectionRecords, correctionSummary } from "@/lib/corrections";
 import { safeParse } from "@/utils/safe-json";
 
@@ -173,26 +173,6 @@ export const inhibitionsForAppointment = (
     if (categoryDiff !== 0) return categoryDiff;
     return a.name.localeCompare(b.name) || (a.side || "").localeCompare(b.side || "");
   });
-};
-
-/**
- * A protocol log's values as one readable line. `summariseValues` knows the
- * field order for each process; the fallback keeps older / custom logs that
- * don't map to a known field list readable rather than dropping them.
- */
-const describeValues = (processId: string, values?: Record<string, unknown>): string => {
-  if (!values) return "";
-  const parts = summariseValues(processId, values);
-  // Older / custom logs can carry keys the process doesn't declare. Keep them
-  // rather than showing only the one field that happened to match.
-  const known = new Set((PROTOCOL_FIELDS[processId] || []).map((field) => field.id));
-  const extras = Object.entries(values)
-    .filter(([key]) => !known.has(key))
-    .filter(([, value]) => value !== null && value !== undefined && value !== "" && typeof value !== "boolean")
-    .map(([, value]) => (typeof value === "object" ? "" : String(value)))
-    .filter(Boolean);
-  if (extras.length > 0) parts.push(...extras);
-  return parts.join(" · ");
 };
 
 const PATHWAY_VALUE_KEYS: Record<string, string[]> = {

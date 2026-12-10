@@ -60,7 +60,10 @@ const FOLLOW_UP: NavItem = { label: "Follow-up", icon: UserRoundCheck, path: "/f
 const ASSISTANT: NavItem = { label: "Assistant", icon: Bot, path: "/assistant" };
 const MONEY: NavItem = { label: "Money", icon: Wallet, path: "/money" };
 const AUDIT: NavItem = { label: "Rates & audit", icon: ClipboardList, path: "/audit" };
-const TIMETABLE: NavItem = { label: "Availability", icon: CalendarRange, path: "/timetable" };
+// The fortnight lesson planner. Labelled "Timetable" (its route) so it stops
+// reading as a synonym of Practice → Open hours (/availability), which manages
+// the hours clients can book — a different job in a different zone.
+const TIMETABLE: NavItem = { label: "Timetable", icon: CalendarRange, path: "/timetable" };
 const OPEN_HOURS: NavItem = { label: "Open hours", icon: CalendarClock, path: "/availability" };
 const MARKETING: NavItem = { label: "Marketing", icon: Megaphone, path: "/marketing" };
 const MORNING: NavItem = { label: "Morning Program", icon: Sunrise, path: "/morning-program" };
@@ -169,7 +172,7 @@ export const BREADCRUMBS: Record<string, [string, string, string]> = {
   audit: ["Rates & audit", "Business", "/inbox"],
   marketing: ["Marketing", "Business", "/inbox"],
   business: ["Money", "Business", "/inbox"],
-  timetable: ["Availability", "Business", "/inbox"],
+  timetable: ["Timetable", "Business", "/inbox"],
   "morning-program": ["Morning Program", "Growth", "/morning-program"],
   journal: ["Journal", "Growth", "/morning-program"],
   practice: ["Practice Hub", "Growth", "/morning-program"],

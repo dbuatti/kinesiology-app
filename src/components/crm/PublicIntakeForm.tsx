@@ -100,7 +100,7 @@ const SLEEP_QUALITY_OPTIONS = [
   "I always feel tired",
 ];
 
-const PublicIntakeForm = ({ clientId, appointmentId, initialData, onSuccess }: PublicIntakeFormProps) => {
+const PublicIntakeForm = ({ clientId, appointmentId: _appointmentId, initialData, onSuccess }: PublicIntakeFormProps) => {
   const [submitting, setSubmitting] = useState(false);
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'stripe' | 'done'>('idle');
 

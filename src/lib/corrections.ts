@@ -242,7 +242,7 @@ function recordFromMetadata(c: any): CorrectionRecord | null {
   };
 }
 
-function recordFromProtocol(processId: string, log: ProtocolLog, entry: any, live = false): CorrectionRecord | null {
+function recordFromProtocol(processId: string, log: ProtocolLog, entry: any, _live = false): CorrectionRecord | null {
   if (!isObj(entry)) return null;
   const values = isObj(entry.values) ? entry.values : {};
   const finding = typeof values.finding === "string" ? values.finding : typeof entry.pathway === "string" ? entry.pathway : undefined;
@@ -284,7 +284,7 @@ function dedupeRecords(records: CorrectionRecord[]): CorrectionRecord[] {
 }
 
 export function collectCorrectionRecords(appointment: { priority_pattern?: string | null; metadata?: string | null }): CorrectionRecord[] {
-  const { pattern, metadata, itemCorrections } = parseCorrectionStores(appointment);
+  const { metadata, itemCorrections } = parseCorrectionStores(appointment);
   const records: CorrectionRecord[] = [];
 
   for (const [key, list] of Object.entries(itemCorrections)) {

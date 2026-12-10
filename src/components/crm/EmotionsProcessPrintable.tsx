@@ -1,5 +1,3 @@
-import { cn } from '@/lib/utils';
-
 const STEPS = [
   { n: 1, t: 'Confirm the emotion (ESR)', d: 'Facilitated IM in the clear → client TLs the ESR. A change (5–10 s lag) = emotion present. Check priority + permission.' },
   { n: 2, t: 'Diagnose on the pulse points', d: 'Press the deep organ points; the one that flags names the emotion (table below). Don\'t state emotions aloud.' },

@@ -10,13 +10,8 @@ import type { FindingPriority } from "@/components/crm/v2/v2-utils";
 import { getPathwayById } from "@/data/pathway-logic-data";
 import {
   BRAIN_ZONES,
-  EMOTION_NOTES,
-  EMOTIONS,
   EYE_POSITIONS,
   PROTOCOL_FIELDS,
-  SHIFT_SIGNS,
-  allowedValuesFor,
-  formatZone,
   hasValue,
   isMidlineZone,
   isZoneValue,

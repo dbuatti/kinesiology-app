@@ -151,6 +151,11 @@ const ClinicalHubPage = () => {
           subtitle="Start, continue or review client sessions."
           actions={
             <div className="flex items-center gap-2">
+              {/* The full session archive (/appointments, AllAppointmentsPage)
+                  was orphaned here — reachable only from Clinical Protocols. */}
+              <Button variant="outline" onClick={() => navigate("/appointments")} className="h-9 rounded-lg px-3.5 text-[13px] font-medium">
+                All appointments
+              </Button>
               <button
                 onClick={toggleIpadMode}
                 className={cn(

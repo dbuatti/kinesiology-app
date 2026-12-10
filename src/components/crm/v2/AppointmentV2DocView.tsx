@@ -16,7 +16,6 @@ import { RecheckSection } from "@/components/crm/RecheckSection";
 import { CRANIAL_NERVES } from "@/data/cranial-nerve-data";
 import { PRIMITIVE_REFLEXES } from "@/data/primitive-reflex-data";
 import { MUSCLE_GROUPS, MIDLINE_MUSCLES } from "@/data/muscle-data";
-import { getMuscleInfo } from "@/data/muscle-info-data";
 import { AppointmentWithClient } from "@/types/crm";
 import { cn } from "@/lib/utils";
 import { PATHWAY_DIRECTION, directionForProcess, directionFromText } from "@/lib/pathway-direction";
@@ -181,14 +180,6 @@ const AppointmentV2DocView = ({ appointment, history, onBack, hideToolbar, edita
   const metadata = safeParse<Record<string, any>>(appointment.metadata, {});
     const priorityPathway = (metadata?.priority_pathway as string) || "";
 
-  const muscleDesc = (name: string) => {
-    const info = getMuscleInfo(name);
-    return info.meridian || undefined;
-  };
-  const muscleTestPos = (name: string) => {
-    const info = getMuscleInfo(name);
-    return info.testingPosition || undefined;
-  };
   const correctionsHistory = metadata?.corrections || [];
   const correctionText = correctionDisplayText(appointment);
 

@@ -260,7 +260,7 @@ function SessionEntry({ session, latest }: { session: SessionLog; latest: boolea
                                 <div key={side} className="space-y-0.5">
                                   {sideItems.map((item) => {
                                     const stim = item.name.includes(" \u2014 ") ? item.name.split(" \u2014 ")[1].trim() : null;
-                                    const isCleared = item.cleared;
+                                    
                                     const tooltip = item.cleared
                                       ? (clearedByMap.get(item.key)
                                           ? `Cleared by: ${clearedByMap.get(item.key)!.process}${clearedByMap.get(item.key)!.detail ? ` \u2014 ${clearedByMap.get(item.key)!.detail}` : ""}`

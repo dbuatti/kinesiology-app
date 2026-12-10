@@ -112,14 +112,6 @@ export function useItemCorrections(
     await patch({ priorities: current });
   }, [appointment.priority_pattern, patch]);
 
-  const setCorrections = useCallback(async (category: string, name: string, next: ItemCorrection[], side?: "L" | "R") => {
-    const key = itemCorrectionKey(category, name, side);
-    const current = { ...((safeParse<Pattern>(appointment.priority_pattern, {}).itemCorrections ?? {}) as Record<string, ItemCorrection[]>) };
-    if (next.length) current[key] = next;
-    else delete current[key];
-    await patch({ itemCorrections: current });
-  }, [appointment.priority_pattern, patch]);
-
   const addCorrection = useCallback(async (category: string, name: string, correction: ItemCorrection, side?: "L" | "R") => {
     const next = upsertQuickCorrectionRecord({ appointment: { priority_pattern: appointment.priority_pattern, metadata: appointment.metadata }, category, name, side, correction });
     await saveField("priority_pattern", JSON.stringify(next.pattern));

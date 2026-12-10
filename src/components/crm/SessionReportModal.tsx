@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useCorrectionDock, type InhibitionPathwayStatus } from "@/components/crm/corrections/CorrectionDockContext";
 import { PATHWAY_DIRECTION, directionForProcess, directionFromText } from "@/lib/pathway-direction";
 import { clickableProps } from "@/lib/a11y";
-import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuLabel, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger } from "@/components/ui/context-menu";
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuLabel, ContextMenuSeparator, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { ReflexCorrectionModal } from "@/components/crm/reflex-corrections/ReflexCorrectionModal";
 import { itemCorrectionKey, itemPriorityKey, type ItemCorrection, type ReflexCorrectionDirection, type ReflexCorrectionPathway } from "@/components/crm/reflex-corrections/types";
 import { normalizeFindingPriority, type FindingPriority } from "@/components/crm/v2/v2-utils";
@@ -55,14 +55,6 @@ type CorrectionTarget = {
   direction: ReflexCorrectionDirection;
   pathway: ReflexCorrectionPathway;
   correction?: ItemCorrection | null;
-};
-
-const CATEGORY_MAP: Record<string, string> = {
-  Muscles: "muscles",
-  Reflexes: "primitiveReflexes",
-  "Cranial Nerves": "cranialNerves",
-  "Brain Zones": "brainZones",
-  "Eye Systems": "eyeSystems",
 };
 
 const CORRECTION_PROCESS_MAP: Record<string, { tab: 'afferent' | 'efferent'; item: string }> = {

@@ -32,6 +32,10 @@ export default tseslint.config(
         "warn",
         { allowConstantExport: true },
       ],
+      // `any` is all over the legacy data layer (800+ sites); as an error it
+      // made lint permanently red so nobody read it. Warn instead — the
+      // errors that remain (unused vars, hooks rules) are the real bugs.
+      "@typescript-eslint/no-explicit-any": "warn",
       // Dead code is a bug waiting to happen: enable it, but allow the
       // conventional `_`-prefixed "unused on purpose" names and rest siblings.
       "@typescript-eslint/no-unused-vars": [

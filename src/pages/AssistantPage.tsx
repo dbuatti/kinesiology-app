@@ -21,7 +21,7 @@ import ClientEmailThread from "@/components/assistant/ClientEmailThread";
 import CommsInbox from "@/components/assistant/CommsInbox";
 import ClientSnapshotPanel from "@/components/assistant/ClientSnapshotPanel";
 import { VoiceStudentOption } from "@/types/assistant";
-import { Bot, ChevronLeft, ChevronUp, ChevronDown, MessageCircle, Mail, AlertCircle, CalendarRange, ArrowUpRight, Copy, Rocket } from "lucide-react";
+import { Bot, ChevronLeft, ChevronUp, ChevronDown, MessageCircle, Mail, AlertCircle, ArrowUpRight, Copy, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 

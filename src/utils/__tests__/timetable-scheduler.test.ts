@@ -72,8 +72,7 @@ describe("autoDraftScheduleAnchored - cross-kind blocking", () => {
     const now = new Date();
     const weekStart = new Date(now.getTime() + 7 * 86400000);
     weekStart.setHours(10, 0, 0, 0);
-    const blockedWeek = weekStart.toISOString().slice(0, 10); // not exact, but we use practiceWeekKey via the scheduler
-    // We'll instead rely on blockedWeeks passed as practice week keys. Compute one.
+    // blockedWeeks are passed as practice week keys. Compute one.
     const bw = practiceWeekKey(weekStart);
 
     const slot = new Date(weekStart.getTime());

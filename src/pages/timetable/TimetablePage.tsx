@@ -1280,7 +1280,7 @@ const TimetablePage = () => {
       {/* Header */}
       <PageHeader
         icon={CalendarRange}
-        title="Availability"
+        title="Timetable"
         subtitle="Plan the fortnight, pencil in proposals, then confirm bookings."
         actions={
           <>

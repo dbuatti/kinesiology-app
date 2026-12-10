@@ -14,35 +14,37 @@ export const MUSCLE_STATUSES: MuscleStatus[] = [
     label: 'Normotonic',
     description: 'Facilitates and inhibits normally.',
     icon: ArrowUp,
-    color: 'text-emerald-600 bg-emerald-50 border-emerald-200',
+    // Status colours follow DESIGN.md §2: clear = indigo tint, never green.
+    color: 'bg-primary/10 text-primary-strong dark:text-primary border-primary/30',
   },
   {
     value: 'Inhibition',
     label: 'Inhibition',
     description: 'Cannot facilitate, is in a state of inhibition in the clear.',
     icon: ArrowDown,
-    color: 'text-red-600 bg-red-50 border-red-200',
+    color: 'bg-rose-500/[0.06] border-rose-500/25 text-rose-700 dark:text-rose-300',
   },
   {
     value: 'Hypertonic',
     label: 'Hypertonic',
     description: 'Too much facilitation, cannot inhibit when challenged.',
     icon: ChevronsUp,
-    color: 'text-amber-600 bg-amber-50 border-amber-200',
+    color: 'bg-amber-500/[0.08] border-amber-500/25 text-amber-700 dark:text-amber-300',
   },
   {
     value: 'Switching',
     label: 'Switching',
     description: 'Muscle or nervous system is confused. Firing in opposites.',
     icon: HelpCircle,
-    color: 'text-purple-600 bg-purple-50 border-purple-200',
+    color: 'bg-muted text-muted-foreground border-border',
   },
   {
     value: 'Dysfunctional',
     label: 'Dysfunctional',
     description: 'Appears strong but inhibits when tested again with IM.',
     icon: CircleSlash,
-    color: 'text-indigo-600 bg-indigo-50 border-indigo-200',
+    // Inhibits on retest — an inhibition finding, so rose (DESIGN.md §2).
+    color: 'bg-rose-500/[0.06] border-rose-500/25 text-rose-700 dark:text-rose-300',
   },
 ];
 

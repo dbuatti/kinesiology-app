@@ -51,7 +51,7 @@ export default function LimitingBeliefsSelfWork({ onComplete }: LimitingBeliefsS
     bg: "bg-[linear-gradient(180deg,#0A1411_0%,#0E1B16_50%,#0A1411_100%)]",
     card: "bg-white/[0.05] backdrop-blur-sm",
     accent: "bg-primary/20 border-primary/30 text-primary-strong",
-    accentSolid: "bg-primary/20 text-[#07120D]",
+    accentSolid: "bg-primary/20 text-white",
     accentHover: "hover:bg-primary/20",
     muted: "bg-white/[0.07] border-white/[0.10] text-white/65",
     mutedHover: "hover:bg-white/[0.10]",
@@ -198,7 +198,7 @@ export default function LimitingBeliefsSelfWork({ onComplete }: LimitingBeliefsS
               <p className="text-sm">{belief}</p>
             </div>
           </div>
-          <button onClick={handleComplete} className="w-full rounded-xl py-3.5 text-sm font-semibold uppercase tracking-[0.14em] transition-all min-h-[48px] bg-primary/20 text-[#07120D] hover:bg-primary/15 active:bg-primary/15 active:scale-[0.99] touch-manipulation select-none [-webkit-tap-highlight-color:transparent]">Save to Session Log</button>
+          <button onClick={handleComplete} className="w-full rounded-xl py-3.5 text-sm font-semibold uppercase tracking-[0.14em] transition-all min-h-[48px] bg-primary/20 text-white hover:bg-primary/15 active:bg-primary/15 active:scale-[0.99] touch-manipulation select-none [-webkit-tap-highlight-color:transparent]">Save to Session Log</button>
           <button onClick={() => { setPhase('input'); setBelief(''); setRounds(1); }} className="mt-3 w-full rounded-xl py-3 px-4 text-sm font-medium uppercase tracking-[0.14em] transition-all min-h-[48px] bg-white/10 border border-white/20 hover:bg-white/15 active:bg-white/20 active:scale-[0.99] touch-manipulation select-none [-webkit-tap-highlight-color:transparent]">New Belief</button>
         </div>
       </div>

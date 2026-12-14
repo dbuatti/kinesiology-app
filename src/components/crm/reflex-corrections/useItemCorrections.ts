@@ -145,7 +145,9 @@ export function useItemCorrections(
   const toggleHolding = useCallback(async (category: string, name: string, correctionId: string, side?: "L" | "R") => {
     const current = getCorrections(category, name, side).find(c => c.id === correctionId);
     if (!current) return;
-    await updateCorrection(category, name, { ...current, holding: !current.holding }, side);
+    // Marking a planned correction clear (or applying it another way) also
+    // promotes it out of the planned state.
+    await updateCorrection(category, name, { ...current, holding: !current.holding, applied: true }, side);
   }, [getCorrections, updateCorrection]);
 
   const removeCorrection = useCallback(async (category: string, name: string, correctionId: string, side?: "L" | "R") => {

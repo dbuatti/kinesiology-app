@@ -13,6 +13,8 @@ interface Props {
   isPriority: boolean;
   priorityTier?: FindingPriority | null;
   onToggleHolding: (id: string) => void;
+  /** Planned → applied (not clear yet). */
+  onMarkApplied?: (id: string) => void;
   onRemove: (id: string) => void;
   onEdit?: (correction: ReflexCorrection) => void;
 }
@@ -37,20 +39,30 @@ const CorrectionPill = React.forwardRef<HTMLButtonElement, { correction: ReflexC
     const direction = PATHWAY_DIRECTION[correction.direction];
     const Icon = direction.Icon;
     const bar = timerBarColor(correction);
+    const planned = correction.applied === false;
+    const statusText = planned ? "Planned" : correction.holding ? "Clear" : "";
     return (
       <button
         ref={ref}
         type="button"
         {...props}
         onClick={(e) => { e.stopPropagation(); onClick?.(e); }}
-        className={cn(pill, "relative overflow-hidden pl-2.5 max-w-[150px]", correction.holding ? "bg-cleared/10 border-cleared/25 text-cleared" : direction.tint)}
-        title={`${PATHWAY_SHORT_LABEL[correction.pathway]}${correction.holding ? " · Clear" : ""}${bar ? ` · ${correction.details?.correctionTimerMinutes} min timer` : ""}`}
+        className={cn(
+          pill,
+          "relative max-w-[180px] overflow-hidden pl-2.5",
+          correction.holding
+            ? "bg-cleared/10 border-cleared/25 text-cleared"
+            : planned
+              ? "border-dashed border-muted-foreground/40 bg-muted/40 text-muted-foreground"
+              : direction.tint,
+        )}
+        title={`${PATHWAY_SHORT_LABEL[correction.pathway]}${planned ? " · Planned (not applied)" : correction.holding ? " · Clear" : ""}${bar ? ` · ${correction.details?.correctionTimerMinutes} min timer` : ""}`}
       >
         {bar && <span aria-hidden className={cn("absolute inset-y-0 left-0 w-1 rounded-l-full", bar)} />}
         <Icon size={10} className="shrink-0" />
         <span className="truncate">
           {PATHWAY_SHORT_LABEL[correction.pathway]}
-          {correction.holding ? " · Clear" : ""}
+          {statusText ? ` · ${statusText}` : ""}
         </span>
       </button>
     );
@@ -71,8 +83,11 @@ function detailSummary(correction: ReflexCorrection): string[] {
   return out;
 }
 
-function CorrectionDetail({ correction, onToggleHolding, onRemove, onEdit }: { correction: ReflexCorrection; onToggleHolding: () => void; onRemove: () => void; onEdit?: () => void }) {
+function CorrectionDetail({ correction, onToggleHolding, onMarkApplied, onRemove, onEdit }: { correction: ReflexCorrection; onToggleHolding: () => void; onMarkApplied?: () => void; onRemove: () => void; onEdit?: () => void }) {
   const summary = detailSummary(correction);
+  const planned = correction.applied === false;
+  const statusLine = correction.holding ? "Applied · clear" : planned ? "Planned · not applied yet" : "Applied · not clear";
+  const badge = correction.holding ? "Clear" : planned ? "Planned" : "Applied";
   return (
     <div className="space-y-2 rounded-lg border border-border/60 bg-background p-2.5">
       <div className="flex items-center justify-between gap-2">
@@ -81,10 +96,17 @@ function CorrectionDetail({ correction, onToggleHolding, onRemove, onEdit }: { c
             {PATHWAY_SHORT_LABEL[correction.pathway]}
             <span className="ml-1 text-muted-foreground">· {correction.direction}</span>
           </p>
-          <p className="text-[11px] text-muted-foreground">{correction.holding ? "Clear" : "Not clear"}</p>
+          <p className="text-[11px] text-muted-foreground">{statusLine}</p>
         </div>
-        <span className={cn(pill, correction.holding ? "bg-cleared/10 border-cleared/25 text-cleared" : PATHWAY_DIRECTION[correction.direction].tint)}>
-          {correction.holding ? "Clear" : "Saved"}
+        <span className={cn(
+          pill,
+          correction.holding
+            ? "bg-cleared/10 border-cleared/25 text-cleared"
+            : planned
+              ? "border-dashed border-muted-foreground/40 bg-muted/40 text-muted-foreground"
+              : PATHWAY_DIRECTION[correction.direction].tint,
+        )}>
+          {badge}
         </span>
       </div>
       {summary.length > 0 && (
@@ -95,9 +117,22 @@ function CorrectionDetail({ correction, onToggleHolding, onRemove, onEdit }: { c
       {correction.note && <p className="text-[11px] leading-relaxed text-muted-foreground">{correction.note}</p>}
       <div className="flex flex-wrap items-center gap-2">
         {onEdit && <Button type="button" variant="outline" size="sm" className="h-7 rounded-lg px-2 text-[11px]" onClick={onEdit}>Edit</Button>}
-        <Button type="button" variant="outline" size="sm" className="h-7 rounded-lg px-2 text-[11px]" onClick={onToggleHolding}>
-          {correction.holding ? "Mark not clear" : "Mark clear"}
-        </Button>
+        {planned ? (
+          <>
+            {onMarkApplied && (
+              <Button type="button" variant="outline" size="sm" className="h-7 rounded-lg px-2 text-[11px]" onClick={onMarkApplied}>
+                Mark applied
+              </Button>
+            )}
+            <Button type="button" variant="outline" size="sm" className="h-7 rounded-lg px-2 text-[11px]" onClick={onToggleHolding}>
+              Mark clear
+            </Button>
+          </>
+        ) : (
+          <Button type="button" variant="outline" size="sm" className="h-7 rounded-lg px-2 text-[11px]" onClick={onToggleHolding}>
+            {correction.holding ? "Mark not clear" : "Mark clear"}
+          </Button>
+        )}
         <Button type="button" variant="ghost" size="sm" className="h-7 rounded-lg px-2 text-[11px] text-muted-foreground hover:text-destructive" onClick={() => { if (window.confirm("Remove this correction?")) onRemove(); }}>
           Remove
         </Button>
@@ -106,9 +141,10 @@ function CorrectionDetail({ correction, onToggleHolding, onRemove, onEdit }: { c
   );
 }
 
-export function ReflexCorrectionPills({ corrections, isPriority, priorityTier = isPriority ? "priority" : null, onToggleHolding, onRemove, onEdit }: Props) {
+export function ReflexCorrectionPills({ corrections, isPriority, priorityTier = isPriority ? "priority" : null, onToggleHolding, onMarkApplied, onRemove, onEdit }: Props) {
+  const rank = (c: ReflexCorrection) => c.holding ? 0 : c.applied === false ? 2 : 1;
   const sorted = [...corrections].sort((a, b) => {
-    if (a.holding !== b.holding) return a.holding ? -1 : 1;
+    if (rank(a) !== rank(b)) return rank(a) - rank(b);
     return b.createdAt.localeCompare(a.createdAt);
   });
   const visible: Array<{ kind: "priority" } | { kind: "correction"; correction: ReflexCorrection }> = [];
@@ -138,7 +174,13 @@ export function ReflexCorrectionPills({ corrections, isPriority, priorityTier = 
               <CorrectionPill correction={item.correction} />
             </PopoverTrigger>
             <PopoverContent align="end" className="w-72 p-2">
-              <CorrectionDetail correction={item.correction} onToggleHolding={() => onToggleHolding(item.correction.id)} onRemove={() => onRemove(item.correction.id)} onEdit={onEdit ? () => onEdit(item.correction) : undefined} />
+              <CorrectionDetail
+                correction={item.correction}
+                onToggleHolding={() => onToggleHolding(item.correction.id)}
+                onMarkApplied={onMarkApplied ? () => onMarkApplied(item.correction.id) : undefined}
+                onRemove={() => onRemove(item.correction.id)}
+                onEdit={onEdit ? () => onEdit(item.correction) : undefined}
+              />
             </PopoverContent>
           </Popover>
         ),
@@ -149,9 +191,16 @@ export function ReflexCorrectionPills({ corrections, isPriority, priorityTier = 
             <button type="button" className={cn(pill, tone.overflow)}>+{overflow.length}</button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-80 space-y-2 p-2">
-            <p className="px-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">Active corrections</p>
+            <p className="px-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">Corrections</p>
             {overflow.map((c) => (
-              <CorrectionDetail key={c.id} correction={c} onToggleHolding={() => onToggleHolding(c.id)} onRemove={() => onRemove(c.id)} onEdit={onEdit ? () => onEdit(c) : undefined} />
+              <CorrectionDetail
+                key={c.id}
+                correction={c}
+                onToggleHolding={() => onToggleHolding(c.id)}
+                onMarkApplied={onMarkApplied ? () => onMarkApplied(c.id) : undefined}
+                onRemove={() => onRemove(c.id)}
+                onEdit={onEdit ? () => onEdit(c) : undefined}
+              />
             ))}
           </PopoverContent>
         </Popover>

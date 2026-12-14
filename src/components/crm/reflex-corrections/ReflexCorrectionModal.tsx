@@ -333,7 +333,8 @@ export function ReflexCorrectionModal({
   const displayName = itemName ?? reflexName ?? "";
   const [values, setValues] = useState<Record<string, unknown>>({});
   const [note, setNote] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [savingMode, setSavingMode] = useState<"apply" | "plan" | null>(null);
+  const saving = savingMode !== null;
   const [timerMinutes, setTimerMinutes] = useState<number | null>(null);
   const [timerRemaining, setTimerRemaining] = useState(0);
   // The interval effect below must start from the remaining time at the
@@ -415,24 +416,32 @@ export function ReflexCorrectionModal({
     });
   };
 
-  const apply = async () => {
-    setSaving(true);
+  const save = async (mode: "apply" | "plan") => {
+    setSavingMode(mode);
     try {
       const details: Record<string, unknown> = {};
       for (const f of fields) {
         const v = values[f.id];
         if (hasValue(v)) details[f.id] = v;
       }
+      const isPlan = mode === "plan";
       if (timerMinutes) {
         details.correctionTimerMinutes = timerMinutes;
-        details.correctionTimerRemainingSeconds = timerRemaining;
-        details.correctionTimerCompleted = timerRemaining === 0;
+        // Saving a plan never consumes or completes the timer — it stays ready
+        // for when the correction is actually applied.
+        details.correctionTimerRemainingSeconds = isPlan ? timerMinutes * 60 : timerRemaining;
+        details.correctionTimerCompleted = isPlan ? false : timerRemaining === 0;
       }
+      // Editing an already-applied correction preserves its clear/not-clear
+      // state. Applying a new or planned correction marks it clear.
+      const wasApplied = !!correction && correction.applied !== false;
+      const holding = isPlan ? false : wasApplied ? correction!.holding : true;
       await onApply({
         id: correction?.id ?? crypto.randomUUID(),
         pathway,
         direction,
-        holding: correction?.holding ?? true,
+        holding,
+        applied: !isPlan,
         note: note.trim() || undefined,
         details: Object.keys(details).length ? details : undefined,
         createdAt: correction?.createdAt ?? new Date().toISOString(),
@@ -440,7 +449,7 @@ export function ReflexCorrectionModal({
       });
       onOpenChange(false);
     } finally {
-      setSaving(false);
+      setSavingMode(null);
     }
   };
 
@@ -516,9 +525,27 @@ export function ReflexCorrectionModal({
           </label>
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-border/60 px-5 py-4">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border/60 px-5 py-4">
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={saving}>Cancel</Button>
-          <Button onClick={apply} disabled={saving} className="bg-primary text-primary-foreground hover:bg-primary-hover">{saving ? "Saving..." : correction ? "Save correction" : "Apply correction"}</Button>
+          {(!correction || correction.applied === false) && (
+            <Button
+              variant="outline"
+              onClick={() => save("plan")}
+              disabled={saving}
+              title="Save without applying — stays marked Planned"
+            >
+              {savingMode === "plan" ? "Saving…" : "Save as planned"}
+            </Button>
+          )}
+          <Button onClick={() => save("apply")} disabled={saving} className="bg-primary text-primary-foreground hover:bg-primary-hover">
+            {savingMode === "apply"
+              ? "Saving…"
+              : correction
+                ? correction.applied === false
+                  ? "Apply correction"
+                  : "Save correction"
+                : "Apply correction"}
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

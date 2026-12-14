@@ -60,6 +60,13 @@ export function PathwayRow({
   glow = true,
 }: Props) {
   const [modal, setModal] = useState<{ direction: CorrectionDirection; pathway: CorrectionPathway; correction?: ItemCorrection } | null>(null);
+  const markApplied = onUpdateCorrection
+    ? (id: string) => {
+        const current = corrections.find((c) => c.id === id);
+        if (!current) return;
+        void onUpdateCorrection({ ...current, applied: true, holding: false });
+      }
+    : undefined;
 
   const applyTier = (tier: FindingPriority | null) => {
     if (onSetPriorityTier) onSetPriorityTier(tier);
@@ -85,6 +92,7 @@ export function PathwayRow({
                   isPriority={isPriority}
                   priorityTier={priorityTier}
                   onToggleHolding={onToggleHolding}
+                  onMarkApplied={markApplied}
                   onRemove={onRemoveCorrection}
                   onEdit={(c) => setModal({ direction: c.direction, pathway: c.pathway, correction: c })}
                 />

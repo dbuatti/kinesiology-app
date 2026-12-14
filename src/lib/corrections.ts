@@ -22,7 +22,9 @@ export interface CorrectionRecord {
   pathway?: string;
   processId?: string;
   holding?: boolean;
-  status?: "clear" | "pending" | "holding" | "not_holding";
+  /** False = saved as a plan, not applied yet. */
+  applied?: boolean;
+  status?: "clear" | "pending" | "planned" | "holding" | "not_holding";
   note?: string;
   summary?: string;
   details?: Record<string, unknown>;
@@ -73,6 +75,12 @@ export interface LegacyMirrorCorrection {
   details: Record<string, unknown>;
 }
 
+const correctionStatus = (c: { applied?: boolean; holding?: boolean; status?: unknown }): "clear" | "pending" | "planned" => {
+  if (c.applied === false || String(c.status ?? "").toLowerCase() === "planned") return "planned";
+  if (String(c.status ?? "").toLowerCase() === "clear" || c.holding === true) return "clear";
+  return "pending";
+};
+
 export function buildLegacyMirrors(records: CorrectionRecord[]) {
   const corrections: LegacyMirrorCorrection[] = [];
   const byPathway: Record<string, ProtocolLog> = {};
@@ -81,6 +89,7 @@ export function buildLegacyMirrors(records: CorrectionRecord[]) {
     const ts = r.timestamp || r.updatedAt || r.createdAt || new Date().toISOString();
     const finding = r.finding || findingFromCategoryName(r.name || "", r.side);
     const pathway = r.pathway || r.processId || "correction";
+    const status = correctionStatus(r);
     corrections.push({
       id: r.id,
       processId: r.processId || (r.source === "item" ? `quick:${r.id}` : undefined),
@@ -89,7 +98,7 @@ export function buildLegacyMirrors(records: CorrectionRecord[]) {
       direction: r.direction,
       summary: correctionSummary(r),
       timestamp: ts,
-      status: r.status === "clear" || r.holding ? "clear" : "pending",
+      status,
       source: r.source === "item" ? "quick-correction" : r.source,
       category: r.category,
       details,
@@ -99,7 +108,7 @@ export function buildLegacyMirrors(records: CorrectionRecord[]) {
     if (!entries.some((e) => e?.id === r.id)) {
       entries.push({
         id: r.id,
-        values: { ...details, finding, direction: r.direction, note: r.note ?? "", status: r.status === "clear" || r.holding ? "clear" : undefined },
+        values: { ...details, finding, direction: r.direction, note: r.note ?? "", status: status === "clear" ? "clear" : status === "planned" ? "planned" : undefined },
         savedAt: ts,
         source: r.source === "item" ? "quick-correction" : r.source,
       });
@@ -191,9 +200,11 @@ export function correctionSummary(
   if (d.retest) parts.push(String(d.retest));
   if (d.emotion) parts.push(String(d.emotion));
   if (d.organ) parts.push(String(d.organ));
+  const planned = c?.applied === false || c?.status === "planned";
+  if (planned) parts.push("Planned");
   if (parts.length) return parts.join(" · ");
   const s = typeof c?.summary === "string" ? c.summary : "";
-  if (s && !s.includes("{") && !s.includes("zone1:")) return s;
+  if (s && !s.includes("{") && !s.includes("zone1:")) return planned && !s.toLowerCase().includes("planned") ? `${s} · Planned` : s;
   return summarizeCorrectionDetails(d) || s || (typeof c?.pathway === "string" ? `${c.pathway} correction` : "Logged correction");
 }
 
@@ -206,8 +217,9 @@ export function normalizeDirection(c: Partial<CorrectionRecord> & { process?: un
   return directionFromText(text) ?? undefined;
 }
 
-function normalizeStatus(c: { status?: unknown; holding?: unknown }): CorrectionRecord["status"] {
+function normalizeStatus(c: { status?: unknown; holding?: unknown; applied?: unknown }): CorrectionRecord["status"] {
   const s = String(c?.status ?? "").toLowerCase();
+  if (s === "planned" || c?.applied === false) return "planned";
   if (s === "clear" || s === "holding" || c?.holding === true) return "clear";
   if (s === "pending" || s === "not_holding" || c?.holding === false) return "pending";
   return undefined;
@@ -216,6 +228,7 @@ function normalizeStatus(c: { status?: unknown; holding?: unknown }): Correction
 function recordFromItem(category: string, rawName: string, item: ItemCorrection): CorrectionRecord {
   const { name, side } = parseFindingLabel(rawName.replace(`${category}:`, ""));
   const c = item;
+  const status = normalizeStatus(c);
   return {
     id: String(c.id),
     category,
@@ -224,8 +237,9 @@ function recordFromItem(category: string, rawName: string, item: ItemCorrection)
     finding: findingFromCategoryName(name, side),
     direction: normalizeDirection(c),
     pathway: c.pathway,
-    holding: !!c.holding,
-    status: normalizeStatus(c),
+    holding: status === "clear",
+    applied: status !== "planned",
+    status,
     note: c.note,
     details: isObj(c.details) ? c.details : {},
     createdAt: c.createdAt,
@@ -241,6 +255,7 @@ function recordFromMetadata(c: unknown): CorrectionRecord | null {
   const parsed = parseFindingLabel(findingLabel);
   const details = isObj(c.details) ? c.details : (isObj(c.values) ? c.values : {});
   const ts = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
+  const status = normalizeStatus(c as { status?: unknown; holding?: unknown; applied?: unknown });
   return {
     id: String(c.id ?? c.processId ?? `meta-${Math.random().toString(36).slice(2)}`),
     category: typeof c.category === "string" ? c.category : undefined,
@@ -250,8 +265,9 @@ function recordFromMetadata(c: unknown): CorrectionRecord | null {
     direction: normalizeDirection(c),
     pathway: typeof c.pathway === "string" ? c.pathway : typeof c.process === "string" ? c.process : undefined,
     processId: typeof c.processId === "string" ? c.processId : undefined,
-    holding: normalizeStatus(c) === "clear",
-    status: normalizeStatus(c),
+    holding: status === "clear",
+    applied: status !== "planned",
+    status,
     note: typeof c.note === "string" ? c.note : undefined,
     summary: typeof c.summary === "string" ? c.summary : undefined,
     details,
@@ -270,6 +286,8 @@ function recordFromProtocol(processId: string, log: ProtocolLog, entry: Protocol
   const summary = summariseValues(processId, values).join(" · ") || (typeof values.note === "string" ? values.note : "") || "Logged";
   // Legacy JSON entries may carry a category the ProtocolEntry type doesn't declare.
   const entryCategory = (entry as ProtocolEntry & { category?: unknown }).category;
+  const rawStatus = String(values.status ?? "").toLowerCase();
+  const status = rawStatus === "clear" ? "clear" : rawStatus === "planned" ? "planned" : undefined;
   return {
     id: String(entry.id ?? `${processId}-${entry.savedAt ?? "live"}`),
     category: typeof entryCategory === "string" ? entryCategory : undefined,
@@ -279,8 +297,9 @@ function recordFromProtocol(processId: string, log: ProtocolLog, entry: Protocol
     direction: normalizeDirection({ ...values, processId, pathway: processId }),
     pathway: typeof entry.pathway === "string" ? entry.pathway : processId,
     processId,
-    holding: String(values.status ?? "").toLowerCase() === "clear",
-    status: String(values.status ?? "").toLowerCase() === "clear" ? "clear" : undefined,
+    holding: status === "clear",
+    applied: status !== "planned",
+    status,
     note: typeof values.note === "string" ? values.note : undefined,
     summary,
     details: values,
@@ -382,6 +401,7 @@ export function upsertQuickCorrectionRecord(args: {
   const ts = correction.updatedAt || correction.createdAt || new Date().toISOString();
   const details = isObj(correction.details) ? correction.details : {};
   const summary = correctionSummary({ ...correction, finding, category, details });
+  const status = correctionStatus(correction);
   const metaEntry = {
     id: correction.id,
     processId: `quick:${correction.id}`,
@@ -390,7 +410,8 @@ export function upsertQuickCorrectionRecord(args: {
     direction: correction.direction,
     summary,
     timestamp: ts,
-    status: correction.holding ? "clear" : "pending",
+    applied: status !== "planned",
+    status,
     source: "quick-correction",
     category,
     details,
@@ -407,7 +428,7 @@ export function upsertQuickCorrectionRecord(args: {
     category,
     direction: correction.direction,
     details,
-    status: correction.holding ? "clear" : "pending",
+    status,
     updatedAt: ts,
     source: "quick-correction",
   };
@@ -419,7 +440,7 @@ export function upsertQuickCorrectionRecord(args: {
   }
   const pathwayLog = { ...(protocolLogs[correction.pathway] ?? {}) };
   const entries: ProtocolEntry[] = Array.isArray(pathwayLog.entries) ? [...pathwayLog.entries] : [];
-  const pEntry: ProtocolEntry = { id: correction.id, values: { ...details, finding, direction: correction.direction, note: correction.note ?? "", status: correction.holding ? "clear" : undefined }, steps: Array.isArray(pathwayLog.steps) ? pathwayLog.steps : [], savedAt: correction.createdAt || ts, source: "quick-correction" };
+  const pEntry: ProtocolEntry = { id: correction.id, values: { ...details, finding, direction: correction.direction, note: correction.note ?? "", status: status === "clear" ? "clear" : status === "planned" ? "planned" : undefined }, steps: Array.isArray(pathwayLog.steps) ? pathwayLog.steps : [], savedAt: correction.createdAt || ts, source: "quick-correction" };
   const eidx = entries.findIndex((e) => e?.id === correction.id);
   if (eidx >= 0) entries[eidx] = { ...entries[eidx], ...pEntry }; else entries.push(pEntry);
   protocolLogs[correction.pathway] = { ...pathwayLog, entries, updatedAt: ts };

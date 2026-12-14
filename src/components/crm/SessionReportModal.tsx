@@ -127,7 +127,7 @@ export default function SessionReportModal({ open, onClose, appointment, updateM
     // Fallback to normalized records from mirrored stores for legacy/incomplete data.
     return correctionRecords
       .filter((c) => (c.category === finding.patternCategory || !c.category) && (c.finding === finding.key || c.finding === `${finding.name}${finding.side ? ` (${finding.side})` : ""}` || c.name === finding.name))
-      .map((c) => ({ id: c.id, pathway: (c.pathway as ReflexCorrectionPathway | undefined) || 'mechanoreceptor', direction: (c.direction as ReflexCorrectionDirection | undefined) || 'afferent', holding: c.status === 'clear' || !!c.holding, note: c.note, details: c.details, createdAt: c.createdAt || c.timestamp || new Date().toISOString(), updatedAt: c.updatedAt || c.timestamp || new Date().toISOString() } as ItemCorrection));
+      .map((c) => ({ id: c.id, pathway: (c.pathway as ReflexCorrectionPathway | undefined) || 'mechanoreceptor', direction: (c.direction as ReflexCorrectionDirection | undefined) || 'afferent', holding: c.status === 'clear' || !!c.holding, applied: c.status !== 'planned' && c.applied !== false, note: c.note, details: c.details, createdAt: c.createdAt || c.timestamp || new Date().toISOString(), updatedAt: c.updatedAt || c.timestamp || new Date().toISOString() } as ItemCorrection));
   }, [pattern, correctionRecords]);
 
   const findings = useMemo(() => {
@@ -479,7 +479,7 @@ export default function SessionReportModal({ open, onClose, appointment, updateM
                                           <p className="text-[11px] font-medium text-foreground">{corr.length} correction{corr.length !== 1 ? 's' : ''}</p>
                                           <p className="truncate text-[11px] text-muted-foreground/80" title={correctionSummary(corr[corr.length - 1])}>{correctionSummary(corr[corr.length - 1])}</p>
                                         </div>
-                                      ) : item.correction || <span className="text-muted-foreground/60">No correction applied</span>}
+                                      ) : item.correction || <span className="text-muted-foreground/60">No correction recorded</span>}
                                     </div>
                                     {corr.length > 0 && (
                                       <button
@@ -513,7 +513,7 @@ export default function SessionReportModal({ open, onClose, appointment, updateM
                                   <ContextMenuLabel className="px-2 text-[10px] uppercase tracking-[0.12em] text-muted-foreground/70">Corrections</ContextMenuLabel>
                                   {corr.slice(0, 6).map((c) => (
                                     <ContextMenuItem key={c.id} onSelect={() => setCorrectionTarget({ finding: item, direction: c.direction, pathway: c.pathway, correction: c })}>
-                                      Edit: {c.pathway}{c.holding ? " (Clear)" : " (Not holding)"}
+                                      Edit: {c.pathway}{c.applied === false ? " (Planned)" : c.holding ? " (Clear)" : " (Not clear)"}
                                     </ContextMenuItem>
                                   ))}
                                   {corr.slice(0, 6).map((c) => (

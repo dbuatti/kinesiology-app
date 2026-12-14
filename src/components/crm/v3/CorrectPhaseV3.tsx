@@ -135,8 +135,10 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
         for (const entry of (log.entries ?? []) as any[]) {
           const entryKey = String(entry?.id ?? `${logKey}-${rows.length}`);
           if (seen.has(entryKey)) continue;
-          seen.add(entryKey);
           const values = (entry?.values ?? {}) as Record<string, unknown>;
+          // Planned corrections are recorded but not applied — never count them as logged.
+          if (String(values.status ?? "").toLowerCase() === "planned") continue;
+          seen.add(entryKey);
           const pathway = entry?.pathway ?? (typeof values.finding === "string" ? values.finding : undefined) ?? extractProtocolPathway(proc.id, values);
           const summary = summariseValues(proc.id, values).join(" · ") || (typeof values.note === "string" && values.note) || "Logged";
           rows.push({
@@ -172,6 +174,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
     // Fallback for corrections not represented in protocol logs (quick/manual/legacy).
     const normalized = collectCorrectionRecords({ priority_pattern: appointment.priority_pattern, metadata: appointment.metadata });
     for (const c of normalized) {
+      if (c.applied === false || c.status === "planned") continue;
       const pathwayId = String(c.pathway || c.processId || "").toLowerCase();
       const proc = LOGGABLE.find(l => l.id === pathwayId);
       if (!proc) continue;

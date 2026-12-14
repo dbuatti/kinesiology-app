@@ -12,7 +12,13 @@ export interface ItemCorrection {
   id: string;
   pathway: CorrectionPathway;
   direction: CorrectionDirection;
+  /** True once the finding has cleared / been held through. */
   holding: boolean;
+  /**
+   * False when the correction was saved as a plan only (zones, method, timer)
+   * and has not been applied yet. Missing means applied (legacy default).
+   */
+  applied?: boolean;
   note?: string;
   /** Pathway-specific structured data (zones, method, retest, etc.). */
   details?: Record<string, unknown>;

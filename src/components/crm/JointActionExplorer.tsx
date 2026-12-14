@@ -174,13 +174,13 @@ const JointActionExplorer = () => {
                         <p className="font-semibold text-sm">{joint.name}</p>
                         <div className="flex gap-1 mt-1">
                           <Badge className={cn(
-                            "border-none font-semibold text-[6px] px-1.5 py-0 rounded-full",
+                            "border-none font-semibold text-[10px] px-1.5 py-0 rounded-full",
                             selectedJoint.name === joint.name ? "bg-card/20 text-primary-foreground" : "bg-muted text-muted-foreground"
                           )}>
                             {joint.type}
                           </Badge>
                           <Badge className={cn(
-                            "border-none font-semibold text-[6px] px-1.5 py-0 rounded-full",
+                            "border-none font-semibold text-[10px] px-1.5 py-0 rounded-full",
                             selectedJoint.name === joint.name ? "bg-card/20 text-primary-foreground" : "bg-muted text-muted-foreground"
                           )}>
                             {joint.region}

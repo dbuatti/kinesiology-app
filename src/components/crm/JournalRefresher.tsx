@@ -48,8 +48,11 @@ const JournalRefresher = ({ reflectionId, className }: JournalRefresherProps) =>
         <Button 
           variant="outline" 
           size="icon" 
-          className={cn("h-9 w-9 rounded-xl border-indigo-100 bg-indigo-50/50 text-indigo-600 hover:bg-indigo-100 transition-all", className)}
-        >
+          className={cn("h-9 w-9 rounded-xl text-muted-foreground hover:text-foreground", className)}
+        
+ aria-label="Open journal refresher"
+ title="Open journal refresher"
+>
           <BookOpen size={18} />
         </Button>
       </HoverCardTrigger>

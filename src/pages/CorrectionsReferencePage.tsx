@@ -271,15 +271,15 @@ export function CorrectionsReferenceTool() {
                   <p className="text-xs font-medium text-muted-foreground/60">Lateralization Rules</p>
                   <ul className="space-y-1.5">
                     <li className="flex items-start gap-2 text-xs text-muted-foreground font-medium">
-                      <CheckCircle2 size={14} className="text-purple-500 shrink-0 mt-0.5" />
+                      <CheckCircle2 size={14} className="text-chart-purple shrink-0 mt-0.5" />
                       <span><strong>Cortical:</strong> Contralateral — right cortex controls left body</span>
                     </li>
                     <li className="flex items-start gap-2 text-xs text-muted-foreground font-medium">
-                      <CheckCircle2 size={14} className="text-amber-500 shrink-0 mt-0.5" />
+                      <CheckCircle2 size={14} className="text-warning shrink-0 mt-0.5" />
                       <span><strong>Subcortical:</strong> Ipsilateral — left cerebellum controls left body</span>
                     </li>
                     <li className="flex items-start gap-2 text-xs text-muted-foreground font-medium">
-                      <CheckCircle2 size={14} className="text-rose-500 shrink-0 mt-0.5" />
+                      <CheckCircle2 size={14} className="text-destructive shrink-0 mt-0.5" />
                       <span><strong>Limbic:</strong> Left = historical/past trauma, Right = current emotional processing</span>
                     </li>
                   </ul>

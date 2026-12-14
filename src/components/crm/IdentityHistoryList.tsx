@@ -150,7 +150,10 @@ const IdentityHistoryList = () => {
                     size="icon" 
                     className="h-9 w-9 rounded-xl text-muted-foreground hover:text-rose-600 hover:bg-rose-50 opacity-0 group-hover:opacity-100 transition-all"
                     onClick={(e) => { e.stopPropagation(); setDeleteTarget(session); }}
-                  >
+                  
+ aria-label="Delete session"
+ title="Delete session"
+>
                     <Trash2 size={16} />
                   </Button>
                   <div className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center text-muted-foreground group-hover:bg-indigo-600 group-hover:text-primary-foreground transition-all">

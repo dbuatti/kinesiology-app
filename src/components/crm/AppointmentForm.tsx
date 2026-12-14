@@ -469,7 +469,7 @@ const AppointmentForm = ({
                   )}
                 >
                   {isClientRate && !isSelected && (
-                    <span className="absolute -top-2 right-2 bg-primary text-primary-foreground text-[7px] font-semibold px-1.5 py-0.5 rounded-full z-10">
+                    <span className="absolute -top-2 right-2 bg-primary text-primary-foreground text-[10px] font-semibold px-1.5 py-0.5 rounded-full z-10">
                       Rate
                     </span>
                   )}
@@ -510,7 +510,7 @@ const AppointmentForm = ({
                   )}
                 >
                   {isCurrentRate && !isSelected && (
-                    <span className="absolute -top-2 right-2 bg-primary text-primary-foreground text-[7px] font-semibold px-1.5 py-0.5 rounded-full z-10">
+                    <span className="absolute -top-2 right-2 bg-primary text-primary-foreground text-[10px] font-semibold px-1.5 py-0.5 rounded-full z-10">
                       Rate
                     </span>
                   )}

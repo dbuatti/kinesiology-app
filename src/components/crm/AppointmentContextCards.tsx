@@ -254,7 +254,7 @@ const AppointmentContextCards = ({ appointment, currentPeakMeridian, onSaveField
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <Label htmlFor="is-paid-toggle" className="text-sm font-semibold text-foreground/80 dark:text-muted-foreground/60 uppercase tracking-[0.14em]">Paid Session</Label>
-                    <Badge variant="outline" className="h-4 px-1.5 text-[6px] font-medium uppercase border-border text-muted-foreground/70">
+                    <Badge variant="outline" className="h-4 px-1.5 text-[10px] font-medium uppercase border-border text-muted-foreground/70">
                       Default: {billingDefault}
                     </Badge>
                   </div>

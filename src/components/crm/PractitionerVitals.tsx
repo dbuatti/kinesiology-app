@@ -128,7 +128,7 @@ const PractitionerVitals = ({ onComplete }: PractitionerVitalsProps) => {
           <CardContent className="p-10 space-y-6">
             <div className="flex items-center justify-between">
               <h3 className="text-2xl font-semibold">Practitioner BOLT</h3>
-              <Button variant="ghost" size="icon" onClick={() => setActiveTest(null)} className="text-muted-foreground hover:text-primary-foreground">
+              <Button variant="ghost" size="icon" onClick={() => setActiveTest(null)} className="text-muted-foreground hover:text-primary-foreground" aria-label="Close test" title="Close test" >
                 <X className="w-6 h-6" />
               </Button>
             </div>
@@ -146,7 +146,7 @@ const PractitionerVitals = ({ onComplete }: PractitionerVitalsProps) => {
           <CardContent className="p-10 space-y-6">
             <div className="flex items-center justify-between">
               <h3 className="text-2xl font-semibold">Practitioner Coherence</h3>
-              <Button variant="ghost" size="icon" onClick={() => setActiveTest(null)} className="text-muted-foreground hover:text-primary-foreground">
+              <Button variant="ghost" size="icon" onClick={() => setActiveTest(null)} className="text-muted-foreground hover:text-primary-foreground" aria-label="Close test" title="Close test" >
                 <X className="w-6 h-6" />
               </Button>
             </div>

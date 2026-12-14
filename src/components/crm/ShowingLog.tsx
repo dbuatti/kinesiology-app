@@ -151,8 +151,10 @@ export const ShowingLog = ({ corrections, onStatusChange, onDelete, compact }: S
                         <Button
                           variant="ghost"
                           size="sm"
+                          aria-label="Delete log entry"
+                          title="Delete log entry"
                           onClick={() => onDelete(realIndex)}
-                          className="h-6 px-1.5 text-muted-foreground hover:text-destructive rounded-md"
+                          className="h-6 rounded-md px-1.5 text-muted-foreground hover:text-destructive"
                         >
                           <Trash2 size={10} />
                         </Button>

@@ -86,7 +86,7 @@ const SympatheticDownRegulation = ({
                 ) : (
                   <span className="text-xs text-muted-foreground/50">Not yet recorded</span>
                 )}
-                <Button variant="ghost" size="icon" className="h-8 w-8">
+                <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Toggle details" title="Toggle details" >
                   <ChevronDown className={cn("h-5 w-5 transition-transform text-muted-foreground", isOpen && "rotate-180")} />
                 </Button>
               </div>

@@ -548,7 +548,7 @@ export function ImageReferenceModal({ open, onClose }: ImageReferenceModalProps)
 
           <div className="flex shrink-0 items-center justify-center border-t border-border/60 px-5 py-2">
             <span className="text-[11px] text-muted-foreground/40">
-              Press <kbd className="rounded border border-border bg-muted/60 px-1 text-[8px] font-semibold">Esc</kbd> to close
+              Press <kbd className="rounded border border-border bg-muted/60 px-1 text-[10px] font-semibold">Esc</kbd> to close
             </span>
           </div>
         </div>

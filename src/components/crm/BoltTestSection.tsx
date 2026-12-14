@@ -156,7 +156,7 @@ const BoltTestSection = ({ appointmentId, initialBoltScore, onUpdate, history = 
                         <BookOpen size={13} className="mr-2" /> Resources
                       </Button>
                       {initialBoltScore !== null && (
-                        <Button variant="ghost" onClick={() => setShowResetConfirm(true)} className="h-8 px-2 text-destructive-strong hover:bg-destructive/10 rounded-md text-xs">
+                        <Button variant="ghost" aria-label="Reset BOLT score" title="Reset BOLT score" onClick={() => setShowResetConfirm(true)} className="h-8 px-2 text-destructive-strong hover:bg-destructive/10 rounded-md text-xs">
                           <RotateCcw size={13} />
                         </Button>
                       )}

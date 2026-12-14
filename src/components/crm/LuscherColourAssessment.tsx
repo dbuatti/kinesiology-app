@@ -141,7 +141,7 @@ const LuscherColourAssessment = ({
                     {result.bachFlower}
                   </Badge>
                 )}
-                <Button variant="ghost" size="icon" className="h-8 w-8">
+                <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Expand colour test" title="Expand colour test" >
                   <ChevronDown className={cn("h-5 w-5 transition-transform text-muted-foreground", isOpen && "rotate-180")} />
                 </Button>
               </div>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { format, isValid } from "date-fns";
-import { Mic, User, MoreHorizontal, CalendarClock, X, CreditCard, Loader2, ExternalLink, Plus, CheckCircle2, Circle, Gift, Copy, Mail } from "lucide-react";
+import { Mic, User, MoreHorizontal, CalendarClock, X, CreditCard, Loader2, ExternalLink, Plus, CheckCircle2, Circle, Gift, Copy, Mail, Search } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { TIMEZONE } from "@/config/integrations";
 import { Badge } from "@/components/ui/badge";
@@ -447,23 +447,27 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
 
   const TabButton = ({ id, label, count }: { id: Tab; label: string; count: number }) => (
     <button
+      type="button"
+      aria-pressed={tab === id}
       onClick={() => setTab(id)}
       className={cn(
-        "px-4 py-2 rounded-[10px] text-xs font-semibold transition-all flex items-center gap-1.5",
-        tab === id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+        "flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+        tab === id ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
       )}
     >
       {label}
-      <span className={cn("text-[10px] px-1.5 rounded-full", tab === id ? "bg-muted text-foreground" : "bg-muted/60 text-muted-foreground")}>{count}</span>
+      <span className={cn("rounded-full px-1.5 text-[10px] tabular-nums", tab === id ? "bg-muted text-foreground" : "bg-muted/60 text-muted-foreground")}>{count}</span>
     </button>
   );
 
   const FilterButton = ({ id, label }: { id: SourceFilter; label: string }) => (
     <button
+      type="button"
+      aria-pressed={sourceFilter === id}
       onClick={() => setSourceFilter(id)}
       className={cn(
-        "px-3 py-2 rounded-[10px] text-xs font-semibold transition-all",
-        sourceFilter === id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+        "h-8 rounded-lg px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+        sourceFilter === id ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
       )}
     >
       {label}
@@ -490,32 +494,34 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
   return (
     <div className="animate-in fade-in duration-300">
       {/* Consolidated filter bar: search, time-state pills, source toggle, new booking */}
-      <div className="bg-gradient-to-br from-amber-50/40 to-card dark:from-amber-950/10 border border-border/60 rounded-2xl p-3.5 mb-4 space-y-3 shadow-[0_2px_20px_-10px_rgba(120,90,40,0.15)]">
+      <div className="mb-4 space-y-3 rounded-2xl border border-border/60 bg-card p-3.5 shadow-xs">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative flex-1 min-w-[140px] max-w-xs">
+          <div className="relative min-w-[140px] max-w-xs flex-1">
             <Input
+              aria-label="Search bookings"
               placeholder="Search name, event, date…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-8 rounded-lg text-xs pl-7 pr-7"
+              className="h-8 rounded-lg pl-7 pr-7 text-xs"
             />
-            <svg className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <Search size={13} className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
             {searchQuery.trim() && (
               <button
                 type="button"
+                aria-label="Clear search"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
               >
                 <X size={12} />
               </button>
             )}
           </div>
-          <div className="flex bg-muted rounded-lg p-0.5 border border-border w-fit">
+          <div className="flex w-fit rounded-xl border border-border/60 bg-muted/60 p-1" role="group" aria-label="Booking time filter">
             <TabButton id="upcoming" label="Upcoming" count={buckets.upcoming.length} />
             <TabButton id="past" label="Past" count={buckets.past.length} />
             <TabButton id="cancelled" label="Cancelled" count={buckets.cancelled.length} />
           </div>
-          <div className="flex bg-muted rounded-lg p-0.5 border border-border w-fit">
+          <div className="flex w-fit rounded-xl border border-border/60 bg-muted/60 p-1" role="group" aria-label="Filter by practice">
             <FilterButton id="all" label="All" />
             <FilterButton id="voice" label="Voice" />
             <FilterButton id="kinesiology" label="FNH" />
@@ -538,7 +544,7 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
           {onNewBooking && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button className="rounded-lg font-semibold text-xs h-8 px-3 bg-primary hover:bg-primary/90 text-primary-foreground border-none active:scale-95 transition-transform">
+                <Button variant="outline" className="h-8 rounded-lg px-3 text-xs font-semibold">
                   <Plus size={14} className="mr-1" /> New
                 </Button>
               </DropdownMenuTrigger>
@@ -571,8 +577,8 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
                 className={cn(
                   "tabular-nums transition-all rounded-full px-3 py-1 border font-semibold",
                     statusFilter === "unpaid"
-                      ? "bg-chart-destructive text-primary-foreground border-chart-destructive shadow-sm"
-                      : "bg-chart-destructive/10 text-chart-destructive border-chart-destructive/20 hover:bg-chart-destructive/15"
+                      ? "bg-chart-amber/20 text-warning-strong border-chart-amber/40"
+                      : "bg-chart-amber/10 text-warning-strong border-chart-amber/20 hover:bg-chart-amber/15"
                 )}
               >
                 ${summary.outstanding} outstanding
@@ -649,7 +655,7 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
       )}
 
       {/* Date-grouped list with sticky headers */}
-      <div className="bg-card rounded-2xl border border-border/60 shadow-[0_4px_30px_-12px_rgba(120,90,40,0.18)] overflow-hidden">
+      <div className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
         {grouped.length === 0 && (
           <div className="px-6 py-20 text-center">
             <div className="inline-flex flex-col items-center gap-3 text-muted-foreground">
@@ -676,8 +682,9 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
         )}
         {grouped.map(([dateLabel, dateItems]) => (
           <div key={dateLabel}>
-            <div className="sticky top-0 z-10 bg-gradient-to-r from-amber-50/70 via-card to-card dark:from-amber-950/15 border-b border-border/50 px-5 py-3 flex items-center gap-3">
+            <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-border/50 bg-muted/40 px-5 py-3 backdrop-blur supports-[backdrop-filter]:bg-muted/30">
               <Checkbox
+                aria-label={`Select all bookings on ${dateLabel}`}
                 checked={dateItems.length > 0 && dateItems.every((i) => selectedIds.has(i.id))}
                 onCheckedChange={(checked) => {
                   setSelectedIds((prev) => {
@@ -696,7 +703,7 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
                   return isValid(d) ? format(d, "EEEE, MMMM d") : dateLabel;
                 })()}
               </span>
-              <span className="text-[10px] font-bold text-muted-foreground bg-muted rounded-full px-1.5 py-0.5">{dateItems.length}</span>
+              <span className="rounded-full bg-background px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-muted-foreground">{dateItems.length}</span>
             </div>
             {dateItems.map((item) => {
           const isVoice = item.source === "voice";
@@ -733,6 +740,7 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
               }}
             >
               <Checkbox
+                aria-label={`Select ${person}`}
                 checked={selectedIds.has(item.id)}
                 onCheckedChange={(checked) => {
                   setSelectedIds((prev) => {
@@ -752,13 +760,13 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
               </div>
 
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span
                     role="button"
                     tabIndex={0}
                     title={person}
                     aria-label={`View ${person} profile`}
-                    className="min-w-0 font-semibold text-sm text-foreground truncate cursor-pointer hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                    className="min-w-0 cursor-pointer break-words rounded text-sm font-semibold leading-tight text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={(e) => {
                       e.stopPropagation();
                       if (item.source === "kinesiology" && item.clientId) {
@@ -782,10 +790,10 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
                   ) : item.isFree ? (
                     <Badge className="bg-muted text-muted-foreground dark:bg-muted dark:text-muted-foreground border-none text-[10px] font-semibold rounded-full px-2.5 py-0.5">Free</Badge>
                   ) : !item.paid ? (
-                    <Badge className="hidden sm:inline-flex bg-chart-destructive/10 text-chart-destructive border-none text-[10px] font-semibold rounded-full px-2.5 py-0.5">Unpaid</Badge>
+                    <Badge className="hidden sm:inline-flex bg-chart-amber/15 text-warning-strong border-none text-[10px] font-semibold rounded-full px-2.5 py-0.5">Unpaid</Badge>
                   ) : null}
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                   {discipline && (
                     <Badge className={cn(
                       "text-[10px] font-semibold uppercase tracking-[0.14em] border-none px-1.5 py-0",
@@ -796,29 +804,30 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
                       {discipline === "piano" ? "Piano" : "Voice"}
                     </Badge>
                   )}
-                  <span className="text-xs text-muted-foreground truncate" title={eventLabel}>{eventLabel}</span>
+                  <span className="text-xs leading-snug text-muted-foreground">{eventLabel}</span>
+                  {item.time && <span className="text-[11px] tabular-nums text-muted-foreground sm:hidden">{item.time}</span>}
                 </div>
               </div>
 
               {/* Charge — at-a-glance pricing */}
-              <div className="shrink-0 text-right w-14">
+              <div className="w-14 shrink-0 text-right">
                 {item.isFree ? (
-                  <span className="text-xs font-bold text-muted-foreground">Free</span>
+                  <span className="text-xs font-semibold text-muted-foreground">Free</span>
                 ) : item.amount != null ? (
-                  <span className={cn("text-sm font-bold tabular-nums", item.paid ? "text-primary-strong" : "text-chart-destructive")}>${item.amount}</span>
+                  <span className={cn("text-sm font-semibold tabular-nums", item.paid ? "text-primary-strong" : "text-warning-strong")}>${item.amount}</span>
                 ) : (
                   <span className="text-xs text-muted-foreground">—</span>
                 )}
               </div>
 
-              <div className="text-right shrink-0 hidden sm:block w-24">
-                <div className="text-xs font-medium text-foreground">
+              <div className="hidden w-28 shrink-0 whitespace-nowrap text-right sm:block">
+                <div className="text-xs font-medium tabular-nums text-foreground">
                   {(() => {
                     const d = new Date(item.datetime || item.date);
                     return isValid(d) ? format(d, "EEE, d MMM") : item.date || "—";
                   })()}
                 </div>
-                {item.time && <div className="text-[11px] text-muted-foreground">{item.time}</div>}
+                {item.time && <div className="text-[11px] tabular-nums text-muted-foreground">{item.time}</div>}
               </div>
 
               {tab === "past" && onRebook && (
@@ -842,8 +851,14 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg shrink-0 text-muted-foreground hover:text-foreground">
-                    <svg viewBox="0 0 24 24" width={14} height={14} fill="none">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Open ${person} in Notion`}
+                    title="Open in Notion"
+                    className="h-8 w-8 shrink-0 rounded-lg text-muted-foreground hover:text-foreground"
+                  >
+                    <svg viewBox="0 0 24 24" width={14} height={14} fill="none" aria-hidden="true">
                       <rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor"/>
                       <path d="M8 6v12l8-12v12" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
@@ -853,7 +868,15 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg shrink-0" disabled={busy} onClick={(e) => e.stopPropagation()}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`More actions for ${person}`}
+                    title="More actions"
+                    className="h-8 w-8 shrink-0 rounded-lg"
+                    disabled={busy}
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     {busy ? <Loader2 size={15} className="animate-spin" /> : <MoreHorizontal size={16} />}
                   </Button>
                 </DropdownMenuTrigger>

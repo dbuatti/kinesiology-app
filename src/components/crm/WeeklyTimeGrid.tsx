@@ -447,7 +447,10 @@ const WeeklyTimeGrid = ({
               size="icon"
               onClick={onPrevWeek}
               className="h-8 w-8 rounded-lg"
-            >
+            
+ aria-label="Previous week"
+ title="Previous week"
+>
               <ChevronLeft size={18} />
             </Button>
             <Button
@@ -455,7 +458,10 @@ const WeeklyTimeGrid = ({
               size="icon"
               onClick={onNextWeek}
               className="h-8 w-8 rounded-lg"
-            >
+            
+ aria-label="Next week"
+ title="Next week"
+>
               <ChevronRight size={18} />
             </Button>
           </div>

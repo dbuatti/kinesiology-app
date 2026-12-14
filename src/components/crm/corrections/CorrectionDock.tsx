@@ -282,7 +282,7 @@ const CorrectionDock = () => {
                                         }
                                       }}
                                       className={cn(
-                                        "w-6 h-5 flex items-center justify-center rounded text-[8px] font-bold border",
+                                        "w-6 h-5 flex items-center justify-center rounded text-[10px] font-bold border",
                                         isPriority
                                           ? "bg-primary text-primary-foreground border-primary"
                                           : "border-primary/30 text-primary-strong/70 hover:bg-primary/10 dark:border-primary/40"
@@ -308,7 +308,7 @@ const CorrectionDock = () => {
                                         }
                                       }}
                                       className={cn(
-                                        "w-6 h-5 flex items-center justify-center rounded text-[8px] font-bold border",
+                                        "w-6 h-5 flex items-center justify-center rounded text-[10px] font-bold border",
                                         isPrimary
                                           ? "bg-gold text-foreground dark:text-background border-gold"
                                           : "border-gold/50 text-gold-strong/80 hover:bg-gold/10"
@@ -373,7 +373,7 @@ const CorrectionDock = () => {
             <X size={13} className="lg:hidden" />
             <ChevronRight size={14} className="hidden lg:block" />
             <span className="hidden lg:inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground/60">
-              <kbd className="rounded border border-border/60 bg-muted/40 px-1 text-[8px] font-semibold mr-1">Esc</kbd>
+              <kbd className="rounded border border-border/60 bg-muted/40 px-1 text-[10px] font-semibold mr-1">Esc</kbd>
               Close
             </span>
           </button>

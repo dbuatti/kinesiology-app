@@ -105,7 +105,7 @@ const FollowUpTracker = ({ clients }: FollowUpTrackerProps) => {
                   </Button>
                 </Link>
                 <Link to={`/clients/${client.id}`}>
-                  <Button variant="ghost" size="icon" className="rounded-xl hover:bg-destructive/10 hover:text-destructive-strong">
+                  <Button variant="ghost" size="icon" className="rounded-xl hover:bg-destructive/10 hover:text-destructive-strong" aria-label="Open client" title="Open client" >
                     <ArrowRight size={18} />
                   </Button>
                 </Link>

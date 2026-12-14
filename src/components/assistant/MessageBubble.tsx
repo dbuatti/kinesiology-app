@@ -57,7 +57,7 @@ export default function MessageBubble({ message }: Props) {
   return (
     <div className={cn("flex gap-3 max-w-[min(86%,42rem)]", isUser ? "ml-auto flex-row-reverse" : "mr-auto")}>
       {isUser ? (
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-400 to-indigo-700 text-[11px] font-semibold text-white animate-in fade-in zoom-in-90 duration-150">
+        <div className="flex h-8 w-8 shrink-0 animate-in items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground fade-in zoom-in-90 duration-150">
           DB
         </div>
       ) : (

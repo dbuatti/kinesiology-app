@@ -117,7 +117,7 @@ const PsychologyHub = ({ appointment }: PsychologyHubProps) => {
                 <span className="text-xs text-muted-foreground ml-2">· {appointment.clients.name}</span>
               </div>
             </div>
-            <Button variant="ghost" size="sm" className="h-8 w-8 rounded-lg" onClick={() => setActiveDialog(null)}>
+            <Button variant="ghost" size="sm" aria-label="Close tool" title="Close tool" className="h-8 w-8 rounded-lg" onClick={() => setActiveDialog(null)}>
               <X size={16} />
             </Button>
           </div>

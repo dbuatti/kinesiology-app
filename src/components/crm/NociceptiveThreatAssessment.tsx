@@ -491,7 +491,7 @@ const NociceptiveThreatAssessment = ({ onSave, onInhibited, initialValue, onCanc
           </div>
           <div className="flex items-center gap-1">
             {onCancel && (
-              <Button variant="ghost" size="icon" onClick={onCancel} className="h-7 w-7 rounded-md hover:bg-muted">
+              <Button variant="ghost" size="icon" onClick={onCancel} className="h-7 w-7 rounded-md hover:bg-muted" aria-label="Close" title="Close" >
                 <X size={14} className="text-muted-foreground" />
               </Button>
             )}
@@ -500,7 +500,10 @@ const NociceptiveThreatAssessment = ({ onSave, onInhibited, initialValue, onCanc
               size="icon"
               className={cn("h-7 w-7 rounded-md hover:bg-muted", showHistory && "bg-muted")}
               onClick={() => setShowHistory(!showHistory)}
-            >
+            
+ aria-label="Show history"
+ title="Show history"
+>
               <History size={14} className="text-muted-foreground" />
             </Button>
           </div>

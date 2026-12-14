@@ -275,7 +275,7 @@ export default function ClientPortalPage() {
                 <div className="bg-background rounded-2xl border border-border shadow-lg max-w-sm w-full p-6 space-y-3" onClick={(e) => e.stopPropagation()}>
                   <div className="flex items-center justify-between">
                     <h2 className="text-lg font-semibold text-foreground">Book a session</h2>
-                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setChooserOpen(false)}><X className="h-4 w-4" /></Button>
+                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setChooserOpen(false)} aria-label="Close" title="Close" ><X className="h-4 w-4" /></Button>
                   </div>
                   <p className="text-sm text-muted-foreground">What would you like to book?</p>
                   <div className="grid grid-cols-1 gap-2">
@@ -294,7 +294,7 @@ export default function ClientPortalPage() {
               <section className="space-y-3">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-sm font-bold text-foreground uppercase tracking-wide">Pick a time — {SERVICE_LABEL[bookingService]}</h2>
-                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setBookingService(null); setSlots(null); }}>
+                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setBookingService(null); setSlots(null); }} aria-label="Close booking" title="Close booking" >
                     <X className="h-4 w-4" />
                   </Button>
                 </div>
@@ -404,7 +404,7 @@ export default function ClientPortalPage() {
           <div className="bg-background rounded-2xl border border-border shadow-lg max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-foreground">Practitioner self-check</h2>
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setSelfCheckOpen(false)}>
+              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setSelfCheckOpen(false)} aria-label="Close self-check" title="Close self-check" >
                 <X className="h-4 w-4" />
               </Button>
             </div>

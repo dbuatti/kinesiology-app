@@ -231,7 +231,7 @@ export default function LaunchCampaignTab() {
               <Input type="date" value={r.start} onChange={(e) => updateBlackout(i, { start: e.target.value })} className="h-8 text-xs" />
               <span className="text-xs text-muted-foreground">to</span>
               <Input type="date" value={r.end} onChange={(e) => updateBlackout(i, { end: e.target.value })} className="h-8 text-xs" />
-              <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => removeBlackout(i)}><X className="h-3.5 w-3.5" /></Button>
+              <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => removeBlackout(i)} aria-label="Remove blocked date" title="Remove blocked date" ><X className="h-3.5 w-3.5" /></Button>
             </div>
           ))}
           <Button size="sm" variant="outline" className="h-7 text-[11px] gap-1" onClick={addBlackout}><Plus className="h-3 w-3" /> Add blackout range</Button>

@@ -324,9 +324,9 @@ export function ClientsTool() {
         />
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-muted-foreground">
-          <span><span className="font-medium tabular-nums text-foreground/80">{clients.filter(c => c.lifecycle_status === 'at_risk').length}</span> need attention</span>
-          <span><span className="font-medium tabular-nums text-foreground/80">{clients.filter(c => c.upcoming_count > 0).length}</span> upcoming</span>
-          <span><span className="font-medium tabular-nums text-foreground/80">{clients.filter(c => c.lifecycle_status === 'active').length}</span> active</span>
+          <span><span className="font-medium tabular-nums text-foreground/80">{loading ? "—" : clients.filter(c => c.lifecycle_status === 'at_risk').length}</span> need attention</span>
+          <span><span className="font-medium tabular-nums text-foreground/80">{loading ? "—" : clients.filter(c => c.upcoming_count > 0).length}</span> upcoming</span>
+          <span><span className="font-medium tabular-nums text-foreground/80">{loading ? "—" : clients.filter(c => c.lifecycle_status === 'active').length}</span> active</span>
         </div>
 
         {/* One toolbar: search · lifecycle filter · sort · view */}
@@ -369,7 +369,7 @@ export function ClientsTool() {
                   )}
                 >
                   {label}
-                  <span className={cn("tabular-nums text-xs", on ? "text-foreground/60" : "text-muted-foreground/60")}>{count}</span>
+                  <span className={cn("tabular-nums text-xs", on ? "text-foreground/60" : "text-muted-foreground/60")}>{loading ? "…" : count}</span>
                 </button>
               );
             })}
@@ -377,10 +377,16 @@ export function ClientsTool() {
 
           <div className="flex flex-wrap items-center gap-2 2xl:ml-auto">
             <p className="text-[12px] text-muted-foreground tabular-nums mr-1" aria-live="polite">
-              {filteredClients.length} {filteredClients.length === 1 ? 'person' : 'people'}
-              {(search || statusFilter !== 'all' || practiceFilter !== 'all') && clients.length !== filteredClients.length ? (
-                <span className="text-muted-foreground/60"> of {clients.length}</span>
-              ) : null}
+              {loading ? (
+                "Loading people…"
+              ) : (
+                <>
+                  {filteredClients.length} {filteredClients.length === 1 ? 'person' : 'people'}
+                  {(search || statusFilter !== 'all' || practiceFilter !== 'all') && clients.length !== filteredClients.length ? (
+                    <span className="text-muted-foreground/60"> of {clients.length}</span>
+                  ) : null}
+                </>
+              )}
             </p>
             {(search || statusFilter !== 'all' || practiceFilter !== 'all') && (
               <Button
@@ -399,7 +405,7 @@ export function ClientsTool() {
               <SelectContent align="end">
                 {(['all', 'kinesiology', 'voice', 'piano'] as const).map((p) => (
                   <SelectItem key={p} value={p}>
-                    {PRACTICE_LABEL[p]} <span className="ml-1 text-muted-foreground tabular-nums">{p === 'all' ? clients.length : clients.filter(c => c.practices.includes(p)).length}</span>
+                    {PRACTICE_LABEL[p]} <span className="ml-1 text-muted-foreground tabular-nums">{loading ? "…" : p === 'all' ? clients.length : clients.filter(c => c.practices.includes(p)).length}</span>
                   </SelectItem>
                 ))}
               </SelectContent>

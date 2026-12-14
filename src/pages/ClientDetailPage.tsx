@@ -540,7 +540,7 @@ const ClientDetailPage = () => {
 
               <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="rounded-xl h-10 w-10">
+                      <Button variant="ghost" size="icon" className="rounded-xl h-10 w-10" aria-label="More client actions" title="More client actions" >
                           <MoreHorizontal size={20} />
                       </Button>
                   </DropdownMenuTrigger>
@@ -856,7 +856,7 @@ const ClientDetailPage = () => {
                 <Card className="border border-border shadow-sm rounded-xl bg-card overflow-hidden">
                   <CardHeader className="bg-muted/50 border-b border-border pb-3">
                     <CardTitle className="text-xs font-medium text-muted-foreground flex items-center gap-2">
-                      <Stethoscope size={14} className="text-violet-500" /> Clinical Tracking
+                      <Stethoscope size={14} className="text-primary" /> Clinical tracking
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="p-6">

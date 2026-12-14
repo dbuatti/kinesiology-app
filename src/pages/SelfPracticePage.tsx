@@ -395,7 +395,10 @@ export function SelfPracticeTool({ nested = false }: { nested?: boolean } = {}) 
  size="icon" 
  className="h-9 w-9 rounded-xl text-muted-foreground hover:text-chart-destructive hover:bg-muted opacity-0 group-hover:opacity-100 transition-all"
   onClick={(e: MouseEvent) => handleDeleteClick(e, session.id)}
- >
+ 
+ aria-label="Delete entry"
+ title="Delete entry"
+>
  <Trash2 size={16} />
  </Button>
  <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center text-muted-foreground group-hover:bg-muted group-hover:text-destructive transition-colors">

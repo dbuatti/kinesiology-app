@@ -14,34 +14,33 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background relative overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-[-10%] left-[-5%] w-[50%] h-[50%] bg-chart-primary/5 blur-[120px] rounded-full" />
-        <div className="absolute bottom-[-10%] right-[-5%] w-[50%] h-[50%] bg-chart-destructive/5 blur-[120px] rounded-full" />
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-background px-6 text-center">
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-border bg-card shadow-xs">
+        <Compass size={28} strokeWidth={1.75} className="text-muted-foreground" />
       </div>
 
-      <div className="relative z-10 text-center space-y-8 max-w-md px-6">
-        <div className="w-20 h-20 mx-auto bg-muted rounded-3xl flex items-center justify-center">
-          <Compass size={36} className="text-muted-foreground" />
-        </div>
-
-        <div className="space-y-3">
-          <p className="text-xs font-medium text-muted-foreground">Error 404</p>
-          <h1 className="font-serif text-[40px] font-medium text-foreground tracking-[-0.03em] sm:text-[56px]">
-            Lost in space.
-          </h1>
-          <p className="text-base text-muted-foreground font-medium leading-relaxed">
-            The page at <code className="text-chart-primary text-sm font-mono bg-muted px-2 py-0.5 rounded-md">{location.pathname}</code> doesn't exist.
-          </p>
-        </div>
-
-        <Button asChild className="rounded-2xl h-12 px-8 bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xs gap-2 transition-all">
-          <Link to="/">
-            <ArrowLeft size={16} />
-            Back to Dashboard
-          </Link>
-        </Button>
+      <div className="mt-6 max-w-md space-y-2">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/70">
+          Error 404
+        </p>
+        <h1 className="font-serif text-[26px] font-medium leading-[1.15] tracking-[-0.02em] text-foreground sm:text-[32px]">
+          Page not found
+        </h1>
+        <p className="text-[13px] leading-relaxed text-muted-foreground">
+          Nothing lives at{" "}
+          <code className="break-all rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
+            {location.pathname}
+          </code>
+          .
+        </p>
       </div>
+
+      <Button asChild variant="outline" className="mt-6 h-9 gap-2 rounded-xl px-4 text-[13px] font-medium">
+        <Link to="/">
+          <ArrowLeft size={15} />
+          Back to Today
+        </Link>
+      </Button>
     </div>
   );
 };

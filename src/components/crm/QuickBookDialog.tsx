@@ -456,7 +456,7 @@ const QuickBookDialog = ({ clientId, open, onOpenChange, onSuccess, prefillPrice
                           )}
                         >
                           {isCurrentRate && !isSelected && (
-                            <span className="absolute -top-2 right-2 bg-primary text-primary-foreground text-[7px] font-semibold px-1.5 py-0.5 rounded-full">
+                            <span className="absolute -top-2 right-2 bg-primary text-primary-foreground text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
                               Rate
                             </span>
                           )}

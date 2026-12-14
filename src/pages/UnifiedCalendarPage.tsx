@@ -10,7 +10,6 @@ import {
   ExternalLink,
   Mic,
   User,
-  RotateCcw,
   Plus,
   BookOpen,
   Search,
@@ -58,6 +57,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import PageHeader from "@/components/shared/PageHeader";
+import { ErrorState, LoadingState } from "@/components/shared/PageState";
 import OverflowMenu from "@/components/shared/OverflowMenu";
 import WeeklyTimeGrid, { CalendarEvent, calcSummary, EarningsPanel } from "@/components/crm/WeeklyTimeGrid";
 import WeekByWeekOverview from "@/components/crm/WeekByWeekOverview";
@@ -501,17 +501,11 @@ const UnifiedCalendarPage = () => {
  subtitle="Kinesiology appointments and voice lessons at a glance."
             icon={CalendarIcon}
             />
- <div className="py-24 flex flex-col items-center justify-center gap-3 bg-destructive/10 rounded-xl">
- <div className="w-16 h-16 rounded-full bg-destructive/20 flex items-center justify-center">
- <span className="text-2xl font-semibold text-destructive">!</span>
- </div>
- <p className="text-destructive font-semibold text-xs uppercase tracking-[0.14em] text-center">Failed to load calendar data</p>
- <Button
- onClick={() => { refetchVoice(); refetchKinesiology(); }}
- className="bg-destructive hover:bg-destructive/80 rounded-xl font-medium text-xs"
- >
- <RotateCcw size={14} className="mr-2" /> Retry
- </Button>
+ <div className="rounded-2xl border border-border bg-card">
+   <ErrorState
+     message="Couldn't load calendar data."
+     onRetry={() => { refetchVoice(); refetchKinesiology(); }}
+   />
  </div>
  </div>
  </AppLayout>
@@ -556,12 +550,7 @@ const UnifiedCalendarPage = () => {
  />
 
  {isLoading ? (
- <div className="py-24 flex flex-col items-center justify-center gap-3">
- <Loader2 className="animate-spin text-muted-foreground" size={22} />
- <p className="text-muted-foreground text-sm">
- Loading calendar…
- </p>
- </div>
+ <LoadingState label="Loading calendar…" />
  ) : (
 
  <div className="flex gap-4 items-start">
@@ -569,52 +558,28 @@ const UnifiedCalendarPage = () => {
    <div className="flex-1 min-w-0">
 
    {/* Shared view toggle */}
-   <div className="flex items-center justify-between mb-4">
-     <div className="flex bg-muted rounded-xl p-0.5 border border-border">
-       <button
-         onClick={() => setViewMode("list")}
-         className={cn(
-           "px-4 py-2 rounded-[10px] text-xs font-semibold transition-all",
-            viewMode === "list"
-            ? "bg-card text-chart-primary shadow-sm ring-1 ring-chart-primary/20"
-            : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          List
-        </button>
-        <button
-          onClick={() => setViewMode("month")}
-          className={cn(
-            "px-4 py-2 rounded-[10px] text-xs font-semibold transition-all",
-            viewMode === "month"
-            ? "bg-card text-chart-primary shadow-sm ring-1 ring-chart-primary/20"
-            : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          Month
-        </button>
-        <button
-          onClick={() => setViewMode("week")}
-          className={cn(
-            "px-4 py-2 rounded-[10px] text-xs font-semibold transition-all",
-            viewMode === "week"
-            ? "bg-card text-chart-primary shadow-sm ring-1 ring-chart-primary/20"
-            : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          Week
-        </button>
-        <button
-          onClick={() => setViewMode("overview")}
-          className={cn(
-            "px-4 py-2 rounded-[10px] text-xs font-semibold transition-all",
-            viewMode === "overview"
-            ? "bg-card text-chart-primary shadow-sm ring-1 ring-chart-primary/20"
-            : "text-muted-foreground hover:text-foreground"
-         )}
-       >
-         Overview
-       </button>
+   <div className="mb-4 flex items-center justify-between">
+     <div
+       className="inline-flex rounded-xl border border-border/60 bg-muted/60 p-1"
+       role="group"
+       aria-label="Calendar view"
+     >
+       {(["list", "month", "week", "overview"] as const).map((mode) => (
+         <button
+           key={mode}
+           type="button"
+           aria-pressed={viewMode === mode}
+           onClick={() => setViewMode(mode)}
+           className={cn(
+             "h-8 rounded-lg px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+             viewMode === mode
+               ? "bg-card text-foreground shadow-xs"
+               : "text-muted-foreground hover:text-foreground"
+           )}
+         >
+           {mode.charAt(0).toUpperCase() + mode.slice(1)}
+         </button>
+       ))}
      </div>
    </div>
 

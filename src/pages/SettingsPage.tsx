@@ -1,4 +1,5 @@
-import { Settings, Mail, Link as LinkIcon, Sparkles, Globe, Calendar, ExternalLink, FileText, Bug, FlaskConical, Workflow, ClipboardList, Eye, Share2, Heart } from "lucide-react";
+import { Settings, Mail, Link as LinkIcon, Sparkles, Globe, Calendar, ExternalLink, FileText, Bug, FlaskConical, Workflow, ClipboardList, Eye, Copy, Share2, Heart, type LucideIcon } from "lucide-react";
+import { showError, showSuccess } from "@/utils/toast";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@/components/crm/AppLayout";
 import PageHeader from "@/components/shared/PageHeader";
@@ -18,7 +19,7 @@ import AccountSettings from "../components/crm/settings/AccountSettings";
 import DocumentationSettings from "../components/crm/settings/DocumentationSettings";
 import AppearanceSettings from "../components/crm/settings/AppearanceSettings";
 
-const CardLink = ({ to, icon: Icon, title, desc, badge }: { to: string; icon: any; title: string; desc: string; badge?: string }) => {
+const CardLink = ({ to, icon: Icon, title, desc, badge }: { to: string; icon: LucideIcon; title: string; desc: string; badge?: string }) => {
   const navigate = useNavigate();
   return (
     <button onClick={() => navigate(to)} className="w-full flex items-center justify-between p-4 bg-muted/40 rounded-2xl border border-border group hover:border-primary/40 transition-all text-left">
@@ -31,7 +32,7 @@ const CardLink = ({ to, icon: Icon, title, desc, badge }: { to: string; icon: an
             {title}
             {badge && <Badge className="bg-primary/10 text-primary-strong border-none text-[10px] font-semibold">{badge}</Badge>}
           </p>
-          <p className="text-[10px] text-muted-foreground font-medium">{desc}</p>
+          <p className="text-[11px] font-medium text-muted-foreground">{desc}</p>
         </div>
       </div>
       <ExternalLink size={16} className="text-muted-foreground/40 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
@@ -46,8 +47,9 @@ const SettingsPage = () => {
   const copyToClipboard = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
+      showSuccess("Intake link template copied.");
     } catch {
-      // fallback
+      showError("Couldn't copy to clipboard.");
     }
   };
 
@@ -97,7 +99,7 @@ const SettingsPage = () => {
                       </div>
                       <div>
                         <p className="text-sm font-semibold text-foreground">Preview Intake Form</p>
-                        <p className="text-[10px] text-muted-foreground font-medium">See what clients see</p>
+                        <p className="text-[11px] font-medium text-muted-foreground">See what clients see</p>
                       </div>
                     </div>
                     <ExternalLink size={16} className="text-muted-foreground/40 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
@@ -110,10 +112,10 @@ const SettingsPage = () => {
                       </div>
                       <div>
                         <p className="text-sm font-semibold text-foreground">Copy Intake Link Template</p>
-                        <p className="text-[10px] text-muted-foreground font-medium">Replace {`{clientId}`} with actual ID</p>
+                        <p className="text-[11px] font-medium text-muted-foreground">Replace {`{clientId}`} with actual ID</p>
                       </div>
                     </div>
-                    <ExternalLink size={16} className="text-muted-foreground/40 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                    <Copy size={16} className="shrink-0 text-muted-foreground/40 transition-all group-hover:text-primary" />
                   </button>
                 </div>
 
@@ -225,7 +227,7 @@ const SettingsPage = () => {
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-foreground">Open Workflow Debugger</p>
-                      <p className="text-[10px] text-muted-foreground font-medium">Inspect, filter, and expand all workflows</p>
+                      <p className="text-[11px] font-medium text-muted-foreground">Inspect, filter, and expand all workflows</p>
                     </div>
                   </div>
                   <ExternalLink size={16} className="text-muted-foreground/40 group-hover:text-primary-strong group-hover:translate-x-0.5 transition-all shrink-0" />

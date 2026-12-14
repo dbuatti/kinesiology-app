@@ -1917,7 +1917,7 @@ const TimetablePage = () => {
                       <Button
                         size="sm"
                         disabled={workflowBusy}
-                        className="bg-sky-600 hover:bg-sky-700 text-white"
+                        className="h-8 rounded-lg px-3 text-[13px] font-medium"
                         onClick={async () => {
                           setWorkflowBusy(true);
                           try {
@@ -2341,12 +2341,12 @@ function StatusBadge({ status }: { status: BookingProposal["status"] }) {
     );
   if (status === "suggested")
     return (
-      <Badge className="bg-sky-600/10 text-sky-600 border-none" variant="outline">
+      <Badge variant="default" className="border-none">
         Suggested
       </Badge>
     );
   return (
-    <Badge className="bg-amber-600/10 text-amber-600 border-none" variant="outline">
+    <Badge variant="warning" className="border-none">
       Proposed
     </Badge>
   );
@@ -2625,8 +2625,8 @@ function DayCell({
                   className={cn(
                     "w-full text-left text-[10px] font-semibold rounded-md px-1.5 py-0.5 truncate border",
                     p.status === "confirmed" && "bg-primary text-primary-foreground border-primary/40",
-                    p.status === "suggested" && "bg-sky-600 text-primary-foreground border-sky-700",
-                    p.status === "proposed" && "bg-amber-500 text-primary-foreground border-amber-600",
+                    p.status === "suggested" && "bg-primary text-primary-foreground border-primary/40",
+                    p.status === "proposed" && "bg-chart-amber text-primary-foreground border-chart-amber",
                   )}
                 >
                   {fmtT(p.slot_start)}{p.student_name || (p.kind === "fnh" ? "FNH" : "student")}
@@ -2643,7 +2643,7 @@ function DayCell({
             type="button"
             onClick={(e) => { e.stopPropagation(); onOpenEvent(ev); }}
             title={ev.summary || "Busy"}
-            className="block w-full text-left text-[10px] font-medium bg-violet-500/10 text-violet-700 border border-violet-200/60 rounded-md px-1.5 py-0.5 truncate hover:bg-violet-500/20 transition-colors cursor-pointer"
+            className="block w-full cursor-pointer truncate rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-left text-[10px] font-medium text-muted-foreground transition-colors hover:bg-muted"
           >
             {!ev.allDay && ev.start ? practiceFormat(new Date(ev.start), "h:mma").toLowerCase() + " · " : ""}
             {ev.summary || "Busy"}
@@ -2653,7 +2653,7 @@ function DayCell({
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); setShowAllEvents((v) => !v); }}
-            className="text-[10px] font-bold text-violet-600 pl-0.5 hover:underline"
+            className="pl-0.5 text-[10px] font-semibold text-primary hover:underline"
           >
             {showAllEvents ? "Show less" : `+${icloudEvents.length - 2} more`}
           </button>

@@ -122,10 +122,10 @@ const SnsItem = ({ title, subtitle, icon: Icon, iconColor, notes, notesField, ha
                 {timeLeft !== null && (
                   <div className="flex items-center gap-2 ml-auto">
                     <span className="text-xl font-bold tabular-nums text-foreground">{fmt(timeLeft)}</span>
-                    <Button variant="ghost" size="icon" onClick={toggleTimer} className="h-7 w-7 rounded-md">
+                    <Button aria-label={isActive ? "Pause timer" : "Start timer"} title={isActive ? "Pause timer" : "Start timer"} variant="ghost" size="icon" onClick={toggleTimer} className="h-7 w-7 rounded-md">
                       {isActive ? <Pause size={14} /> : <Play size={14} />}
                     </Button>
-                    <Button variant="ghost" size="icon" onClick={resetTimer} className="h-7 w-7 rounded-md">
+                    <Button variant="ghost" size="icon" onClick={resetTimer} className="h-7 w-7 rounded-md" aria-label="Reset timer" title="Reset timer" >
                       <RotateCcw size={14} />
                     </Button>
                   </div>

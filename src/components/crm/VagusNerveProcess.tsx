@@ -305,7 +305,7 @@ const VagusNerveProcess = ({ appointmentId: _appointmentId, initialNotes, onSave
                             <span className={cn("w-2 h-2 rounded-full", org.color, selectedOrgan === org.name && "ring-1 ring-white/50")} />
                             <span className="text-[11px] font-medium">{org.name}</span>
                           </div>
-                          <span className="text-[7px] font-medium opacity-60">{org.position}</span>
+                          <span className="text-[10px] font-medium opacity-60">{org.position}</span>
                         </Button>
                       ))}
                     </div>
@@ -371,7 +371,7 @@ const VagusNerveProcess = ({ appointmentId: _appointmentId, initialNotes, onSave
                   >
                     <span className="font-semibold text-sm">Energy OUT (−)</span>
                     <span className="text-[11px] font-medium opacity-80">Energy OUT Finger</span>
-                    <span className="text-[7px] font-light opacity-60">(practitioner's output hand)</span>
+                    <span className="text-[10px] font-light opacity-60">(practitioner's output hand)</span>
                   </Button>
                   <Button 
                     variant={polarity === 'Energy IN' ? "default" : "outline"}
@@ -384,7 +384,7 @@ const VagusNerveProcess = ({ appointmentId: _appointmentId, initialNotes, onSave
                   >
                     <span className="font-semibold text-sm">Energy IN (+)</span>
                     <span className="text-[11px] font-medium opacity-80">Energy IN Finger</span>
-                    <span className="text-[7px] font-light opacity-60">(practitioner's input hand)</span>
+                    <span className="text-[10px] font-light opacity-60">(practitioner's input hand)</span>
                   </Button>
                 </div>
               </div>

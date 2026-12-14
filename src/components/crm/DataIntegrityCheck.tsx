@@ -84,7 +84,7 @@ const DataIntegrityCheck = ({ clients }: DataIntegrityCheckProps) => {
                 </div>
               </div>
               <Link to={`/clients/${client.id}`}>
-                <Button variant="ghost" size="icon" className="rounded-xl hover:bg-primary/10 hover:text-primary-strong">
+                <Button variant="ghost" size="icon" className="rounded-xl hover:bg-primary/10 hover:text-primary-strong" aria-label="Open client" title="Open client" >
                   <ArrowRight size={18} />
                 </Button>
               </Link>

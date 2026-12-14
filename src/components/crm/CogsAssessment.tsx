@@ -270,7 +270,7 @@ const CogsAssessment = ({
                   Save All Planes
                 </Button>
                 {hasSavedNotes && (
-                  <Button variant="ghost" onClick={() => setShowResetConfirm(true)} className="h-10 px-3 rounded-xl text-xs text-muted-foreground hover:text-destructive">
+                  <Button variant="ghost" aria-label="Reset saved plan" title="Reset saved plan" onClick={() => setShowResetConfirm(true)} className="h-10 px-3 rounded-xl text-xs text-muted-foreground hover:text-destructive">
                     <RotateCcw size={14} />
                   </Button>
                 )}

@@ -261,7 +261,9 @@ const PreliminarySection = ({ appointment, saveField }: PreliminarySectionProps)
                 {(boltFinished || appointment.bolt_score) && (
                   <Button 
                     type="button"
-                    variant="outline" 
+                    variant="outline"
+                    aria-label="Reset BOLT score"
+                    title="Reset BOLT score"
                     onClick={() => { setBoltTime(0); setBoltFinished(false); setBoltRunning(false); saveField('bolt_score', null); }}
                     className="h-10 w-10 rounded-xl border-border"
                   >
@@ -341,7 +343,9 @@ const PreliminarySection = ({ appointment, saveField }: PreliminarySectionProps)
                 {(coherenceScore !== null || appointment.coherence_score) && (
                   <Button 
                     type="button"
-                    variant="outline" 
+                    variant="outline"
+                    aria-label="Reset coherence data"
+                    title="Reset coherence data"
                     onClick={() => { setHeartRateRaw(''); setBreathRateRaw(''); setCoherenceScore(null); saveField('coherence_score', null); }}
                     className="h-10 w-10 rounded-xl border-border"
                   >

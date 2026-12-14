@@ -415,7 +415,7 @@ const EmbedSection = ({
                 >
                   <span className="truncate">{finding.name}</span>
                   <span className={cn(
-                    "text-[7px] font-semibold uppercase tracking-[0.14em] px-1.5 py-0.5 shrink-0",
+                    "text-[10px] font-semibold uppercase tracking-[0.14em] px-1.5 py-0.5 shrink-0",
                     isClear ? "bg-primary text-primary-foreground" : "bg-rose-500 text-primary-foreground"
                   )}>
                     {finding.status.replace('_Cleared', '✓')}

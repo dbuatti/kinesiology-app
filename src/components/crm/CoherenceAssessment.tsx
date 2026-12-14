@@ -256,7 +256,7 @@ const CoherenceAssessment = ({
                   </Button>
                 )}
                 {hasSavedData && (
-                  <Button variant="ghost" onClick={() => setShowResetConfirm(true)} className="text-destructive-strong hover:bg-destructive/10 h-10 px-3 rounded-md">
+                  <Button variant="ghost" aria-label="Reset coherence data" title="Reset coherence data" onClick={() => setShowResetConfirm(true)} className="text-destructive-strong hover:bg-destructive/10 h-10 px-3 rounded-md">
                     <RotateCcw size={14} />
                   </Button>
                 )}

@@ -115,12 +115,12 @@ const FractalNode = ({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             {item.is_primary_primary && (
-              <Badge className="bg-amber-500 text-primary-foreground border-none font-semibold text-[7px] uppercase tracking-[0.14em] px-2 py-0.5 rounded-md flex items-center gap-1">
+              <Badge className="bg-amber-500 text-primary-foreground border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-2 py-0.5 rounded-md flex items-center gap-1">
                 <Star size={8} className="fill-current" /> Primary Root
               </Badge>
             )}
             <Badge className={cn(
-              "border-none font-semibold text-[7px] uppercase tracking-[0.14em] px-2 py-0.5 rounded-md",
+              "border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-2 py-0.5 rounded-md",
               tierInfo.color,
               tierInfo.tier < 2 && "text-muted-foreground"
             )}>
@@ -141,7 +141,7 @@ const FractalNode = ({
               />
             </div>
             <div className="flex-1 max-w-[100px] space-y-1">
-              <div className="flex justify-between text-[6px] font-semibold uppercase text-muted-foreground">
+              <div className="flex justify-between text-[10px] font-semibold uppercase text-muted-foreground">
                 <span>Metabolized</span>
                 <span>{sessionCount} Sessions</span>
               </div>
@@ -153,7 +153,7 @@ const FractalNode = ({
         <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-xl">
+              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-xl" aria-label="More actions" title="More actions" >
                 <MoreHorizontal size={18} />
               </Button>
             </DropdownMenuTrigger>

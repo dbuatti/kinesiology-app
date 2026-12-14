@@ -117,7 +117,7 @@ const DiaphragmReset = ({
                 ) : (
                   <span className="text-xs text-muted-foreground/50">Not yet recorded</span>
                 )}
-                <Button variant="ghost" size="icon" className="h-8 w-8">
+                <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Toggle details" title="Toggle details" >
                   <ChevronDown className={cn("h-5 w-5 transition-transform text-muted-foreground", isOpen && "rotate-180")} />
                 </Button>
               </div>
@@ -174,8 +174,8 @@ const DiaphragmReset = ({
                     <Button variant="outline" onClick={() => startTimer(90)} className="rounded-xl text-xs font-medium text-muted-foreground h-10 px-6">90s</Button>
                     {timeLeft !== null && (
                       <div className="flex gap-2 ml-auto">
-                        <Button variant="ghost" size="icon" onClick={toggleTimer} className="rounded-xl h-10 w-10 text-muted-foreground hover:bg-muted">{isActive ? <Pause size={20} /> : <Play size={20} />}</Button>
-                        <Button variant="ghost" size="icon" onClick={resetTimer} className="rounded-xl h-10 w-10 text-muted-foreground hover:bg-muted"><RotateCcw size={20} /></Button>
+                        <Button aria-label={isActive ? "Pause timer" : "Start timer"} title={isActive ? "Pause timer" : "Start timer"} variant="ghost" size="icon" onClick={toggleTimer} className="rounded-xl h-10 w-10 text-muted-foreground hover:bg-muted">{isActive ? <Pause size={20} /> : <Play size={20} />}</Button>
+                        <Button variant="ghost" size="icon" onClick={resetTimer} className="rounded-xl h-10 w-10 text-muted-foreground hover:bg-muted" aria-label="Reset timer" title="Reset timer" ><RotateCcw size={20} /></Button>
                       </div>
                     )}
                   </div>

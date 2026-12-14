@@ -317,7 +317,7 @@ const LimitingBeliefsTool = () => {
               {phase === 'complete' ? "Resolved" : `Round ${activeRound + 1}`}
             </span>
           )}
-          <Button variant="ghost" size="icon" onClick={resetSession} className="h-8 w-8 rounded-xl text-muted-foreground">
+          <Button variant="ghost" size="icon" onClick={resetSession} className="h-8 w-8 rounded-xl text-muted-foreground" aria-label="Reset session" title="Reset session" >
             <RefreshCw size={14} />
           </Button>
         </div>

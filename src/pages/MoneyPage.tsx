@@ -99,7 +99,7 @@ function MoneyOverview() {
         {tiles.map((t, i) => (
           <Link key={t.label} to={t.to} className={cn("spotlight group flex flex-col gap-3 p-4 sm:p-5", i % 2 === 1 && "border-l border-border", i >= 2 && "border-t border-border lg:border-t-0", i === 2 && "lg:border-l")}>
             <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
-              <span className="truncate">{t.label}</span>
+              <span className="min-w-0 leading-tight">{t.label}</span>
               <ArrowUpRight size={14} className="ml-auto shrink-0 opacity-0 transition-opacity group-hover:opacity-60" />
             </div>
             <span className={cn("text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums", t.alert ? "text-chart-amber" : "text-foreground")}>{t.value}</span>

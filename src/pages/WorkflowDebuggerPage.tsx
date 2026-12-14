@@ -1751,7 +1751,7 @@ const WorkflowDebuggerPage = () => {
                     <div className="font-bold text-[10px] font-mono text-foreground break-all">{ev.name}</div>
                     <p className="text-[10px] text-muted-foreground mt-1">{ev.description}</p>
                     <div className="flex flex-wrap gap-1 mt-2">
-                      {ev.usedBy.map((u) => <Badge key={u} className="bg-muted text-muted-foreground border-none text-[7px]">{u}</Badge>)}
+                      {ev.usedBy.map((u) => <Badge key={u} className="bg-muted text-muted-foreground border-none text-[10px]">{u}</Badge>)}
                     </div>
                   </div>
                 ))}

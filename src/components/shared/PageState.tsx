@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, useId } from "react";
 import { Loader2, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import SharedEmptyState from "@/components/shared/EmptyState";
  */
 
 export function LoadingState({ label = "Loading…", className }: { label?: string; className?: string }) {
+  const id = useId().replace(/:/g, "");
   return (
     <div
       role="status"
@@ -19,12 +20,12 @@ export function LoadingState({ label = "Loading…", className }: { label?: stri
       <div className="relative h-20 w-20">
         <svg viewBox="0 0 80 80" className="h-full w-full" aria-hidden>
           <defs>
-            <radialGradient id="es-loading" cx="50%" cy="50%" r="50%">
+            <radialGradient id={`es-loading-${id}`} cx="50%" cy="50%" r="50%">
               <stop offset="0" stopColor="hsl(var(--primary))" stopOpacity="0.16" />
               <stop offset="1" stopColor="hsl(var(--primary))" stopOpacity="0" />
             </radialGradient>
           </defs>
-          <circle cx="40" cy="40" r="40" fill={`url(#es-loading)`} />
+          <circle cx="40" cy="40" r="40" fill={`url(#es-loading-${id})`} />
           <circle cx="40" cy="40" r="33" fill="none" stroke="hsl(var(--border))" strokeDasharray="2 4" />
           <circle cx="40" cy="40" r="24" fill="hsl(var(--card))" stroke="hsl(var(--border))" />
           <circle cx="33.5" cy="40" r="3" fill="hsl(var(--primary))" />

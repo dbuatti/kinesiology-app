@@ -123,7 +123,10 @@ export default function ClinicalProtocolsPage() {
           size="icon" 
           onClick={() => navigate(`/appointments/${id}`)}
           className="h-12 w-12 rounded-xl bg-card/5 text-primary-foreground hover:bg-card/10 mb-4 transition-all hover:scale-[1.03]"
-        >
+        
+ aria-label="Back to session"
+ title="Back to session"
+>
           <ChevronLeft size={24} />
         </Button>
 

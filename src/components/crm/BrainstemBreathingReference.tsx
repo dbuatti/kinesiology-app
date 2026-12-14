@@ -159,13 +159,13 @@ const BrainstemBreathingReference = () => {
           </CardContent>
         </Card>
 
-        <div className="p-8 bg-primary/5 rounded-2xl border-2 border-primary/20 flex items-start gap-6">
-          <div className="w-14 h-14 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-xl shrink-0">
-            <ShieldAlert size={32} />
+        <div className="flex items-start gap-6 rounded-2xl border border-primary/20 bg-primary/5 p-8">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+            <ShieldAlert size={30} strokeWidth={1.85} />
           </div>
           <div className="space-y-2">
-            <h4 className="text-xl font-semibold text-primary">Clinical Safety Note</h4>
-            <p className="text-blue-800 font-medium leading-relaxed italic">
+            <h4 className="text-xl font-semibold text-primary">Clinical safety note</h4>
+            <p className="font-medium italic leading-relaxed text-primary-strong">
               "Nerves are like muscles—they can be overstimulated. If a client feels dizzy, agitated, or their heart rate spikes, stop the drill immediately. Always start with the 'Minimum Effective Dose' (usually 3-5 reps) and re-test the indicator muscle."
             </p>
           </div>

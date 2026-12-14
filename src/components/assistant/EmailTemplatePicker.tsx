@@ -107,7 +107,10 @@ export default function EmailTemplatePicker({ clientFirstName, currentSubject, c
                   variant="ghost" size="icon"
                   className="h-6 w-6 shrink-0 mr-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 text-muted-foreground hover:text-destructive"
                   onClick={() => handleDelete(t.id)}
-                >
+                
+ aria-label="Delete template"
+ title="Delete template"
+>
                   <Trash2 className="h-3 w-3" />
                 </Button>
               </div>
@@ -125,10 +128,10 @@ export default function EmailTemplatePicker({ clientFirstName, currentSubject, c
                 autoFocus
                 onKeyDown={(e) => { if (e.key === "Enter") handleSaveCurrent(); }}
               />
-              <Button size="icon" className="h-7 w-7 shrink-0" onClick={handleSaveCurrent} disabled={saving}>
+              <Button size="icon" className="h-7 w-7 shrink-0" onClick={handleSaveCurrent} disabled={saving} aria-label="Save template" title="Save template" >
                 {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
               </Button>
-              <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={() => setShowSaveForm(false)}>
+              <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={() => setShowSaveForm(false)} aria-label="Cancel saving template" title="Cancel saving template" >
                 <X className="h-3.5 w-3.5" />
               </Button>
             </div>

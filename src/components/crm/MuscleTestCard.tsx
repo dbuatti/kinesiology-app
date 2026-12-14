@@ -87,7 +87,10 @@ const MuscleTestCard = ({
                 onClick={() => onClear(muscle, side)}
                 className="h-6 w-6 text-muted-foreground/60 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all"
                 disabled={disabled}
-              >
+              
+ aria-label="Clear result"
+ title="Clear result"
+>
                 <RotateCcw size={12} />
               </Button>
             )}
@@ -113,7 +116,7 @@ const MuscleTestCard = ({
                 )}
               >
                 <StatusIcon size={14} className={cn("transition-transform duration-300", isSelected ? "scale-110" : "group-hover/btn:scale-110")} />
-                <span className="text-[7px] font-semibold">
+                <span className="text-[10px] font-semibold">
                   {status.label.split(' ')[0]}
                 </span>
               </button>

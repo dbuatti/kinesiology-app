@@ -94,26 +94,22 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-6 relative overflow-hidden">
-      {/* Background Decorative Elements */}
-      <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_top_right,rgba(165,180,252,0.1),transparent_50%)]" />
-      <div className="absolute bottom-0 right-0 w-full h-full bg-[radial-gradient(circle_at_bottom_left,rgba(212,106,155,0.05),transparent_50%)]" />
-      
-      <div className="w-full max-w-md relative z-10 space-y-8">
+    <div className="relative flex min-h-screen items-center justify-center bg-background p-6">
+      <div className="relative z-10 w-full max-w-md space-y-8">
         <div className="flex flex-col items-center text-center">
-          <BrandMark className="h-12 w-12 shadow-lg shadow-primary/20 rounded-[14px]" />
+          <BrandMark className="h-12 w-12 rounded-[14px]" />
           <h1 className="mt-5 font-serif text-[34px] font-medium leading-none tracking-[-0.025em] text-foreground">Resonance</h1>
           <p className="mt-2 text-[13px] text-muted-foreground">Practitioner portal</p>
         </div>
 
-        <Card className="rounded-2xl border border-border bg-card shadow-xl overflow-hidden">
-          <CardHeader className="space-y-2 text-center pb-8 pt-10">
+        <Card className="overflow-hidden">
+          <CardHeader className="space-y-2 pb-8 pt-10 text-center">
             <CardTitle className="text-xl font-semibold tracking-tight">Welcome back</CardTitle>
-            <CardDescription className="text-muted-foreground font-medium">
+            <CardDescription className="font-medium">
               {isSignUp ? "Create your practitioner account" : "Sign in to manage your clinical practice"}
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6 px-10">
+          <CardContent className="space-y-6 px-6 sm:px-10">
             <Button 
               variant="outline" 
               className="w-full h-11 border-border hover:bg-muted flex items-center justify-center gap-3 rounded-xl font-medium text-sm transition-all"
@@ -146,7 +142,7 @@ const Login = () => {
                 <span className="w-full border-t border-border" />
               </div>
               <div className="relative flex justify-center text-[10px] font-semibold uppercase tracking-[0.14em]">
-                <span className="bg-background px-4 text-muted-foreground">Or use email</span>
+                <span className="bg-card px-4 text-muted-foreground">Or use email</span>
               </div>
             </div>
 
@@ -154,7 +150,7 @@ const Login = () => {
                 source of truth — no competing native bubble on iPad Safari. */}
             <form onSubmit={handleAuth} noValidate className="space-y-5">
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-xs font-medium ml-1 text-muted-foreground">Email Address</Label>
+                <Label htmlFor="email" className="text-xs font-medium ml-1 text-muted-foreground">Email address</Label>
                 <div className="relative">
                   <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/60" size={16} />
                   <Input
@@ -205,11 +201,11 @@ const Login = () => {
               <Button
                 type="submit"
                 aria-busy={loading}
-                className="w-full bg-primary hover:bg-primary/90 h-11 rounded-xl font-medium text-sm shadow-sm"
+                className="h-11 w-full rounded-xl text-sm font-medium"
                 disabled={!canSubmit}
               >
                 {loading && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
-                {isSignUp ? "Create Account" : "Sign In"}
+                {isSignUp ? "Create account" : "Sign in"}
               </Button>
             </form>
           </CardContent>
@@ -217,17 +213,17 @@ const Login = () => {
             <Button
               type="button"
               variant="ghost"
-              className="text-primary font-bold hover:bg-secondary/50 rounded-xl"
+              className="rounded-xl text-primary hover:bg-secondary/50"
               onClick={() => setIsSignUp(!isSignUp)}
             >
-              {isSignUp ? "Already have an account? Sign In" : "Don't have an account? Sign Up"}
+              {isSignUp ? "Already have an account? Sign in" : "Don't have an account? Create one"}
             </Button>
           </CardFooter>
         </Card>
 
-        <div className="flex flex-col items-center gap-4 opacity-40">
+        <div className="flex flex-col items-center gap-4 opacity-60">
           <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
-            <ShieldCheck size={14} /> Secure Clinical Infrastructure
+            <ShieldCheck size={14} /> Secure clinical infrastructure
           </div>
           <div className="text-[10px] font-medium tracking-wider text-muted-foreground/60">v1.0.0</div>
         </div>

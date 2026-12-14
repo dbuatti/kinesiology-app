@@ -220,7 +220,7 @@ export default function ClientHubPage() {
                 AI Chat / Email Thread toggle on the right — matches the
                 Assistant page's toolbar instead of a separate stacked row. */}
             <div className="flex items-center gap-2 pb-3">
-              <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 md:hidden" onClick={() => setMobileShowList(true)}>
+              <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 md:hidden" onClick={() => setMobileShowList(true)} aria-label="Back to conversations" title="Back to conversations" >
                 <ArrowLeft className="h-4 w-4" />
               </Button>
               <span className="text-sm font-semibold text-foreground truncate flex-1 md:hidden">Conversations with {client.name.split(" ")[0]}</span>

@@ -641,7 +641,7 @@ const JournalPage = () => {
                               </Button>
                             )
                           )}
-                          <Button variant="ghost" size="icon" className="rounded-xl text-muted-foreground hover:text-chart-destructive opacity-0 group-hover:opacity-100 transition-all" onClick={() => setConfirmAction({callback: () => executeDeleteEntry(ref.id), title: "Delete Entry", description: "Delete this entry?"})}>
+                          <Button variant="ghost" size="icon" className="rounded-xl text-muted-foreground hover:text-chart-destructive opacity-0 group-hover:opacity-100 transition-all" onClick={() => setConfirmAction({callback: () => executeDeleteEntry(ref.id), title: "Delete Entry", description: "Delete this entry?"})} aria-label="Delete entry" title="Delete entry" >
                             <Trash2 size={18} />
                           </Button>
                         </div>
@@ -771,7 +771,10 @@ const JournalPage = () => {
                           size="icon"
                           onClick={() => setConfirmAction({callback: () => executeDeleteQuestion(q), title: "Delete Question", description: "Delete this question?"})}
                           className="h-11 w-11 rounded-xl text-muted-foreground hover:text-chart-destructive hover:bg-muted transition-all"
-                        >
+                        
+ aria-label="Delete entry"
+ title="Delete entry"
+>
                           <Trash2 size={20} />
                         </Button>
                         <Button 

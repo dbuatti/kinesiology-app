@@ -72,7 +72,7 @@ const BrainstemToneMap = ({ priorityPattern, activeFilter, onSelectNuclei }: Bra
                       {nuclei.toneEffect === 'Flexors' ? <ArrowDownCircle size={10} /> : <ArrowUpCircle size={10} />}
                       {nuclei.toneEffect}
                     </Badge>
-                    <span className="text-[7px] font-semibold text-muted-foreground uppercase tracking-[0.14em]">Tone Effect</span>
+                    <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.14em]">Tone Effect</span>
                   </div>
                 </div>
 

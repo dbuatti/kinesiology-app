@@ -120,7 +120,7 @@ const HeartMathBreathing = ({ onComplete: _onComplete, onCancel }: HeartMathBrea
           {isActive ? <Pause size={20} className="mr-3" /> : <Play size={20} className="mr-3" />}
           {isActive ? "Pause" : "Start Practice"}
         </Button>
-        <Button variant="ghost" size="icon" onClick={resetTimer} className="rounded-2xl h-16 w-16 text-muted-foreground hover:text-rose-400 hover:bg-rose-500/10 transition-all">
+        <Button variant="ghost" size="icon" onClick={resetTimer} className="rounded-2xl h-16 w-16 text-muted-foreground hover:text-rose-400 hover:bg-rose-500/10 transition-all" aria-label="Reset timer" title="Reset timer" >
           <RotateCcw size={24} />
         </Button>
       </div>

@@ -73,10 +73,10 @@ const RandomJointCard = () => {
         <div className="flex items-center justify-between relative z-10">
           <div className="space-y-1">
             <div className="flex gap-1.5 mb-1">
-              <Badge className="bg-muted text-foreground border-none font-bold text-[7px] uppercase tracking-[0.14em]">
+              <Badge className="bg-muted text-foreground border-none font-bold text-[10px] uppercase tracking-[0.14em]">
                 {joint.type}
               </Badge>
-              <Badge className="bg-muted text-foreground border-none font-bold text-[7px] uppercase tracking-[0.14em]">
+              <Badge className="bg-muted text-foreground border-none font-bold text-[10px] uppercase tracking-[0.14em]">
                 {joint.region}
               </Badge>
             </div>
@@ -90,7 +90,10 @@ const RandomJointCard = () => {
               "h-8 w-8 rounded-lg text-muted-foreground hover:bg-muted transition-all",
               isRefreshing && "animate-spin"
             )}
-          >
+          
+ aria-label="Pick another joint"
+ title="Pick another joint"
+>
             <RefreshCw size={16} />
           </Button>
         </div>

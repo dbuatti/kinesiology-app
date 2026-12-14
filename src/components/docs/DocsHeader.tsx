@@ -51,19 +51,19 @@ const DocsHeader = () => {
 
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2 mr-2">
-            <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full text-muted-foreground">
+            <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full text-muted-foreground" aria-label="Version history" title="Version history" >
               <History size={20} />
             </Button>
-            <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full text-muted-foreground">
+            <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full text-muted-foreground" aria-label="Comments" title="Comments" >
               <MessageSquare size={20} />
             </Button>
-            <Button variant="ghost" className="h-9 px-3 rounded-full text-muted-foreground gap-1">
+            <Button variant="ghost" aria-label="Video tutorials" title="Video tutorials" className="h-9 gap-1 rounded-full px-3 text-muted-foreground">
               <Video size={20} />
               <ChevronDown size={14} />
             </Button>
           </div>
           
-          <Button className="bg-sky-200 hover:bg-sky-300 text-foreground rounded-full px-6 h-10 font-semibold gap-2 shadow-none border-none">
+          <Button className="h-10 gap-2 rounded-full px-6 font-semibold">
             <Lock size={18} />
             Share
           </Button>

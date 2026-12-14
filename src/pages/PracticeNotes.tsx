@@ -717,10 +717,10 @@ const PracticeNotes = () => {
 
   {/* Floating Action Buttons for Docs feel */}
   <div className="fixed bottom-8 right-8 flex flex-col gap-3 print:hidden">
-  <Button variant="outline" size="icon" onClick={() => setShowClearConfirm(true)} className="h-12 w-12 rounded-full shadow-sm bg-background border-border text-muted-foreground hover:text-chart-destructive">
+  <Button variant="outline" size="icon" onClick={() => setShowClearConfirm(true)} className="h-12 w-12 rounded-full shadow-sm bg-background border-border text-muted-foreground hover:text-chart-destructive" aria-label="Clear note" title="Clear note" >
   <RotateCcw size={20} />
   </Button>
-  <Button onClick={handlePrint} className="h-14 w-14 rounded-full shadow-sm bg-primary hover:bg-primary text-primary-foreground">
+  <Button onClick={handlePrint} aria-label="Print note" title="Print note" className="h-14 w-14 rounded-full shadow-sm bg-primary hover:bg-primary text-primary-foreground">
   <Printer size={24} />
   </Button>
   </div>

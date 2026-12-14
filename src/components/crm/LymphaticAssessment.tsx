@@ -396,8 +396,8 @@ const LymphaticAssessment = ({
                     <Button variant="outline" onClick={() => startTimer(90)} className="rounded-xl font-medium text-xs border-border bg-muted text-muted-foreground hover:bg-muted/80 h-12 px-8">90s</Button>
                     {timeLeft !== null && (
                       <div className="flex gap-2 ml-auto">
-                        <Button variant="ghost" size="icon" onClick={toggleTimer} className="rounded-xl h-12 w-12 text-muted-foreground hover:bg-muted/80">{isActive ? <Pause size={24} /> : <Play size={24} />}</Button>
-                        <Button variant="ghost" size="icon" onClick={resetTimer} className="rounded-xl h-12 w-12 text-muted-foreground hover:bg-muted/80"><RotateCcw size={24} /></Button>
+                        <Button aria-label={isActive ? "Pause timer" : "Start timer"} title={isActive ? "Pause timer" : "Start timer"} variant="ghost" size="icon" onClick={toggleTimer} className="rounded-xl h-12 w-12 text-muted-foreground hover:bg-muted/80">{isActive ? <Pause size={24} /> : <Play size={24} />}</Button>
+                        <Button variant="ghost" size="icon" onClick={resetTimer} className="rounded-xl h-12 w-12 text-muted-foreground hover:bg-muted/80" aria-label="Reset timer" title="Reset timer" ><RotateCcw size={24} /></Button>
                       </div>
                     )}
                   </div>

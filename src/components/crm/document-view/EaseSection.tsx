@@ -291,8 +291,8 @@ const EaseSection = ({ appointment, saveField }: EaseSectionProps) => {
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-muted-foreground">4. Challenge Type</span>
                   <div className="flex gap-1">
-                    <button type="button" onClick={() => setChallengeType('hand')} className={cn("text-[7px] font-semibold px-1.5 py-0.5 rounded-sm hover:bg-muted", challengeType === 'hand' ? "bg-foreground text-background" : "bg-muted")}>Hand</button>
-                    <button type="button" onClick={() => setChallengeType('gland')} className={cn("text-[7px] font-semibold px-1.5 py-0.5 rounded-sm hover:bg-muted", challengeType === 'gland' ? "bg-foreground text-background" : "bg-muted")}>Gland</button>
+                    <button type="button" onClick={() => setChallengeType('hand')} className={cn("text-[10px] font-semibold px-1.5 py-0.5 rounded-sm hover:bg-muted", challengeType === 'hand' ? "bg-foreground text-background" : "bg-muted")}>Hand</button>
+                    <button type="button" onClick={() => setChallengeType('gland')} className={cn("text-[10px] font-semibold px-1.5 py-0.5 rounded-sm hover:bg-muted", challengeType === 'gland' ? "bg-foreground text-background" : "bg-muted")}>Gland</button>
                   </div>
                 </div>
 
@@ -361,7 +361,7 @@ const EaseSection = ({ appointment, saveField }: EaseSectionProps) => {
                   <Button type="button" size="sm" onClick={toggleCorrectionTimer} className="flex-1 h-7 bg-foreground text-background hover:bg-foreground/90 rounded-none text-[11px] font-semibold">
                     {isCorrectionActive ? "Pause" : "Start"}
                   </Button>
-                  <Button type="button" size="sm" onClick={resetCorrectionTimer} className="h-7 w-7 p-0 rounded-none border border-border bg-card text-muted-foreground">
+                  <Button type="button" size="sm" aria-label="Reset timer" title="Reset timer" onClick={resetCorrectionTimer} className="h-7 w-7 rounded-none border border-border bg-card p-0 text-muted-foreground">
                     <RotateCcw size={10} />
                   </Button>
                 </div>

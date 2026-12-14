@@ -179,10 +179,10 @@ const ReflexImageZone = ({
           <div className="absolute inset-0 bg-foreground/40 opacity-0 group-hover/image:opacity-100 transition-opacity flex items-center justify-center gap-2">
             <div className="flex flex-col items-center gap-2">
               <div className="flex gap-2">
-                <Button variant="secondary" size="icon" className="rounded-xl h-8 w-8 shadow-sm">
+                <Button variant="secondary" size="icon" className="rounded-xl h-8 w-8 shadow-sm" aria-label="Upload image" title="Upload image" >
                   <Upload size={14} />
                 </Button>
-                <Button variant="destructive" size="icon" className="rounded-xl h-8 w-8 shadow-sm" onClick={(e) => { e.stopPropagation(); setDeleteTarget({type}); }}>
+                <Button variant="destructive" size="icon" className="rounded-xl h-8 w-8 shadow-sm" onClick={(e) => { e.stopPropagation(); setDeleteTarget({type}); }} aria-label="Remove image" title="Remove image" >
                   <X size={14} />
                 </Button>
               </div>

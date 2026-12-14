@@ -749,7 +749,7 @@ const CorrectionsManualContent = ({
     <div className="space-y-6">
       <div className="flex items-center gap-2">
         <h2 className="text-base font-medium tracking-tight">Heart Wall</h2>
-        <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[8px] font-bold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
+        <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
           Screen → Assess → Correct → Recheck
         </span>
       </div>
@@ -840,7 +840,7 @@ const CorrectionsManualContent = ({
         <div>
           <div className="flex items-center gap-2 mb-2">
             <h2 className="text-base font-medium tracking-tight">A-E Core Cycle</h2>
-            <span className="flex items-center justify-center w-4 h-4 rounded-full bg-muted/50 text-muted-foreground text-[8px] font-bold">
+            <span className="flex items-center justify-center w-4 h-4 rounded-full bg-muted/50 text-muted-foreground text-[10px] font-bold">
               {aeFilled}/{lbAE.length}
             </span>
           </div>
@@ -915,7 +915,7 @@ const CorrectionsManualContent = ({
         <div>
           <div className="flex items-center gap-2 mb-2">
             <h2 className="text-base font-medium tracking-tight">Decision Checkpoints</h2>
-            <span className="flex items-center justify-center w-4 h-4 rounded-full bg-muted/50 text-muted-foreground text-[8px] font-bold">
+            <span className="flex items-center justify-center w-4 h-4 rounded-full bg-muted/50 text-muted-foreground text-[10px] font-bold">
               {checkpointsAnswered}/{lbCheckpoints.length}
             </span>
           </div>
@@ -1136,7 +1136,7 @@ const CorrectionsManualContent = ({
                       >
                         <span className="flex items-center gap-1.5">
                           <span className={cn(
-                            "flex h-4 w-4 shrink-0 items-center justify-center rounded-md text-[8px] font-bold transition-colors",
+                            "flex h-4 w-4 shrink-0 items-center justify-center rounded-md text-[10px] font-bold transition-colors",
                             item.id === activeId ? "bg-current/10" : "bg-muted/70 text-muted-foreground/70"
                           )}>
                             {num}

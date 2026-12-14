@@ -650,8 +650,8 @@ const MechanoLessons = ({ activeSubTab = 'lessons' }: MechanoLessonsProps) => {
                               <div className="absolute inset-0 bg-foreground/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center gap-2">
                                 <div className="flex flex-col items-center gap-2">
                                   <div className="flex gap-2">
-                                    <Button variant="secondary" size="icon" className="rounded-xl h-8 w-8 shadow-lg"><Upload size={14} /></Button>
-                                    <Button variant="destructive" size="icon" className="rounded-xl h-8 w-8 shadow-lg" onClick={(e) => { e.stopPropagation(); setShowDeleteConfirm(true); }}><X size={14} /></Button>
+                                    <Button variant="secondary" size="icon" className="rounded-xl h-8 w-8 shadow-lg" aria-label="Upload image" title="Upload image" ><Upload size={14} /></Button>
+                                    <Button variant="destructive" size="icon" className="rounded-xl h-8 w-8 shadow-lg" onClick={(e) => { e.stopPropagation(); setShowDeleteConfirm(true); }} aria-label="Remove image" title="Remove image" ><X size={14} /></Button>
                                   </div>
                                   <p className="text-[10px] font-semibold text-primary-foreground uppercase tracking-[0.14em]">Click to Change</p>
                                 </div>

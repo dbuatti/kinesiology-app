@@ -589,7 +589,10 @@ const CalcomSlotsView = () => {
               onClick={() => setWeeksOffset(prev => prev - 1)}
               disabled={weeksOffset <= 0}
               className="h-8 w-8 rounded-lg"
-            >
+            
+ aria-label="Previous weeks"
+ title="Previous weeks"
+>
               <ArrowLeft size={16} />
             </Button>
             <Button 
@@ -597,7 +600,10 @@ const CalcomSlotsView = () => {
               size="icon" 
               onClick={() => setWeeksOffset(prev => prev + 1)}
               className="h-8 w-8 rounded-lg"
-            >
+            
+ aria-label="Next weeks"
+ title="Next weeks"
+>
               <ArrowRight size={16} />
             </Button>
           </div>
@@ -939,7 +945,10 @@ const CalcomSlotsView = () => {
                                           className="h-8 w-8 rounded-lg text-primary-foreground/70 hover:text-primary hover:bg-primary/100 opacity-0 group-hover/booking:opacity-100 transition-all"
                                           onClick={() => handleSendOnboarding(booking)}
                                           disabled={sendingEmail === booking.uid}
-                                        >
+                                        
+ aria-label="Resend onboarding email"
+ title="Resend onboarding email"
+>
                                           {sendingEmail === booking.uid ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
                                         </Button>
                                         <Button
@@ -952,7 +961,10 @@ const CalcomSlotsView = () => {
                                             description: `Are you sure you want to cancel the booking for ${booking.attendeeName}?`
                                           })}
                                           disabled={processingBooking === booking.uid}
-                                        >
+                                        
+ aria-label="Cancel booking"
+ title="Cancel booking"
+>
                                           {processingBooking === booking.uid ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
                                         </Button>
                                       </div>

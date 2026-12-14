@@ -320,8 +320,10 @@ const InteractiveIntentionWorksheet = () => {
             <div className="flex gap-3">
               <Button
                 variant="outline"
+                aria-label="Reset worksheet"
+                title="Reset worksheet"
                 onClick={() => setShowResetConfirm(true)}
-                className="rounded-xl h-12 px-4 border-border text-muted-foreground hover:text-rose-600"
+                className="h-12 rounded-xl px-4 text-muted-foreground hover:text-destructive"
               >
                 <RotateCcw size={18} />
               </Button>
@@ -330,7 +332,7 @@ const InteractiveIntentionWorksheet = () => {
                 variant="outline"
                 onClick={saveToDatabase}
                 disabled={isSaving}
-                className="rounded-xl h-12 px-6 border-indigo-100 text-indigo-600 hover:bg-indigo-50 font-bold"
+                className="h-12 rounded-xl px-6 font-medium"
               >
                 <Save size={18} className={cn("mr-2", isSaving && "animate-spin")} />
                 {isSaving ? "Saving..." : "Save Progress"}
@@ -339,7 +341,7 @@ const InteractiveIntentionWorksheet = () => {
               {currentStep < STEPS.length - 1 ? (
                 <Button
                   onClick={() => setCurrentStep(prev => prev + 1)}
-                  className="bg-indigo-600 hover:bg-indigo-700 h-12 px-10 rounded-2xl font-semibold text-xs shadow-xl shadow-indigo-100"
+                  className="h-12 rounded-xl px-10 text-[13px] font-medium"
                 >
                   Next Step <ChevronRight size={20} className="ml-2" />
                 </Button>

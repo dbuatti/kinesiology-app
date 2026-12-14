@@ -626,7 +626,7 @@ export default function SelfWorkPage() {
                     "w-2.5 h-2.5 rounded-full transition-all duration-300",
                     isActive ? "bg-primary/20 scale-125 ring-2 ring-primary/25" : isPast ? "bg-primary/10" : "bg-white/10"
                   )} />
-                  <span className={cn("text-[8px] tracking-wider font-medium", isActive ? "text-primary" : isPast ? "text-primary/70" : "text-white/20")}>{s.label}</span>
+                  <span className={cn("text-[10px] font-medium tracking-wider", isActive ? "text-primary" : isPast ? "text-primary/70" : "text-white/20")}>{s.label}</span>
                 </div>
                 {i < flowSteps.length - 1 && <div className={cn("w-5 h-[1px] -mt-3", isPast ? "bg-primary/20" : "bg-white/10")} />}
               </div>

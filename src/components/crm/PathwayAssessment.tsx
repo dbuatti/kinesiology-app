@@ -264,7 +264,10 @@ const PathwayAssessment = ({
                       size="icon" 
                       className="h-8 w-8 rounded-xl text-muted-foreground hover:bg-muted"
                       onClick={() => onJumpToCalibrate?.(item.name)}
-                    >
+                    
+ aria-label="Run pathway assessment"
+ title="Run pathway assessment"
+>
                       <Zap size={16} className="fill-current" />
                     </Button>
                     <Button 
@@ -272,7 +275,10 @@ const PathwayAssessment = ({
                       size="icon" 
                       className="h-8 w-8 rounded-xl text-primary-strong hover:bg-muted"
                       onClick={() => onUpdateItem(item.catKey, item.name, 'Clear')}
-                    >
+                    
+ aria-label="Refresh"
+ title="Refresh"
+>
                       <RefreshCw size={16} />
                     </Button>
                   </div>

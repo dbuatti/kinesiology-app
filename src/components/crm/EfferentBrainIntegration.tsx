@@ -98,7 +98,7 @@ const ZoneCard = ({ point, images, isSelected, onSelect, onShowInfo, isLoading }
                   ? "opacity-100 pointer-events-auto" 
                   : "opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
             )}>
-                <p className="text-[7px] font-semibold text-muted-foreground uppercase tracking-[0.14em] mb-1">Select Side</p>
+                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.14em] mb-1">Select Side</p>
                 <div className="flex flex-col w-full gap-1">
                     {!isMidline && (
                         <div className="flex gap-1 w-full">
@@ -288,11 +288,11 @@ const EfferentBrainIntegration = ({ onSave, onInhibited, onCancel, initialEntryP
   const SelectionSummary = () => (
     <div className="grid grid-cols-2 gap-2 mb-4">
       <div className={cn("p-3 rounded-xl border transition-all", coord1.point ? "bg-primary/10 border-primary/30" : "bg-muted/50 border-border")}>
-        <p className="text-[7px] font-semibold text-muted-foreground uppercase tracking-[0.14em] mb-1">Coordinate 1</p>
+        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.14em] mb-1">Coordinate 1</p>
         <p className="text-[11px] font-semibold text-foreground truncate">{formatCoordLabel(coord1)}</p>
       </div>
       <div className={cn("p-3 rounded-xl border transition-all", coord2.point ? "bg-success/10 border-success/30" : "bg-muted/50 border-border")}>
-        <p className="text-[7px] font-semibold text-muted-foreground uppercase tracking-[0.14em] mb-1">Coordinate 2</p>
+        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.14em] mb-1">Coordinate 2</p>
         <p className="text-[11px] font-semibold text-foreground truncate">{formatCoordLabel(coord2)}</p>
       </div>
     </div>
@@ -311,7 +311,7 @@ const EfferentBrainIntegration = ({ onSave, onInhibited, onCancel, initialEntryP
         </div>
         <div className="flex items-center gap-2">
           {isComplete && <Badge className="bg-success/10 text-success-strong border-success/30 font-semibold text-[10px]">Cleared</Badge>}
-          {onCancel && <Button variant="ghost" size="sm" onClick={onCancel}><X size={14} className="text-muted-foreground" /></Button>}
+          {onCancel && <Button variant="ghost" size="sm" aria-label="Close" title="Close" onClick={onCancel}><X size={14} className="text-muted-foreground" /></Button>}
         </div>
       </div>
 
@@ -379,7 +379,7 @@ const EfferentBrainIntegration = ({ onSave, onInhibited, onCancel, initialEntryP
               <div className="grid grid-cols-2 gap-3 relative z-10">
                 <div className="space-y-2">
                   <div className="p-2 bg-card rounded-xl border border-border text-center">
-                    <p className="text-[7px] font-semibold text-primary uppercase tracking-[0.14em] mb-1">Coord 1</p>
+                    <p className="text-[10px] font-semibold text-primary uppercase tracking-[0.14em] mb-1">Coord 1</p>
                     <p className="text-[10px] font-semibold truncate text-foreground">{formatCoordLabel(coord1)}</p>
                   </div>
                   {coord1.point && (customizations[coord1.point.id]?.secondaryUrl || customizations[coord1.point.id]?.primaryUrl) && (
@@ -390,7 +390,7 @@ const EfferentBrainIntegration = ({ onSave, onInhibited, onCancel, initialEntryP
                 </div>
                 <div className="space-y-2">
                   <div className="p-2 bg-card rounded-xl border border-border text-center">
-                    <p className="text-[7px] font-semibold text-primary uppercase tracking-[0.14em] mb-1">Coord 2</p>
+                    <p className="text-[10px] font-semibold text-primary uppercase tracking-[0.14em] mb-1">Coord 2</p>
                     <p className="text-[10px] font-semibold truncate text-foreground">{formatCoordLabel(coord2)}</p>
                   </div>
                   {coord2.point && (customizations[coord2.point.id]?.secondaryUrl || customizations[coord2.point.id]?.primaryUrl) && (

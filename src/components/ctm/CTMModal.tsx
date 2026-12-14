@@ -327,7 +327,7 @@ function HeartWallSubModal({ onClose, saveSelection }: { onClose: () => void; sa
                   )}
                 >
                   {group.element}
-                  <span className={cn("ml-1 text-[8px] font-normal", isActive ? "text-white/70" : "text-muted-foreground/60")}>
+                  <span className={cn("ml-1 text-[10px] font-normal", isActive ? "text-white/70" : "text-muted-foreground/60")}>
                     {groupName}
                   </span>
                 </button>
@@ -490,7 +490,7 @@ function BrainZonesSubModal({ onClose, saveSelection }: { onClose: () => void; s
                     )}
                   >
                     <div className="font-bold text-[10px]">{nerve.name}</div>
-                    <div className="text-[8px] text-muted-foreground/60">{nerve.latinName}</div>
+                    <div className="text-[10px] text-muted-foreground/60">{nerve.latinName}</div>
                   </button>
                 );
               })}
@@ -616,7 +616,7 @@ function OrgansSubModal({ onClose, saveSelection }: { onClose: () => void; saveS
                   )}
                 >
                   <div className="font-bold">{organ.label}</div>
-                  <div className="text-[8px] text-muted-foreground/60">{organ.element} · {organ.muscle}</div>
+                  <div className="text-[10px] text-muted-foreground/60">{organ.element} · {organ.muscle}</div>
                 </button>
               );
             })}
@@ -779,7 +779,7 @@ function JointsSubModal({ onClose, saveSelection }: { onClose: () => void; saveS
                     <div className="font-bold text-foreground">{joint.name}</div>
                     <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${joint.type === 'Axial' ? 'text-chart-primary bg-chart-primary/10' : 'text-primary-strong bg-primary/10'}`}>{joint.type}</span>
                   </div>
-                  <div className="text-[8px] text-muted-foreground">{joint.region} · {joint.pearl}</div>
+                  <div className="text-[10px] text-muted-foreground">{joint.region} · {joint.pearl}</div>
                   {firstAction && (
                     <div className="text-[11px] text-muted-foreground/70 mt-1">{firstAction.label}</div>
                   )}
@@ -867,7 +867,7 @@ function CranialSuturesSubModal({ onClose, saveSelection }: { onClose: () => voi
                   )}
                 >
                   <div className="font-bold">{suture.label}</div>
-                  <div className="text-[8px] text-muted-foreground/60">{suture.kind}</div>
+                  <div className="text-[10px] text-muted-foreground/60">{suture.kind}</div>
                 </button>
               );
             })}
@@ -1003,7 +1003,7 @@ function MeridiansSubModal({ onClose, saveSelection }: { onClose: () => void; sa
                   )}
                 >
                   <div className="font-bold">{m.name}</div>
-                  <div className="text-[8px] text-muted-foreground/60">{m.element} · Alarm: {ALARM_POINTS[m.code]}</div>
+                  <div className="text-[10px] text-muted-foreground/60">{m.element} · Alarm: {ALARM_POINTS[m.code]}</div>
                 </button>
               );
             })}
@@ -1141,7 +1141,7 @@ export function CTMModal({
               <p className="text-[10px] text-muted-foreground font-medium tracking-wide uppercase">CTM — FNH Mastery</p>
             </div>
           </div>
-          <Button size="sm" variant="ghost" onClick={() => onOpenChange(false)} className="rounded-full h-8 w-8 p-0 hover:bg-muted">
+          <Button size="sm" variant="ghost" aria-label="Close" title="Close" onClick={() => onOpenChange(false)} className="h-8 w-8 rounded-full p-0 hover:bg-muted">
             <X className="w-4 h-4" />
           </Button>
         </div>

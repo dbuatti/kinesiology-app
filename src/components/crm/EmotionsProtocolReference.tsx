@@ -133,7 +133,7 @@ const EmotionsProtocolReference = () => {
                     <h4 className="font-serif font-bold text-xl text-foreground">
                       {step.title}
                     </h4>
-                    <Badge variant="outline" className="border-border/50 text-muted-foreground font-semibold text-[7px] uppercase tracking-[0.14em] px-1.5 py-0 rounded-none">
+                    <Badge variant="outline" className="border-border/50 text-muted-foreground font-semibold text-[10px] uppercase tracking-[0.14em] px-1.5 py-0 rounded-none">
                       Step {step.id}
                     </Badge>
                   </div>

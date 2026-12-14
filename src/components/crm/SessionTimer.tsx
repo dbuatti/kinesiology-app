@@ -216,7 +216,7 @@ const SessionTimer = ({ sessionId, appointmentDate, status, clientName, currentP
 
           {!isFinished && (
             <div className="hidden sm:flex items-center gap-2 shrink-0">
-              <Badge className={cn("border-none font-semibold text-[7px] md:text-[10px] uppercase tracking-[0.14em] px-1.5 py-0.5 rounded-md", activePhase.color, "text-primary-foreground")}>
+              <Badge className={cn("border-none font-semibold text-[10px] md:text-[10px] uppercase tracking-[0.14em] px-1.5 py-0.5 rounded-md", activePhase.color, "text-primary-foreground")}>
                 {activePhase.name}
               </Badge>
             </div>

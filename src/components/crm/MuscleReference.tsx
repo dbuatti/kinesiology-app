@@ -122,8 +122,10 @@ const MuscleReference = () => {
             {(search || selectedGroup !== 'All' || meridianFilter !== 'All') && (
               <Button 
                 variant="ghost" 
+                aria-label="Clear filters"
+                title="Clear filters"
                 onClick={resetFilters}
-                className="rounded-xl h-14 px-4 text-rose-600 hover:bg-rose-50"
+                className="h-14 rounded-xl px-4 text-destructive hover:bg-destructive/10"
               >
                 <FilterX size={20} />
               </Button>
@@ -161,11 +163,11 @@ const MuscleReference = () => {
                 )}
                 <div className="absolute top-3 right-3 flex gap-1">
                   {hasImages && (
-                    <Badge className="bg-primary text-primary-foreground border-none font-semibold text-[7px] uppercase tracking-[0.14em] px-2 py-0.5">
+                    <Badge className="bg-primary text-primary-foreground border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-2 py-0.5">
                       Custom
                     </Badge>
                   )}
-                  <Badge className="bg-card/80 backdrop-blur-sm text-foreground border-none font-semibold text-[7px] uppercase tracking-[0.14em] px-2 py-0.5">
+                  <Badge className="bg-card/80 backdrop-blur-sm text-foreground border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-2 py-0.5">
                     {info.meridian}
                   </Badge>
                 </div>

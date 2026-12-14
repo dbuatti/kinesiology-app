@@ -289,7 +289,7 @@ function SessionEntry({ session, latest }: { session: SessionLog; latest: boolea
                                             {item.cleared ? "cleared" : displayStatus(item.status)}
                                           </span>
                                           {correctionsByInhibition.get(item.key) && (
-                                            <span className="inline-flex items-center rounded-full bg-primary/10 px-1.5 py-0.5 text-[9px] font-bold text-primary-strong">
+                                            <span className="inline-flex items-center rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary-strong">
                                               corrected
                                             </span>
                                           )}

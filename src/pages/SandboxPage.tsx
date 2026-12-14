@@ -330,7 +330,7 @@ const SandboxPage = ({ isNested = false }: SandboxPageProps) => {
     return (
       <div className={cn(
         "flex flex-col md:flex-row md:items-center justify-between p-6 bg-card rounded-xl border transition-all gap-6 group",
-        item.priority_score > 80 ? "border-indigo-200 shadow-md" : "border-border",
+        item.priority_score > 80 ? "border-primary/30 shadow-md shadow-primary/10" : "border-border",
         isWIP && "border-border bg-muted/5",
         isSuggested && "border-dashed border-border bg-muted/10",
         isScanning && "opacity-70 grayscale"
@@ -435,7 +435,7 @@ const SandboxPage = ({ isNested = false }: SandboxPageProps) => {
               <div className="flex items-center gap-3">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-11 w-11 rounded-xl text-muted-foreground hover:bg-muted">
+                    <Button variant="ghost" size="icon" className="h-11 w-11 rounded-xl text-muted-foreground hover:bg-muted" aria-label="More options" title="More options" >
                       <MoreHorizontal size={22} />
                     </Button>
                   </DropdownMenuTrigger>

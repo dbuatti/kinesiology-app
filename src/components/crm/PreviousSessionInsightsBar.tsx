@@ -132,7 +132,7 @@ const PreviousSessionInsightsBar = ({ history = [], manualData }: PreviousSessio
             )}
           </div>
 
-          <Button variant="ghost" size="sm" className={cn(
+          <Button variant="ghost" size="sm" aria-label={isOpen ? "Collapse previous session insights" : "Expand previous session insights"} title={isOpen ? "Collapse" : "Expand"} className={cn(
             "h-7 w-7 rounded-full text-muted-foreground hover:bg-muted"
           )}>
             {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}

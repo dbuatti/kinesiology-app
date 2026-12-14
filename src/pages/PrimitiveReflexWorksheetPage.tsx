@@ -20,7 +20,7 @@ const PrimitiveReflexWorksheetPage = () => {
         
         <Button 
           onClick={() => window.print()}
-          className="bg-indigo-600 hover:bg-indigo-700 text-primary-foreground rounded-xl shadow-lg font-bold h-10 px-4 text-xs sm:text-sm"
+          className="h-10 rounded-xl px-4 text-xs font-medium sm:text-sm"
         >
           <Printer size={18} className="mr-1 sm:mr-2" /> Print Worksheet
         </Button>

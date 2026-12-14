@@ -239,7 +239,7 @@ const TodayPage = () => {
           <div className="bg-card rounded-2xl border border-border shadow-lg max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-foreground">Practitioner self-check</h2>
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setSelfCheckOpen(false)}>
+              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setSelfCheckOpen(false)} aria-label="Close self-check" title="Close self-check" >
                 <X className="h-4 w-4" />
               </Button>
             </div>

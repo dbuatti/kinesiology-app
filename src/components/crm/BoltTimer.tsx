@@ -151,7 +151,9 @@ const BoltTimer = ({ initialScore, onScoreRecorded, isSaving, startSignal }: Bol
               Save ({time}s)
             </Button>
             <Button 
-              onClick={resetTimer} 
+              onClick={resetTimer}
+              aria-label="Reset timer"
+              title="Reset timer"
               variant="outline" 
               className="px-3 rounded-md border-border hover:bg-muted h-10"
               disabled={isSaving}

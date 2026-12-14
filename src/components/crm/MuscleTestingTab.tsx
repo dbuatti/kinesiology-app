@@ -351,7 +351,7 @@ const MuscleTestingTab = ({ appointmentId }: MuscleTestingTabProps) => {
               Log 14 Primary
             </Button>
             {testedCount > 0 && (
-              <Button variant="outline" onClick={handleClearAll} disabled={saving} className="bg-primary/50 border-primary/50 text-primary-foreground hover:bg-primary/80 rounded-xl h-12 px-4"><Trash2 size={18} /></Button>
+              <Button variant="outline" aria-label="Clear all tested muscles" title="Clear all tested muscles" onClick={handleClearAll} disabled={saving} className="h-12 rounded-xl px-4 text-destructive hover:bg-destructive/10 hover:text-destructive"><Trash2 size={18} /></Button>
             )}
           </div>
         </div>

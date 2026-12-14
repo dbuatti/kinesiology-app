@@ -47,7 +47,10 @@ const AppointmentSidebar = ({
               size="icon"
               onClick={onToggleSidebar}
               className="h-10 w-10 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
-            >
+            
+ aria-label="Toggle client sidebar"
+ title="Toggle client sidebar"
+>
               <PanelRightClose size={20} />
             </Button>
           </div>

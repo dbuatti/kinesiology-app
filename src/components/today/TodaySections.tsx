@@ -86,7 +86,7 @@ export function DayStats(props: {
         >
           <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
             <t.icon size={15} strokeWidth={1.85} className={t.alert ? "text-chart-amber" : "text-muted-foreground/80"} />
-            <span className="truncate">{t.label}</span>
+            <span className="min-w-0 leading-tight">{t.label}</span>
             <ArrowUpRight size={14} className="ml-auto shrink-0 opacity-0 transition-all duration-200 group-hover:-translate-y-px group-hover:opacity-60" />
           </div>
           <span className={cn("text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums", t.alert ? "text-chart-amber" : "text-foreground")}>
@@ -131,7 +131,7 @@ export function TodayList({ items, goals, now }: { items: CalendarItem[]; goals:
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className={cn("h-2 w-2 shrink-0 rounded-full", PRACTICE_DOT[practice])} />
-                  <span className={cn("truncate text-sm font-medium blur-sensitive", done ? "text-muted-foreground" : "text-foreground")}>{itemName(i)}</span>
+                  <span className={cn("min-w-0 break-words text-sm font-medium leading-snug blur-sensitive", done ? "text-muted-foreground" : "text-foreground")}>{itemName(i)}</span>
                   <span className="shrink-0 text-xs text-muted-foreground">{PRACTICE_LABEL[practice]}</span>
                   {i.paid && <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-medium text-primary-strong"><Check size={11} /> Paid</span>}
                 </div>
@@ -184,7 +184,7 @@ export function NeedsYou({ lines, loading }: { lines: NeedLine[]; loading: boole
                   <Icon size={16} strokeWidth={1.85} className={cn("shrink-0", tone)} />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-foreground">{l.text}</p>
-                    {l.detail && <p className="truncate text-[13px] text-muted-foreground blur-sensitive">{l.detail}</p>}
+                    {l.detail && <p className="break-words text-[13px] text-muted-foreground blur-sensitive">{l.detail}</p>}
                   </div>
                   <ArrowUpRight size={15} className="shrink-0 text-muted-foreground opacity-50 transition-opacity group-hover:opacity-100" />
                 </Link>

@@ -24,7 +24,7 @@ const StatusButton = ({ status, current, onClick, side }: { status: 'Inhibited' 
       onClick={onClick}
       title={`${side ? side + ': ' : ''}${cfg.fullLabel}`}
       className={cn(
-        "px-1.5 py-0.5 rounded text-[8px] font-bold border transition-colors min-w-[28px]",
+        "px-1.5 py-0.5 rounded text-[10px] font-bold border transition-colors min-w-[28px]",
         isActive ? cfg.color : cfg.muted
       )}
     >
@@ -59,7 +59,7 @@ const MuscleRow = ({ name, statusL, statusR, statusMidline, isLateralized, info,
             {name}
           </button>
           {info.meridian && (
-            <span className="text-[8px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/50 shrink-0">{info.meridian}</span>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/50 shrink-0">{info.meridian}</span>
           )}
           {info.testingPosition && (
             <Popover>
@@ -80,13 +80,13 @@ const MuscleRow = ({ name, statusL, statusR, statusMidline, isLateralized, info,
         {isLateralized ? (
           <div className="flex items-center gap-3 shrink-0">
             <div className="flex items-center gap-1">
-              <span className="text-[7px] font-bold text-muted-foreground/50 w-3">L</span>
+              <span className="text-[10px] font-bold text-muted-foreground/50 w-3">L</span>
               <StatusButton status="Inhibited" current={statusL} onClick={() => onUpdate('muscles', name, statusL === 'Inhibited' ? null : 'Inhibited', 'L')} side="L" />
               <StatusButton status="Hypertonic" current={statusL} onClick={() => onUpdate('muscles', name, statusL === 'Hypertonic' ? null : 'Hypertonic', 'L')} side="L" />
               <StatusButton status="Clear" current={statusL} onClick={() => onUpdate('muscles', name, statusL === 'Clear' ? null : 'Clear', 'L')} side="L" />
             </div>
             <div className="flex items-center gap-1">
-              <span className="text-[7px] font-bold text-muted-foreground/50 w-3">R</span>
+              <span className="text-[10px] font-bold text-muted-foreground/50 w-3">R</span>
               <StatusButton status="Inhibited" current={statusR} onClick={() => onUpdate('muscles', name, statusR === 'Inhibited' ? null : 'Inhibited', 'R')} side="R" />
               <StatusButton status="Hypertonic" current={statusR} onClick={() => onUpdate('muscles', name, statusR === 'Hypertonic' ? null : 'Hypertonic', 'R')} side="R" />
               <StatusButton status="Clear" current={statusR} onClick={() => onUpdate('muscles', name, statusR === 'Clear' ? null : 'Clear', 'R')} side="R" />

@@ -131,11 +131,11 @@ const NerveTestItem = ({ nerve, test, statusL, statusR, statusMidline, isLateral
             </h2>
             <Info size={14} className="text-muted-foreground/60 group-hover/title:text-primary transition-colors" />
           </div>
-          <Badge variant="outline" className="border-border text-muted-foreground font-medium text-[7px] uppercase tracking-[0.14em] px-2 py-0 rounded-full">
+          <Badge variant="outline" className="border-border text-muted-foreground font-medium text-[10px] uppercase tracking-[0.14em] px-2 py-0 rounded-full">
             {nerve.nuclei} • {nerve.toneEffect}
           </Badge>
           {!isAnyInhibited && (statusL === 'Clear' || statusR === 'Clear' || statusMidline === 'Clear') && (
-            <Badge className="bg-success/10 text-success-strong border-none font-semibold text-[7px] uppercase tracking-[0.14em] px-2 py-0 rounded-full">
+            <Badge className="bg-success/10 text-success-strong border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-2 py-0 rounded-full">
               <CheckCircle2 size={8} className="mr-1" /> Clear
             </Badge>
           )}
@@ -211,7 +211,7 @@ const NerveTestItem = ({ nerve, test, statusL, statusR, statusMidline, isLateral
               size="sm" 
               onClick={() => onUpdate(nerve.id.toString(), { is_primary_priority: !test.is_primary_priority })}
               className={cn(
-                "h-5 px-2 text-[7px] font-medium transition-all rounded-md",
+                "h-5 px-2 text-[10px] font-medium transition-all rounded-md",
                 test.is_primary_priority ? "bg-gold text-foreground dark:text-background" : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -221,7 +221,7 @@ const NerveTestItem = ({ nerve, test, statusL, statusR, statusMidline, isLateral
               variant="ghost" 
               size="sm" 
               onClick={handleClear}
-              className="h-5 px-2 text-[7px] font-medium text-success hover:bg-muted rounded-md"
+              className="h-5 px-2 text-[10px] font-medium text-success hover:bg-muted rounded-md"
             >
               <CheckCircle2 size={10} className="mr-1" /> Clear
             </Button>
@@ -472,7 +472,7 @@ export function CranialNerveAssessment({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="bg-card border-border font-medium text-[7px] uppercase tracking-[0.14em] px-2 py-1 rounded-full">
+          <Badge variant="outline" className="bg-card border-border font-medium text-[10px] uppercase tracking-[0.14em] px-2 py-1 rounded-full">
             {tests.filter(t => t.is_inhibited).length} Active
           </Badge>
         </div>

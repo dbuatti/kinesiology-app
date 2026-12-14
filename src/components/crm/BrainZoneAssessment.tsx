@@ -46,7 +46,7 @@ const ZoneTestItem = ({ point, statusL, statusR, statusMidline, isLateralized, i
           <h2 className="text-[15px] font-semibold text-foreground">
             {point.name}
           </h2>
-          <Badge variant="outline" className="border-border text-muted-foreground font-semibold text-[7px] uppercase tracking-[0.14em] px-2 py-0 rounded-full">
+          <Badge variant="outline" className="border-border text-muted-foreground font-semibold text-[10px] uppercase tracking-[0.14em] px-2 py-0 rounded-full">
             {point.category} • {point.lateralization}
           </Badge>
         </div>
@@ -96,7 +96,7 @@ const ZoneTestItem = ({ point, statusL, statusR, statusMidline, isLateralized, i
             variant="ghost" 
             size="sm" 
             onClick={() => isLateralized ? (onUpdate('brainZones', point.name, 'Clear', 'L'), onUpdate('brainZones', point.name, 'Clear', 'R')) : onUpdate('brainZones', point.name, 'Clear')}
-            className="h-5 px-2 text-[7px] font-semibold text-success-strong hover:bg-success/10 rounded-md"
+            className="h-5 px-2 text-[10px] font-semibold text-success-strong hover:bg-success/10 rounded-md"
           >
             <CheckCircle2 size={10} className="mr-1" /> Clear
           </Button>

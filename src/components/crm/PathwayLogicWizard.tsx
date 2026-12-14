@@ -691,7 +691,7 @@ const PathwayLogicWizard = ({ onSave, onClearItem, onCancel, priorityPattern, in
         <div className="px-4 py-3 border-b border-border/60 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             {step !== 'SELECT_START' && (
-              <Button variant="ghost" size="sm" onClick={goBack} className="h-8 px-2 text-xs font-medium text-muted-foreground hover:text-foreground rounded-md -ml-1">
+              <Button variant="ghost" size="sm" aria-label="Back" title="Back" onClick={goBack} className="-ml-1 h-8 rounded-md px-2 text-xs font-medium text-muted-foreground hover:text-foreground">
                 <ChevronLeft size={14} />
               </Button>
             )}

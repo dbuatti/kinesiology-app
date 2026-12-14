@@ -157,6 +157,8 @@ export default function FollowUpTab() {
           {filters.map((f) => (
             <button
               key={f.id}
+              type="button"
+              aria-pressed={filter === f.id}
               onClick={() => setFilter(f.id)}
               className={cn(
                 "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium transition-colors",
@@ -172,6 +174,8 @@ export default function FollowUpTab() {
         </div>
         {snoozedCount > 0 && filter !== "closed" && (
           <button
+            type="button"
+            aria-pressed={showSnoozed}
             onClick={() => setShowSnoozed((v) => !v)}
             className="inline-flex h-8 items-center gap-1.5 self-start rounded-lg px-2.5 text-[13px] text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground sm:ml-auto"
           >
@@ -219,17 +223,17 @@ export default function FollowUpTab() {
                   >
                     {initials}
                     {c.isQuickWin && (
-                      <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-white ring-2 ring-card">
+                      <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-card">
                         <Zap className="h-2.5 w-2.5" />
                       </span>
                     )}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       {voice ? (
-                        <span className="truncate text-sm font-medium text-foreground blur-sensitive">{c.name}</span>
+                        <span className="min-w-0 break-words text-sm font-medium leading-snug text-foreground blur-sensitive">{c.name}</span>
                       ) : (
-                        <Link to={`/clients/${c.id}/hub`} className="truncate text-sm font-medium text-foreground hover:text-primary blur-sensitive">
+                        <Link to={`/clients/${c.id}/hub`} className="min-w-0 break-words text-sm font-medium leading-snug text-foreground hover:text-primary blur-sensitive">
                           {c.name}
                         </Link>
                       )}
@@ -237,11 +241,11 @@ export default function FollowUpTab() {
                       <ClientLifecycleBadge status={c.status} />
                       {isSnoozed && <span className="text-[11px] text-muted-foreground">snoozed</span>}
                     </div>
-                    <p className="mt-0.5 truncate text-[13px] text-muted-foreground">{c.reason}</p>
+                    <p className="mt-0.5 break-words text-[13px] leading-snug text-muted-foreground">{c.reason}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 pl-[52px] sm:pl-0">
+                <div className="flex items-center gap-4 pl-12 sm:pl-0">
                   <div className="hidden w-28 md:block" title={days != null ? `${days} days since last session` : "No sessions yet"}>
                     <div className="h-1 overflow-hidden rounded-full bg-foreground/[0.07]">
                       <div
@@ -254,7 +258,12 @@ export default function FollowUpTab() {
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Button asChild size="sm" className="gap-1.5">
+                    <Button
+                      asChild
+                      size="sm"
+                      variant="outline"
+                      className="gap-1.5 border-primary/25 bg-primary/[0.06] text-primary-strong hover:border-primary/40 hover:bg-primary/[0.12] hover:text-primary-strong"
+                    >
                       <Link to={bookHref}>
                         {c.status === "active" ? <CalendarPlus className="h-3.5 w-3.5" /> : <MessageCircle className="h-3.5 w-3.5" />}
                         {c.status === "active" ? "Book" : "Reach out"}

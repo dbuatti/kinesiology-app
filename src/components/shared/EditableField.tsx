@@ -178,7 +178,7 @@ const EditableField = ({
  </p>
  )}
  {isPrivate && isSensitive && (
- <Badge variant="outline" className="h-4 px-2 text-[7px] font-semibold uppercase border-border text-destructive-strong bg-destructive/10">
+ <Badge variant="outline" className="h-4 px-2 text-[10px] font-semibold uppercase border-border text-destructive-strong bg-destructive/10">
  <EyeOff size={8} className="mr-1" /> Private
  </Badge>
  )}
@@ -201,7 +201,7 @@ const EditableField = ({
  )}
  {!isFocused && !isSaving && !showSaved && !hasError && (
  <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300">
- <Button variant="ghost" size="icon" className="h-7 w-7 rounded-xl text-muted-foreground hover:text-primary hover:bg-muted" onClick={handleCopy}>
+ <Button aria-label={isCopied ? "Copied" : "Copy"} title={isCopied ? "Copied" : "Copy"} variant="ghost" size="icon" className="h-7 w-7 rounded-xl text-muted-foreground hover:text-primary hover:bg-muted" onClick={handleCopy}>
  {isCopied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
  </Button>
  <Edit3 size={14} className="text-muted-foreground/20" />

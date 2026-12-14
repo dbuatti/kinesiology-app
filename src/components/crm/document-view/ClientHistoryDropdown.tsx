@@ -95,7 +95,7 @@ const ClientHistoryDropdown = ({ history, currentAppointmentId }: ClientHistoryD
                         <span className="text-xs font-medium text-muted-foreground">
                           {format(new Date(session.date), "MMM d, yyyy")}
                         </span>
-                        <Badge className="bg-primary text-primary-foreground border-none font-semibold text-[7px] uppercase tracking-[0.14em] px-1.5 py-0.5 rounded-sm">
+                        <Badge className="bg-primary text-primary-foreground border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-1.5 py-0.5 rounded-sm">
                           {session.status}
                         </Badge>
                       </div>
@@ -207,7 +207,7 @@ const ClientHistoryDropdown = ({ history, currentAppointmentId }: ClientHistoryD
                             {/* Status */}
                             <div className="col-span-2 text-center">
                               <Badge className={cn(
-                                "border-none font-semibold text-[7px] uppercase tracking-[0.14em] px-2 py-0.5 rounded-sm",
+                                "border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-2 py-0.5 rounded-sm",
                                 finding.isResolved ? "bg-primary text-primary-foreground" : "bg-destructive text-primary-foreground"
                               )}>
                                 {finding.isResolved ? "Clear" : "Unclear"}
@@ -254,7 +254,7 @@ const ClientHistoryDropdown = ({ history, currentAppointmentId }: ClientHistoryD
                                         <div className="flex items-center gap-3">
                                           <span className="text-xs font-medium text-muted-foreground">{h.date}</span>
                                           <Badge variant="outline" className={cn(
-                                            "text-[7px] font-semibold uppercase tracking-[0.14em] px-1.5 py-0 border-none",
+                                            "text-[10px] font-semibold uppercase tracking-[0.14em] px-1.5 py-0 border-none",
                                              isClear ? "bg-primary/10 text-primary-strong" : "bg-destructive/10 text-destructive-strong"
                                           )}>
                                             {h.status}

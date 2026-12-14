@@ -367,7 +367,7 @@ Please provide the final output ready to be reviewed.`;
  </Button>
  </CardHeader>
  <CardContent className="p-6 flex-1">
- <div className="h-full bg-card border border-border rounded-xl border border-border p-6 overflow-y-auto font-mono text-sm text-foreground leading-relaxed whitespace-pre-wrap">
+ <div className="min-h-[280px] rounded-xl border border-border bg-card p-6 font-mono text-sm leading-relaxed text-foreground whitespace-pre-wrap">
  {generatedPrompt}
  </div>
  </CardContent>

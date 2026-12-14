@@ -227,7 +227,7 @@ const AlignSection = ({ pattern, onToggle, onSetPriorityPathway, currentPathway 
                               <span className="text-[10px] font-bold text-muted-foreground">({finding.side})</span>
                             )}
                             {isPrimary && (
-                              <span className="rounded bg-gold/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-gold-strong ring-1 ring-gold/40">
+                              <span className="rounded bg-gold/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-gold-strong ring-1 ring-gold/40">
                                 Primary priority
                               </span>
                             )}

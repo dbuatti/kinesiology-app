@@ -122,12 +122,12 @@ const ReflexTestItem = ({ reflex, test, statusL, statusR, statusMidline, isLater
               {reflex.name}
             </h2>
             {reflex.isBoss && (
-              <Badge className="bg-primary/10 text-primary-strong border-primary/30 font-semibold text-[7px] uppercase tracking-[0.14em] px-2 py-0 rounded-full gap-1">
+              <Badge className="bg-primary/10 text-primary-strong border-primary/30 font-semibold text-[10px] uppercase tracking-[0.14em] px-2 py-0 rounded-full gap-1">
                 <Crown size={8} /> Boss
               </Badge>
             )}
             {reflex.track && (
-              <Badge variant="outline" className="border-border text-muted-foreground font-medium text-[7px] uppercase tracking-[0.14em] px-2 py-0 rounded-full">
+              <Badge variant="outline" className="border-border text-muted-foreground font-medium text-[10px] uppercase tracking-[0.14em] px-2 py-0 rounded-full">
                 Track {reflex.track}
               </Badge>
             )}
@@ -135,7 +135,7 @@ const ReflexTestItem = ({ reflex, test, statusL, statusR, statusMidline, isLater
               {reflex.category} • {reflex.developmentalWindow}
             </span>
             {!isAnyInhibited && (statusL === 'Clear' || statusR === 'Clear' || statusMidline === 'Clear') && (
-              <Badge className="bg-success/10 text-success-strong border-none font-semibold text-[7px] uppercase tracking-[0.14em] px-2 py-0 rounded-full">
+              <Badge className="bg-success/10 text-success-strong border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-2 py-0 rounded-full">
                 <CheckCircle2 size={8} className="mr-1" /> Clear
               </Badge>
             )}
@@ -239,7 +239,7 @@ const ReflexTestItem = ({ reflex, test, statusL, statusR, statusMidline, isLater
             size="sm" 
             onClick={() => onUpdate(reflex.id, { is_primary_priority: !test.is_primary_priority })}
             className={cn(
-              "h-5 px-2 text-[7px] font-medium transition-all rounded-md",
+              "h-5 px-2 text-[10px] font-medium transition-all rounded-md",
               test.is_primary_priority ? "bg-gold text-foreground dark:text-background" : "text-muted-foreground hover:text-foreground"
             )}
           >
@@ -249,7 +249,7 @@ const ReflexTestItem = ({ reflex, test, statusL, statusR, statusMidline, isLater
             variant="ghost" 
             size="sm" 
             onClick={handleClear}
-            className="h-5 px-2 text-[7px] font-medium text-success hover:bg-muted rounded-md"
+            className="h-5 px-2 text-[10px] font-medium text-success hover:bg-muted rounded-md"
           >
             <CheckCircle2 size={10} className="mr-1" /> Clear
           </Button>
@@ -296,7 +296,7 @@ const ReflexTestItem = ({ reflex, test, statusL, statusR, statusMidline, isLater
                     <div className="flex flex-wrap gap-1">
                       <span className="text-xs font-medium text-muted-foreground self-center mr-1">Brain:</span>
                       {reflex.relatedBrainAreas.map(area => (
-                        <Badge key={area} variant="outline" className="border-border text-muted-foreground font-medium text-[7px] px-2 py-0 rounded-full">
+                        <Badge key={area} variant="outline" className="border-border text-muted-foreground font-medium text-[10px] px-2 py-0 rounded-full">
                           {area}
                         </Badge>
                       ))}
@@ -426,7 +426,7 @@ export function PrimitiveReflexAssessment({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="bg-card border-border font-medium text-[7px] uppercase tracking-[0.14em] px-2 py-1 rounded-full">
+          <Badge variant="outline" className="bg-card border-border font-medium text-[10px] uppercase tracking-[0.14em] px-2 py-1 rounded-full">
             {tests.filter(t => t.is_inhibited).length} Active
           </Badge>
         </div>

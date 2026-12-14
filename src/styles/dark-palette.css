@@ -64,10 +64,8 @@
 :where(.dark) .border-rose-300\/60:not(:where(.keep-light, .keep-light *)){border-color:rgb(244 63 94 / 0.24)}
 :where(.dark) .border-violet-100:not(:where(.keep-light, .keep-light *)){border-color:rgb(139 92 246 / 0.22)}
 :where(.dark) .border-violet-200:not(:where(.keep-light, .keep-light *)){border-color:rgb(139 92 246 / 0.3)}
-:where(.dark) .border-violet-200\/60:not(:where(.keep-light, .keep-light *)){border-color:rgb(139 92 246 / 0.18)}
 :where(.dark) .border-violet-300:not(:where(.keep-light, .keep-light *)){border-color:rgb(139 92 246 / 0.4)}
 :where(.dark) .from-amber-50\/40:not(:where(.keep-light, .keep-light *)){--tw-gradient-from:rgb(245 158 11 / 0.04) var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}
-:where(.dark) .from-amber-50\/70:not(:where(.keep-light, .keep-light *)){--tw-gradient-from:rgb(245 158 11 / 0.07) var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}
 :where(.dark) .from-indigo-50:not(:where(.keep-light, .keep-light *)){--tw-gradient-from:rgb(99 102 241 / 0.1) var(--tw-gradient-from-position);--tw-gradient-to:rgb(99 102 241 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}
 :where(.dark) .from-red-50:not(:where(.keep-light, .keep-light *)){--tw-gradient-from:rgb(239 68 68 / 0.1) var(--tw-gradient-from-position);--tw-gradient-to:rgb(239 68 68 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}
 :where(.dark) .from-rose-50:not(:where(.keep-light, .keep-light *)){--tw-gradient-from:rgb(244 63 94 / 0.1) var(--tw-gradient-from-position);--tw-gradient-to:rgb(244 63 94 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}

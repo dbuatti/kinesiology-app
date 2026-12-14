@@ -1078,7 +1078,7 @@ Daniele`;
  </span>
  {needsReview ? (
  <>
- <Badge className="bg-muted text-muted-foreground border-none font-semibold text-[7px] uppercase tracking-[0.14em] px-1.5 py-0 flex items-center gap-0.5 animate-pulse h-4">
+ <Badge className="bg-muted text-muted-foreground border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-1.5 py-0 flex items-center gap-0.5 animate-pulse h-4">
  <AlertTriangle size={8} /> Review
  </Badge>
  <button
@@ -1293,8 +1293,10 @@ Daniele`;
  <Button
  variant="ghost"
  size="sm"
+ aria-label="Cancel rate increase"
+ title="Cancel rate increase"
  onClick={() => setConfirmUpgrade(false)}
- className="h-8 px-2 rounded-xl text-muted-foreground/60 hover:bg-muted font-semibold text-[10px]"
+ className="h-8 rounded-xl px-2 text-[10px] font-semibold text-muted-foreground/60 hover:bg-muted"
  >
  <X size={12} />
  </Button>
@@ -1361,6 +1363,8 @@ Daniele`;
  <Button
  variant="ghost"
  size="icon"
+ aria-label="Log contact"
+ title="Log contact"
  onClick={handleLogContact}
  disabled={updatingStatus}
  className="h-8 w-8 rounded-xl text-primary-strong hover:bg-muted"
@@ -1379,7 +1383,10 @@ Daniele`;
  size="icon"
  onClick={(e) => { e.preventDefault(); e.stopPropagation(); onQuickBook(client.id); }}
  className="h-8 w-8 rounded-xl text-chart-primary hover:bg-muted"
- >
+ 
+ aria-label="Quick book"
+ title="Quick book"
+>
  <CalendarPlusIcon size={16} />
  </Button>
  </TooltipTrigger>

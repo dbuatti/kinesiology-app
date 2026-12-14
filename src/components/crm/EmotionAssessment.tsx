@@ -160,7 +160,7 @@ const EmotionAssessment = ({
                     Balanced
                   </Badge>
                 )}
-                <Button variant="ghost" size="icon" className="h-8 w-8">
+                <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Expand assessment" title="Expand assessment" >
                   <ChevronDown className={cn("h-5 w-5 transition-transform text-muted-foreground", isOpen && "rotate-180")} />
                 </Button>
               </div>

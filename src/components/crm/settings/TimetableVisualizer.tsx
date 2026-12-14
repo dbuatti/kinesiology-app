@@ -850,7 +850,7 @@ const TimetableVisualizer = ({ clients }: TimetableVisualizerProps) => {
  </Button>
  )}
  <Link to={`/clients/${client.id}`}>
- <Button variant="ghost" size="icon" className="h-6 w-6 rounded-lg hover:bg-primary/10">
+ <Button variant="ghost" size="icon" className="h-6 w-6 rounded-lg hover:bg-primary/10" aria-label="Open client profile" title="Open client profile" >
  <ArrowRight size={11} className="text-primary" />
  </Button>
  </Link>
@@ -902,7 +902,10 @@ const TimetableVisualizer = ({ clients }: TimetableVisualizerProps) => {
  </div>
  <Button variant="ghost" size="icon"
  className="h-6 w-6 rounded-lg hover:bg-destructive/10 shrink-0"
- onClick={() => handleResetPlacement(clientId)}>
+ onClick={() => handleResetPlacement(clientId)}
+ aria-label="Reset placement"
+ title="Reset placement"
+>
  <Undo2 size={11} className="text-destructive" />
  </Button>
  </div>

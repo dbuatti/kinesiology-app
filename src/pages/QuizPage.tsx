@@ -174,7 +174,10 @@ export function QuizTool({ embedded = false, onExit }: QuizToolProps = {}) {
               size="icon" 
               onClick={finishQuiz}
               className="rounded-xl text-muted-foreground hover:text-rose-600"
-            >
+            
+ aria-label="Close quiz"
+ title="Close quiz"
+>
               <X size={20} />
             </Button>
             <div className="h-6 w-px bg-border" />

@@ -65,11 +65,11 @@ const CalibrationTimer = ({ duration }: CalibrationTimerProps) => {
         />
       </div>
       <div className="flex gap-2">
-        <Button onClick={toggleTimer} className="flex-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 h-10">
+        <Button onClick={toggleTimer} className="h-10 flex-1 rounded-xl">
           {isActive ? <Pause size={16} className="mr-2" /> : <Play size={16} className="mr-2" />}
           {isActive ? 'Pause' : timeLeft === 0 ? 'Restart' : 'Start'}
         </Button>
-        <Button onClick={resetTimer} variant="outline" size="icon" className="rounded-xl h-10 w-10">
+        <Button onClick={resetTimer} variant="outline" size="icon" className="rounded-xl h-10 w-10" aria-label="Reset timer" title="Reset timer" >
           <RotateCcw size={16} />
         </Button>
       </div>

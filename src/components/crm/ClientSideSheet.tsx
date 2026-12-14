@@ -282,36 +282,36 @@ export function ClientSideContent({
               </h3>
 
               {/* Pre-session snapshot strip */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 border border-border/60 rounded-xl bg-card p-3">
-                <div className="space-y-1">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/60">
+              <div className="grid grid-cols-2 gap-3 rounded-xl border border-border/60 bg-card p-3">
+                <div className="min-w-0 space-y-1">
+                  <p className="text-[10px] font-semibold uppercase leading-snug tracking-[0.12em] text-muted-foreground/70">
                     Status
                   </p>
-                  <p className="text-[12px] font-medium text-foreground">
+                  <p className="break-words text-[12px] font-medium leading-snug text-foreground">
                     {client?.status ?? "—"}
                   </p>
                 </div>
-                <div className="space-y-1">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/60">
+                <div className="min-w-0 space-y-1">
+                  <p className="text-[10px] font-semibold uppercase leading-snug tracking-[0.12em] text-muted-foreground/70">
                     Programme
                   </p>
-                  <p className="text-[12px] font-medium text-foreground">
+                  <p className="break-words text-[12px] font-medium leading-snug text-foreground">
                     {client?.programme ?? "—"}
                   </p>
                 </div>
-                <div className="space-y-1">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/60">
+                <div className="min-w-0 space-y-1">
+                  <p className="text-[10px] font-semibold uppercase leading-snug tracking-[0.12em] text-muted-foreground/70">
                     Corrections holding
                   </p>
-                  <p className="text-[12px] font-medium text-foreground">
+                  <p className="break-words text-[12px] font-medium leading-snug text-foreground">
                     {client?.corrections_holding ?? "—"}
                   </p>
                 </div>
-                <div className="space-y-1">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/60">
+                <div className="min-w-0 space-y-1">
+                  <p className="text-[10px] font-semibold uppercase leading-snug tracking-[0.12em] text-muted-foreground/70">
                     Latest BOLT
                   </p>
-                  <p className="text-[12px] font-medium text-foreground tabular-nums">
+                  <p className="text-[12px] font-medium leading-snug text-foreground tabular-nums">
                     {latestBolt != null ? `${latestBolt}s` : "—"}
                   </p>
                 </div>

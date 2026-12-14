@@ -141,15 +141,15 @@ const SiteAuditPage = () => {
           icon={FileText}
           actions={
             <div className="flex gap-3 print:hidden">
-              <Button variant="outline" size="sm" onClick={() => navigate(-1)} className="rounded-xl text-xs gap-2">
+              <Button variant="outline" onClick={() => navigate(-1)} className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium">
                 <ArrowLeft size={14} /> Back
               </Button>
-              <Button variant="outline" onClick={handleCopyMarkdown} className="rounded-xl h-12 px-6 font-bold border-indigo-100 text-indigo-600">
-                {copied ? <Check size={18} className="mr-2" /> : <Copy size={18} className="mr-2" />}
-                Copy Markdown
+              <Button variant="outline" onClick={handleCopyMarkdown} className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium">
+                {copied ? <Check size={15} /> : <Copy size={15} />}
+                Copy markdown
               </Button>
-              <Button onClick={() => window.print()} className="bg-card hover:bg-card text-primary-foreground rounded-xl h-12 px-6 font-bold">
-                <Printer size={18} className="mr-2" /> Print Audit
+              <Button onClick={() => window.print()} className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium">
+                <Printer size={15} /> Print audit
               </Button>
             </div>
           }
@@ -157,31 +157,31 @@ const SiteAuditPage = () => {
 
         {/* Stats bar */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="bg-card rounded-xl border border-border p-4 text-center">
-            <div className="text-lg font-semibold text-indigo-600">{annotated.length}</div>
-            <div className="text-xs text-muted-foreground font-medium">Documented Pages</div>
+          <div className="rounded-xl border border-border/60 bg-card p-4 text-center">
+            <div className="text-lg font-semibold tabular-nums text-primary-strong">{annotated.length}</div>
+            <div className="text-xs font-medium text-muted-foreground">Documented pages</div>
           </div>
-          <div className="bg-card rounded-xl border border-border p-4 text-center">
-            <div className="text-lg font-semibold text-primary-strong">{covered}</div>
-            <div className="text-xs text-muted-foreground font-medium">Verified Routes</div>
+          <div className="rounded-xl border border-border/60 bg-card p-4 text-center">
+            <div className="text-lg font-semibold tabular-nums text-primary-strong">{covered}</div>
+            <div className="text-xs font-medium text-muted-foreground">Verified routes</div>
           </div>
-          <div className="bg-card rounded-xl border border-border p-4 text-center">
-            <div className="text-lg font-semibold text-amber-600">{missing.length}</div>
-            <div className="text-xs text-muted-foreground font-medium">Missing Routes</div>
+          <div className="rounded-xl border border-border/60 bg-card p-4 text-center">
+            <div className="text-lg font-semibold tabular-nums text-warning-strong">{missing.length}</div>
+            <div className="text-xs font-medium text-muted-foreground">Missing routes</div>
           </div>
-          <div className="bg-card rounded-xl border border-border p-4 text-center">
-            <div className="text-lg font-semibold text-rose-600">{tableHealth.filter(t => t.status === "error").length}</div>
-            <div className="text-xs text-muted-foreground font-medium">DB Issues</div>
+          <div className="rounded-xl border border-border/60 bg-card p-4 text-center">
+            <div className="text-lg font-semibold tabular-nums text-destructive-strong">{tableHealth.filter(t => t.status === "error").length}</div>
+            <div className="text-xs font-medium text-muted-foreground">Database issues</div>
           </div>
         </div>
 
         {/* Database audit */}
-        <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
+        <div className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
           <div className="flex items-center justify-between p-5">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 flex items-center justify-center"><Database size={16} /></div>
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary-strong"><Database size={16} /></div>
               <div>
-                <h3 className="font-semibold text-foreground text-sm">Database Audit</h3>
+                <h3 className="font-semibold text-foreground text-sm">Database audit</h3>
                 <p className="text-xs text-muted-foreground font-medium">{tableHealth.filter(t => t.status === "ok").length}/{TABLE_AUDIT.length} tables accessible</p>
               </div>
             </div>
@@ -196,12 +196,12 @@ const SiteAuditPage = () => {
                 <div key={t.name} className={cn(
                   "flex items-center gap-2 p-3 rounded-xl border text-xs",
                   t.status === "loading" ? "border-border bg-muted/30" :
-                  t.status === "ok" ? "border-primary/30 dark:border-primary/40 bg-primary/10 dark:bg-primary/10" :
-                  "border-rose-200 dark:border-rose-900 bg-rose-50/50 dark:bg-rose-950/20"
+                  t.status === "ok" ? "border-primary/25 bg-primary/10" :
+                  "border-destructive/25 bg-destructive/10"
                 )}>
                   {t.status === "loading" ? <Loader2 size={12} className="animate-spin text-muted-foreground" /> :
                    t.status === "ok" ? <CheckCircle2 size={12} className="text-primary-strong shrink-0" /> :
-                   <XCircle size={12} className="text-rose-500 shrink-0" />}
+                   <XCircle size={12} className="text-destructive shrink-0" />}
                   <div className="min-w-0">
                     <div className="font-semibold text-foreground truncate">{t.name}</div>
                     <div className="text-muted-foreground">
@@ -218,10 +218,11 @@ const SiteAuditPage = () => {
 
         {/* Search */}
         <div className="relative max-w-md print:hidden">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={15} />
           <Input
-            placeholder="Filter pages..."
-            className="pl-10 h-12 rounded-2xl"
+            aria-label="Filter pages"
+            placeholder="Filter pages…"
+            className="h-9 rounded-lg pl-9 text-[13px]"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -232,7 +233,7 @@ const SiteAuditPage = () => {
           {filtered.map((page) => (
             <div key={page.path} className={cn(
               "rounded-2xl border overflow-hidden transition-all",
-              page.routeExists ? "border-border bg-card" : "border-amber-200 dark:border-amber-900 bg-amber-50/30 dark:bg-amber-950/10"
+              page.routeExists ? "border-border/60 bg-card" : "border-chart-amber/25 bg-chart-amber/5"
             )}>
               <div className="p-6">
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
@@ -240,19 +241,19 @@ const SiteAuditPage = () => {
                     <div className="flex items-center gap-3 flex-wrap">
                       <Badge className={cn(
                         "border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-2 py-0.5 rounded-full",
-                        page.category === 'Clinical' ? "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300" :
-                        page.category === 'Practice' ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300" :
-                        page.category === 'Business' ? "bg-primary/15 text-primary-strong dark:bg-primary/20 dark:text-primary" :
-                        "bg-muted text-muted-foreground dark:bg-card dark:text-foreground"
+                        page.category === 'Clinical' ? "bg-destructive/10 text-destructive-strong" :
+                        page.category === 'Practice' ? "bg-primary/10 text-primary-strong" :
+                        page.category === 'Business' ? "bg-chart-amber/15 text-warning-strong" :
+                        "bg-muted text-muted-foreground"
                       )}>
                         {page.category}
                       </Badge>
-                      <code className="text-[10px] font-mono text-muted-foreground bg-muted/50 px-2 py-0.5 rounded border border-border">
+                      <code className="rounded border border-border bg-muted/50 px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
                         {page.path}
                       </code>
                       {page.routeExists
-                        ? <Badge className="bg-primary/15 text-primary-strong dark:bg-primary/20 dark:text-primary border-none text-[10px] font-semibold"><CheckCircle2 size={10} className="mr-1" />Route verified</Badge>
-                        : <Badge className="bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border-none text-[10px] font-semibold"><AlertTriangle size={10} className="mr-1" />Route missing</Badge>}
+                        ? <Badge variant="success" className="border-none text-[10px] font-semibold"><CheckCircle2 size={10} className="mr-1" />Route verified</Badge>
+                        : <Badge variant="warning" className="border-none text-[10px] font-semibold"><AlertTriangle size={10} className="mr-1" />Route missing</Badge>}
                     </div>
 
                     <h3 className="text-xl font-semibold text-foreground">{page.title}</h3>
@@ -261,7 +262,7 @@ const SiteAuditPage = () => {
                     </p>
 
                     <div className="pt-2 space-y-2">
-                      <p className="text-xs font-medium text-muted-foreground">Key Components</p>
+                      <p className="text-xs font-medium text-muted-foreground">Key components</p>
                       <div className="flex flex-wrap gap-2">
                         {page.keyFeatures.map(feature => (
                           <span key={feature} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-muted/50 border border-border text-xs font-semibold text-muted-foreground">
@@ -279,14 +280,14 @@ const SiteAuditPage = () => {
         </div>
 
         {/* Summary */}
-        <div className="p-8 bg-foreground text-background rounded-2xl border shadow-sm">
-          <div className="flex flex-col md:flex-row items-center gap-6">
-            <div className="w-16 h-16 rounded-xl bg-indigo-600 flex items-center justify-center shrink-0">
-              <ShieldCheck size={32} className="text-primary-foreground" />
+        <div className="rounded-2xl border border-border bg-muted/50 p-8">
+          <div className="flex flex-col items-center gap-6 md:flex-row">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-strong">
+              <ShieldCheck size={30} strokeWidth={1.85} />
             </div>
             <div className="space-y-1 text-center md:text-left">
-              <h4 className="text-lg font-semibold">Audit Summary</h4>
-              <p className="text-muted-foreground font-medium text-sm">
+              <h4 className="text-lg font-semibold text-foreground">Audit summary</h4>
+              <p className="text-sm font-medium leading-relaxed text-muted-foreground">
                 {covered}/{annotated.length} documented pages verified against {ACTUAL_ROUTES.size} registered routes.
                 {missing.length > 0 && ` ${missing.length} documented page${missing.length > 1 ? 's' : ''} without a matching route.`}
                 {' '}{tableHealth.filter(t => t.status === "ok").length}/{TABLE_AUDIT.length} database tables accessible.

@@ -148,7 +148,7 @@ const DemoSessionPage = () => {
  <Button 
  variant="outline" 
  size="sm" 
-  className={cn("h-10 px-4 font-medium text-xs rounded-xl transition-all", showSidebar ? "bg-primary text-primary-foreground border-indigo-600" : "bg-background border-border text-muted-foreground hover:bg-muted")}
+  className={cn("h-10 px-4 rounded-xl text-xs font-medium transition-all", showSidebar ? "border-primary bg-primary text-primary-foreground hover:bg-primary-hover" : "border-border bg-background text-muted-foreground hover:bg-muted")}
  onClick={() => setShowSidebar(!showSidebar)}
  >
  {showSidebar ? <PanelRightClose size={16} className="mr-2" /> : <PanelRightOpen size={16} className="mr-2" />}

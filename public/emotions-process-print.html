@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>Emotions Process — A5</title>
+<title>Emotions Process — A4</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  @page { size: 148mm 210mm; margin: 0; }
+  @page { size: 210mm 297mm; margin: 0; }
   :root {
     --ink: #1e3a8a;
     --ink-soft: #1e40af;
@@ -19,36 +19,35 @@
   body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
   .page {
-    width: 148mm;
-    height: 210mm;
-    padding: 7mm 9mm 7mm 9mm;
+    width: 210mm;
+    height: 297mm;
+    padding: 11mm 13mm;
     position: relative;
     display: flex;
     flex-direction: column;
-    page-break-after: always;
     overflow: hidden;
   }
-  .page:last-child { page-break-after: auto; }
+  .page + .page { page-break-before: always; }
 
   .masthead {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    padding-bottom: 3mm;
-    margin-bottom: 4mm;
+    padding-bottom: 2.5mm;
+    margin-bottom: 4.5mm;
     border-bottom: 2px solid var(--accent);
   }
   .kicker {
-    font-size: 7pt;
+    font-size: 8.5pt;
     font-weight: 800;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--accent);
-    margin-bottom: 1mm;
+    margin-bottom: 1.2mm;
   }
   h1 {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 18pt;
+    font-size: 28pt;
     font-weight: 700;
     line-height: 1;
     text-transform: uppercase;
@@ -56,34 +55,34 @@
     color: #172554;
   }
   .pill {
-    font-size: 6.5pt;
+    font-size: 8pt;
     font-weight: 800;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: #fff;
     background: var(--accent-dark);
-    padding: 1.4mm 3mm;
+    padding: 1.8mm 4.5mm;
     border-radius: 999px;
   }
 
   .steps {
     display: flex;
     flex-direction: column;
-    gap: 1.5mm;
+    gap: 4.2mm;
   }
   .step {
     display: flex;
     align-items: flex-start;
-    gap: 4mm;
+    gap: 5mm;
   }
   .step .num {
     flex: 0 0 auto;
-    width: 8.5mm;
-    height: 8.5mm;
+    width: 12.5mm;
+    height: 12.5mm;
     border-radius: 50%;
     background: var(--accent-dark);
     color: #fff;
-    font-size: 10.5pt;
+    font-size: 14.5pt;
     font-weight: 800;
     display: flex;
     align-items: center;
@@ -91,58 +90,61 @@
   }
   .step .body { flex: 1; }
   .step .t {
-    font-size: 10.5pt;
+    font-size: 15pt;
     font-weight: 800;
     line-height: 1.15;
     color: #1e3a8a;
   }
   .step .d {
-    margin-top: 0.3mm;
-    font-size: 8pt;
-    line-height: 1.28;
+    margin-top: 0.9mm;
+    font-size: 10.8pt;
+    line-height: 1.3;
     color: var(--ink-soft);
   }
 
   .refs {
-    margin-top: 2.5mm;
+    margin-top: 6mm;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3.5mm;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 7mm;
   }
   .ref h2 {
-    font-size: 7pt;
+    font-size: 9.3pt;
     font-weight: 800;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--accent);
-    margin-bottom: 1.6mm;
+    margin-bottom: 1.8mm;
   }
-  table { width: 100%; border-collapse: collapse; font-size: 6.7pt; }
-  th, td { border: 0.3mm solid var(--line); padding: 0.55mm 1mm; text-align: left; vertical-align: top; line-height: 1.15; }
-  th { background: #eff6ff; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; font-size: 6.3pt; color: var(--ink); }
+  table { width: 100%; border-collapse: collapse; font-size: 9.4pt; }
+  th, td { border: 0.3mm solid var(--line); padding: 1.4mm 2mm; text-align: left; vertical-align: top; line-height: 1.2; }
+  th { background: #eff6ff; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; font-size: 8.4pt; color: var(--ink); padding: 1.3mm 2mm; }
   td.em { font-weight: 800; color: #1e3a8a; }
-  .eyes { display: flex; flex-direction: column; gap: 0.8mm; }
-  .eye { display: flex; gap: 2mm; align-items: baseline; }
-  .eye .pos { flex: 0 0 21mm; font-weight: 800; color: var(--accent-dark); font-size: 6.9pt; }
-  .eye .lab { font-weight: 700; color: #1e3a8a; font-size: 6.9pt; }
-  .eye .sub { color: var(--ink-soft); font-size: 6.5pt; }
+  .eyes { display: flex; flex-direction: column; gap: 1.9mm; }
+  .eye { display: flex; gap: 2.5mm; align-items: baseline; }
+  .eye .pos { flex: 0 0 27mm; font-weight: 800; color: var(--accent-dark); font-size: 9.8pt; }
+  .eye .lab { font-weight: 700; color: #1e3a8a; font-size: 9.8pt; }
+  .eye .sub { color: var(--ink-soft); font-size: 9.2pt; }
 
   .footer {
     margin-top: auto;
-    padding-top: 2mm;
+    padding-top: 2.5mm;
     border-top: 0.4mm solid var(--line);
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
   .footer span {
-    font-size: 6pt;
+    font-size: 6.9pt;
     color: var(--muted);
     letter-spacing: 0.1em;
     text-transform: uppercase;
     font-weight: 600;
   }
 
+  .page.image-page {
+    padding: 10mm;
+  }
   .imgwrap {
     flex: 1;
     position: relative;
@@ -152,7 +154,7 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 185mm;
+    width: 230mm;
     height: auto;
     transform: translate(-50%, -50%) rotate(90deg);
   }
@@ -211,12 +213,12 @@
 
     <div class="footer">
       <span>© Functional Neuro Health · FNH Foundations · Licensed to enrolled members · not for redistribution</span>
-      <span>Emotions Process · p.1</span>
+      <span>Emotions Process · A4 · p.1</span>
     </div>
   </section>
 
   <!-- PAGE 2 -->
-  <section class="page">
+  <section class="page image-page">
     <div class="imgwrap">
       <img src="images/pulse-points.png" alt="Organ Pulse Points" />
     </div>

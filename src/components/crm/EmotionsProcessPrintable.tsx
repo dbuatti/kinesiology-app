@@ -29,49 +29,49 @@ const EYES = [
 const EmotionsProcessPrintable = () => {
   return (
     <div className="bg-card text-foreground font-sans print:bg-white">
-      {/* ===== PAGE 1 — STEPS + REFERENCES ===== */}
-      <div className="emotions-page w-[148mm] h-[210mm] mx-auto px-[9mm] py-[7mm] print:m-0 print:p-0 flex flex-col overflow-hidden">
-        <div className="flex justify-between items-end pb-1 mb-2 border-b-2 border-blue-600">
+      {/* ===== PAGE 1 — STEPS + REFERENCES (A4) ===== */}
+      <div className="emotions-page w-[210mm] h-[297mm] mx-auto px-[13mm] py-[11mm] print:m-0 flex flex-col overflow-hidden">
+        <div className="flex justify-between items-end pb-[2.5mm] mb-[4.5mm] border-b-2 border-blue-600">
           <div>
-            <p className="text-[7pt] font-extrabold uppercase tracking-[0.22em] text-blue-600 mb-0.5">Emotions Process · Steps</p>
-            <h1 className="text-[18pt] font-serif font-bold leading-none uppercase tracking-tight text-blue-950">The Sequence</h1>
+            <p className="text-[8.5pt] font-extrabold uppercase tracking-[0.22em] text-blue-600 mb-[1.2mm]">Emotions Process · Steps</p>
+            <h1 className="text-[28pt] font-serif font-bold leading-none uppercase tracking-tight text-blue-950">The Sequence</h1>
           </div>
-          <div className="text-[6.5pt] font-extrabold text-white bg-blue-700 px-3 py-1 rounded-full uppercase tracking-[0.14em]">Front</div>
+          <div className="text-[8pt] font-extrabold text-white bg-blue-700 px-[4.5mm] py-[1.8mm] rounded-full uppercase tracking-[0.14em]">Front</div>
         </div>
 
-        <div className="flex flex-col gap-[1.5mm]">
+        <div className="flex flex-col gap-[4.2mm]">
           {STEPS.map(s => (
-            <div key={s.n} className="flex items-start gap-4">
-              <span className="shrink-0 w-[8.5mm] h-[8.5mm] rounded-full bg-blue-700 text-white text-[10.5pt] font-extrabold flex items-center justify-center">{s.n}</span>
+            <div key={s.n} className="flex items-start gap-[5mm]">
+              <span className="shrink-0 w-[12.5mm] h-[12.5mm] rounded-full bg-blue-700 text-white text-[14.5pt] font-extrabold flex items-center justify-center">{s.n}</span>
               <div className="min-w-0">
-                <p className="text-[10.5pt] font-extrabold leading-tight text-blue-900">{s.t}</p>
-                <p className="text-[8pt] text-blue-800 leading-snug mt-0.5">{s.d}</p>
+                <p className="text-[15pt] font-extrabold leading-tight text-blue-900">{s.t}</p>
+                <p className="text-[10.8pt] text-blue-800 leading-snug mt-[0.9mm]">{s.d}</p>
               </div>
             </div>
           ))}
         </div>
 
-        <div className="mt-[2.5mm] grid grid-cols-2 gap-[3.5mm]">
+        <div className="mt-[6mm] grid grid-cols-[1.65fr_1fr] gap-[7mm]">
           <div>
-            <p className="text-[7pt] font-extrabold uppercase tracking-[0.14em] text-blue-600 mb-1">Organs &amp; their emotions</p>
-            <table className="w-full border-collapse text-[6.7pt]">
+            <p className="text-[9.3pt] font-extrabold uppercase tracking-[0.14em] text-blue-600 mb-[1.8mm]">Organs &amp; their emotions</p>
+            <table className="w-full border-collapse text-[9.4pt]">
               <thead>
                 <tr className="bg-blue-50">
-                  <th className="border border-blue-100 px-1 py-0.5 text-left font-extrabold uppercase text-[6.3pt]">Emotion</th>
-                  <th className="border border-blue-100 px-1 py-0.5 text-left font-extrabold uppercase text-[6.3pt]">Element</th>
-                  <th className="border border-blue-100 px-1 py-0.5 text-left font-extrabold uppercase text-[6.3pt]">Organ(s)</th>
-                  <th className="border border-blue-100 px-1 py-0.5 text-left font-extrabold uppercase text-[6.3pt]">Pulse</th>
-                  <th className="border border-blue-100 px-1 py-0.5 text-left font-extrabold uppercase text-[6.3pt]">Muscle</th>
+                  <th className="border border-blue-100 px-[2mm] py-[1.3mm] text-left font-extrabold uppercase text-[8.4pt]">Emotion</th>
+                  <th className="border border-blue-100 px-[2mm] py-[1.3mm] text-left font-extrabold uppercase text-[8.4pt]">Element</th>
+                  <th className="border border-blue-100 px-[2mm] py-[1.3mm] text-left font-extrabold uppercase text-[8.4pt]">Organ(s)</th>
+                  <th className="border border-blue-100 px-[2mm] py-[1.3mm] text-left font-extrabold uppercase text-[8.4pt]">Pulse</th>
+                  <th className="border border-blue-100 px-[2mm] py-[1.3mm] text-left font-extrabold uppercase text-[8.4pt]">Muscle</th>
                 </tr>
               </thead>
               <tbody>
                 {ORGANS.map(o => (
                   <tr key={o.em}>
-                    <td className="border border-blue-100 px-1 py-0.5 font-extrabold text-blue-900">{o.em}</td>
-                    <td className="border border-blue-100 px-1 py-0.5">{o.el}</td>
-                    <td className="border border-blue-100 px-1 py-0.5">{o.org}</td>
-                    <td className="border border-blue-100 px-1 py-0.5">{o.pulse}</td>
-                    <td className="border border-blue-100 px-1 py-0.5">{o.muscle}</td>
+                    <td className="border border-blue-100 px-[2mm] py-[1.4mm] font-extrabold text-blue-900">{o.em}</td>
+                    <td className="border border-blue-100 px-[2mm] py-[1.4mm]">{o.el}</td>
+                    <td className="border border-blue-100 px-[2mm] py-[1.4mm]">{o.org}</td>
+                    <td className="border border-blue-100 px-[2mm] py-[1.4mm]">{o.pulse}</td>
+                    <td className="border border-blue-100 px-[2mm] py-[1.4mm]">{o.muscle}</td>
                   </tr>
                 ))}
               </tbody>
@@ -79,38 +79,35 @@ const EmotionsProcessPrintable = () => {
           </div>
 
           <div>
-            <p className="text-[7pt] font-extrabold uppercase tracking-[0.14em] text-blue-600 mb-1">Eye positions (mode)</p>
-            <div className="flex flex-col gap-[0.8mm]">
+            <p className="text-[9.3pt] font-extrabold uppercase tracking-[0.14em] text-blue-600 mb-[1.8mm]">Eye positions (mode)</p>
+            <div className="flex flex-col gap-[1.9mm]">
               {EYES.map(e => (
-                <div key={e.pos} className="flex gap-2 items-baseline">
-                  <span className="shrink-0 w-[21mm] font-extrabold text-blue-700 text-[6.9pt]">{e.pos}</span>
-                  <span className="font-bold text-blue-900 text-[6.9pt]">{e.lab} <span className="text-blue-800 text-[6.5pt]">— {e.sub}</span></span>
+                <div key={e.pos} className="flex gap-[2.5mm] items-baseline">
+                  <span className="shrink-0 w-[27mm] font-extrabold text-blue-700 text-[9.8pt]">{e.pos}</span>
+                  <span className="font-bold text-blue-900 text-[9.8pt]">{e.lab} <span className="text-blue-800 text-[9.2pt]">— {e.sub}</span></span>
                 </div>
               ))}
             </div>
           </div>
         </div>
 
-        <div className="mt-auto pt-1 border-t border-blue-100 flex justify-between items-center">
-          <p className="text-[6pt] text-muted-foreground uppercase tracking-[0.1em] font-semibold">© Functional Neuro Health · FNH Foundations · Licensed to enrolled members · not for redistribution</p>
-          <p className="text-[6pt] text-muted-foreground uppercase tracking-[0.1em] font-semibold">Emotions Process · p.1</p>
+        <div className="mt-auto pt-[2.5mm] border-t border-blue-100 flex justify-between items-center">
+          <p className="text-[6.9pt] text-muted-foreground uppercase tracking-[0.1em] font-semibold">© Functional Neuro Health · FNH Foundations · Licensed to enrolled members · not for redistribution</p>
+          <p className="text-[6.9pt] text-muted-foreground uppercase tracking-[0.1em] font-semibold">Emotions Process · A4 · p.1</p>
         </div>
       </div>
 
-      {/* page break */}
-      <div className="hidden print:block" style={{ pageBreakAfter: 'always' }} />
-
-      {/* ===== PAGE 2 — ORGAN PULSE POINTS (image only) ===== */}
-      <div className="emotions-page w-[148mm] h-[210mm] mx-auto px-[9mm] py-[7mm] print:m-0 print:p-0 mt-4 print:mt-0 flex flex-col overflow-hidden">
+      {/* ===== PAGE 2 — ORGAN PULSE POINTS (A4, image only) ===== */}
+      <div className="emotions-page w-[210mm] h-[297mm] mx-auto px-[10mm] py-[10mm] print:m-0 print:p-0 mt-4 print:mt-0 flex flex-col overflow-hidden">
         <div className="relative flex-1 overflow-visible">
-          <img src="/images/pulse-points.png" alt="Organ Pulse Points" className="absolute top-1/2 left-1/2 w-[185mm] h-auto -translate-x-1/2 -translate-y-1/2 rotate-90" />
+          <img src="/images/pulse-points.png" alt="Organ Pulse Points" className="absolute top-1/2 left-1/2 w-[230mm] h-auto -translate-x-1/2 -translate-y-1/2 rotate-90" />
         </div>
       </div>
 
       <style>{`
         @media print {
           @page {
-            size: A5 portrait;
+            size: A4 portrait;
             margin: 0;
           }
           body {
@@ -118,11 +115,8 @@ const EmotionsProcessPrintable = () => {
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
           }
-          .emotions-page {
+          .emotions-page:first-of-type {
             page-break-after: always;
-          }
-          .emotions-page:last-child {
-            page-break-after: auto;
           }
           body * {
             visibility: visible !important;

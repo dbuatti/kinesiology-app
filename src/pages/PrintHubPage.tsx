@@ -63,7 +63,7 @@ const PRINTABLES = [
   {
   id: "emotions-process-ref",
   label: "Emotions Process",
-  desc: "A5 double-sided: emotions process + organ pulse points.",
+  desc: "A4 double-sided: emotions process + organ pulse points.",
   icon: Heart,
   path: "/resources/emotions-process/print",
   color: "text-chart-primary",

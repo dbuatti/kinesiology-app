@@ -35,6 +35,7 @@ import {
   splitCranialNervePattern,
 } from "@/lib/cranial-stim-findings";
 import type { PhaseProps } from "@/components/crm/v2/v2-types";
+import { useSessionPreferences } from "@/lib/session-preferences";
 
 import {
   Card,
@@ -47,9 +48,9 @@ import {
   SecondaryButton,
 } from "./DesignSystem";
 
-type SubTab = 'recheck' | 'intake' | 'quick' | 'muscles' | 'reflexes' | 'nerves' | 'zones' | 'eyes' | 'report';
+export type PreliminarySubTab = 'recheck' | 'intake' | 'quick' | 'muscles' | 'reflexes' | 'nerves' | 'zones' | 'eyes' | 'report';
 
-const SUB_TABS: { id: SubTab; label: string; icon: React.ComponentType<{ size?: number; className?: string }> }[] = [
+const SUB_TABS: { id: PreliminarySubTab; label: string; icon: React.ComponentType<{ size?: number; className?: string }> }[] = [
   { id: 'intake', label: 'Intake & Vitals', icon: Activity },
   { id: 'quick', label: 'Quick Assess', icon: CheckCircle2 },
   { id: 'muscles', label: 'Muscles', icon: Dumbbell },
@@ -58,6 +59,10 @@ const SUB_TABS: { id: SubTab; label: string; icon: React.ComponentType<{ size?: 
   { id: 'zones', label: 'Brain Zones', icon: Brain },
   { id: 'eyes', label: 'Eye Systems', icon: Eye },
 ];
+
+// Quick assess already covers both of these. The full assessment tabs stay in
+// the codebase and can be switched back on in Settings → Appearance.
+const LEGACY_TAB_IDS: PreliminarySubTab[] = ['reflexes', 'nerves'];
 
 /** External reference pages on fnhrefapp.com (the Foundations guide). */
 const FNH_LINKS = {
@@ -381,9 +386,24 @@ const MuscleGroupGrid = ({ muscles, pattern, onToggle, onSelectMuscle, getCorrec
   );
 };
 
-const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorityPattern, onJumpToPhase }: PhaseProps) => {
+type PreliminaryPhaseV3Props = PhaseProps & {
+  /** Controlled sub-tab, used by the v3 one-pager's left rail. */
+  subTab?: PreliminarySubTab;
+  onSubTabChange?: (tab: PreliminarySubTab) => void;
+};
+
+const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorityPattern, onJumpToPhase, subTab: subTabProp, onSubTabChange, onePage }: PreliminaryPhaseV3Props) => {
   const hasHistory = history.length >= 2;
-  const [subTab, setSubTab] = useState<SubTab>('intake');
+  const [internalSubTab, setInternalSubTab] = useState<PreliminarySubTab>('intake');
+  const { showLegacyTabs } = useSessionPreferences();
+  const requestedSubTab = subTabProp ?? internalSubTab;
+  // If the legacy tabs are hidden and something still points at one, land on
+  // Quick assess rather than rendering an invisible tab's content.
+  const subTab: PreliminarySubTab = !showLegacyTabs && LEGACY_TAB_IDS.includes(requestedSubTab) ? 'quick' : requestedSubTab;
+  const setSubTab = (tab: PreliminarySubTab) => {
+    if (onSubTabChange) onSubTabChange(tab);
+    else setInternalSubTab(tab);
+  };
   const [assessmentsOpen, setAssessmentsOpen] = useState(false);
   const [selectedMuscle, setSelectedMuscle] = useState<string | null>(null);
   const [globalMuscleSearch, setGlobalMuscleSearch] = useState('');
@@ -399,9 +419,12 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
     removeCorrection,
     togglePriority,
   } = useItemCorrections(appointment, saveField, onUpdate);
+  const visibleSubTabs = SUB_TABS.filter(
+    (tab) => showLegacyTabs || !LEGACY_TAB_IDS.includes(tab.id),
+  );
   const tabs = hasHistory
-    ? [{ id: 'recheck' as SubTab, label: 'Recheck', icon: RotateCcw }, ...SUB_TABS]
-    : SUB_TABS;
+    ? [{ id: 'recheck' as PreliminarySubTab, label: 'Recheck', icon: RotateCcw }, ...visibleSubTabs]
+    : visibleSubTabs;
 
   const previousSession = history.length >= 2 ? history[1] : null;
   const lastSessionDate = previousSession?.date;
@@ -444,10 +467,12 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
 
         {/* Baseline vitals are now shown in the header status strip — no duplicate here. */}
 
-        {/* Sub-tab bar — segmented track attached to the content it filters */}
-        <div className="flex items-center gap-2">
+        {/* Sub-tab bar — segmented track attached to the content it filters.
+            In the one-pager the left rail carries this navigation on desktop,
+            so the bar only appears below lg (and stays on the classic page). */}
+        <div className={cn("flex items-center gap-2", onePage && "lg:hidden")}>
           <div className="flex-1 min-w-0">
-            <SegmentedTabs tabs={tabs} activeTab={subTab} onChange={(id: string) => setSubTab(id as SubTab)} />
+            <SegmentedTabs tabs={tabs} activeTab={subTab} onChange={(id: string) => setSubTab(id as PreliminarySubTab)} />
           </div>
           <button
             onClick={() => setSubTab('report')}
@@ -482,9 +507,14 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
           )}
 
           {subTab === 'intake' && (
-            <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_340px]">
+            <div className={cn(
+              "grid grid-cols-1 items-start gap-4",
+              // The one-pager's left rail takes width from the content, so
+              // the two-column intake layout waits until xl there.
+              onePage ? "xl:grid-cols-[1fr_340px]" : "lg:grid-cols-[1fr_340px]"
+            )}>
               {/* Left: clinical measurements */}
-              <div className="order-2 min-w-0 space-y-4 lg:order-1">
+              <div className={cn("order-2 min-w-0 space-y-4", onePage ? "xl:order-1" : "lg:order-1")}>
                 {/* Baseline Vitals Card — primary card */}
                 <Card className="space-y-4" padding="comfortable">
                   <SectionHeader
@@ -558,7 +588,10 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
               </div>
 
               {/* Right: narrative/context (sticky) */}
-              <div className="order-1 space-y-4 lg:order-2 lg:sticky lg:top-24">
+              <div className={cn(
+                "order-1 space-y-4",
+                onePage ? "xl:order-2 xl:sticky xl:top-24" : "lg:order-2 lg:sticky lg:top-24"
+              )}>
                 <Card className="space-y-4" padding="comfortable">
                   <SectionHeader icon={Compass} title="Session goal" />
                   <EditableField
@@ -641,7 +674,10 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
               }
             };
             return (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+              <div className={cn(
+                "grid grid-cols-1 gap-4 items-start",
+                onePage ? "xl:grid-cols-2" : "md:grid-cols-2"
+              )}>
                 {/* Primitive Reflexes — column 1 */}
                 <Card className="space-y-3" padding="comfortable">
                   <SectionHeader icon={Baby} title="Primitive reflexes" iconTone={categoryTone('primitiveReflexes').tile}>

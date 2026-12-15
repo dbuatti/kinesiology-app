@@ -18,6 +18,7 @@ import PaymentLinkHealth from "../components/crm/settings/PaymentLinkHealth";
 import AccountSettings from "../components/crm/settings/AccountSettings";
 import DocumentationSettings from "../components/crm/settings/DocumentationSettings";
 import AppearanceSettings from "../components/crm/settings/AppearanceSettings";
+import SessionSettings from "../components/crm/settings/SessionSettings";
 
 const CardLink = ({ to, icon: Icon, title, desc, badge }: { to: string; icon: LucideIcon; title: string; desc: string; badge?: string }) => {
   const navigate = useNavigate();
@@ -77,6 +78,8 @@ const SettingsPage = () => {
               <AppearanceSettings />
               <AccountSettings />
             </div>
+
+            <SessionSettings />
 
             {/* Intake Form Preview */}
             <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">

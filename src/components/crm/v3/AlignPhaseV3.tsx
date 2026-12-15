@@ -270,6 +270,7 @@ const AlignPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPattern,
     <Section className="space-y-5">
 
         {/* Priority pathway card — always visible, strong when set */}
+        <div id="align-pathway" className="scroll-mt-[72px]">
         {priorityPathway ? (
           <Card padding="comfortable" className="border-primary/25 bg-primary/[0.05]">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -318,8 +319,10 @@ const AlignPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPattern,
             </div>
           </Card>
         )}
+        </div>
 
-        {/* Filter chips */}
+        {/* Findings — filters and the priority list */}
+        <div id="align-findings" className="scroll-mt-[72px] space-y-4">
         {allFindings.length > 0 && (
           <div className="overflow-x-auto no-scrollbar">
             <div className="flex w-max items-center gap-1 rounded-xl border border-border/50 bg-muted/40 p-1">
@@ -416,6 +419,7 @@ const AlignPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPattern,
             )}
           </Card>
         )}
+        </div>
 
         {onJumpToPhase && allFindings.length > 0 && (
           <ConfirmationFooter

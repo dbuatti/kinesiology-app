@@ -97,6 +97,15 @@ The unified editor primitive is `src/components/crm/UnifiedEditor.tsx` (`section
 
 The most complex page. Uses `useAppointment` hook for Supabase fetch + history. Keyboard shortcuts (only active on this route): `Alt+F` fullscreen, `Alt+D` document view. Contains a tab system switching between clinical assessment components (CranialNerveAssessment, PrimitiveReflexAssessment, MuscleAssessment, BrainZoneAssessment, etc.).
 
+Two session layouts sit side by side (`src/lib/session-preferences.ts`, localStorage `rk_session_page_version`, Settings → Appearance → Session page):
+
+- **One-pager (default, v3)** — `src/pages/AppointmentV3Page.tsx`. The whole PEACE method is one scroll (`PreliminaryPhaseV3` → `EmbedPhaseV3`) with the client's name and a nested sub-menu on the left rail, plus a corrections dock on the right. Below `lg` the rail becomes a drawer and `PreliminaryPhaseV3`'s own tab bar reappears; on `lg`+ the rail drives its `subTab`. `onJumpToPhase` scrolls to the chapter instead of swapping views.
+- **Classic (archived, v2)** — `src/pages/AppointmentV2Page.tsx`, always at `/appointments/:id/classic` (and `/appointments/demo/classic`). `/v2` and `/archive` redirect to `/classic`. `/appointments/:id/v3` forces the one-pager.
+
+`/appointments/:id` and `/appointments/demo` use `SessionPageGate` in `App.tsx` to pick the layout from the preference. Demo routes are `/appointments/demo`, `/appointments/demo/v3` and `/appointments/demo/classic`.
+
+In Preliminary, the **Primitive Reflexes** and **Cranial Nerves** tabs are hidden by default because Quick Assess covers both; they are not retired — the switch "Primitive reflex & cranial nerve tabs" (Settings → Appearance, also the session rail's settings popover; localStorage `rk_show_legacy_prelim_tabs`) brings both back for the classic and one-pager layouts alike.
+
 ### Data layer
 
 - **Supabase** (`src/integrations/supabase/client.ts`) — all live data. Tables: `clients`, `appointments`, and related assessment tables.

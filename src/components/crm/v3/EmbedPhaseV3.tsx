@@ -420,6 +420,7 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
     <Section className="space-y-5">
 
         {/* Clinical verification */}
+        <div id="embed-verification" className="scroll-mt-[72px]">
         <Card padding="comfortable" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <SectionHeader
@@ -555,7 +556,10 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
           )}
         </Card>
 
+        </div>
+
         {/* Session summary */}
+        <div id="embed-summary" className="scroll-mt-[72px]">
         <Card padding="comfortable" className="space-y-4">
           <SectionHeader icon={FileText} title="Session summary" subtitle="What changed, in one glance" />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 xl:divide-x xl:divide-border/60">
@@ -616,6 +620,7 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
             </div>
           </div>
         </Card>
+        </div>
 
         {/* Payment + rebook */}
         <div className="grid gap-4 xl:grid-cols-[minmax(0,320px)_1fr]">
@@ -747,7 +752,7 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
         </div>
 
         {/* Notes */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div id="embed-notes" className="scroll-mt-[72px] grid grid-cols-1 gap-4 md:grid-cols-2">
           <Card padding="comfortable" className="space-y-3">
             <SectionHeader icon={ClipboardCheck} title="Integration notes" subtitle="Re-test results and prescribed homework" />
             <EditableField

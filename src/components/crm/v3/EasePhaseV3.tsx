@@ -318,7 +318,7 @@ const GROUP_META = [
   { id: 'neuro' as const, label: 'Neurological down-regulation', hint: 'State shift · parasympathetic tone' },
 ];
 
-const EasePhaseV3 = ({ appointment, saveField, onJumpToPhase }: PhaseProps) => {
+const EasePhaseV3 = ({ appointment, saveField, onJumpToPhase, onePage }: PhaseProps) => {
   const metadata = useMemo(() => safeParse<{ sns_resets?: Record<string, boolean> }>(appointment.metadata, {}), [appointment.metadata]);
   const resets = metadata?.sns_resets || {};
   const done = SNS_KEYS.filter((key) => resets[key]).length;
@@ -352,7 +352,10 @@ const EasePhaseV3 = ({ appointment, saveField, onJumpToPhase }: PhaseProps) => {
     <Section className="space-y-5">
 
         {/* Sticky progress header */}
-        <div className="sticky top-[108px] z-20 -mx-1 border-b border-border/60 bg-background/90 px-1 py-2 backdrop-blur-xl">
+        <div className={cn(
+          "sticky z-20 -mx-1 border-b border-border/60 bg-background/90 px-1 py-2 backdrop-blur-xl",
+          onePage ? "top-[59px]" : "top-[108px]"
+        )}>
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-card-title leading-tight">SNS down-regulation</p>
@@ -376,7 +379,7 @@ const EasePhaseV3 = ({ appointment, saveField, onJumpToPhase }: PhaseProps) => {
 
         {/* Technique groups */}
         {GROUP_META.map((group) => (
-          <div key={group.id} className="space-y-3">
+          <div key={group.id} id={`ease-${group.id}`} className="scroll-mt-[72px] space-y-3">
             <div className="flex items-baseline justify-between gap-3 px-1">
               <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                 {group.label}
@@ -402,6 +405,7 @@ const EasePhaseV3 = ({ appointment, saveField, onJumpToPhase }: PhaseProps) => {
         ))}
 
         {/* Progress summary + mark all */}
+        <div id="ease-summary" className="scroll-mt-[72px]">
         <Card padding="comfortable">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
@@ -425,6 +429,7 @@ const EasePhaseV3 = ({ appointment, saveField, onJumpToPhase }: PhaseProps) => {
             )}
           </div>
         </Card>
+        </div>
 
         {onJumpToPhase && (
           <ConfirmationFooter

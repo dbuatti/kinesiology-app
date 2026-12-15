@@ -57,7 +57,7 @@ const fmtTime = (iso?: string) => {
   }
 };
 
-const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPattern, onJumpToPhase }: PhaseProps) => {
+const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPattern, onJumpToPhase, onePage }: PhaseProps) => {
   const {
     protocolLogs,
     logProtocol,
@@ -371,7 +371,10 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
     <Section className="space-y-5">
 
         {/* Read-only reminder — the wizard dropdown is the single editor. */}
-        <div className="sticky top-[108px] z-20 -mx-1 border-b border-border/60 bg-background/90 px-1 py-2 backdrop-blur-xl">
+        <div className={cn(
+          "sticky z-20 -mx-1 border-b border-border/60 bg-background/90 px-1 py-2 backdrop-blur-xl",
+          onePage ? "top-[59px]" : "top-[108px]"
+        )}>
           <div className="flex min-w-0 items-center gap-2">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-strong">
               <Target size={15} strokeWidth={2} />
@@ -388,6 +391,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
         </div>
 
         {/* Correction wizard */}
+        <div id="correct-wizard" className="scroll-mt-[72px]">
         <PathwayLogicWizard
           onSave={logCorrection}
           onClearItem={() => onUpdate()}
@@ -397,8 +401,10 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
           updatePriorityPattern={updatePriorityPattern}
           onChangeFinding={(name) => void changeWizardFinding(name)}
         />
+        </div>
 
         {/* Corrections applied — log as many processes as the session needs */}
+        <div id="correct-log" className="scroll-mt-[72px]">
         <Card padding="comfortable" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -657,8 +663,10 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
             </div>
           ) : null}
         </Card>
+        </div>
 
         {/* Running clinical note */}
+        <div id="correct-note" className="scroll-mt-[72px]">
         <Card padding="comfortable" className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -738,8 +746,10 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
             </PrimaryButton>
           </div>
         </Card>
+        </div>
 
         {/* Acupoints */}
+        <div id="correct-acupoints" className="scroll-mt-[72px]">
         <Card padding="comfortable" className="space-y-3">
           <div>
             <p className="text-card-title">Acupoints</p>
@@ -774,6 +784,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
             className="input"
           />
         </Card>
+        </div>
 
         {onJumpToPhase && (
           <ConfirmationFooter

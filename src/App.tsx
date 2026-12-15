@@ -17,6 +17,7 @@ import AnalyticsTracker from "./components/shared/AnalyticsTracker";import Error
 // Layouts (kept eager — needed on every authenticated route)
 import MainLayout from "./layouts/MainLayout";
 import AuthLayout from "./layouts/AuthLayout";
+import { useSessionPreferences } from "./lib/session-preferences";
 
 // --- Public & Auth Pages ---
 const LoginPage = lazy(() => import("./pages/auth/LoginPage"));
@@ -40,6 +41,7 @@ const AssistantPage = lazy(() => import("./pages/AssistantPage"));
 const SchedulePage = lazy(() => import("./pages/SchedulePage"));
 const TimetablePage = lazy(() => import("./pages/timetable/TimetablePage"));
 const AppointmentV2Page = lazy(() => import("./pages/AppointmentV2Page"));
+const AppointmentV3Page = lazy(() => import("./pages/AppointmentV3Page"));
 const ClinicalProtocolsPage = lazy(() => import("./pages/ClinicalProtocolsPage"));
 const AllAppointmentsPage = lazy(() => import("./pages/AllAppointmentsPage"));
 
@@ -105,9 +107,19 @@ const WorkflowDebuggerPage = lazy(() => import("./pages/WorkflowDebuggerPage"));
 
 const queryClient = new QueryClient();
 
-const AppointmentV2Redirect = () => {
+// The original step-by-step session page is archived, not retired: old /v2 and
+// /archive links land on /classic, which always renders it.
+const AppointmentClassicRedirect = () => {
   const { id } = useParams();
-  return <Navigate to={`/appointments/${id}`} replace />;
+  return <Navigate to={`/appointments/${id}/classic`} replace />;
+};
+
+// /appointments/:id opens whichever session layout is chosen in
+// Settings → Appearance (one-pager by default). Both layouts stay one click
+// apart inside a session.
+const SessionPageGate = () => {
+  const { version } = useSessionPreferences();
+  return version === "classic" ? <AppointmentV2Page /> : <AppointmentV3Page />;
 };
 
 const FullScreenLoader = ({ label }: { label: string }) => (
@@ -125,7 +137,7 @@ const AppRoutes = () => {
   // The demo session is public (it runs on a fixture and saves nothing), so it
   // must render even while auth is still resolving — otherwise a slow or
   // unavailable Supabase auth call leaves visitors on "Opening your practice…".
-  const isDemoRoute = window.location.pathname === "/appointments/demo";
+  const isDemoRoute = window.location.pathname.startsWith("/appointments/demo");
 
   if (session === undefined && !isDemoRoute) {
     return <FullScreenLoader label="Opening your practice…" />;
@@ -195,7 +207,9 @@ const AppRoutes = () => {
             the session layout can be reviewed without logging in or touching
             a client record. Saves stay in memory. */}
         <Route element={<MainLayout />}>
-          <Route path="/appointments/demo" element={<AppointmentV2Page />} />
+          <Route path="/appointments/demo" element={<SessionPageGate />} />
+          <Route path="/appointments/demo/v3" element={<AppointmentV3Page />} />
+          <Route path="/appointments/demo/classic" element={<AppointmentV2Page />} />
         </Route>
 
         {/* Protected App Routes */}
@@ -235,9 +249,11 @@ const AppRoutes = () => {
           <Route path="/timetable" element={<TimetablePage />} />
           {/* Consolidated: sessions now live in the unified Calendar */}
           <Route path="/schedule" element={<Navigate to="/calendar" replace />} />
-          <Route path="/appointments/:id" element={<AppointmentV2Page />} />
-          <Route path="/appointments/:id/archive" element={<Navigate to="/appointments/:id" replace />} />
-          <Route path="/appointments/:id/v2" element={<AppointmentV2Redirect />} />
+          <Route path="/appointments/:id" element={<SessionPageGate />} />
+          <Route path="/appointments/:id/v3" element={<AppointmentV3Page />} />
+          <Route path="/appointments/:id/classic" element={<AppointmentV2Page />} />
+          <Route path="/appointments/:id/archive" element={<AppointmentClassicRedirect />} />
+          <Route path="/appointments/:id/v2" element={<AppointmentClassicRedirect />} />
           <Route path="/appointments/:id/protocols" element={<ClinicalProtocolsPage />} />
           {/* Clinical Oversight — consolidated into Clients hub */}
           <Route path="/oversight" element={<Navigate to="/clients?tool=oversight" replace />} />

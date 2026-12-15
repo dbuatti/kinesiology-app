@@ -77,10 +77,11 @@ const AppointmentV2Page = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { session } = useAuth();
-  // The public demo route is a literal path, so there is no :id param.
+  // The public demo routes are literal paths, so there is no :id param —
+  // /appointments/demo, /appointments/demo/v3 and /appointments/demo/classic.
   const isDemo =
     id === DEMO_APPOINTMENT_ID ||
-    window.location.pathname.replace(/\/+$/, "") === "/appointments/demo";
+    /^\/appointments\/demo(\/|$)/.test(window.location.pathname.replace(/\/+$/, ""));
 
   const {
     appointment,
@@ -634,8 +635,11 @@ const AppointmentV2Page = () => {
                   <FileText size={14} /> Session report
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link to={`/appointments/${id}/archive`} className="flex items-center gap-2">
-                    <Archive size={14} /> Archived (legacy) view
+                  <Link
+                    to={isDemo ? "/appointments/demo/v3" : `/appointments/${id}/v3`}
+                    className="flex items-center gap-2"
+                  >
+                    <Archive size={14} /> Open one-pager (new)
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={toggleFullScreen} className="flex items-center gap-2">

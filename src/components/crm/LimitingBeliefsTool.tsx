@@ -80,6 +80,8 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
   const [showNotes, setShowNotes] = useState(false);
   const answerRef = useRef<HTMLTextAreaElement>(null);
   const loadingRef = useRef(false);
+  const latestRef = useRef({ state, sessionId });
+  latestRef.current = { state, sessionId };
 
   const displayName = clientName || resolvedClientName;
   const stage = state.stage;
@@ -162,6 +164,19 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
     }, 600);
     return () => clearTimeout(timer);
   }, [state, sessionId]);
+
+  // Flush the last keystroke if the sheet/page closes before the debounce fires.
+  useEffect(() => {
+    return () => {
+      const { state: latest, sessionId: id } = latestRef.current;
+      if (!id || loadingRef.current) return;
+      void supabase
+        .from('limiting_belief_sessions')
+        .update(toBeliefRow(latest))
+        .eq('id', id)
+        .then(() => undefined, () => undefined);
+    };
+  }, []);
 
   // Focus the answer field when the loop advances.
   useEffect(() => {

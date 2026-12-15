@@ -130,9 +130,9 @@ const startsWithAny = (pathname: string, prefixes: string[]) =>
 // Reachable from more than one zone (they appear in several navs, or are
 // system pages): visiting them keeps whichever zone you were in, so the
 // sidebar never flips out from under you mid-task.
-const SHARED = ["/clients", "/calendar", "/settings", "/availability"];
+const SHARED = ["/clients", "/calendar", "/settings", "/availability", "/belief-shifting"];
 const BUSINESS = ["/inbox", "/follow-up", "/assistant", "/money", "/audit", "/marketing", "/business", "/timetable"];
-const GROWTH = ["/morning-program", "/journal", "/identity", "/belief-shifting", "/library", "/worksheets", "/resources", "/peace-framework", "/lab", "/limiting-beliefs"];
+const GROWTH = ["/morning-program", "/journal", "/identity", "/library", "/worksheets", "/resources", "/peace-framework", "/lab", "/limiting-beliefs"];
 
 /** The zone a URL belongs to, or null when it's shared and the zone should stay as it is. */
 export function zoneForPath(pathname: string): Zone | null {
@@ -177,7 +177,7 @@ export const BREADCRUMBS: Record<string, [string, string, string]> = {
   journal: ["Journal", "Growth", "/morning-program"],
   practice: ["Practice Hub", "Growth", "/morning-program"],
   identity: ["Identity Work", "Growth", "/morning-program"],
-  "belief-shifting": ["Belief shifting", "Growth", "/morning-program"],
+  "belief-shifting": ["Belief shifting", "Sessions", "/sessions"],
   library: ["Library", "Growth", "/morning-program"],
   worksheets: ["Worksheets", "Growth", "/morning-program"],
   resources: ["Resources", "Library", "/library"],

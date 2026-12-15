@@ -82,6 +82,7 @@ import ClientGridSummaryTab from "@/components/crm/ClientGridSummaryTab";
 import ClientHistoryMatrixTab from "@/components/crm/ClientHistoryMatrixTab";
 import ClientAppointmentCard from "@/components/crm/ClientAppointmentCard";
 import ClientAssistantTab from "@/components/crm/ClientAssistantTab";
+import BeliefShiftingSheet from "@/components/crm/BeliefShiftingSheet";
 
 interface VoiceHistoryEntry {
   key: string;
@@ -146,6 +147,7 @@ const ClientDetailPage = () => {
   const [syncingNotion, setSyncingNotion] = useState(false);
   const [generatingLink, setGeneratingLink] = useState<string | null>(null);
   const [assessmentModal, setAssessmentModal] = useState<{ open: boolean; type: 'bolt' | 'coherence' } | null>(null);
+  const [beliefOpen, setBeliefOpen] = useState(false);
   const [contactLogOpen, setContactLogOpen] = useState(false);
   const [contactLogNote, setContactLogNote] = useState("");
   const [savingContact, setSavingContact] = useState(false);
@@ -511,6 +513,14 @@ const ClientDetailPage = () => {
                 <Activity size={14} className="mr-2" /> Log COH
               </Button>
               <Button
+                variant="outline"
+                size="sm"
+                className="h-9 rounded-lg border-border px-4 text-[13px] font-medium"
+                onClick={() => setBeliefOpen(true)}
+              >
+                <Brain size={14} className="mr-2" /> Belief shifting
+              </Button>
+              <Button
                 asChild
                 variant="outline"
                 size="sm"
@@ -556,11 +566,6 @@ const ClientDetailPage = () => {
                         className="rounded-xl py-2.5 px-4 cursor-pointer flex items-center gap-3"
                       >
                         <ArrowLeft size={16} className="text-chart-primary" /> Back to people
-                      </DropdownMenuItem>
-                      <DropdownMenuItem asChild className="rounded-xl py-2.5 px-4 cursor-pointer flex items-center gap-3">
-                        <Link to={`/belief-shifting?client=${client.id}`}>
-                          <Brain size={16} className="text-chart-primary" /> Belief shifting
-                        </Link>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator className="my-2" />
                       <DropdownMenuItem
@@ -1280,6 +1285,12 @@ const ClientDetailPage = () => {
         title="Delete Client"
         description="Are you sure you want to delete this client? This will remove all their appointments too."
         onConfirm={executeDelete}
+      />
+      <BeliefShiftingSheet
+        open={beliefOpen}
+        onClose={() => setBeliefOpen(false)}
+        clientId={client.id}
+        clientName={client.name}
       />
     </AppLayout>
   );

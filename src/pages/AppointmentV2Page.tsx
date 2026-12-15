@@ -49,6 +49,7 @@ import CorrectionDockShortcuts from "@/components/crm/corrections/CorrectionDock
 import { QuickSessionDialog } from "@/components/crm/QuickSessionDialog";
 import PathwayReflexStimGrid from "@/components/crm/PathwayReflexStimGrid";
 import QuickNotesDialog from "@/components/crm/QuickNotesDialog";
+import BeliefShiftingSheet from "@/components/crm/BeliefShiftingSheet";
 
 import { CTMModal } from "@/components/ctm/CTMModal";
 import { safeParse } from "@/utils/safe-json";
@@ -91,6 +92,7 @@ const AppointmentV2Page = () => {
     refresh
   } = useAppointment(isDemo ? DEMO_APPOINTMENT_ID : id);
 
+  const [beliefOpen, setBeliefOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'peace' | 'grid' | 'doc'>(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('view') === 'doc' ? 'doc' : 'peace';
@@ -575,6 +577,16 @@ const AppointmentV2Page = () => {
             <div className="flex items-center gap-0.5">
             <button
               type="button"
+              onClick={() => setBeliefOpen(true)}
+              title="Belief shifting"
+              aria-label="Belief shifting"
+              className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+            >
+              <Brain size={15} />
+              <span className="hidden md:inline">Belief</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setNotesOpen(true)}
               title="Session notes (N)"
               aria-label="Session notes"
@@ -606,14 +618,6 @@ const AppointmentV2Page = () => {
                     </Link>
                   </DropdownMenuItem>
                 )}
-                <DropdownMenuItem asChild className="flex items-center gap-2">
-                  <Link
-                    to={`/belief-shifting?${appointment.clients?.id ? `client=${appointment.clients.id}&` : ""}appointment=${appointment.id}`}
-                    className="flex items-center gap-2"
-                  >
-                    <Brain size={14} /> Belief shifting
-                  </Link>
-                </DropdownMenuItem>
                 <DropdownMenuItem onClick={handleCopySessionContext} className="flex items-center gap-2">
                   <ClipboardCopy size={14} /> Copy session context
                 </DropdownMenuItem>
@@ -941,6 +945,13 @@ const AppointmentV2Page = () => {
         open={ctmOpen}
         onOpenChange={setCtmOpen}
         inhibitionState={inhibitionPathwayState}
+      />
+      <BeliefShiftingSheet
+        open={beliefOpen}
+        onClose={() => setBeliefOpen(false)}
+        clientId={appointment.clients?.id}
+        clientName={appointment.clients?.name}
+        appointmentId={appointment.id}
       />
     </CorrectionDockProvider>
   );

@@ -65,6 +65,7 @@ const CranialNerveWorksheetPage = lazy(() => import("./pages/CranialNerveWorkshe
 const PrimitiveReflexWorksheetPage = lazy(() => import("./pages/PrimitiveReflexWorksheetPage"));
 const CTMWorksheetPage = lazy(() => import("./pages/CTMWorksheetPage"));
 const BeliefShiftingWorksheetPage = lazy(() => import("./pages/BeliefShiftingWorksheetPage"));
+const BeliefShiftingPage = lazy(() => import("./pages/BeliefShiftingPage"));
 const HeartWallPrintPage = lazy(() => import("./pages/HeartWallPrintPage"));
 const BrainZonePrintPage = lazy(() => import("./pages/BrainZonePrintPage"));
 const JointActionPrintPage = lazy(() => import("./pages/JointActionPrintPage"));
@@ -254,6 +255,7 @@ const AppRoutes = () => {
 
           {/* Identity Work — consolidated hub */}
           <Route path="/identity" element={<IdentityWorkspacePage />} />
+          <Route path="/belief-shifting" element={<BeliefShiftingPage />} />
           <Route path="/identity-map" element={<Navigate to="/identity?tool=map" replace />} />
           <Route path="/identity-shifting" element={<Navigate to="/identity?tool=shifting" replace />} />
           <Route path="/identity-alignment" element={<Navigate to="/identity?tool=alignment" replace />} />

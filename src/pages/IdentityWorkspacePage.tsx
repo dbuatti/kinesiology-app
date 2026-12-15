@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { Compass, Fingerprint, Target, ShieldAlert, Layers, Info } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BookOpen, PlayCircle, Sparkles } from "lucide-react";
@@ -146,7 +147,7 @@ const IdentityWorkspacePage = () => {
       },
       {
         id: "limiting",
-        label: "Limiting Beliefs",
+        label: "Belief Shifting",
         icon: ShieldAlert,
         render: () => (
           <div className="p-6 md:p-8 space-y-4">
@@ -162,8 +163,8 @@ const IdentityWorkspacePage = () => {
               <TabsContent value="practice" className="mt-0 focus-visible:ring-0"><LimitingBeliefsTool /></TabsContent>
               <TabsContent value="analysis" className="mt-0 focus-visible:ring-0"><LimitingBeliefsAnalysis /></TabsContent>
             </Tabs>
-            <PractitionerNote tone="destructive" title="Practitioner Note">
-              This protocol works by creating cognitive and emotional flexibility between the limiting identity and the desired positive identity.
+            <PractitionerNote tone="primary" title="Belief Shifting (Psych Alchemy 3.3)">
+              Run this with a client in the <Link to="/belief-shifting" className="font-semibold underline underline-offset-2">live session workspace</Link> (saves to their record), or print the <Link to="/resources/belief-shifting/worksheet" className="font-semibold underline underline-offset-2">paper worksheet</Link>.
             </PractitionerNote>
           </div>
         ),

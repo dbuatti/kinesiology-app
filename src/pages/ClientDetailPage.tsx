@@ -557,6 +557,11 @@ const ClientDetailPage = () => {
                       >
                         <ArrowLeft size={16} className="text-chart-primary" /> Back to people
                       </DropdownMenuItem>
+                      <DropdownMenuItem asChild className="rounded-xl py-2.5 px-4 cursor-pointer flex items-center gap-3">
+                        <Link to={`/belief-shifting?client=${client.id}`}>
+                          <Brain size={16} className="text-chart-primary" /> Belief shifting
+                        </Link>
+                      </DropdownMenuItem>
                       <DropdownMenuSeparator className="my-2" />
                       <DropdownMenuItem
                         onClick={handleSendOnboardingEmail}

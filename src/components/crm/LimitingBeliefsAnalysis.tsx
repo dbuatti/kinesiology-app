@@ -22,6 +22,7 @@ import { showError } from "@/utils/toast";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { clickableProps } from '@/lib/a11y';
+import { isBeliefState, loopPrompt } from '@/lib/belief-shifting';
 
 interface SuggestionItem {
   name: string;
@@ -40,7 +41,7 @@ interface PastSession {
   limiting_belief: string | null;
   positive_belief: string | null;
   problem: string | null;
-  dissolve_log: string | null;
+  dissolve_log: unknown;
   is_complete: boolean;
   created_at: string;
 }
@@ -69,16 +70,48 @@ const buildTranscript = (session: PastSession): string => {
   lines.push(`Session Date: ${format(new Date(session.created_at), "MMM d, yyyy h:mm a")}`);
   lines.push(`Status: ${session.is_complete ? "Resolved ✓" : "In Progress"}`);
 
+  if (isBeliefState(session.dissolve_log)) {
+    const state = session.dissolve_log;
+    lines.push(`Problem: "${state.problem || "—"}"`);
+    lines.push(`Rounds: ${state.rounds.length}`);
+    lines.push("");
+    state.rounds.forEach((round, idx) => {
+      lines.push(`--- Round ${idx + 1}${round.context ? ` (${round.context === "future" ? "future" : `scenario: ${round.scenario || "named"}`})` : ""} ---`);
+      lines.push("");
+      const keys = ["q1", "q2", "q3", "q4", "q5"] as const;
+      keys.forEach((key, qi) => {
+        const answer = round.responses[key];
+        lines.push(`${qi + 1}. ${loopPrompt(qi, state.belief, round.responses)}`);
+        lines.push(answer?.trim() ? `   "${answer.trim()}"` : "   [No response recorded]");
+      });
+      lines.push(`6. Do you still believe "${state.belief}"? ${round.responses.still === "yes" ? "Yes" : round.responses.still === "no" ? "No" : "—"}`);
+      lines.push("");
+    });
+    lines.push(`Checks — part: ${state.checks.part ?? "—"} · future: ${state.checks.future ?? "—"} · scenario: ${state.checks.scenario ?? "—"}${state.checks.scenarioWhat ? ` (${state.checks.scenarioWhat})` : ""}`);
+    lines.push("");
+    lines.push("--- Integration ---");
+    lines.push(`How do you feel now? "${state.integration.feelingsNow || "—"}"`);
+    lines.push(`More conscious of: "${state.integration.moreConsciousOf || "—"}"`);
+    lines.push(`New narrative: "${state.integration.newNarrative || "—"}"`);
+    lines.push(`New belief: "${state.positiveBelief || "—"}"`);
+    lines.push(`Action: ${state.integration.action || "—"}${state.integration.actionDate ? ` (${state.integration.actionDate})` : ""}`);
+    return lines.join("\n");
+  }
+
   let parsed: { 
     responses?: Record<string, string>; 
     loopCount?: number;
     history?: Array<{loopCount: number, responses: Record<string, string>}>;
   } = {};
-  try {
-    parsed = JSON.parse(session.dissolve_log || "{}");
-  } catch {
-    // A session saved before dissolve_log existed, or with corrupt JSON,
-    // simply has no loop history to report.
+  if (session.dissolve_log && typeof session.dissolve_log === "object") {
+    parsed = session.dissolve_log as typeof parsed;
+  } else {
+    try {
+      parsed = JSON.parse((session.dissolve_log as string) || "{}");
+    } catch {
+      // A session saved before dissolve_log existed, or with corrupt JSON,
+      // simply has no loop history to report.
+    }
   }
   const rounds = parsed.history || [];
   lines.push(`Rounds Completed: ${rounds.length}`);

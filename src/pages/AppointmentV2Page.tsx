@@ -11,6 +11,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 
 import {
     ArrowLeft,
+    Brain,
     BookOpen,
     ChevronRight,
     CheckCircle2,
@@ -605,6 +606,14 @@ const AppointmentV2Page = () => {
                     </Link>
                   </DropdownMenuItem>
                 )}
+                <DropdownMenuItem asChild className="flex items-center gap-2">
+                  <Link
+                    to={`/belief-shifting?${appointment.clients?.id ? `client=${appointment.clients.id}&` : ""}appointment=${appointment.id}`}
+                    className="flex items-center gap-2"
+                  >
+                    <Brain size={14} /> Belief shifting
+                  </Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={handleCopySessionContext} className="flex items-center gap-2">
                   <ClipboardCopy size={14} /> Copy session context
                 </DropdownMenuItem>

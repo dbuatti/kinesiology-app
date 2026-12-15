@@ -14,13 +14,155 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { isBeliefState, loopPrompt, type BeliefSessionState } from "@/lib/belief-shifting";
 
 interface LimitingBeliefsReportProps {
   session: any;
   onBack: () => void;
 }
 
+const BeliefV2Report = ({ session, state, onBack }: { session: any; state: BeliefSessionState; onBack: () => void }) => {
+  return (
+    <div className="space-y-8 animate-in fade-in duration-500">
+      <div className="flex items-center justify-between">
+        <Button variant="ghost" onClick={onBack} className="rounded-xl text-muted-foreground">
+          <ArrowLeft size={18} className="mr-2" /> Back to History
+        </Button>
+        <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <Calendar size={14} />
+          {new Date(session.created_at).toLocaleDateString(undefined, {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          })}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+          <ShieldAlert size={24} />
+        </div>
+        <div>
+          <h2 className="text-3xl font-serif font-bold text-foreground">Belief Shifting Report</h2>
+          <p className="text-muted-foreground font-medium">Shifting "{session.limiting_belief || state.belief}"</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+        <div className="space-y-5 lg:col-span-1">
+          <Card className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-none">
+            <CardHeader className="border-b border-border/50 bg-muted/40">
+              <CardTitle className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                The setup
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4 p-5 text-[13px]">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground/70">Problem</p>
+                <p className="mt-1 font-medium text-foreground">{state.problem || session.problem || "—"}</p>
+              </div>
+              <div className="border-t border-border/50 pt-3">
+                <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground/70">Limiting belief</p>
+                <p className="mt-1 font-medium italic text-foreground">"{state.belief || session.limiting_belief}"</p>
+              </div>
+              <div className="border-t border-border/50 pt-3">
+                <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground/70">New belief</p>
+                <p className="mt-1 font-medium italic text-foreground">
+                  {state.positiveBelief ? `"${state.positiveBelief}"` : "Not named"}
+                </p>
+              </div>
+              <div className="border-t border-border/50 pt-3 space-y-1.5">
+                <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground/70">Checks</p>
+                <p className="text-muted-foreground">
+                  Part still believes: <span className="font-medium text-foreground">{state.checks.part ?? "—"}</span>
+                </p>
+                <p className="text-muted-foreground">
+                  Future: <span className="font-medium text-foreground">{state.checks.future ?? "—"}</span>
+                </p>
+                <p className="text-muted-foreground">
+                  Scenario: <span className="font-medium text-foreground">{state.checks.scenario ?? "—"}</span>
+                  {state.checks.scenarioWhat ? ` (${state.checks.scenarioWhat})` : ""}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="space-y-5 lg:col-span-2">
+          <section className="space-y-3">
+            <h3 className="flex items-center gap-2 text-[15px] font-semibold text-foreground">
+              <RotateCcw size={16} className="text-primary" /> Loop rounds
+            </h3>
+            {(state.rounds || []).length === 0 && (
+              <p className="text-[13px] text-muted-foreground">No loop rounds recorded.</p>
+            )}
+            {(state.rounds || []).map((round, idx) => (
+              <div key={idx} className="space-y-3 rounded-2xl border border-border/60 bg-card p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    Round {idx + 1}
+                    {round.context ? ` · ${round.context === "future" ? "future" : `scenario: ${round.scenario || "named"}`}` : ""}
+                  </span>
+                  <span className={cn(
+                    "rounded-full px-2 py-0.5 text-[10px] font-medium",
+                    round.responses.still === "yes" ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary-strong",
+                  )}>
+                    Still believes: {round.responses.still === "yes" ? "Yes" : round.responses.still === "no" ? "No" : "—"}
+                  </span>
+                </div>
+                {(["q1", "q2", "q3", "q4", "q5"] as const).map((key, qi) => {
+                  const answer = round.responses[key];
+                  if (!answer?.trim()) return null;
+                  return (
+                    <div key={key}>
+                      <p className="text-[11px] text-muted-foreground">
+                        {qi + 1}. {loopPrompt(qi, state.belief || session.limiting_belief || "", round.responses)}
+                      </p>
+                      <p className="mt-0.5 text-[13px] font-medium text-foreground">"{answer.trim()}"</p>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </section>
+
+          <section className="space-y-3">
+            <h3 className="flex items-center gap-2 text-[15px] font-semibold text-foreground">
+              <Sparkles size={16} className="text-primary" /> Integration
+            </h3>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Card className="rounded-2xl border border-border/60 bg-muted/30 shadow-none">
+                <CardHeader className="pb-1">
+                  <CardTitle className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    Awareness
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="whitespace-pre-line text-[13px] leading-relaxed text-foreground">
+                  {[state.integration?.moreConsciousOf, state.integration?.newNarrative].filter(Boolean).join("\n\n") || "—"}
+                </CardContent>
+              </Card>
+              <Card className="rounded-2xl border border-border/60 bg-primary/[0.05] shadow-none">
+                <CardHeader className="pb-1">
+                  <CardTitle className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    Dated action
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="text-[13px] leading-relaxed text-foreground">
+                  {[state.integration?.action, state.integration?.actionDate].filter(Boolean).join(" — ") || "—"}
+                </CardContent>
+              </Card>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const LimitingBeliefsReport = ({ session, onBack }: LimitingBeliefsReportProps) => {
+  if (isBeliefState(session.dissolve_log)) {
+    return <BeliefV2Report session={session} state={session.dissolve_log} onBack={onBack} />;
+  }
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex items-center justify-between">

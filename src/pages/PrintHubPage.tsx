@@ -110,6 +110,15 @@ const PRINTABLES = [
  path: "/resources/ctm/worksheet",
  color: "text-chart-primary",
  bgColor: "bg-chart-primary/10"
+ },
+ {
+ id: "belief-ws",
+ label: "Belief Shifting Worksheet",
+ desc: "Psych Alchemy belief loop — entry, identity check, checks, re-test, integrate.",
+ icon: Sparkles,
+ path: "/resources/belief-shifting/worksheet",
+ color: "text-chart-primary",
+ bgColor: "bg-chart-primary/10"
  }
  ]
  }

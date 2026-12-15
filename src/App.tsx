@@ -64,6 +64,7 @@ const CranialNervePrintPage = lazy(() => import("./pages/CranialNervePrintPage")
 const CranialNerveWorksheetPage = lazy(() => import("./pages/CranialNerveWorksheetPage"));
 const PrimitiveReflexWorksheetPage = lazy(() => import("./pages/PrimitiveReflexWorksheetPage"));
 const CTMWorksheetPage = lazy(() => import("./pages/CTMWorksheetPage"));
+const BeliefShiftingWorksheetPage = lazy(() => import("./pages/BeliefShiftingWorksheetPage"));
 const HeartWallPrintPage = lazy(() => import("./pages/HeartWallPrintPage"));
 const BrainZonePrintPage = lazy(() => import("./pages/BrainZonePrintPage"));
 const JointActionPrintPage = lazy(() => import("./pages/JointActionPrintPage"));
@@ -202,6 +203,7 @@ const AppRoutes = () => {
         <Route path="/resources/cranial-nerves/worksheet" element={practitionerOnly(<CranialNerveWorksheetPage />)} />
         <Route path="/resources/primitive-reflexes/worksheet" element={practitionerOnly(<PrimitiveReflexWorksheetPage />)} />
         <Route path="/resources/ctm/worksheet" element={practitionerOnly(<CTMWorksheetPage />)} />
+        <Route path="/resources/belief-shifting/worksheet" element={practitionerOnly(<BeliefShiftingWorksheetPage />)} />
         <Route path="/resources/pathway-reflex-stim/print" element={practitionerOnly(<PathwayReflexStimPage />)} />
         <Route path="/appointments/:id/grid-sheet" element={practitionerOnly(<GridSheetPage />)} />
         <Route path="/resources/heart-wall/print" element={practitionerOnly(<HeartWallPrintPage />)} />

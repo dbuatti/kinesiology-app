@@ -101,6 +101,15 @@ const PRINTABLES = [
  path: "/resources/primitive-reflexes/worksheet",
  color: "text-muted-foreground",
  bgColor: "bg-muted"
+ },
+ {
+ id: "ctm-ws",
+ label: "CTM Worksheet",
+ desc: "Cellular Tissue Memory — screen, node, 3 systems, stack correction.",
+ icon: Brain,
+ path: "/resources/ctm/worksheet",
+ color: "text-chart-primary",
+ bgColor: "bg-chart-primary/10"
  }
  ]
  }

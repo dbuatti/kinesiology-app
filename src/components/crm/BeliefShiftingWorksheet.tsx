@@ -26,12 +26,12 @@ const StepTitle = ({ n, title }: { n: number; title: string }) => (
 
 const BeliefShiftingWorksheet = () => {
   return (
-    <div className="belief-sheet w-[210mm] min-h-[297mm] print:min-h-0 mx-auto px-[9mm] py-[6.5mm] bg-white text-slate-900 font-sans flex flex-col print:shadow-none">
+    <div className="belief-sheet w-[210mm] mx-auto px-[9mm] pt-[4.8mm] pb-[3mm] bg-white text-slate-900 font-sans flex flex-col print:shadow-none">
       {/* Header */}
-      <div className="flex items-end justify-between gap-[4mm] border-b-2 border-indigo-700 pb-[1.5mm] mb-[2.2mm]">
+      <div className="flex items-end justify-between gap-[4mm] border-b-2 border-indigo-700 pb-[1.5mm] mb-[1.9mm]">
         <div className="min-w-0">
           <p className="text-[7pt] font-bold uppercase tracking-[0.2em] text-indigo-600">
-            FNH Mastery · Psych Alchemy · Clinical Worksheet
+            FNH Mastery · Psych Alchemy Part 3 · Clinical Worksheet
           </p>
           <h1 className="font-serif text-[20pt] font-bold leading-none tracking-tight text-indigo-950 mt-[0.8mm]">
             Belief Shifting
@@ -48,7 +48,7 @@ const BeliefShiftingWorksheet = () => {
       </div>
 
       {/* Standing pre-step */}
-      <div className="mb-[2.2mm] rounded-[1.5mm] border border-indigo-200 bg-indigo-50 px-[3mm] py-[1.8mm] grid grid-cols-[1.55fr_1fr] gap-[3mm]">
+      <div className="mb-[1.9mm] rounded-[1.5mm] border border-indigo-200 bg-indigo-50 px-[3mm] py-[1.8mm] grid grid-cols-[1.55fr_1fr] gap-[3mm]">
         <div>
           <p className="text-[6.6pt] font-bold uppercase tracking-[0.14em] text-indigo-600 mb-[0.7mm]">
             Standing pre-step — every process, every time
@@ -73,9 +73,9 @@ const BeliefShiftingWorksheet = () => {
       </div>
 
       {/* Row 1 — Entry / Identity check */}
-      <div className="grid grid-cols-[1.35fr_1fr] gap-[3mm] mb-[2.6mm]">
+      <div className="grid grid-cols-[1.35fr_1fr] gap-[3mm] mb-[1.9mm]">
         {/* Step 1 */}
-        <section className="border border-indigo-200 rounded-[2mm] p-[2.8mm] flex flex-col">
+        <section className="border border-indigo-200 rounded-[2mm] p-[2.5mm] flex flex-col">
           <StepTitle n={1} title="Entry — find the belief" />
           <div className="grid grid-cols-2 gap-[2.5mm]">
             <div>
@@ -137,7 +137,7 @@ const BeliefShiftingWorksheet = () => {
         </section>
 
         {/* Step 2 */}
-        <section className="border border-indigo-200 rounded-[2mm] p-[2.8mm] flex flex-col">
+        <section className="border border-indigo-200 rounded-[2mm] p-[2.5mm] flex flex-col">
           <StepTitle n={2} title="Identity check & permission" />
           <p className="text-[7.9pt] leading-snug text-slate-800">
             <strong>Always, before the loop:</strong> &ldquo;What kind of person believes
@@ -203,13 +203,25 @@ const BeliefShiftingWorksheet = () => {
               </div>
             </div>
           </div>
+
+          <div className="mt-auto pt-[1.8mm]">
+            <div className="rounded-[1mm] border border-indigo-100 bg-indigo-50/70 px-[1.8mm] py-[1.2mm]">
+              <p className="text-[6.4pt] font-bold uppercase tracking-[0.12em] text-indigo-600 mb-[0.5mm]">
+                From the demos — identity doorway
+              </p>
+              <p className="text-[6.9pt] leading-snug text-indigo-900">
+                If an identity answer comes, use the client&rsquo;s exact word and oscillate with
+                the identity behind the opposite belief — inside this process (see loop notes).
+              </p>
+            </div>
+          </div>
         </section>
       </div>
 
       {/* Row 2 — Loop / Checks & integrate */}
-      <div className="grid grid-cols-[1.15fr_1fr] gap-[3mm] mb-[2.6mm]">
+      <div className="grid grid-cols-[1.15fr_1fr] gap-[3mm] mb-[1.9mm]">
         {/* Step 3 */}
-        <section className="border border-indigo-200 rounded-[2mm] p-[2.8mm] flex flex-col">
+        <section className="border border-indigo-200 rounded-[2mm] p-[2.5mm] flex flex-col">
           <StepTitle n={3} title="The loop" />
           <p className="text-[7.6pt] leading-snug text-slate-600 mb-[1.5mm]">
             Eyes closed, answers brief, first thing that comes. Repeat until step 6 is{" "}
@@ -258,31 +270,55 @@ const BeliefShiftingWorksheet = () => {
               </div>
             </div>
           </div>
+
+          <div className="mt-[1.6mm] rounded-[1mm] border border-indigo-100 bg-indigo-50/70 px-[1.8mm] py-[1.2mm]">
+            <p className="text-[6.4pt] font-bold uppercase tracking-[0.12em] text-indigo-600 mb-[0.5mm]">
+              Identity doorway (Kajabi demos) — alternate loop
+            </p>
+            <p className="text-[6.6pt] leading-snug text-indigo-900">
+              <strong>Opposite belief:</strong> &ldquo;What would you like to believe
+              instead?&rdquo; — refine until it resonates.{" "}
+              <strong>Negative identity:</strong> &ldquo;What kind of person believes
+              [belief]?&rdquo; — their exact word; if surface or repeated, re-prompt: &ldquo;Who
+              would that be?&rdquo;{" "}
+              <strong>Oscillate:</strong> &ldquo;Feel yourself being [identity] — first thing you
+              notice?&rdquo; → &ldquo;Now feel that — what do you notice now?&rdquo; → positive
+              identity → back to negative until they can&rsquo;t find it. Thoughts, images,
+              emotions and body sensations all count.
+            </p>
+          </div>
         </section>
 
         {/* Step 4 */}
-        <section className="border border-indigo-200 rounded-[2mm] p-[2.8mm] flex flex-col">
+        <section className="border border-indigo-200 rounded-[2mm] p-[2.5mm] flex flex-col">
           <StepTitle n={4} title="Checks, re-test & integrate" />
-          <div className="space-y-[1.4mm] text-[7.8pt] leading-snug text-slate-800">
+          <div className="space-y-[1.2mm] text-[7.7pt] leading-snug text-slate-800">
             <div className="flex items-start gap-[1.4mm]">
               <Check className="mt-[0.5mm]" />
               <p>
-                <strong>Does any part of you still believe it?</strong>{" "}
+                <strong>Any part still believe it?</strong>{" "}
                 <span className="text-slate-600">→ yes → loop</span>
               </p>
             </div>
             <div className="flex items-start gap-[1.4mm]">
               <Check className="mt-[0.5mm]" />
               <p>
-                <strong>Could you believe it again in the future?</strong>{" "}
-                <span className="text-slate-600">→ yes → loop, oriented to future</span>
+                <strong>Could you believe it again in future?</strong>{" "}
+                <span className="text-slate-600">→ yes → loop, future</span>
               </p>
             </div>
             <div className="flex items-start gap-[1.4mm]">
               <Check className="mt-[0.5mm]" />
               <p>
-                <strong>Is there any scenario in which you&rsquo;d still believe it?</strong>{" "}
-                <span className="text-slate-600">→ yes → loop inside that scenario</span>
+                <strong>Any scenario where you&rsquo;d still believe it?</strong>{" "}
+                <span className="text-slate-600">→ yes → loop there</span>
+              </p>
+            </div>
+            <div className="flex items-start gap-[1.4mm]">
+              <Check className="mt-[0.5mm]" />
+              <p>
+                <strong>Problem coming back in future?</strong>{" "}
+                <span className="text-slate-600">→ yes → loop, future</span>
               </p>
             </div>
           </div>
@@ -315,10 +351,10 @@ const BeliefShiftingWorksheet = () => {
             <p className="text-[6.5pt] font-bold uppercase tracking-[0.12em] text-slate-500 mb-[0.9mm]">
               Integrate
             </p>
-            <p className="text-[7.2pt] leading-snug text-slate-700">
+            <p className="text-[7.1pt] leading-snug text-slate-700">
               &ldquo;How do you feel now?&rdquo; · &ldquo;What are you more conscious of now?&rdquo;
-              → new narrative → one action, dated. Daily 5 min feeling into the new state; one
-              irreversible action from it.
+              → new narrative → one action, dated (diary it like a meeting). Daily 5 min in the new
+              state. Blank, calm or no intention is okay.
             </p>
             <div className="flex items-end gap-[1.6mm] mt-[1.3mm]">
               <span className="text-[7pt] font-semibold text-slate-600 leading-none pb-[0.4mm] shrink-0">
@@ -332,9 +368,9 @@ const BeliefShiftingWorksheet = () => {
               </span>
               <span className="flex-1 border-b border-slate-400 h-[3.8mm]" />
             </div>
-            <p className="text-[6.6pt] leading-snug text-slate-500 mt-[0.9mm]">
+            <p className="text-[6.5pt] leading-snug text-slate-500 mt-[0.8mm]">
               Return: if identity was cleared — identity → belief → original problem, each
-              &ldquo;still a problem?&rdquo; → no.
+              &ldquo;still a problem?&rdquo; → no. New issue or belief → new pass.
             </p>
           </div>
         </section>
@@ -347,7 +383,7 @@ const BeliefShiftingWorksheet = () => {
             Loop log — write as you go
           </h2>
           <p className="text-[7pt] text-slate-600">
-            One row per loop pass · keep the answers brief and word for word
+            One row per loop pass · brief, word-for-word answers · commit to finishing
           </p>
         </div>
         <table className="w-full border-collapse text-[7.6pt]">
@@ -373,7 +409,7 @@ const BeliefShiftingWorksheet = () => {
           <tbody>
             {[1, 2, 3, 4].map((pass) => (
               <tr key={pass} className="break-inside-avoid">
-                <td className="border border-indigo-200 h-[7.8mm] text-center align-middle text-[8pt] font-bold text-slate-500">
+                <td className="border border-indigo-200 h-[6.0mm] text-center align-middle text-[8pt] font-bold text-slate-500">
                   {pass}
                 </td>
                 <td className="border border-indigo-200" />
@@ -385,14 +421,6 @@ const BeliefShiftingWorksheet = () => {
           </tbody>
         </table>
       </section>
-
-      {/* Footer */}
-      <footer className="mt-auto pt-[2.2mm]">
-        <div className="border-t border-indigo-100 pt-[1mm] flex justify-between items-center text-[6.4pt] font-semibold uppercase tracking-[0.1em] text-slate-400">
-          <span>Resonance Clinical Infrastructure · Belief Shifting Worksheet · Psych Alchemy Part 3</span>
-          <span>FNH Mastery · A4</span>
-        </div>
-      </footer>
 
       <style>{`
         @media print {

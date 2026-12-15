@@ -12,6 +12,8 @@ import {
   ShieldCheck,
   Sparkles,
   CheckCircle2,
+  BookOpen,
+  ClipboardList,
 } from 'lucide-react';
 import { Card, CardContent } from "@/components/ui/card";
 import AppLayout from "@/components/crm/AppLayout";
@@ -22,12 +24,12 @@ import { cn } from "@/lib/utils";
 const PRINTABLES = [
  {
  category: "Clinical Reference Sheets",
- description: "High-density maps and tables for rapid clinical lookup.",
+ description: "A4 maps and tables for rapid clinical lookup — portrait or landscape as marked.",
  items: [
  {
  id: "cn-ref",
  label: "Cranial Nerve Map",
- desc: "12 nerves grouped by nuclei with stim protocols.",
+ desc: "A4 landscape · 12 nerves grouped by nuclei with stim protocols.",
  icon: Zap,
  path: "/resources/cranial-nerves/print",
  color: "text-chart-destructive",
@@ -36,7 +38,7 @@ const PRINTABLES = [
  {
  id: "bz-ref",
  label: "Brain Zone Map",
- desc: "Cortical and subcortical hand placements.",
+ desc: "A4 portrait or landscape · Cortical and subcortical hand placements.",
  icon: Brain,
  path: "/resources/brain-zones/print",
  color: "text-chart-primary",
@@ -45,7 +47,7 @@ const PRINTABLES = [
  {
  id: "ja-ref",
  label: "Joint Action Table",
- desc: "Geometry of movement across all 3 planes.",
+ desc: "A4 portrait or landscape · Geometry of movement across all 3 planes.",
  icon: Move,
  path: "/resources/joint-actions/print",
  color: "text-chart-primary",
@@ -54,7 +56,7 @@ const PRINTABLES = [
   {
   id: "hw-ref",
   label: "Heart Wall Table",
-  desc: "Subconscious barrier emotions and muscles.",
+  desc: "A4 portrait · Subconscious barrier emotions and muscles.",
   icon: Heart,
   path: "/resources/heart-wall/print",
   color: "text-destructive",
@@ -63,7 +65,7 @@ const PRINTABLES = [
   {
   id: "emotions-process-ref",
   label: "Emotions Process",
-  desc: "A4 double-sided: emotions process + organ pulse points.",
+  desc: "A4 portrait double-sided · Emotions process + organ pulse points.",
   icon: Heart,
   path: "/resources/emotions-process/print",
   color: "text-chart-primary",
@@ -72,7 +74,7 @@ const PRINTABLES = [
   {
   id: "prs-ref",
   label: "Pathway / Reflex / Stim Grid",
-  desc: "Primitive reflexes & cranial nerves by pathway with stims.",
+  desc: "A4 portrait · Primitive reflexes & cranial nerves by pathway with stims.",
   icon: Zap,
   path: "/resources/pathway-reflex-stim/print",
   color: "text-foreground",
@@ -87,7 +89,7 @@ const PRINTABLES = [
  {
  id: "cn-ws",
  label: "Cranial Nerve Log",
- desc: "Detailed check-list for all 12 nerves.",
+ desc: "A4 landscape · Detailed check-list for all 12 nerves.",
  icon: FileText,
  path: "/resources/cranial-nerves/worksheet",
  color: "text-chart-primary",
@@ -96,7 +98,7 @@ const PRINTABLES = [
  {
  id: "pr-ws",
  label: "Primitive Reflex Log",
- desc: "Foundational OS assessment and fractal logic.",
+ desc: "A4 landscape · Foundational OS assessment and fractal logic.",
  icon: Baby,
  path: "/resources/primitive-reflexes/worksheet",
  color: "text-muted-foreground",
@@ -105,7 +107,7 @@ const PRINTABLES = [
  {
  id: "ctm-ws",
  label: "CTM Worksheet",
- desc: "Cellular Tissue Memory — screen, node, 3 systems, stack correction.",
+ desc: "A4 portrait · Cellular Tissue Memory — screen, node, 3 systems, stack correction.",
  icon: Brain,
  path: "/resources/ctm/worksheet",
  color: "text-chart-primary",
@@ -114,7 +116,7 @@ const PRINTABLES = [
  {
  id: "belief-ws",
  label: "Belief Shifting Worksheet",
- desc: "Psych Alchemy belief loop — entry, identity check, checks, re-test, integrate.",
+ desc: "A4 portrait · Psych Alchemy belief loop — entry, identity check, checks, re-test, integrate.",
  icon: Sparkles,
  path: "/resources/belief-shifting/worksheet",
  color: "text-chart-primary",
@@ -123,9 +125,33 @@ const PRINTABLES = [
  {
  id: "lovett-ws",
  label: "Lovett-Brother Muscle & Organ Map",
- desc: "Organ → muscle → spinal level → Lovett partner, with ESR cross-check boxes.",
+ desc: "A4 portrait · Organ → muscle → spinal level → Lovett partner, with ESR cross-check boxes.",
  icon: Move,
  path: "/resources/lovett-brother/worksheet",
+ color: "text-chart-primary",
+ bgColor: "bg-chart-primary/10"
+ }
+ ]
+ },
+ {
+ category: "Documents & Workbooks",
+ description: "Long-form printable notes and the online worksheet collection.",
+ items: [
+ {
+ id: "practice-notes",
+ label: "Practice Notes",
+ desc: "Printable long-form notebook · PEACE process, hierarchy, reflexes, CNs, brain zones, Lovett-Brother & key muscles.",
+ icon: FileText,
+ path: "/notes-doc",
+ color: "text-chart-primary",
+ bgColor: "bg-chart-primary/10"
+ },
+ {
+ id: "worksheets",
+ label: "Personal & Business Worksheets",
+ desc: "Online interactive worksheets · personal growth, business and the Mechano Week 3 companion.",
+ icon: BookOpen,
+ path: "/worksheets",
  color: "text-chart-primary",
  bgColor: "bg-chart-primary/10"
  }
@@ -140,8 +166,8 @@ export function PrintHubTool() {
  <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-20">
 
  <PageHeader 
- title="Clinical Print Hub"
- subtitle="A central repository for all landscape-optimized reference sheets and worksheets."
+ title="Print Hub"
+ subtitle="Every printable in one place — A4 reference sheets, logs, worksheets and documents."
  icon={Printer}
  />
 
@@ -179,7 +205,7 @@ export function PrintHubTool() {
 
  <div className="pt-4 flex items-center justify-between border-t border-border">
  <span className="text-[11px] font-semibold text-muted-foreground group-hover:text-chart-primary transition-colors">
- Open Printable
+ {item.path === "/worksheets" ? "Open Worksheets" : item.path === "/notes-doc" ? "Open Notes" : "Open Printable"}
  </span>
  <ChevronRight size={18} className="text-muted-foreground/60 group-hover:text-chart-primary group-hover:translate-x-1 transition-all" />
  </div>
@@ -192,6 +218,13 @@ export function PrintHubTool() {
  ))}
  </div>
 
+      <div className="flex items-start gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-xs">
+        <ClipboardList size={18} className="mt-0.5 shrink-0 text-primary" />
+        <p className="text-sm text-muted-foreground">
+          <strong className="font-medium text-foreground">Printouts from a session:</strong> the Session Worksheet, Grid Sheet and in-session assessments are generated per appointment — open an appointment and use Print / Grid Sheet.
+        </p>
+      </div>
+
       <Card className="border border-border shadow-sm rounded-xl bg-card text-primary-foreground overflow-hidden relative">
  <div className="absolute top-0 right-0 p-12 opacity-10"><Sparkles size={150} /></div>
  <CardContent className="p-10 md:p-14 flex flex-col md:flex-row items-center gap-10 relative z-10">
@@ -199,18 +232,18 @@ export function PrintHubTool() {
  <ShieldCheck size={48} className="text-primary-foreground" />
  </div>
  <div className="space-y-4">
- <h4 className="text-2xl font-semibold">Clinical Standard v2.4</h4>
+ <h4 className="text-2xl font-semibold">A4 print-ready</h4>
  <p className="text-muted-foreground/60 font-medium text-lg leading-relaxed">
- "All resources in this hub are optimized for A4 landscape printing. Use these to build your physical clinical manual or to provide structured handouts for clients."
+ "Every resource in this hub is formatted for A4 printing — portrait or landscape as marked on each card. Use these to build your physical clinical manual or to provide structured handouts for clients."
  </p>
  <div className="flex gap-4 pt-2">
  <div className="flex items-center gap-2">
  <CheckCircle2 size={16} className="text-primary-strong/60" />
- <span className="text-xs font-medium text-muted-foreground/60">Landscape Optimized</span>
+ <span className="text-xs font-medium text-muted-foreground/60">A4 Print-Ready</span>
  </div>
  <div className="flex items-center gap-2">
  <CheckCircle2 size={16} className="text-primary-strong/60" />
- <span className="text-xs font-medium text-muted-foreground/60">High-Density Data</span>
+ <span className="text-xs font-medium text-muted-foreground/60">Portrait &amp; Landscape</span>
  </div>
  </div>
  </div>

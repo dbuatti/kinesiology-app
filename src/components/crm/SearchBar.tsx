@@ -73,6 +73,8 @@ const NAV_KEYWORDS: Record<string, string> = {
   "/practice": "self practice quiz calibrate",
   "/identity": "beliefs fractals",
   "/library": "muscles reflexes cranial nerves tcm reference",
+  "/library?tab=print": "print hub printables reference sheets worksheets pdf lovett ctm belief emotions",
+  "/worksheets": "worksheets personal growth business limiting beliefs mechano",
 };
 const NAV_DESTINATIONS: NavDestination[] = [
   ...ZONE_ORDER.flatMap((zone) => zoneItems(ZONES[zone]).map((item) => ({
@@ -86,7 +88,6 @@ const NAV_DESTINATIONS: NavDestination[] = [
   { title: "Students", path: "/clients?practice=voice", icon: Users, section: "Practice", keywords: "voice piano students outstanding" },
   { title: "Practice session (sandbox)", path: "/practice/trial/peace", icon: Activity, section: "Growth", keywords: "sandbox trial practise peace" },
   { title: "PEACE framework", path: "/library?tab=peace", icon: ShieldCheck, section: "Growth", keywords: "preliminary ease align correct embed" },
-  { title: "Print hub", path: "/library?tab=print", icon: Layers, section: "Growth", keywords: "print sheets pdf" },
   { title: "Settings", path: "/settings", icon: Settings, section: "System" },
 ];
 

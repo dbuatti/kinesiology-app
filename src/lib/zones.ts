@@ -32,6 +32,7 @@ import {
   Brain,
   BookOpen,
   FileText,
+  Printer,
   type LucideIcon,
 } from "lucide-react";
 
@@ -72,6 +73,7 @@ const PRACTICE_HUB: NavItem = { label: "Practice Hub", icon: Heart, path: "/prac
 const IDENTITY: NavItem = { label: "Identity Work", icon: Brain, path: "/identity" };
 const LIBRARY: NavItem = { label: "Library", icon: BookOpen, path: "/library" };
 const WORKSHEETS: NavItem = { label: "Worksheets", icon: FileText, path: "/worksheets" };
+const PRINT_HUB: NavItem = { label: "Print Hub", icon: Printer, path: "/library?tab=print" };
 
 export const ZONES: Record<Zone, ZoneDef> = {
   practice: {
@@ -111,7 +113,7 @@ export const ZONES: Record<Zone, ZoneDef> = {
     groups: [
       { label: "Growth", items: [MORNING, JOURNAL, PRACTICE_HUB, IDENTITY, LIBRARY] },
     ],
-    more: [WORKSHEETS],
+    more: [WORKSHEETS, PRINT_HUB],
     tabs: [MORNING, JOURNAL, PRACTICE_HUB, LIBRARY],
   },
 };

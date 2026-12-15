@@ -119,6 +119,15 @@ const PRINTABLES = [
  path: "/resources/belief-shifting/worksheet",
  color: "text-chart-primary",
  bgColor: "bg-chart-primary/10"
+ },
+ {
+ id: "lovett-ws",
+ label: "Lovett-Brother Muscle & Organ Map",
+ desc: "Organ → muscle → spinal level → Lovett partner, with ESR cross-check boxes.",
+ icon: Move,
+ path: "/resources/lovett-brother/worksheet",
+ color: "text-chart-primary",
+ bgColor: "bg-chart-primary/10"
  }
  ]
  }

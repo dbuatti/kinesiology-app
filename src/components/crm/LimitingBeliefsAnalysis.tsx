@@ -87,7 +87,18 @@ const buildTranscript = (session: PastSession): string => {
       lines.push(`6. Do you still believe "${state.belief}"? ${round.responses.still === "yes" ? "Yes" : round.responses.still === "no" ? "No" : "—"}`);
       lines.push("");
     });
-    lines.push(`Checks — part: ${state.checks.part ?? "—"} · future: ${state.checks.future ?? "—"} · scenario: ${state.checks.scenario ?? "—"}${state.checks.scenarioWhat ? ` (${state.checks.scenarioWhat})` : ""}`);
+    (state.doorwayRounds || []).forEach((round, idx) => {
+      lines.push(`--- Identity doorway round ${idx + 1}${round.context ? ` (${round.context === "future" ? "future" : `scenario: ${round.scenario || "named"}`})` : ""} ---`);
+      lines.push(`Negative identity: "${state.identityCheckAnswer || "—"}"`);
+      lines.push(`Negative — first notice: "${round.negNotice1 || "—"}"`);
+      lines.push(`Negative — now: "${round.negNotice2 || "—"}"`);
+      lines.push(`Positive identity: "${round.posIdentity || "—"}"`);
+      lines.push(`Positive — first notice: "${round.posNotice1 || "—"}"`);
+      lines.push(`Positive — now: "${round.posNotice2 || "—"}"`);
+      lines.push(`Still believes "${state.belief}"? ${round.still === "yes" ? "Yes" : round.still === "no" ? "No" : "—"}`);
+      lines.push("");
+    });
+    lines.push(`Checks — part: ${state.checks.part ?? "—"} · future: ${state.checks.future ?? "—"} · scenario: ${state.checks.scenario ?? "—"}${state.checks.scenarioWhat ? ` (${state.checks.scenarioWhat})` : ""} · problem back in future: ${state.checks.futureProblem ?? "—"} · original problem still there: ${state.checks.problemStill ?? "—"}`);
     lines.push("");
     lines.push("--- Integration ---");
     lines.push(`How do you feel now? "${state.integration.feelingsNow || "—"}"`);

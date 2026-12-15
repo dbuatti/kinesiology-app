@@ -25,17 +25,20 @@ import {
   COACH_GUIDE,
   COMMON_PROMPTS,
   DETECTIVE_SEQUENCE,
-  IDENTITY_CHECK_QUESTION,
+  DOORWAY_STEPS,
   LOOP_STEPS,
+  OPPOSITE_BELIEF_QUESTION,
   PERMISSION_QUESTION,
   PRE_STEP_SCRIPT,
   PRE_STEP_STEPS,
   STAGE_ORDER,
   STAGE_TIPS,
   createBeliefState,
+  doorwayPrompt,
   emptyChecks,
   isBeliefState,
   loopPrompt,
+  newDoorwayRound,
   newRound,
   stageIndex,
   toBeliefRow,
@@ -128,13 +131,17 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
         const found = (data || []).find((row: { dissolve_log?: unknown }) => isBeliefState(row.dissolve_log));
         if (found && !cancelled) {
           const stored = found.dissolve_log as BeliefSessionState;
+          const base = createBeliefState();
           setState({
-            ...createBeliefState(),
+            ...base,
             ...stored,
-            settle: { ...createBeliefState().settle, ...stored.settle },
-            detective: { ...createBeliefState().detective, ...stored.detective },
+            positiveBelief: stored.positiveBelief ?? '',
+            settle: { ...base.settle, ...stored.settle },
+            detective: { ...base.detective, ...stored.detective },
+            rounds: stored.rounds ?? [],
+            doorwayRounds: stored.doorwayRounds ?? [],
             checks: { ...emptyChecks(), ...stored.checks },
-            integration: { ...createBeliefState().integration, ...stored.integration },
+            integration: { ...base.integration, ...stored.integration },
           });
           setSessionId(found.id);
           setResumed(true);
@@ -238,16 +245,58 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
   };
 
   const enterLoop = () => {
-    setState((prev) => ({
-      ...prev,
-      stage: 'loop',
-      loopStep: 0,
-      rounds: prev.rounds.length ? prev.rounds : [newRound()],
-      checks: emptyChecks(),
-    }));
+    setState((prev) => {
+      const useDoorway = prev.identityRoute === 'doorway' && prev.identityCheckAnswer.trim().length > 0;
+      return {
+        ...prev,
+        stage: 'loop',
+        loopStep: 0,
+        rounds: useDoorway ? prev.rounds : (prev.rounds.length ? prev.rounds : [newRound()]),
+        doorwayRounds: useDoorway
+          ? (prev.doorwayRounds.length ? prev.doorwayRounds : [newDoorwayRound()])
+          : prev.doorwayRounds,
+        checks: emptyChecks(),
+      };
+    });
   };
 
   const currentRound = state.rounds[state.rounds.length - 1] ?? newRound();
+  const doorwayMode =
+    state.identityRoute === 'doorway' &&
+    state.identityCheckAnswer.trim().length > 0 &&
+    state.doorwayRounds.length > 0;
+  const currentDoorwayRound = state.doorwayRounds[state.doorwayRounds.length - 1] ?? newDoorwayRound();
+
+  const setDoorwayAnswer = (
+    key: 'negNotice1' | 'negNotice2' | 'posIdentity' | 'posNotice1' | 'posNotice2',
+    value: string,
+  ) => {
+    setState((prev) => {
+      const doorwayRounds = prev.doorwayRounds.length ? [...prev.doorwayRounds] : [newDoorwayRound()];
+      const i = doorwayRounds.length - 1;
+      doorwayRounds[i] = { ...doorwayRounds[i], [key]: value };
+      return { ...prev, doorwayRounds };
+    });
+  };
+
+  const handleDoorwayStill = (value: 'yes' | 'no') => {
+    setState((prev) => {
+      const doorwayRounds = prev.doorwayRounds.length ? [...prev.doorwayRounds] : [newDoorwayRound()];
+      const i = doorwayRounds.length - 1;
+      doorwayRounds[i] = { ...doorwayRounds[i], still: value };
+      if (value === 'yes') {
+        return {
+          ...prev,
+          doorwayRounds: [
+            ...doorwayRounds,
+            newDoorwayRound(doorwayRounds[i].posIdentity, doorwayRounds[i].context, doorwayRounds[i].scenario),
+          ],
+          loopStep: 0,
+        };
+      }
+      return { ...prev, doorwayRounds, stage: 'checks', checks: emptyChecks() };
+    });
+  };
 
   const setResponse = (key: keyof LoopResponses, value: string) => {
     setState((prev) => {
@@ -280,11 +329,23 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
       let context = '';
       let scenario = '';
       if (checks.part === 'yes') context = '';
-      else if (checks.future === 'yes') context = 'future';
+      else if (checks.future === 'yes' || checks.futureProblem === 'yes') context = 'future';
       else if (checks.scenario === 'yes') {
         context = 'scenario';
         scenario = checks.scenarioWhat.trim();
       }
+
+      if (prev.identityRoute === 'doorway' && prev.doorwayRounds.length > 0 && prev.identityCheckAnswer.trim()) {
+        const last = prev.doorwayRounds[prev.doorwayRounds.length - 1];
+        return {
+          ...prev,
+          doorwayRounds: [...prev.doorwayRounds, newDoorwayRound(last.posIdentity, context, scenario)],
+          loopStep: 0,
+          stage: 'loop',
+          checks: emptyChecks(),
+        };
+      }
+
       const round = newRound(context, scenario);
       return {
         ...prev,
@@ -297,11 +358,20 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
   };
 
   const allChecksNo =
-    state.checks.part === 'no' && state.checks.future === 'no' && state.checks.scenario === 'no';
+    state.checks.part === 'no' &&
+    state.checks.future === 'no' &&
+    state.checks.scenario === 'no' &&
+    state.checks.futureProblem === 'no';
   const allChecksAnswered =
-    state.checks.part !== null && state.checks.future !== null && state.checks.scenario !== null;
+    state.checks.part !== null &&
+    state.checks.future !== null &&
+    state.checks.scenario !== null &&
+    state.checks.futureProblem !== null;
   const anyCheckYes =
-    state.checks.part === 'yes' || state.checks.future === 'yes' || state.checks.scenario === 'yes';
+    state.checks.part === 'yes' ||
+    state.checks.future === 'yes' ||
+    state.checks.scenario === 'yes' ||
+    state.checks.futureProblem === 'yes';
 
   if (loading) {
     return (
@@ -485,6 +555,20 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
         </p>
       </div>
 
+      <div className="space-y-2">
+        <label className={EYEBROW} htmlFor="bs-opposite">{OPPOSITE_BELIEF_QUESTION}</label>
+        <Input
+          id="bs-opposite"
+          value={state.positiveBelief}
+          onChange={(e) => setState((prev) => ({ ...prev, positiveBelief: e.target.value }))}
+          placeholder="e.g. I am safe enough to speak"
+          className="h-10 rounded-lg text-[13px]"
+        />
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          Refine the wording with the client until it resonates — don't hand it to them. Used for the identity doorway and the re-test.
+        </p>
+      </div>
+
       <div className="rounded-xl border border-border/60 bg-muted/20">
         <button
           type="button"
@@ -584,11 +668,11 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
           )}
         >
           <span className="block text-[13px] font-medium text-foreground">An answer came</span>
-          <span className="mt-0.5 block text-[11px] text-muted-foreground">Identity work first</span>
+          <span className="mt-0.5 block text-[11px] text-muted-foreground">Identity work first, or the demo doorway</span>
         </button>
         <button
           type="button"
-          onClick={() => setState((prev) => ({ ...prev, identityCheck: 'blank' }))}
+          onClick={() => setState((prev) => ({ ...prev, identityCheck: 'blank', identityRoute: 'loop' }))}
           className={cn(
             'rounded-xl border px-4 py-3 text-left transition-colors',
             state.identityCheck === 'blank'
@@ -604,36 +688,74 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
       {state.identityCheck === 'answer' && (
         <div className="space-y-4 rounded-xl border border-border/60 bg-muted/20 p-4">
           <div className="space-y-1.5">
-            <label className={EYEBROW} htmlFor="bs-identity-answer">Who is the person who believes it?</label>
+            <label className={EYEBROW} htmlFor="bs-identity-answer">Their exact word — what kind of person would that be?</label>
             <Input
               id="bs-identity-answer"
               value={state.identityCheckAnswer}
-              onChange={(e) => setState((prev) => ({ ...prev, identityCheckAnswer: e.target.value }))}
-              placeholder="e.g. the one who has to cope"
+              onChange={(e) =>
+                setState((prev) => ({
+                  ...prev,
+                  identityCheckAnswer: e.target.value,
+                  identityRoute: prev.identityRoute === 'doorway' ? 'doorway' : prev.identityRoute,
+                }))
+              }
+              placeholder="e.g. hermit, loser, the one who has to cope"
               className="h-10 rounded-lg text-[13px]"
             />
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
+              Use their exact word — no assumptions. If the answer is surface or repeated, re-prompt calmly: "What kind of person would that be? Who would that be?"
+            </p>
           </div>
           <div className="flex items-start gap-2.5 rounded-xl bg-primary/[0.06] p-3 text-[12px] leading-relaxed text-foreground">
             <Info size={14} className="mt-0.5 shrink-0 text-primary" />
             <span>
-              Go to <span className="font-medium">Identity Shifting</span> first. If a belief surfaces underneath it, come back here and run the belief loop.
+              <span className="font-medium">Manual 3.3</span> routes an answer to Identity Shifting first. The{' '}
+              <span className="font-medium">Kajabi demos</span> run the identity doorway inside this process instead:
+              feel yourself being the negative identity → feel yourself being the identity behind the opposite
+              belief → oscillate until they can't find it. The oscillation is what dissolves the belief.
             </span>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button asChild className="rounded-lg">
-              <Link to="/identity?tool=shifting">
-                Open Identity Shifting <ArrowRight size={14} className="ml-1.5" />
-              </Link>
-            </Button>
-            <Button
+          <div className="grid gap-2 sm:grid-cols-2">
+            <button
               type="button"
-              variant="outline"
-              onClick={() => setState((prev) => ({ ...prev, stage: 'permission' }))}
-              className="rounded-lg"
+              onClick={() =>
+                setState((prev) =>
+                  prev.identityCheckAnswer.trim()
+                    ? { ...prev, identityRoute: 'doorway', stage: 'permission' }
+                    : { ...prev, identityRoute: 'doorway' },
+                )
+              }
+              disabled={!state.identityCheckAnswer.trim()}
+              className={cn(
+                'rounded-xl border px-4 py-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                state.identityRoute === 'doorway'
+                  ? 'border-primary/35 bg-primary/[0.08]'
+                  : 'border-primary/25 bg-primary/[0.04] hover:bg-primary/[0.08]',
+              )}
             >
-              Continue belief loop anyway
-            </Button>
+              <span className="block text-[13px] font-medium text-primary-strong">Use the identity doorway</span>
+              <span className="mt-0.5 block text-[11px] text-muted-foreground">Run the identity inside this process → permission</span>
+            </button>
+            <Link
+              to="/identity?tool=shifting"
+              className="rounded-xl border border-border/60 bg-background px-4 py-3 transition-colors hover:bg-muted/40"
+            >
+              <span className="block text-[13px] font-medium text-foreground">Open Identity Shifting (3.4)</span>
+              <span className="mt-0.5 block text-[11px] text-muted-foreground">Manual route — identity work first</span>
+            </Link>
           </div>
+          {state.identityRoute === 'doorway' && !state.identityCheckAnswer.trim() && (
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
+              Capture their exact word above to open the doorway.
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => setState((prev) => ({ ...prev, identityRoute: 'loop', stage: 'permission' }))}
+            className="text-[11px] font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
+          >
+            Skip both — use the standard belief loop
+          </button>
         </div>
       )}
 
@@ -656,7 +778,7 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
         {state.identityCheck === 'blank' && (
           <Button
             type="button"
-            onClick={() => setState((prev) => ({ ...prev, stage: 'permission' }))}
+            onClick={() => setState((prev) => ({ ...prev, identityRoute: 'loop', stage: 'permission' }))}
             className="rounded-lg"
           >
             Continue to permission <ArrowRight size={14} className="ml-1.5" />
@@ -744,7 +866,189 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
     </div>
   );
 
+  const renderDoorwayLoop = () => {
+    const step = Math.min(5, Math.max(0, state.loopStep));
+    const prompt = doorwayPrompt(
+      step,
+      state.belief,
+      state.identityCheckAnswer,
+      state.positiveBelief,
+      currentDoorwayRound,
+    );
+    const fields = ['negNotice1', 'negNotice2', 'posIdentity', 'posNotice1', 'posNotice2'] as const;
+    const field = step < 5 ? fields[step as 0 | 1 | 2 | 3 | 4] : null;
+    const value = field ? currentDoorwayRound[field] : '';
+    const canAdvance = step < 5 ? value.trim().length > 0 : true;
+    const meta = DOORWAY_STEPS[step];
+
+    return (
+      <div className="space-y-4">
+        {currentDoorwayRound.context && (
+          <div className="flex flex-wrap items-center gap-2 rounded-xl bg-primary/[0.06] px-4 py-2.5 text-[12px] text-foreground">
+            <span className={EYEBROW}>This round</span>
+            {currentDoorwayRound.context === 'future' && <span>Oriented to the future — stay in it for the loop.</span>}
+            {currentDoorwayRound.context === 'scenario' && (
+              <span>
+                Inside the scenario{currentDoorwayRound.scenario ? `: "${currentDoorwayRound.scenario}"` : ''} — stay inside it.
+              </span>
+            )}
+          </div>
+        )}
+
+        <div className={cn(CARD, 'space-y-5')}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-[12px] font-semibold text-primary-strong tabular-nums">
+                {step + 1}
+              </span>
+              <div>
+                <p className={EYEBROW}>Identity doorway · step {step + 1} of 6 · round {state.doorwayRounds.length}</p>
+                <p className="text-[12px] font-medium text-foreground">{meta.label}</p>
+              </div>
+            </div>
+            <span className="text-[11px] text-muted-foreground">Oscillate negative ↔ positive · thoughts, images, emotions, body all count</span>
+          </div>
+
+          <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl bg-muted/40 px-3.5 py-2.5 text-[11px] text-muted-foreground">
+            <span>
+              Negative identity: <span className="font-medium text-foreground">{state.identityCheckAnswer.trim()}</span>
+            </span>
+            <span>
+              Opposite belief: <span className="font-medium text-foreground">"{state.positiveBelief.trim() || '[not named]'}"</span>
+            </span>
+          </div>
+
+          <p className="text-[17px] leading-relaxed tracking-[-0.01em] text-foreground sm:text-[18px]">
+            {prompt}
+          </p>
+
+          {step < 5 && field ? (
+            <Textarea
+              ref={answerRef}
+              value={value}
+              onChange={(e) => setDoorwayAnswer(field, e.target.value)}
+              placeholder={
+                field === 'posIdentity'
+                  ? 'Their exact word for the person who believes the opposite…'
+                  : 'Thought, image, emotion, body sensation — brief, first thing…'
+              }
+              rows={3}
+              className={cn(ANSWER_FIELD, 'min-h-[84px] text-[14px]')}
+            />
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => handleDoorwayStill('yes')}
+                className="h-10 rounded-lg border-destructive/30 bg-destructive/[0.05] text-[12px] font-medium text-destructive hover:bg-destructive/[0.1] hover:text-destructive"
+              >
+                Yes — oscillate again
+              </Button>
+              <Button
+                type="button"
+                onClick={() => handleDoorwayStill('no')}
+                className="h-10 rounded-lg text-[12px]"
+              >
+                No — go to checks <ArrowRight size={14} className="ml-1.5" />
+              </Button>
+            </div>
+          )}
+
+          {step > 0 && (
+            <div className="space-y-2 border-t border-border/60 pt-4">
+              <p className={EYEBROW}>Earlier in this round</p>
+              <div className="space-y-2">
+                {DOORWAY_STEPS.filter((s) => s.id < 5).slice(0, step).map((s) => {
+                  const key = fields[s.id as 0 | 1 | 2 | 3 | 4];
+                  const answer = currentDoorwayRound[key];
+                  if (!answer?.trim()) return null;
+                  return (
+                    <div key={s.id} className="flex gap-2.5 text-[12px] leading-relaxed">
+                      <span className="mt-0.5 h-4 w-4 shrink-0 rounded-full bg-muted text-center text-[10px] font-semibold leading-4 text-muted-foreground tabular-nums">
+                        {s.id + 1}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-muted-foreground">
+                          {doorwayPrompt(s.id, state.belief, state.identityCheckAnswer, state.positiveBelief, currentDoorwayRound)}
+                        </span>
+                        <span className="block text-foreground">"{answer.trim()}"</span>
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-4">
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={step === 0}
+              onClick={() =>
+                setState((prev) => (prev.loopStep > 0 ? { ...prev, loopStep: prev.loopStep - 1 } : prev))
+              }
+              className="rounded-lg text-muted-foreground"
+            >
+              <ArrowLeft size={14} className="mr-1.5" /> Previous
+            </Button>
+            {step < 5 && (
+              <Button
+                type="button"
+                disabled={!canAdvance}
+                onClick={() => setState((prev) => ({ ...prev, loopStep: Math.min(5, prev.loopStep + 1) }))}
+                className="rounded-lg"
+              >
+                Next question <ArrowRight size={14} className="ml-1.5" />
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {state.doorwayRounds.length > 1 && (
+          <details className="rounded-2xl border border-border/60 bg-card px-4 py-3">
+            <summary className="cursor-pointer text-[12px] font-medium text-muted-foreground">
+              Earlier doorway rounds ({state.doorwayRounds.length - 1})
+            </summary>
+            <div className="mt-3 space-y-4">
+              {state.doorwayRounds.slice(0, -1).map((round, idx) => (
+                <div key={idx} className="space-y-1.5 border-t border-border/50 pt-3 first:border-t-0 first:pt-0">
+                  <p className="flex items-center gap-2 text-[11px] font-medium text-foreground">
+                    Round {idx + 1}
+                    {round.context && (
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-normal text-muted-foreground">
+                        {round.context === 'future' ? 'future' : `scenario: ${round.scenario || 'named'}`}
+                      </span>
+                    )}
+                    {round.still === 'yes' && <span className="text-destructive">still believed it</span>}
+                  </p>
+                  {([
+                    ['negNotice1', `Being ${state.identityCheckAnswer.trim()}:`],
+                    ['negNotice2', 'Then:'],
+                    ['posIdentity', 'Positive identity:'],
+                    ['posNotice1', `Being ${round.posIdentity.trim() || 'that'}:`],
+                    ['posNotice2', 'Then:'],
+                  ] as const).map(([key, label]) => {
+                    const answer = round[key];
+                    if (!answer?.trim()) return null;
+                    return (
+                      <p key={key} className="text-[12px] leading-relaxed text-muted-foreground">
+                        <span className="font-medium text-foreground">{label}</span> {answer.trim()}
+                      </p>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </details>
+        )}
+      </div>
+    );
+  };
+
   const renderLoop = () => {
+    if (doorwayMode) return renderDoorwayLoop();
     const step = Math.min(5, Math.max(0, state.loopStep));
     const prompt = loopPrompt(step, state.belief, currentRound.responses);
     const responseField = step < 5 ? (['q1', 'q2', 'q3', 'q4', 'q5'] as const)[step as 0 | 1 | 2 | 3 | 4] : 'q1';
@@ -968,8 +1272,54 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
       )}
 
       <div className="rounded-xl bg-muted/30 px-4 py-3 text-[11px] leading-relaxed text-muted-foreground">
-        Re-test if you use muscle testing: <span className="font-medium text-foreground">"{state.belief.trim() || '[negative belief]'}"</span> unlocks · the positive belief locks.
+        Re-test if you use muscle testing: <span className="font-medium text-foreground">"{state.belief.trim() || '[negative belief]'}"</span> unlocks · <span className="font-medium text-foreground">{state.positiveBelief.trim() ? `"${state.positiveBelief.trim()}"` : 'the positive belief'}</span> locks.
       </div>
+
+      {allChecksNo && (
+        <div className="space-y-3 rounded-xl border border-border/60 bg-background p-3.5">
+          <div>
+            <p className="text-[13px] font-medium leading-relaxed text-foreground">
+              Test the original problem — does it still feel like a problem?
+            </p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">
+              "{state.problem.trim() || 'the original problem'}" · if another issue surfaces, that's the next belief/layer — a new pass.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            {(['yes', 'no'] as const).map((answer) => (
+              <button
+                key={answer}
+                type="button"
+                aria-pressed={state.checks.problemStill === answer}
+                onClick={() =>
+                  setState((prev) => ({
+                    ...prev,
+                    checks: { ...prev.checks, problemStill: answer },
+                  }))
+                }
+                className={cn(
+                  'h-8 min-w-[68px] rounded-lg border px-3 text-[12px] font-medium transition-colors',
+                  state.checks.problemStill === answer
+                    ? answer === 'yes'
+                      ? 'border-warning/35 bg-warning/10 text-warning'
+                      : 'border-primary/30 bg-primary/10 text-primary-strong'
+                    : 'border-border bg-card text-muted-foreground hover:bg-muted/40 hover:text-foreground',
+                )}
+              >
+                {answer === 'yes' ? 'Yes' : 'No'}
+              </button>
+            ))}
+          </div>
+          {state.checks.problemStill === 'yes' && (
+            <div className="flex items-start gap-2.5 rounded-xl bg-primary/[0.05] p-3 text-[12px] leading-relaxed text-foreground">
+              <Info size={14} className="mt-0.5 shrink-0 text-primary" />
+              <span>
+                Another issue or belief surfaced — that's the next layer. One core belief per pass: finish this pass, then start a new one.
+              </span>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-4">
         <Button
@@ -988,10 +1338,11 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
           <Button
             type="button"
             onClick={() => setState((prev) => ({ ...prev, stage: 'integration' }))}
-            disabled={!allChecksNo}
+            disabled={!allChecksNo || state.checks.problemStill === null}
             className="rounded-lg"
           >
-            All clear — integrate <ArrowRight size={14} className="ml-1.5" />
+            {state.checks.problemStill === 'yes' ? 'Next layer — finish this pass' : 'All clear — integrate'}
+            <ArrowRight size={14} className="ml-1.5" />
           </Button>
         )}
       </div>
@@ -1039,7 +1390,7 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
       </div>
 
       <div className="space-y-2">
-        <label className={EYEBROW} htmlFor="bs-new-belief">The truer / kinder belief, in their words</label>
+        <label className={EYEBROW} htmlFor="bs-new-belief">Opposite / new belief, in their words</label>
         <Input
           id="bs-new-belief"
           value={state.positiveBelief}
@@ -1047,7 +1398,9 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
           placeholder="e.g. I am safe enough to speak"
           className="h-10 rounded-lg text-[13px]"
         />
-        <p className="text-[11px] text-muted-foreground">Optional — don't impose it. Daily 5 minutes feeling into the new state.</p>
+        <p className="text-[11px] text-muted-foreground">
+          Asked up front — refine until it resonates. Daily 5 minutes feeling into the new state. Blank, calm or no intention afterwards is okay — don't force it.
+        </p>
       </div>
 
       <div className="space-y-2">
@@ -1073,7 +1426,7 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
             onChange={(e) =>
               setState((prev) => ({ ...prev, integration: { ...prev.integration, action: e.target.value } }))
             }
-            placeholder="e.g. say the price out loud on the next call"
+            placeholder="e.g. say the price out loud on the next call — diary it like a meeting"
             className="h-10 rounded-lg text-[13px]"
           />
         </div>
@@ -1091,8 +1444,17 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
         </div>
       </div>
       <p className="text-[11px] leading-relaxed text-muted-foreground">
-        Safe and proportionate only — never pressure an irreversible or high-impact decision.
+        Blank, calm or no intention afterwards is okay — don't force it. Safe and proportionate only — never pressure an irreversible or high-impact decision.
       </p>
+
+      {state.checks.problemStill === 'yes' && (
+        <div className="flex items-start gap-2.5 rounded-xl bg-primary/[0.05] p-3 text-[12px] leading-relaxed text-foreground">
+          <Info size={14} className="mt-0.5 shrink-0 text-primary" />
+          <span>
+            Another issue or belief surfaced — that's the next layer. Finish this pass, then start a new pass for it.
+          </span>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-4">
         <Button
@@ -1106,7 +1468,7 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
         <Button
           type="button"
           onClick={completeSession}
-          disabled={saving || !(state.integration.newNarrative.trim() || state.integration.moreConsciousOf.trim() || state.integration.action.trim() || state.positiveBelief.trim())}
+          disabled={saving}
           className="rounded-lg"
         >
           <CheckCircle2 size={14} className="mr-1.5" /> Save & complete
@@ -1116,7 +1478,8 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
   );
 
   const renderComplete = () => {
-    const lastRound = state.rounds[state.rounds.length - 1];
+    const loopRoundsCount = state.doorwayRounds.length || state.rounds.length;
+    const hasTrace = state.rounds.length > 0 || state.doorwayRounds.length > 0;
     return (
       <div className={cn(CARD, 'space-y-5')}>
         <div className="flex items-start gap-3">
@@ -1129,7 +1492,8 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
               Belief shifting complete
             </h2>
             <p className="text-[13px] text-muted-foreground">
-              {state.rounds.length} loop {state.rounds.length === 1 ? 'round' : 'rounds'} · checks clear{displayName ? ` · ${displayName}` : ''}
+              {loopRoundsCount} loop {loopRoundsCount === 1 ? 'round' : 'rounds'} · checks clear{displayName ? ` · ${displayName}` : ''}
+              {state.checks.problemStill === 'yes' ? ' · next layer noted' : ''}
             </p>
           </div>
         </div>
@@ -1164,7 +1528,14 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
           </div>
         )}
 
-        {lastRound && (
+        {state.checks.problemStill === 'yes' && (
+          <div className="flex items-start gap-2.5 rounded-xl bg-primary/[0.05] p-3 text-[12px] leading-relaxed text-foreground">
+            <Info size={14} className="mt-0.5 shrink-0 text-primary" />
+            <span>Another issue or belief surfaced — start a new pass for the next layer. One core belief per pass.</span>
+          </div>
+        )}
+
+        {hasTrace && (
           <details className="rounded-xl border border-border/60 bg-background px-4 py-3">
             <summary className="cursor-pointer text-[12px] font-medium text-muted-foreground">
               Session trace
@@ -1187,13 +1558,36 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
                   </p>
                 </div>
               ))}
+              {state.doorwayRounds.map((round, idx) => (
+                <div key={`doorway-${idx}`} className="space-y-1.5 border-t border-border/50 pt-3 first:border-t-0 first:pt-0">
+                  <p className="text-[11px] font-medium text-foreground">Doorway round {idx + 1}</p>
+                  {([
+                    ['negNotice1', `Being ${state.identityCheckAnswer.trim()}:`],
+                    ['negNotice2', 'Then:'],
+                    ['posIdentity', 'Positive identity:'],
+                    ['posNotice1', `Being ${round.posIdentity.trim() || 'that'}:`],
+                    ['posNotice2', 'Then:'],
+                  ] as const).map(([key, label]) => {
+                    const answer = round[key];
+                    if (!answer?.trim()) return null;
+                    return (
+                      <p key={key} className="text-[12px] leading-relaxed text-muted-foreground">
+                        <span className="font-medium text-foreground">{label}</span> {answer.trim()}
+                      </p>
+                    );
+                  })}
+                  <p className="text-[12px] text-muted-foreground">
+                    6. Still believes? <span className="font-medium text-foreground">{round.still === 'yes' ? 'Yes' : round.still === 'no' ? 'No' : '—'}</span>
+                  </p>
+                </div>
+              ))}
             </div>
           </details>
         )}
 
         <div className="flex flex-wrap gap-2 border-t border-border/60 pt-4">
           <Button type="button" onClick={startNewSession} className="rounded-lg">
-            Start a new session
+            Start a new pass
           </Button>
           <Button type="button" variant="outline" onClick={() => window.print()} className="rounded-lg">
             Print summary

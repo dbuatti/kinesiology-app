@@ -83,6 +83,12 @@ const BeliefV2Report = ({ session, state, onBack }: { session: any; state: Belie
                   Scenario: <span className="font-medium text-foreground">{state.checks.scenario ?? "—"}</span>
                   {state.checks.scenarioWhat ? ` (${state.checks.scenarioWhat})` : ""}
                 </p>
+                <p className="text-muted-foreground">
+                  Problem back in future: <span className="font-medium text-foreground">{state.checks.futureProblem ?? "—"}</span>
+                </p>
+                <p className="text-muted-foreground">
+                  Original problem still there: <span className="font-medium text-foreground">{state.checks.problemStill ?? "—"}</span>
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -93,9 +99,40 @@ const BeliefV2Report = ({ session, state, onBack }: { session: any; state: Belie
             <h3 className="flex items-center gap-2 text-[15px] font-semibold text-foreground">
               <RotateCcw size={16} className="text-primary" /> Loop rounds
             </h3>
-            {(state.rounds || []).length === 0 && (
+            {(state.rounds || []).length === 0 && (state.doorwayRounds || []).length === 0 && (
               <p className="text-[13px] text-muted-foreground">No loop rounds recorded.</p>
             )}
+            {(state.doorwayRounds || []).map((round, idx) => (
+              <div key={`doorway-${idx}`} className="space-y-3 rounded-2xl border border-border/60 bg-card p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    Identity doorway · round {idx + 1}
+                  </span>
+                  <span className={cn(
+                    "rounded-full px-2 py-0.5 text-[10px] font-medium",
+                    round.still === "yes" ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary-strong",
+                  )}>
+                    Still believes: {round.still === "yes" ? "Yes" : round.still === "no" ? "No" : "—"}
+                  </span>
+                </div>
+                {([
+                  ["negNotice1", `Being ${state.identityCheckAnswer || "the identity"}:`],
+                  ["negNotice2", "Then:"],
+                  ["posIdentity", "Positive identity:"],
+                  ["posNotice1", "Being that identity:"],
+                  ["posNotice2", "Then:"],
+                ] as const).map(([key, label]) => {
+                  const answer = round[key];
+                  if (!answer?.trim()) return null;
+                  return (
+                    <div key={key}>
+                      <p className="text-[11px] text-muted-foreground">{label}</p>
+                      <p className="mt-0.5 text-[13px] font-medium text-foreground">"{answer.trim()}"</p>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
             {(state.rounds || []).map((round, idx) => (
               <div key={idx} className="space-y-3 rounded-2xl border border-border/60 bg-card p-5">
                 <div className="flex items-center justify-between gap-2">

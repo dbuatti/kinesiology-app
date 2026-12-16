@@ -116,7 +116,14 @@ const MainLayout = () => {
   // The link footer doesn't belong under a working tool page — the panes
   // above size to the viewport, so a footer below them reads as broken sizing.
   const showTabBar = !shouldHideSidebar && !isInSession;
-  const isWorkingToolPage = location.pathname.startsWith('/assistant') || /^\/clients\/[^/]+\/hub/.test(location.pathname);
+  // Full-height tool surfaces (their own sidebars and scroll regions) own the
+  // viewport — a global link footer under them just adds scroll and noise.
+  const isWorkingToolPage =
+    location.pathname.startsWith('/assistant') ||
+    /^\/clients\/[^/]+\/hub/.test(location.pathname) ||
+    ['/library', '/worksheets', '/notes-doc', '/practice', '/identity'].some(
+      (p) => location.pathname === p || location.pathname.startsWith(p + '/')
+    );
 
   return (
     <div className="relative flex h-[100dvh] overflow-hidden bg-background">

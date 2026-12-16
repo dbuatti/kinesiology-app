@@ -32,8 +32,6 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ChevronsUpDown,
-  ChevronDown,
-  MoreHorizontal,
   X,
 } from "lucide-react";
 import { BrandMark } from "@/components/layout/BrandMark";
@@ -117,16 +115,9 @@ const Sidebar = ({ mobileOpen, onMobileOpenChange, drawerOnly = false }: Sidebar
   const zone = ZONES[mode];
   const groups = zone.groups;
   const more = zone.more ?? [];
-  const [moreOpen, setMoreOpen] = useState(false);
 
   // Most specific match wins, so "/clients/x" lights up People rather than Today.
-  // Include secondary destinations so "More" can reflect the current page.
   const activePath = activeNavPath([...groups.flatMap((g) => g.items.map((i) => i.path)), ...more.map((i) => i.path)], location.pathname);
-  const activeInMore = more.some((item) => item.path === activePath);
-
-  useEffect(() => {
-    if (activeInMore) setMoreOpen(true);
-  }, [activeInMore]);
 
   const email = session?.user?.email ?? "";
   const displayName =
@@ -293,33 +284,18 @@ const Sidebar = ({ mobileOpen, onMobileOpenChange, drawerOnly = false }: Sidebar
             </div>
           ))}
 
-          {/* Secondary destinations, disclosed rather than always competing
-              with the five primary ones above. */}
+          {/* Secondary destinations stay visible — one click, never hidden
+              behind a disclosure. */}
           {more.length > 0 && (
-            <div className={cn(groups.length > 0 && "mt-5")}>
-              <button
-                type="button"
-                onClick={() => setMoreOpen((v) => !v)}
-                aria-expanded={moreOpen}
-                className={cn(
-                  "flex w-full items-center gap-2.5 rounded-lg font-medium transition-colors hover:bg-foreground/[0.045] hover:text-foreground",
-                  rowH,
-                  isRail ? "justify-center" : "px-2.5",
-                  activeInMore ? "bg-sidebar-active text-foreground shadow-sm ring-1 ring-border/70" : "text-muted-foreground/80"
-                )}
-                title={isRail ? "More destinations" : undefined}
-                aria-label={isRail ? "More destinations" : undefined}
-              >
-                <MoreHorizontal size={16} strokeWidth={1.75} className="shrink-0" />
-                {!isRail && (
-                  <>
-                    <span className="flex-1 text-left">More</span>
-                    <span className="text-[10px] tabular-nums text-muted-foreground/60">{more.length}</span>
-                    <ChevronDown size={14} className={cn("text-muted-foreground/60 transition-transform duration-200", moreOpen && "rotate-180")} />
-                  </>
-                )}
-              </button>
-              {moreOpen && <div className="mt-1 space-y-px">{more.map(renderItem)}</div>}
+            <div className={cn(groups.length > 0 && "mt-4 border-t border-sidebar-border/70 pt-3")}>
+              {isRail ? (
+                <div className="mx-auto mb-2 h-px w-5 bg-border" />
+              ) : (
+                <div className="mb-1 px-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/60">
+                  More
+                </div>
+              )}
+              <div className="space-y-px">{more.map(renderItem)}</div>
             </div>
           )}
         </nav>

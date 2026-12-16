@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { Check, Copy, ArrowLeft, DollarSign, Shield, Zap, TreePine, Target, Heart, Sparkles, Loader } from 'lucide-react';
+import { Check, Copy, ArrowLeft, ArrowRight, DollarSign, Shield, Zap, TreePine, Target, Heart, Sparkles, Loader } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
 const SECTIONS = [
@@ -61,11 +61,11 @@ const RatingRow = ({ label, value, onChange }: { label: string; value: number; o
         <button
           key={n}
           onClick={() => onChange(n)}
-          className={`w-7 h-7 rounded-lg text-xs font-bold transition-all ${
+          className={`h-7 w-7 rounded-lg text-[12px] font-semibold tabular-nums transition-colors ${
             value === n
-              ? 'bg-primary text-primary-foreground scale-110'
+              ? 'bg-primary text-primary-foreground'
               : value > n
-              ? 'bg-primary/20 text-primary-strong'
+              ? 'bg-primary/15 text-primary-strong'
               : 'bg-muted text-muted-foreground hover:bg-muted/80'
           }`}
         >
@@ -91,11 +91,11 @@ const TextField = ({
   multiline?: boolean;
   rows?: number;
 }) => (
-  <div className="space-y-2">
-    <label className="block text-sm font-semibold text-foreground">{label}</label>
+  <div className="space-y-1.5">
+    <label className="block text-[13px] font-semibold leading-snug tracking-tight text-foreground">{label}</label>
     {multiline ? (
       <textarea
-        className="w-full rounded-xl border border-border/50 bg-background px-4 py-3 text-sm leading-relaxed placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 resize-none"
+        className="w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-[13px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
         placeholder={placeholder}
         value={value}
         onChange={e => onChange(e.target.value)}
@@ -103,7 +103,7 @@ const TextField = ({
       />
     ) : (
       <input
-        className="w-full rounded-xl border border-border/50 bg-background px-4 py-3 text-sm placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        className="h-9 w-full rounded-lg border border-border bg-background px-3 text-[13px] text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
         placeholder={placeholder}
         value={value}
         onChange={e => onChange(e.target.value)}
@@ -121,15 +121,15 @@ const TrackerRow = ({
   data: { decision: string; orientation: string; feeling: string; expansive: string };
   onChange: (d: any) => void;
 }) => (
-  <div className="grid grid-cols-1 md:grid-cols-4 gap-3 p-3 rounded-xl bg-muted/30 border border-border/30">
+  <div className="grid grid-cols-1 md:grid-cols-4 gap-3 p-3 rounded-xl bg-muted/30 border border-border/70">
     <input
-      className="rounded-lg border border-border/40 bg-background px-3 py-2 text-sm placeholder:text-muted-foreground/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/30"
+      className="h-9 rounded-lg border border-border bg-background px-3 text-[13px] text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
       placeholder="Decision / Spend"
       value={data.decision}
       onChange={e => onChange({ ...data, decision: e.target.value })}
     />
     <select
-      className="rounded-lg border border-border/40 bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/30"
+      className="h-9 rounded-lg border border-border bg-background px-3 text-[13px] text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
       value={data.orientation}
       onChange={e => onChange({ ...data, orientation: e.target.value })}
     >
@@ -138,13 +138,13 @@ const TrackerRow = ({
       <option value="contraction">Contraction</option>
     </select>
     <input
-      className="rounded-lg border border-border/40 bg-background px-3 py-2 text-sm placeholder:text-muted-foreground/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/30"
+      className="h-9 rounded-lg border border-border bg-background px-3 text-[13px] text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
       placeholder="What I was feeling"
       value={data.feeling}
       onChange={e => onChange({ ...data, feeling: e.target.value })}
     />
     <input
-      className="rounded-lg border border-border/40 bg-background px-3 py-2 text-sm placeholder:text-muted-foreground/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/30"
+      className="h-9 rounded-lg border border-border bg-background px-3 text-[13px] text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
       placeholder="The expansive choice"
       value={data.expansive}
       onChange={e => onChange({ ...data, expansive: e.target.value })}
@@ -159,7 +159,7 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
   const [localId, setLocalId] = useState<string | null>(null);
   const autoSaveTimer = useRef<number | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<string | null>(SECTIONS[0]?.id ?? null);
   const [copied, setCopied] = useState(false);
   const [formData, setFormData] = useState<Record<string, any>>({
     ratings: { decide_freedom: 0, ease_money: 0, smart_risk: 0, enough: 0 },
@@ -310,9 +310,9 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
       case 'orientation':
         return (
           <div className="space-y-6">
-            <div className="rounded-2xl bg-gradient-to-br from-primary/5 to-primary/10 border border-primary/20 p-5">
+            <div className="rounded-xl border border-primary/20 bg-primary/[0.04] p-5">
               <h3 className="font-bold text-foreground mb-2">Before You Begin</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
+              <p className="text-[13px] leading-relaxed text-muted-foreground">
                 Money is neutral — being a good person and being prosperous are not opposites. What shapes your
                 wealth isn't your worth; it's the state and the story you run. Your relationship with money
                 is a state you bring into the room.
@@ -320,9 +320,9 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <div className="rounded-xl bg-red-500/5 border border-red-500/20 p-4">
-                <h4 className="text-sm font-bold text-red-600 dark:text-red-400 mb-2">Security · Contraction</h4>
-                <ul className="text-xs text-muted-foreground space-y-1">
+              <div className="rounded-xl border border-destructive/20 bg-destructive/[0.04] p-4">
+                <h4 className="mb-2 text-[13px] font-semibold text-destructive">Security · Contraction</h4>
+                <ul className="text-[12px] text-muted-foreground space-y-1">
                   <li>· Survival thinking</li>
                   <li>· Holding on, gripping</li>
                   <li>· Decisions from fear</li>
@@ -330,8 +330,8 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
                 </ul>
               </div>
               <div className="rounded-xl bg-primary/5 border border-primary/50 p-4">
-                <h4 className="text-sm font-bold text-primary-strong dark:text-primary mb-2">Freedom · Expansion</h4>
-                <ul className="text-xs text-muted-foreground space-y-1">
+                <h4 className="text-[13px] font-semibold text-primary-strong mb-2">Freedom · Expansion</h4>
+                <ul className="text-[12px] text-muted-foreground space-y-1">
                   <li>· Flow and ease</li>
                   <li>· Operating from surplus</li>
                   <li>· Decisions from overflow</li>
@@ -363,11 +363,11 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
 
             <div className="rounded-xl bg-primary/5 border border-primary/20 p-4">
               <p className="text-sm font-semibold text-primary mb-1">Notice</p>
-              <p className="text-sm text-muted-foreground leading-relaxed">
+              <p className="text-[13px] leading-relaxed text-muted-foreground">
                 Where is money-insecurity quietly bubbling in you — and where might a client feel it?
               </p>
               <textarea
-                className="w-full mt-3 rounded-lg border border-border/40 bg-background px-3 py-2 text-sm placeholder:text-muted-foreground/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/30 resize-none"
+                className="mt-3 w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-[13px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
                 rows={3}
                 placeholder="Your reflection..."
                 value={formData.money_insecurity}
@@ -380,8 +380,8 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
       case 'family':
         return (
           <div className="space-y-6">
-            <div className="rounded-2xl bg-primary/5 border border-primary/20 p-5">
-              <p className="text-sm text-muted-foreground leading-relaxed">
+            <div className="rounded-xl bg-primary/5 border border-primary/20 p-5">
+              <p className="text-[13px] leading-relaxed text-muted-foreground">
                 This is where the script was first written. Much of what feels like your own money anxiety is inherited —
                 which means it's yours to rewrite.
               </p>
@@ -408,13 +408,13 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
               onChange={v => updateField('wealthy_beliefs', v)}
             />
 
-            <div className="rounded-xl bg-amber-500/5 border border-amber-500/20 p-4 space-y-3">
-              <p className="text-sm font-bold text-amber-600 dark:text-amber-400">The Root Belief</p>
-              <p className="text-xs text-muted-foreground">
+            <div className="space-y-3 rounded-xl border border-warning/25 bg-warning/[0.05] p-4">
+              <p className="text-[13px] font-semibold text-warning-strong">The Root Belief</p>
+              <p className="text-[12px] text-muted-foreground">
                 Underneath often sits a belief like 'I am not worthy to receive.' What's yours — and whose is it originally?
               </p>
               <textarea
-                className="w-full rounded-lg border border-border/40 bg-background px-3 py-2 text-sm placeholder:text-muted-foreground/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/30 resize-none"
+                className="w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-[13px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
                 rows={2}
                 placeholder="e.g. I'm not allowed to have more than my parents did..."
                 value={formData.root_belief}
@@ -422,13 +422,13 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
               />
             </div>
 
-            <div className="rounded-xl bg-primary/5 border border-primary/50 p-4 space-y-3">
-              <p className="text-sm font-bold text-primary-strong dark:text-primary">A Truer, Kinder Version</p>
-              <p className="text-xs text-muted-foreground">
+            <div className="space-y-3 rounded-xl border border-primary/25 bg-primary/[0.04] p-4">
+              <p className="text-[13px] font-semibold text-primary-strong">A Truer, Kinder Version</p>
+              <p className="text-[12px] text-muted-foreground">
                 If someone who loves you heard that belief, how would they reframe it? Write the truer version.
               </p>
               <textarea
-                className="w-full rounded-lg border border-border/40 bg-background px-3 py-2 text-sm placeholder:text-muted-foreground/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/30 resize-none"
+                className="w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-[13px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
                 rows={2}
                 placeholder="Write the reframe..."
                 value={formData.truer_version}
@@ -441,8 +441,8 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
       case 'needs':
         return (
           <div className="space-y-6">
-            <div className="rounded-2xl bg-primary/5 border border-primary/20 p-5">
-              <p className="text-sm text-muted-foreground leading-relaxed">
+            <div className="rounded-xl bg-primary/5 border border-primary/20 p-5">
+              <p className="text-[13px] leading-relaxed text-muted-foreground">
                 We meet six needs constantly, consciously or not. Tick the one or two your money — and your clinical
                 results — are most quietly chasing.
               </p>
@@ -453,10 +453,10 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
                 <button
                   key={need}
                   onClick={() => toggleNeed(need)}
-                  className={`p-4 rounded-xl border text-sm font-medium transition-all text-left ${
+                  className={`rounded-lg border p-3 text-left text-[13px] font-medium transition-colors ${
                     (formData.needs_selected || []).includes(need)
-                      ? 'bg-primary/10 border-primary/40 text-primary-strong'
-                      : 'bg-background border-border/30 text-muted-foreground hover:border-border/60'
+                      ? 'border-primary/40 bg-primary/[0.08] text-primary-strong'
+                      : 'border-border bg-background text-muted-foreground hover:border-foreground/20 hover:text-foreground'
                   }`}
                 >
                   {(formData.needs_selected || []).includes(need) && <Check className="h-4 w-4 mb-1" />}
@@ -484,12 +484,12 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
       case 'tracker':
         return (
           <div className="space-y-6">
-            <div className="rounded-2xl bg-primary/5 border border-primary/20 p-5">
-              <p className="text-sm text-muted-foreground leading-relaxed">
+            <div className="rounded-xl bg-primary/5 border border-primary/20 p-5">
+              <p className="text-[13px] leading-relaxed text-muted-foreground">
                 The master key — and it's the nervous-system work you already do, turned on yourself. Track real
                 decisions and spends over the coming week.
               </p>
-              <p className="text-xs text-muted-foreground mt-2 italic">
+              <p className="text-[12px] text-muted-foreground mt-2 italic">
                 Contraction is sympathetic and small; expansion is parasympathetic and sees further.
               </p>
             </div>
@@ -514,8 +514,8 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
       case 'risks':
         return (
           <div className="space-y-6">
-            <div className="rounded-2xl bg-primary/5 border border-primary/20 p-5">
-              <p className="text-sm text-muted-foreground leading-relaxed">
+            <div className="rounded-xl bg-primary/5 border border-primary/20 p-5">
+              <p className="text-[13px] leading-relaxed text-muted-foreground">
                 Build the evidence that risk isn't only danger — you already have a track record.
               </p>
             </div>
@@ -530,12 +530,12 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
 
             <div className="rounded-xl bg-primary/5 border border-primary/20 p-4 space-y-3">
               <p className="text-sm font-bold text-foreground">What This Tells You</p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-[12px] text-muted-foreground">
                 Looking at that list, what does it say about your capacity to take the next risk — and what is the next
                 one asking to be taken?
               </p>
               <textarea
-                className="w-full rounded-lg border border-border/40 bg-background px-3 py-2 text-sm placeholder:text-muted-foreground/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/30 resize-none"
+                className="w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-[13px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
                 rows={3}
                 placeholder="Your reflection..."
                 value={formData.risks_tells_you}
@@ -548,8 +548,8 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
       case 'pay-yourself':
         return (
           <div className="space-y-6">
-            <div className="rounded-2xl bg-primary/5 border border-primary/20 p-5">
-              <p className="text-sm text-muted-foreground leading-relaxed">
+            <div className="rounded-xl bg-primary/5 border border-primary/20 p-5">
+              <p className="text-[13px] leading-relaxed text-muted-foreground">
                 You cannot give from an empty cup. Paying yourself first isn't selfish — it's what keeps the cup full
                 enough to give from.
               </p>
@@ -569,13 +569,13 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
               onChange={v => updateField('money_goes', v)}
             />
 
-            <div className="rounded-xl bg-primary/5 border border-primary/50 p-4 space-y-3">
-              <p className="text-sm font-bold text-primary-strong dark:text-primary">This Week</p>
-              <p className="text-xs text-muted-foreground">
+            <div className="space-y-3 rounded-xl border border-primary/25 bg-primary/[0.04] p-4">
+              <p className="text-[13px] font-semibold text-primary-strong">This Week</p>
+              <p className="text-[12px] text-muted-foreground">
                 One concrete way you'll pay yourself first in the next seven days.
               </p>
               <textarea
-                className="w-full rounded-lg border border-border/40 bg-background px-3 py-2 text-sm placeholder:text-muted-foreground/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/30 resize-none"
+                className="w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-[13px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
                 rows={2}
                 placeholder="e.g. Transfer $50 to my savings before paying any bills on Monday morning..."
                 value={formData.pay_yourself_this_week}
@@ -588,8 +588,8 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
       case 'ai':
         return (
           <div className="space-y-6">
-            <div className="rounded-2xl bg-primary/5 border border-primary/20 p-5">
-              <p className="text-sm text-muted-foreground leading-relaxed">
+            <div className="rounded-xl bg-primary/5 border border-primary/20 p-5">
+              <p className="text-[13px] leading-relaxed text-muted-foreground">
                 You've mapped your orientation, your story and your patterns. An AI assistant can synthesise it into a
                 personal plan in minutes.
               </p>
@@ -600,28 +600,28 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
                 <span className="flex-shrink-0 w-7 h-7 rounded-full bg-primary/10 text-primary-strong text-xs font-bold flex items-center justify-center">1</span>
                 <div>
                   <p className="text-sm font-semibold">Copy your answers</p>
-                  <p className="text-xs text-muted-foreground">Copy all your answers from the previous sections into one block of text, keeping the headings.</p>
+                  <p className="text-[12px] text-muted-foreground">Copy all your answers from the previous sections into one block of text, keeping the headings.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <span className="flex-shrink-0 w-7 h-7 rounded-full bg-primary/10 text-primary-strong text-xs font-bold flex items-center justify-center">2</span>
                 <div>
                   <p className="text-sm font-semibold">Open your AI assistant</p>
-                  <p className="text-xs text-muted-foreground">Open ChatGPT or Claude, paste your answers, then paste the prompt below underneath them.</p>
+                  <p className="text-[12px] text-muted-foreground">Open ChatGPT or Claude, paste your answers, then paste the prompt below underneath them.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <span className="flex-shrink-0 w-7 h-7 rounded-full bg-primary/10 text-primary-strong text-xs font-bold flex items-center justify-center">3</span>
                 <div>
                   <p className="text-sm font-semibold">Generate &amp; interrogate</p>
-                  <p className="text-xs text-muted-foreground">Read the output critically. Ask follow-ups and request a conservative and an ambitious figure.</p>
+                  <p className="text-[12px] text-muted-foreground">Read the output critically. Ask follow-ups and request a conservative and an ambitious figure.</p>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-xl bg-muted/50 border border-border/40 p-4">
+            <div className="rounded-xl bg-muted/50 border border-border p-4">
               <p className="text-xs font-bold text-foreground mb-2">PROMPT — Copy this</p>
-              <p className="text-xs text-muted-foreground leading-relaxed italic">
+              <p className="text-[12px] text-muted-foreground leading-relaxed italic">
                 Based on my answers above, map my current money orientation (security vs freedom) and the
                 nervous-system state I carry around money. Draw out the inherited beliefs from my family
                 money story that may be limiting me, and offer kinder, truer reframes. Show where I
@@ -636,7 +636,7 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
               <p className="text-xs font-bold text-foreground mb-2">What the AI will return</p>
               <div className="grid grid-cols-2 gap-2">
                 {['My security/freedom map', 'Inherited beliefs & reframes', 'Contraction patterns', 'Where to choose expansion', 'Ways to fill my cup', 'Money-tree ideas from my skills'].map(item => (
-                  <div key={item} className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <div key={item} className="flex items-center gap-2 text-[12px] text-muted-foreground">
                     <Check className="h-3 w-3 text-primary" />
                     {item}
                   </div>
@@ -653,7 +653,7 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
       case 'reflection':
         return (
           <div className="space-y-6">
-            <div className="rounded-2xl bg-gradient-to-br from-primary/5 to-primary/10 border border-primary/20 p-8 text-center">
+            <div className="rounded-xl border border-primary/20 bg-primary/[0.04] p-8 text-center">
               <p className="text-lg font-bold text-foreground mb-1">Money is neutral.</p>
               <p className="text-lg font-bold text-foreground">Freedom is a state you can choose.</p>
               <p className="text-sm text-muted-foreground mt-3 leading-relaxed">
@@ -684,7 +684,7 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
           <div className="flex flex-col items-center justify-center h-full text-center p-8">
             <DollarSign size={48} className="text-primary/30 mb-4" />
             <p className="text-sm font-semibold text-foreground">Select a section from the left</p>
-            <p className="text-xs text-muted-foreground mt-1">Work through each section in order, or jump to any.</p>
+            <p className="text-[12px] text-muted-foreground mt-1">Work through each section in order, or jump to any.</p>
           </div>
         );
     }
@@ -693,26 +693,35 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center gap-3 px-6 py-4 border-b border-border/30">
+      <div className="flex items-center gap-3 border-b border-border bg-card/40 px-5 py-3">
         {onBack && (
-          <Button variant="ghost" size="sm" onClick={onBack} className="rounded-xl gap-1">
-            <ArrowLeft className="h-4 w-4" /> Back
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onBack}
+            className="-ml-2 h-8 shrink-0 gap-1.5 rounded-lg px-2 text-[12px] text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Back
           </Button>
         )}
-        <div className="flex-1">
-          <p className="text-xs font-bold text-primary tracking-wider uppercase">Mastery · Personal Health &amp; Mindset</p>
-          <h2 className="text-lg font-bold text-foreground">Money, Security &amp; Freedom</h2>
+        <div className="min-w-0 flex-1">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">
+            Personal health &amp; mindset · Mastery worksheet
+          </p>
+          <h1 className="font-serif text-[22px] font-medium leading-tight tracking-[-0.02em] text-foreground">
+            Money, Security &amp; Freedom
+          </h1>
         </div>
         {isSaving && <Loader className="h-4 w-4 animate-spin text-muted-foreground" />}
-        <Button onClick={handleCopy} variant="outline" size="sm" className="rounded-xl gap-1.5">
+        <Button onClick={handleCopy} variant="outline" size="sm" className="h-8 gap-1.5 rounded-lg text-[12px]">
           {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? 'Copied' : 'Copy answers'}
         </Button>
       </div>
 
       {/* Body: section nav + content */}
       <div className="flex flex-col sm:flex-row flex-1 overflow-hidden">
-        <nav className="flex gap-2 sm:flex-col sm:gap-1 overflow-x-auto sm:overflow-y-auto border-b sm:border-b-0 sm:border-r border-border/30 p-3 sm:w-56 sm:shrink-0">
+        <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-border p-3 sm:w-52 sm:flex-col sm:overflow-y-auto sm:border-b-0 sm:border-r">
           {SECTIONS.map((s) => {
             const Icon = s.icon;
             const isActive = activeSection === s.id;
@@ -720,9 +729,9 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
               <button
                 key={s.id}
                 onClick={() => setActiveSection(s.id)}
-                className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors text-left whitespace-nowrap sm:whitespace-normal ${
+                className={`flex items-center gap-2.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-left text-[12px] font-medium transition-colors sm:whitespace-normal ${
                   isActive
-                    ? 'bg-primary/10 text-primary-strong'
+                    ? 'bg-primary/[0.08] text-primary-strong'
                     : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
                 }`}
               >
@@ -733,33 +742,33 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
           })}
         </nav>
 
-        <div className="flex-1 overflow-y-auto px-6 py-6 min-w-0">
+        <div className="min-w-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
           {activeSection ? (
-            <div className="max-w-2xl mx-auto">
+            <div className="mx-auto max-w-2xl">
               {renderSection()}
-              <div className="flex justify-between mt-8 pt-6 border-t border-border/30">
+              <div className="mt-8 flex items-center justify-between border-t border-border pt-5">
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-xl"
                   onClick={() => {
                     const idx = SECTIONS.findIndex(s => s.id === activeSection);
                     if (idx > 0) setActiveSection(SECTIONS[idx - 1].id);
                   }}
                   disabled={SECTIONS[0].id === activeSection}
+                  className="h-8 gap-1.5 rounded-lg px-3 text-[12px]"
                 >
-                  ← Previous
+                  <ArrowLeft className="h-3.5 w-3.5" /> Previous
                 </Button>
                 <Button
                   size="sm"
-                  className="rounded-xl"
                   onClick={() => {
                     const idx = SECTIONS.findIndex(s => s.id === activeSection);
                     if (idx < SECTIONS.length - 1) setActiveSection(SECTIONS[idx + 1].id);
                   }}
                   disabled={SECTIONS[SECTIONS.length - 1].id === activeSection}
+                  className="h-8 gap-1.5 rounded-lg px-3 text-[12px]"
                 >
-                  Next →
+                  Next <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </div>
             </div>
@@ -767,7 +776,7 @@ const MoneySecurityFreedomWorksheet = ({ onBack }: { onBack?: () => void }) => {
             <div className="flex flex-col items-center justify-center h-full text-center p-8">
               <DollarSign size={48} className="text-primary/30 mb-4" />
               <p className="text-sm font-semibold text-foreground">Select a section from the left</p>
-              <p className="text-xs text-muted-foreground mt-1">Work through each section in order, or jump to any.</p>
+              <p className="text-[12px] text-muted-foreground mt-1">Work through each section in order, or jump to any.</p>
             </div>
           )}
         </div>

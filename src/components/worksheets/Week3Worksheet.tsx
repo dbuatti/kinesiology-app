@@ -1,9 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Button } from '@/components/ui/button';
-import { Check, Loader, Save } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { WorksheetShell, WorksheetField, WorksheetCheck } from './WorksheetUI';
 
-const Week3Worksheet = ({ submissionId, onComplete }) => {
+const Week3Worksheet = ({ submissionId, onComplete, onBack }) => {
   const [userId, setUserId] = useState<string | null>(null);
   const autoSaveTimer = useRef<number | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -156,99 +155,58 @@ const Week3Worksheet = ({ submissionId, onComplete }) => {
   }, [userId, localId, onComplete]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold">Week 3 Worksheet: Releasing Limiting Beliefs</h2>
-        {isSaving && (
-          <Button variant="outline" size="icon" disabled aria-label="Saving">
-            <Loader className="h-4 w-4 animate-spin" />
-          </Button>
-        )}
-        {!isSaving && !isCompleted && (
-          <Button onClick={handleSave} className="btn-ghost">
-            <Save className="h-4 w-4" /> Save
-          </Button>
-        )}
-        {isCompleted && (
-          <Button onClick={handleSave} variant="outline" className="btn-ghost">
-            <Check className="h-4 w-4" /> Saved
-          </Button>
-        )}
-      </div>
-      <form onSubmit={e => e.preventDefault()}>
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-2">What limiting belief are you ready to release?</label>
-            <textarea
-              className="w-full min-h-[80px] rounded-border border-input bg-background px-3 py-2 text-sm ring-offset-file placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="Describe the belief that's holding you back..."
-              value={formData.limiting_belief || ''}
-              onChange={e => handleFieldChange('limiting_belief', e.target.value)}
-              disabled={isSaving}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">How does this belief serve you or protect you?</label>
-            <textarea
-              className="w-full min-h-[80px] rounded-border border-input bg-background px-3 py-2 text-sm ring-offset-file placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="What positive intention does this belief have?"
-              value={formData.protection || ''}
-              onChange={e => handleFieldChange('protection', e.target.value)}
-              disabled={isSaving}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">What is the cost of holding onto this belief?</label>
-            <textarea
-              className="w-full min-h-[80px] rounded-border border-input bg-background px-3 py-2 text-sm ring-offset-file placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="How does this belief limit your life?"
-              value={formData.cost || ''}
-              onChange={e => handleFieldChange('cost', e.target.value)}
-              disabled={isSaving}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">What would you believe instead?</label>
-            <textarea
-              className="w-full min-h-[80px] rounded-border border-input bg-background px-3 py-2 text-sm ring-offset-file placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="State your new empowering belief in the present tense."
-              value={formData.new_belief || ''}
-              onChange={e => handleFieldChange('new_belief', e.target.value)}
-              disabled={isSaving}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">What evidence supports your new belief?</label>
-            <textarea
-              className="w-full min-h-[80px] rounded-border border-input bg-background px-3 py-2 text-sm ring-offset-file placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="List examples that prove your new belief is true."
-              value={formData.evidence || ''}
-              onChange={e => handleFieldChange('evidence', e.target.value)}
-              disabled={isSaving}
-            />
-          </div>
-          <div className="flex items-center">
-            <label className="flex items-center cursor-pointer select-none disabled:cursor-not-allowed disabled:opacity-50">
-              <input
-                type="checkbox"
-                checked={formData.action_taken || false}
-                onChange={e => handleFieldChange('action_taken', e.target.checked)}
-                disabled={isSaving}
-                className="h-4 w-4 rounded border-primary bg-transparent checked:bg-primary"
-              />
-              <span className="ml-2 text-sm">I have taken action based on my new belief</span>
-            </label>
-          </div>
-        </div>
-        {!isCompleted && (
-          <div className="mt-6">
-            <Button onClick={handleComplete} className="w-full">
-              Release Belief
-            </Button>
-          </div>
-        )}
-      </form>
-    </div>
+    <WorksheetShell
+      category="Course"
+      title="Week 3 — Releasing Limiting Beliefs"
+      description="The Week 3 companion worksheet from the Mechano course."
+      onBack={onBack}
+      isSaving={isSaving}
+      isCompleted={isCompleted}
+      onSave={handleSave}
+      onComplete={handleComplete}
+    >
+      <WorksheetField
+        label="What limiting belief are you ready to release?"
+        placeholder="Describe the belief that's holding you back..."
+        value={formData.limiting_belief || ''}
+        onChange={(v) => handleFieldChange('limiting_belief', v)}
+        disabled={isSaving}
+      />
+      <WorksheetField
+        label="How does this belief serve you or protect you?"
+        placeholder="What positive intention does this belief have?"
+        value={formData.protection || ''}
+        onChange={(v) => handleFieldChange('protection', v)}
+        disabled={isSaving}
+      />
+      <WorksheetField
+        label="What is the cost of holding onto this belief?"
+        placeholder="How does this belief limit your life?"
+        value={formData.cost || ''}
+        onChange={(v) => handleFieldChange('cost', v)}
+        disabled={isSaving}
+      />
+      <WorksheetField
+        label="What would you believe instead?"
+        placeholder="State your new empowering belief in the present tense."
+        value={formData.new_belief || ''}
+        onChange={(v) => handleFieldChange('new_belief', v)}
+        disabled={isSaving}
+      />
+      <WorksheetField
+        label="What evidence supports your new belief?"
+        placeholder="List examples that prove your new belief is true."
+        value={formData.evidence || ''}
+        onChange={(v) => handleFieldChange('evidence', v)}
+        disabled={isSaving}
+      />
+      <WorksheetCheck
+        label="I have taken action based on my new belief"
+        checked={!!formData.action_taken}
+        onChange={(checked) => handleFieldChange('action_taken', checked)}
+        disabled={isSaving}
+      />
+    </WorksheetShell>
   );
 };
 

@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Button } from '@/components/ui/button';
-import { Check, Loader, Save } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { WorksheetShell, WorksheetField, WorksheetCheck } from './WorksheetUI';
 
 const AngerFlowWorksheet = ({ submissionId, onComplete, onBack }) => {
   const [localId, setLocalId] = useState<string | null>(submissionId || null);
@@ -150,102 +149,59 @@ const AngerFlowWorksheet = ({ submissionId, onComplete, onBack }) => {
   }, [userId, localId, onComplete]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          {onBack && (
-            <Button variant="ghost" size="sm" onClick={onBack}>Back</Button>
-          )}
-          <h2 className="text-xl font-bold">Anger Flow Worksheet</h2>
-        </div>
-        {isSaving && (
-          <Button variant="outline" size="icon" disabled aria-label="Saving">
-            <Loader className="h-4 w-4 animate-spin" />
-          </Button>
-        )}
-        {!isSaving && !isCompleted && (
-          <Button onClick={handleSave} className="btn-ghost">
-            <Save className="h-4 w-4" /> Save
-          </Button>
-        )}
-        {isCompleted && (
-          <Button onClick={handleSave} variant="outline" className="btn-ghost">
-            <Check className="h-4 w-4" /> Saved
-          </Button>
-        )}
-      </div>
-      <form onSubmit={e => e.preventDefault()}>
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-2">What triggered your anger?</label>
-            <textarea
-              className="w-full min-h-[80px] rounded-border border-input bg-background px-3 py-2 text-sm ring-offset-file placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="Describe the specific event, comment, or situation that sparked your anger."
-              value={formData.trigger || ''}
-              onChange={e => handleFieldChange('trigger', e.target.value)}
-              disabled={isSaving}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">What did you feel in your body?</label>
-            <textarea
-              className="w-full min-h-[80px] rounded-border border-input bg-background px-3 py-2 text-sm ring-offset-file placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="Describe physical sensations (heat, tension, clenched jaw, etc.)."
-              value={formData.body_sensations || ''}
-              onChange={e => handleFieldChange('body_sensations', e.target.value)}
-              disabled={isSaving}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">What was the story you told yourself?</label>
-            <textarea
-              className="w-full min-h-[80px] rounded-border border-input bg-background px-3 py-2 text-sm ring-offset-file placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="What meaning did you assign to what happened?"
-              value={formData.story || ''}
-              onChange={e => handleFieldChange('story', e.target.value)}
-              disabled={isSaving}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">What did you need in that moment?</label>
-            <textarea
-              className="w-full min-h-[80px] rounded-border border-input bg-background px-3 py-2 text-sm ring-offset-file placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="What would have helped you feel better?"
-              value={formData.need || ''}
-              onChange={e => handleFieldChange('need', e.target.value)}
-              disabled={isSaving}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">What is a healthier way to respond?</label>
-            <textarea
-              className="w-full min-h-[80px] rounded-border border-input bg-background px-3 py-2 text-sm ring-offset-file placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="What action aligns with your values?"
-              value={formData.healthier_response || ''}
-              onChange={e => handleFieldChange('healthier_response', e.target.value)}
-              disabled={isSaving}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">What repair or action is needed?</label>
-            <textarea
-              className="w-full min-h-[80px] rounded-border border-input bg-background px-3 py-2 text-sm ring-offset-file placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="What do you need to do to make things right?"
-              value={formData.repair || ''}
-              onChange={e => handleFieldChange('repair', e.target.value)}
-              disabled={isSaving}
-            />
-          </div>
-        </div>
-        {!isCompleted && (
-          <div className="mt-6">
-            <Button onClick={handleComplete} className="w-full">
-              Process Anger
-            </Button>
-          </div>
-        )}
-      </form>
-    </div>
+    <WorksheetShell
+      category="Personal growth"
+      title="Anger & Flow"
+      description="Locate your anger, what it protects, and the flow beneath it."
+      onBack={onBack}
+      isSaving={isSaving}
+      isCompleted={isCompleted}
+      onSave={handleSave}
+      onComplete={handleComplete}
+    >
+      <WorksheetField
+        label="What triggered your anger?"
+        placeholder="Describe the specific event, comment, or situation that sparked your anger."
+        value={formData.trigger || ''}
+        onChange={(v) => handleFieldChange('trigger', v)}
+        disabled={isSaving}
+      />
+      <WorksheetField
+        label="What did you feel in your body?"
+        placeholder="Describe physical sensations (heat, tension, clenched jaw, etc.)."
+        value={formData.body_sensations || ''}
+        onChange={(v) => handleFieldChange('body_sensations', v)}
+        disabled={isSaving}
+      />
+      <WorksheetField
+        label="What was the story you told yourself?"
+        placeholder="What meaning did you assign to what happened?"
+        value={formData.story || ''}
+        onChange={(v) => handleFieldChange('story', v)}
+        disabled={isSaving}
+      />
+      <WorksheetField
+        label="What did you need in that moment?"
+        placeholder="What would have helped you feel better?"
+        value={formData.need || ''}
+        onChange={(v) => handleFieldChange('need', v)}
+        disabled={isSaving}
+      />
+      <WorksheetField
+        label="What is a healthier way to respond?"
+        placeholder="What action aligns with your values?"
+        value={formData.healthier_response || ''}
+        onChange={(v) => handleFieldChange('healthier_response', v)}
+        disabled={isSaving}
+      />
+      <WorksheetField
+        label="What repair or action is needed?"
+        placeholder="What do you need to do to make things right?"
+        value={formData.repair || ''}
+        onChange={(v) => handleFieldChange('repair', v)}
+        disabled={isSaving}
+      />
+    </WorksheetShell>
   );
 };
 

@@ -1,125 +1,159 @@
-
 import { PRIMITIVE_REFLEXES } from '@/data/primitive-reflex-data';
+
+const Check = ({ className = "" }: { className?: string }) => (
+  <span
+    className={`inline-block w-[3.2mm] h-[3.2mm] shrink-0 rounded-[0.5mm] border-[0.4mm] border-slate-700 bg-white ${className}`}
+  />
+);
 
 const PrimitiveReflexWorksheet = () => {
   return (
-    <div className="bg-card text-foreground p-4 max-w-[297mm] mx-auto font-sans print:p-0 print:m-0">
-      {/* Header Section */}
-      <div className="border-b-2 border-border pb-1 mb-2 flex justify-between items-end">
+    <div className="pr-sheet w-[297mm] mx-auto px-[8mm] py-[5mm] bg-white text-slate-900 font-sans print:shadow-none">
+      {/* Header */}
+      <div className="flex items-end justify-between gap-[6mm] border-b-2 border-indigo-700 pb-[1.2mm] mb-[2mm]">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tighter uppercase leading-none">Primitive Reflex Worksheet</h1>
-          <p className="text-xs font-medium text-muted-foreground">Clinical Assessment Log • Foundational OS</p>
+          <p className="text-[7pt] font-bold uppercase tracking-[0.2em] text-indigo-600">
+            FNH Mastery · Clinical Worksheet
+          </p>
+          <h1 className="font-serif text-[18pt] font-bold leading-none tracking-tight text-indigo-950 mt-[0.8mm]">
+            Primitive Reflex Log
+          </h1>
+          <p className="text-[7.6pt] font-semibold text-slate-600 mt-[0.5mm]">
+            Foundational OS · Stimulus, inhibition pattern &amp; clinical notes
+          </p>
         </div>
-        <div className="text-right flex gap-8">
-          <p className="text-xs font-medium text-muted-foreground">Client: ________________________</p>
-          <p className="text-xs font-medium text-muted-foreground">Date: ___/___/___</p>
+        <div className="text-[8.2pt] font-semibold text-slate-700 flex items-end gap-[6mm]">
+          <p className="flex items-baseline gap-[1.5mm]">
+            Client <span className="inline-block w-[52mm] border-b border-slate-500" />
+          </p>
+          <p className="flex items-baseline gap-[1.5mm]">
+            Date <span className="inline-block w-[30mm] border-b border-slate-500" />
+          </p>
         </div>
       </div>
 
-      <div className="overflow-hidden border border-foreground/20 rounded-none">
-        <table className="w-full border-collapse text-[10px] leading-tight">
-          <thead>
-            <tr className="bg-muted border-b border-foreground/20">
-              <th className="p-1 text-left font-semibold uppercase border-r border-foreground/20 w-[12%]">Reflex</th>
-              <th className="p-1 text-center font-semibold uppercase border-r border-foreground/20 w-[6%]">Inhib</th>
-              <th className="p-1 text-left font-semibold uppercase border-r border-foreground/20 w-[42%]">Stimulus & Inhibition Pattern</th>
-              <th className="p-1 text-left font-semibold uppercase w-[40%]">Clinical Notes / Observations</th>
+      {/* Table */}
+      <table className="w-full border-collapse text-[7.1pt] leading-[1.22]">
+        <colgroup>
+          <col style={{ width: '14%' }} />
+          <col style={{ width: '7%' }} />
+          <col style={{ width: '46%' }} />
+          <col style={{ width: '33%' }} />
+        </colgroup>
+        <thead>
+          <tr className="bg-indigo-50">
+            <th className="border border-indigo-200 px-[1.5mm] py-[0.9mm] text-left text-[6.4pt] font-extrabold uppercase tracking-[0.06em] text-indigo-900">
+              Reflex
+            </th>
+            <th className="border border-indigo-200 px-[1mm] py-[0.9mm] text-center text-[6.4pt] font-extrabold uppercase tracking-[0.06em] text-indigo-900">
+              Inhib
+            </th>
+            <th className="border border-indigo-200 px-[1.5mm] py-[0.9mm] text-left text-[6.4pt] font-extrabold uppercase tracking-[0.06em] text-indigo-900">
+              Stimulus &amp; inhibition pattern
+            </th>
+            <th className="border border-indigo-200 px-[1.5mm] py-[0.9mm] text-left text-[6.4pt] font-extrabold uppercase tracking-[0.06em] text-indigo-900">
+              Clinical notes / observations
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {PRIMITIVE_REFLEXES.map((reflex) => (
+            <tr key={reflex.id} className="break-inside-avoid align-top">
+              <td className="border border-indigo-200 px-[1.3mm] py-[0.85mm]">
+                <p className="text-[7.9pt] font-extrabold leading-[1.15] text-indigo-950">{reflex.name}</p>
+                <p className="mt-[0.6mm] text-[5.6pt] font-bold uppercase tracking-[0.1em] text-indigo-600">
+                  {reflex.category}
+                </p>
+              </td>
+
+              <td className="border border-indigo-200 px-[1mm] py-[0.85mm]">
+                <div className="flex items-start justify-center gap-[1.6mm]">
+                  {reflex.isLateralized ? (
+                    <>
+                      <span className="flex flex-col items-center gap-[0.5mm]">
+                        <Check />
+                        <span className="text-[6.2pt] font-bold leading-none text-slate-600">L</span>
+                      </span>
+                      <span className="flex flex-col items-center gap-[0.5mm]">
+                        <Check />
+                        <span className="text-[6.2pt] font-bold leading-none text-slate-600">R</span>
+                      </span>
+                    </>
+                  ) : (
+                    <Check />
+                  )}
+                </div>
+              </td>
+
+              <td className="border border-indigo-200 px-[1.3mm] py-[0.85mm]">
+                <p className="text-[7.1pt] leading-[1.22] text-slate-700">
+                  <span className="font-bold uppercase tracking-[0.05em] text-indigo-700 text-[6pt] mr-[1.2mm]">
+                    Stim
+                  </span>
+                  {reflex.stimulus}
+                </p>
+                <p className="mt-[1mm] text-[7.1pt] leading-[1.22] text-slate-800">
+                  <span className="font-bold uppercase tracking-[0.05em] text-indigo-700 text-[6pt] mr-[1.2mm]">
+                    Pattern
+                  </span>
+                  {reflex.inhibitionPattern}
+                </p>
+              </td>
+
+              <td className="border border-indigo-200 px-[1.5mm] py-[1.6mm]">
+                <div className="space-y-[2.2mm]">
+                  <div className="border-b border-slate-300" />
+                  <div className="border-b border-slate-300" />
+                </div>
+              </td>
             </tr>
-          </thead>
-          <tbody className="divide-y divide-black">
-            {PRIMITIVE_REFLEXES.map((reflex) => {
-              return (
-                <tr key={reflex.id} className="break-inside-avoid">
-                  <td className="p-1 border-r border-foreground/20 bg-muted/30">
-                    <p className="font-semibold text-[11px] leading-none">{reflex.name}</p>
-                    <p className="font-bold text-[7px] text-muted-foreground uppercase mt-0.5">{reflex.category}</p>
-                  </td>
-                  
-                  <td className="p-0.5 border-r border-foreground/20">
-                    <div className="flex justify-center gap-2">
-                      {reflex.isLateralized ? (
-                        <>
-                          <div className="flex flex-col items-center gap-0.5">
-                            <div className="w-3.5 h-3.5 border border-foreground/20 rounded-none" />
-                            <span className="font-semibold text-[7px]">L</span>
-                          </div>
-                          <div className="flex flex-col items-center gap-0.5">
-                            <div className="w-3.5 h-3.5 border border-foreground/20 rounded-none" />
-                            <span className="font-semibold text-[7px]">R</span>
-                          </div>
-                        </>
-                      ) : (
-                        <div className="flex flex-col items-center gap-0.5">
-                          <div className="w-3.5 h-3.5 border border-foreground/20 rounded-none" />
-                          <span className="font-semibold text-[7px]">Inhib</span>
-                        </div>
-                      )}
-                    </div>
-                  </td>
+          ))}
+        </tbody>
+      </table>
 
-                  <td className="p-1 border-r border-foreground/20 align-top">
-                    <div className="space-y-1">
-                      <p className="text-[10px] leading-tight">
-                        <span className="font-semibold uppercase text-muted-foreground mr-1">Stim:</span>
-                        {reflex.stimulus}
-                      </p>
-                      <p className="text-[10px] leading-tight font-bold text-foreground">
-                        <span className="font-semibold uppercase text-rose-400 mr-1">Pattern:</span>
-                        {reflex.inhibitionPattern}
-                      </p>
-                    </div>
-                  </td>
-
-                  <td className="p-1 align-top relative">
-                    <div className="space-y-2">
-                      <div className="h-px w-full bg-muted mt-1" />
-                      <div className="h-px w-full bg-muted" />
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Footer Section */}
-      <div className="mt-2 p-2 border border-foreground/20 bg-muted/50 flex justify-between items-start gap-8">
-        <div className="space-y-1 flex-1">
-          <h4 className="font-semibold text-[10px] uppercase tracking-[0.14em] border-b border-foreground/10 pb-0.5">Fractal Logic</h4>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[10px] font-bold uppercase">
+      {/* Footer */}
+      <div className="mt-[1.6mm] rounded-[1.5mm] border border-indigo-200 bg-indigo-50/70 px-[2.5mm] py-[1.2mm] grid grid-cols-[1.1fr_1fr] gap-[6mm]">
+        <div>
+          <h4 className="text-[6pt] font-bold uppercase tracking-[0.12em] text-indigo-600 mb-[0.7mm]">
+            Fractal logic
+          </h4>
+          <div className="grid grid-cols-2 gap-x-[4mm] gap-y-[0.8mm] text-[7pt] font-bold text-indigo-950">
             <p>• Fear Paralysis → Moro → Startle</p>
             <p>• ATNR → Babinski → Palmar</p>
             <p>• Rooting → Sucking</p>
-            <p>• TLR (Extension / Flexion) → ATNR → STNR (Extension / Flexion)</p>
+            <p>• TLR → ATNR → STNR</p>
           </div>
         </div>
-        <div className="space-y-1 flex-[2]">
-          <p className="text-xs font-medium text-muted-foreground">Primary Correction & Integration Plan:</p>
-          <div className="h-px w-full bg-muted mt-2" />
-          <div className="h-px w-full bg-muted mt-2" />
+        <div>
+          <p className="text-[6pt] font-bold uppercase tracking-[0.12em] text-indigo-600 mb-[0.7mm]">
+            Primary correction &amp; integration plan
+          </p>
+          <div className="border-b border-slate-400 h-[3.2mm]" />
+          <div className="border-b border-slate-400 h-[3.2mm] mt-[1.5mm]" />
         </div>
       </div>
 
-      <div className="mt-2 pt-0.5 border-t border-border text-center">
-        <p className="text-xs font-medium text-muted-foreground/60">Resonance Clinical Infrastructure • Worksheet v1.2</p>
+      <div className="mt-[1.2mm] border-t border-indigo-100 pt-[0.7mm] flex justify-between items-center text-[5.8pt] font-semibold uppercase tracking-[0.1em] text-slate-400">
+        <span>Resonance Clinical Infrastructure · Primitive Reflex Log</span>
+        <span>FNH Mastery · A4</span>
       </div>
 
       <style>{`
+        .pr-sheet { min-height: 210mm; }
         @media print {
           @page {
             size: A4 landscape;
-            margin: 10mm;
+            margin: 0;
           }
           body {
-            background: white;
+            background: white !important;
             -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
           }
-          body * {
-            visibility: visible !important;
-          }
-          .no-print {
-            display: none;
+          .pr-sheet {
+            box-shadow: none !important;
+            margin: 0 !important;
+            min-height: 0 !important;
           }
         }
       `}</style>

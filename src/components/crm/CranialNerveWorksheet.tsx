@@ -1,4 +1,3 @@
-
 import { CRANIAL_NERVES } from '@/data/cranial-nerve-data';
 
 interface NerveCheckGroup {
@@ -9,193 +8,222 @@ interface NerveCheckGroup {
 
 const NERVE_CHECKS: Record<number, NerveCheckGroup> = {
   1: { left: ["Nostril"], right: ["Nostril"] },
-  2: { 
-    left: ["Front", "Sup", "Inf", "Nasal", "Temp"], 
-    right: ["Front", "Sup", "Inf", "Nasal", "Temp"] 
+  2: {
+    left: ["Front", "Sup", "Inf", "Nasal", "Temp"],
+    right: ["Front", "Sup", "Inf", "Nasal", "Temp"],
   },
-  3: { 
-    left: ["Up", "Down", "Med"], 
-    right: ["Up", "Down", "Med"] 
+  3: {
+    left: ["Up", "Down", "Med"],
+    right: ["Up", "Down", "Med"],
   },
   4: { left: ["D&I"], right: ["D&I"] },
-  5: { 
-    left: ["V1", "V2", "V3", "Soft"], 
-    right: ["V1", "V2", "V3", "Soft"] 
+  5: {
+    left: ["V1", "V2", "V3", "Soft"],
+    right: ["V1", "V2", "V3", "Soft"],
   },
   6: { left: ["Lat"], right: ["Lat"] },
-  7: { 
-    left: ["Sq", "Loud"], 
-    right: ["Sq", "Loud"] 
+  7: {
+    left: ["Sq", "Loud"],
+    right: ["Sq", "Loud"],
   },
-  8: { 
-    left: ["Aud"], 
+  8: {
+    left: ["Aud"],
     right: ["Aud"],
-    midline: ["V:U", "V:D", "V:RL", "V:RR", "V:TL", "V:TR"]
+    midline: ["V:U", "V:D", "V:RL", "V:RR", "V:TL", "V:TR"],
   },
   9: { midline: ["Hum", "Swallow", "Taste"] },
   10: { midline: ["Hum", "Swallow", "Aaah"] },
-  11: { 
-    left: ["Shrug", "Rot"], 
-    right: ["Shrug", "Rot"] 
+  11: {
+    left: ["Shrug", "Rot"],
+    right: ["Shrug", "Rot"],
   },
-  12: { midline: ["Out", "L", "R", "U", "D"] }
+  12: { midline: ["Out", "L", "R", "U", "D"] },
 };
+
+const Check = ({ className = "" }: { className?: string }) => (
+  <span
+    className={`inline-block w-[3.2mm] h-[3.2mm] shrink-0 rounded-[0.5mm] border-[0.4mm] border-slate-700 bg-white ${className}`}
+  />
+);
+
+const CheckItem = ({ label }: { label: string }) => (
+  <span className="inline-flex items-center gap-[1.2mm] text-[8.7pt] leading-none text-slate-800">
+    <Check />
+    {label}
+  </span>
+);
 
 const CranialNerveWorksheet = () => {
   return (
-    <div className="bg-card text-foreground p-4 max-w-[297mm] mx-auto font-sans print:p-0 print:m-0">
-      {/* Header Section */}
-      <div className="border-b-2 border-border pb-1 mb-2 flex justify-between items-end">
+    <div className="cn-sheet w-[297mm] mx-auto px-[8mm] py-[8mm] bg-white text-slate-900 font-sans print:shadow-none">
+      {/* Header */}
+      <div className="flex items-end justify-between gap-[6mm] border-b-2 border-indigo-700 pb-[1.6mm] mb-[2.6mm]">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tighter uppercase leading-none">Cranial Nerve Worksheet</h1>
-          <p className="text-xs font-medium text-muted-foreground">Clinical Assessment Log • Landscape Edition</p>
+          <p className="text-[7pt] font-bold uppercase tracking-[0.2em] text-indigo-600">
+            FNH Mastery · Clinical Worksheet
+          </p>
+          <h1 className="font-serif text-[21pt] font-bold leading-none tracking-tight text-indigo-950 mt-[0.8mm]">
+            Cranial Nerve Log
+          </h1>
+          <p className="text-[8pt] font-semibold text-slate-600 mt-[0.7mm]">
+            CN I–XII · Stimulus checks (L / R) · Clinical notes
+          </p>
         </div>
-        <div className="text-right flex gap-8">
-          <p className="text-xs font-medium text-muted-foreground">Client: ________________________</p>
-          <p className="text-xs font-medium text-muted-foreground">Date: ___/___/___</p>
+        <div className="text-[8.2pt] font-semibold text-slate-700 flex items-end gap-[6mm]">
+          <p className="flex items-baseline gap-[1.5mm]">
+            Client <span className="inline-block w-[52mm] border-b border-slate-500" />
+          </p>
+          <p className="flex items-baseline gap-[1.5mm]">
+            Date <span className="inline-block w-[30mm] border-b border-slate-500" />
+          </p>
         </div>
       </div>
 
-      <div className="overflow-hidden border border-foreground/20 rounded-none">
-        <table className="w-full border-collapse text-[10px] leading-tight">
-          <thead>
-            <tr className="bg-muted border-b border-foreground/20">
-              <th className="p-1 text-left font-semibold uppercase border-r border-foreground/20 w-[10%]">Nerve</th>
-              <th className="p-1 text-center font-semibold uppercase border-r border-foreground/20 w-[6%]">Inhib</th>
-              <th className="p-1 text-left font-semibold uppercase border-r border-foreground/20 w-[44%]">Stimulus Checks (L / R)</th>
-              <th className="p-1 text-left font-semibold uppercase w-[40%]">Clinical Notes</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-black">
-            {CRANIAL_NERVES.map((nerve) => {
-              const checks = NERVE_CHECKS[nerve.id];
-              const isLateralized = nerve.isLateralized;
+      {/* Table */}
+      <table className="w-full border-collapse text-[9pt] leading-tight">
+        <colgroup>
+          <col style={{ width: '13%' }} />
+          <col style={{ width: '7.5%' }} />
+          <col style={{ width: '47.5%' }} />
+          <col style={{ width: '32%' }} />
+        </colgroup>
+        <thead>
+          <tr className="bg-indigo-50">
+            <th className="border border-indigo-200 px-[1.5mm] py-[1.6mm] text-left text-[7.2pt] font-extrabold uppercase tracking-[0.06em] text-indigo-900">
+              Nerve
+            </th>
+            <th className="border border-indigo-200 px-[1mm] py-[1.6mm] text-center text-[7.2pt] font-extrabold uppercase tracking-[0.06em] text-indigo-900">
+              Inhib
+            </th>
+            <th className="border border-indigo-200 px-[1.5mm] py-[1.6mm] text-left text-[7.2pt] font-extrabold uppercase tracking-[0.06em] text-indigo-900">
+              Stimulus checks (L / R)
+            </th>
+            <th className="border border-indigo-200 px-[1.5mm] py-[1.6mm] text-left text-[7.2pt] font-extrabold uppercase tracking-[0.06em] text-indigo-900">
+              Clinical notes
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {CRANIAL_NERVES.map((nerve) => {
+            const checks = NERVE_CHECKS[nerve.id] ?? {};
+            const isLateralized = !!(checks.left?.length || checks.right?.length);
 
-              return (
-                <tr key={nerve.id} className="break-inside-avoid">
-                  <td className="p-1 border-r border-foreground/20 bg-muted/30">
-                    <p className="font-semibold text-[11px] leading-none">{nerve.name}</p>
-                    <p className="font-medium text-xs text-muted-foreground mt-0.5">{nerve.latinName}</p>
-                  </td>
-                  
-                  <td className="p-0.5 border-r border-foreground/20">
-                    <div className="flex justify-center gap-2">
-                      {isLateralized ? (
-                        <>
-                          <div className="flex flex-col items-center gap-0.5">
-                            <div className="w-3.5 h-3.5 border border-foreground/20 rounded-none" />
-                            <span className="font-semibold text-[7px]">L</span>
-                          </div>
-                          <div className="flex flex-col items-center gap-0.5">
-                            <div className="w-3.5 h-3.5 border border-foreground/20 rounded-none" />
-                            <span className="font-semibold text-[7px]">R</span>
-                          </div>
-                        </>
-                      ) : (
-                        <div className="flex flex-col items-center gap-0.5">
-                          <div className="w-3.5 h-3.5 border border-foreground/20 rounded-none" />
-                          <span className="font-semibold text-[7px]">Inhib</span>
+            return (
+              <tr key={nerve.id} className="break-inside-avoid align-top">
+                <td className="border border-indigo-200 px-[1.5mm] py-[1.8mm]">
+                  <p className="text-[9.6pt] font-extrabold leading-none text-indigo-950">{nerve.name}</p>
+                  <p className="mt-[0.8mm] text-[8.5pt] font-semibold leading-none text-slate-600">
+                    {nerve.latinName}
+                  </p>
+                </td>
+
+                <td className="border border-indigo-200 px-[1mm] py-[1.8mm]">
+                  <div className="flex items-start justify-center gap-[1.6mm]">
+                    {isLateralized ? (
+                      <>
+                        <span className="flex flex-col items-center gap-[0.5mm]">
+                          <Check />
+                          <span className="text-[6.2pt] font-bold leading-none text-slate-600">L</span>
+                        </span>
+                        <span className="flex flex-col items-center gap-[0.5mm]">
+                          <Check />
+                          <span className="text-[6.2pt] font-bold leading-none text-slate-600">R</span>
+                        </span>
+                      </>
+                    ) : (
+                      <Check />
+                    )}
+                  </div>
+                </td>
+
+                <td className="border border-indigo-200 px-[1.5mm] py-[1.8mm]">
+                  {checks.midline && checks.midline.length > 0 && (
+                    <div className="flex flex-wrap gap-x-[2.6mm] gap-y-[1mm]">
+                      {checks.midline.map((check) => (
+                        <CheckItem key={check} label={check} />
+                      ))}
+                    </div>
+                  )}
+                  {isLateralized && (
+                    <div className="grid grid-cols-2 gap-x-[3mm]">
+                      <div>
+                        <p className="mb-[0.7mm] text-[6.4pt] font-bold uppercase tracking-[0.1em] text-indigo-600">
+                          Left
+                        </p>
+                        <div className="flex flex-wrap gap-x-[2.2mm] gap-y-[1mm]">
+                          {checks.left?.map((check) => (
+                            <CheckItem key={check} label={check} />
+                          ))}
                         </div>
-                      )}
-                    </div>
-                  </td>
-
-                  <td className="p-1 border-r border-foreground/20 align-top">
-                    <div className="flex gap-4 h-full">
-                      {isLateralized ? (
-                        <>
-                          {/* Left Column */}
-                          <div className="flex-1 space-y-1 border-r border-border/50 pr-2">
-                            <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
-                              {checks.left?.map((check) => (
-                                <div key={check} className="flex items-center gap-1.5">
-                                  <div className="w-3 h-3 border border-foreground/20 rounded-none shrink-0" />
-                                  <span className="text-[10px] font-bold text-foreground/80 truncate">L: {check}</span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                          {/* Right Column */}
-                          <div className="flex-1 space-y-1 pl-2">
-                            <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
-                              {checks.right?.map((check) => (
-                                <div key={check} className="flex items-center gap-1.5">
-                                  <div className="w-3 h-3 border border-foreground/20 rounded-none shrink-0" />
-                                  <span className="text-[10px] font-bold text-foreground/80 truncate">R: {check}</span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        </>
-                      ) : (
-                        <div className="w-full">
-                          <div className="grid grid-cols-4 gap-x-2 gap-y-0.5">
-                            {checks?.midline?.map((check) => (
-                              <div key={check} className="flex items-center gap-1.5">
-                                <div className="w-3 h-3 border border-foreground/20 rounded-none shrink-0" />
-                                <span className="text-[10px] font-bold text-foreground/80 truncate">{check}</span>
-                              </div>
-                            ))}
-                          </div>
+                      </div>
+                      <div>
+                        <p className="mb-[0.7mm] text-[6.4pt] font-bold uppercase tracking-[0.1em] text-indigo-600">
+                          Right
+                        </p>
+                        <div className="flex flex-wrap gap-x-[2.2mm] gap-y-[1mm]">
+                          {checks.right?.map((check) => (
+                            <CheckItem key={check} label={check} />
+                          ))}
                         </div>
-                      )}
+                      </div>
                     </div>
-                  </td>
+                  )}
+                </td>
 
-                  <td className="p-1 align-top relative">
-                    <div className="space-y-2">
-                      <div className="h-px w-full bg-muted mt-1" />
-                      <div className="h-px w-full bg-muted" />
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                <td className="border border-indigo-200 px-[1.5mm] py-[1.6mm]">
+                  <div className="space-y-[4mm]">
+                    <div className="border-b border-slate-300" />
+                    <div className="border-b border-slate-300" />
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
 
-      {/* Footer Section */}
-      <div className="mt-2 p-2 border border-foreground/20 bg-muted/50 flex justify-between items-start gap-8">
-        <div className="space-y-1 flex-1">
-          <h4 className="font-semibold text-[10px] uppercase tracking-[0.14em] border-b border-foreground/10 pb-0.5">Priority Logic</h4>
-          <div className="flex items-center gap-8">
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 border border-foreground/20" />
-              <p className="text-[10px] font-bold uppercase">Afferent (Bottom-Up)</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 border border-foreground/20" />
-              <p className="text-[10px] font-bold uppercase">Efferent (Top-Down)</p>
-            </div>
+      {/* Footer */}
+      <div className="mt-[3mm] rounded-[1.5mm] border border-indigo-200 bg-indigo-50/70 px-[2.5mm] py-[2mm] flex items-start gap-[8mm]">
+        <div>
+          <h4 className="text-[6.6pt] font-bold uppercase tracking-[0.12em] text-indigo-600 mb-[1.1mm]">
+            Priority logic
+          </h4>
+          <div className="flex items-center gap-[5mm] text-[7.6pt] font-bold text-indigo-950">
+            <span className="inline-flex items-center gap-[1.2mm]">
+              <Check /> Afferent (bottom-up)
+            </span>
+            <span className="inline-flex items-center gap-[1.2mm]">
+              <Check /> Efferent (top-down)
+            </span>
           </div>
         </div>
-        <div className="space-y-1 flex-[2]">
-          <p className="text-xs font-medium text-muted-foreground">Primary Correction Applied:</p>
-          <div className="h-px w-full bg-muted mt-2" />
-          <div className="h-px w-full bg-muted mt-2" />
+        <div className="flex-1">
+          <p className="text-[6.6pt] font-bold uppercase tracking-[0.12em] text-indigo-600 mb-[1.1mm]">
+            Primary correction applied
+          </p>
+          <div className="border-b border-slate-400 h-[4mm]" />
         </div>
-      </div>
-
-      <div className="mt-2 pt-0.5 border-t border-border text-center">
-        <p className="text-xs font-medium text-muted-foreground/60">Resonance Clinical Infrastructure • Worksheet v1.9</p>
+        <div className="shrink-0 text-right text-[6.4pt] font-semibold uppercase tracking-[0.1em] text-slate-400 self-end">
+          Resonance Clinical Infrastructure · A4
+        </div>
       </div>
 
       <style>{`
+        .cn-sheet { min-height: 210mm; }
         @media print {
           @page {
             size: A4 landscape;
-            margin: 10mm;
+            margin: 0;
           }
           body {
-            background: white;
+            background: white !important;
             -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
           }
-          body * {
-            visibility: visible !important;
-          }
-          .no-print {
-            display: none;
+          .cn-sheet {
+            box-shadow: none !important;
+            margin: 0 !important;
+            min-height: 0 !important;
           }
         }
       `}</style>

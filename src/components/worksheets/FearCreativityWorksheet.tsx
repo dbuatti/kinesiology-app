@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Button } from '@/components/ui/button';
-import { Check, Loader, Save } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { WorksheetShell, WorksheetField, WorksheetCheck } from './WorksheetUI';
 
 const FearCreativityWorksheet = ({ submissionId, onComplete, onBack }) => {
   const [localId, setLocalId] = useState<string | null>(submissionId || null);
@@ -150,92 +149,52 @@ const FearCreativityWorksheet = ({ submissionId, onComplete, onBack }) => {
   }, [userId, localId, onComplete]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          {onBack && (
-            <Button variant="ghost" size="sm" onClick={onBack}>Back</Button>
-          )}
-          <h2 className="text-xl font-bold">Fear Creativity Worksheet</h2>
-        </div>
-        {isSaving && (
-          <Button variant="outline" size="icon" disabled aria-label="Saving">
-            <Loader className="h-4 w-4 animate-spin" />
-          </Button>
-        )}
-        {!isSaving && !isCompleted && (
-          <Button onClick={handleSave} className="btn-ghost">
-            <Save className="h-4 w-4" /> Save
-          </Button>
-        )}
-        {isCompleted && (
-          <Button onClick={handleSave} variant="outline" className="btn-ghost">
-            <Check className="h-4 w-4" /> Saved
-          </Button>
-        )}
-      </div>
-      <form onSubmit={e => e.preventDefault()}>
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-2">What fear or creative block are you facing?</label>
-            <textarea
-              className="w-full min-h-[80px] rounded-border border-input bg-background px-3 py-2 text-sm ring-offset-file placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="Describe the fear or block that's limiting your creativity..."
-              value={formData.fear_block || ''}
-              onChange={e => handleFieldChange('fear_block', e.target.value)}
-              disabled={isSaving}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">What is the positive intention behind this fear?</label>
-            <textarea
-              className="w-full min-h-[80px] rounded-border border-input bg-background px-3 py-2 text-sm ring-offset-file placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="What is this fear trying to protect you from?"
-              value={formData.positive_intention || ''}
-              onChange={e => handleFieldChange('positive_intention', e.target.value)}
-              disabled={isSaving}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">How does this fear limit your creativity?</label>
-            <textarea
-              className="w-full min-h-[80px] rounded-border border-input bg-background px-3 py-2 text-sm ring-offset-file placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="In what ways does this fear block your creative expression?"
-              value={formData.creativity_limit || ''}
-              onChange={e => handleFieldChange('creativity_limit', e.target.value)}
-              disabled={isSaving}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">What would you create if you weren't afraid?</label>
-            <textarea
-              className="w-full min-h-[80px] rounded-border border-input bg-background px-3 py-2 text-sm ring-offset-file placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="Describe your creative vision without fear."
-              value={formData.creative_vision || ''}
-              onChange={e => handleFieldChange('creative_vision', e.target.value)}
-              disabled={isSaving}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">What is one small creative step you can take?</label>
-            <textarea
-              className="w-full min-h-[80px] rounded-border border-input bg-background px-3 py-2 text-sm ring-offset-file placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="A tiny action you can take today toward your vision."
-              value={formData.creative_step || ''}
-              onChange={e => handleFieldChange('creative_step', e.target.value)}
-              disabled={isSaving}
-            />
-          </div>
-        </div>
-        {!isCompleted && (
-          <div className="mt-6">
-            <Button onClick={handleComplete} className="w-full">
-              Release Fear
-            </Button>
-          </div>
-        )}
-      </form>
-    </div>
+    <WorksheetShell
+      category="Personal growth"
+      title="Fear & Creativity"
+      description="See how the fear-brain collapses your creative range, and expand it."
+      onBack={onBack}
+      isSaving={isSaving}
+      isCompleted={isCompleted}
+      onSave={handleSave}
+      onComplete={handleComplete}
+    >
+      <WorksheetField
+        label="What fear or creative block are you facing?"
+        placeholder="Describe the fear or block that's limiting your creativity..."
+        value={formData.fear_block || ''}
+        onChange={(v) => handleFieldChange('fear_block', v)}
+        disabled={isSaving}
+      />
+      <WorksheetField
+        label="What is the positive intention behind this fear?"
+        placeholder="What is this fear trying to protect you from?"
+        value={formData.positive_intention || ''}
+        onChange={(v) => handleFieldChange('positive_intention', v)}
+        disabled={isSaving}
+      />
+      <WorksheetField
+        label="How does this fear limit your creativity?"
+        placeholder="In what ways does this fear block your creative expression?"
+        value={formData.creativity_limit || ''}
+        onChange={(v) => handleFieldChange('creativity_limit', v)}
+        disabled={isSaving}
+      />
+      <WorksheetField
+        label="What would you create if you weren't afraid?"
+        placeholder="Describe your creative vision without fear."
+        value={formData.creative_vision || ''}
+        onChange={(v) => handleFieldChange('creative_vision', v)}
+        disabled={isSaving}
+      />
+      <WorksheetField
+        label="What is one small creative step you can take?"
+        placeholder="A tiny action you can take today toward your vision."
+        value={formData.creative_step || ''}
+        onChange={(v) => handleFieldChange('creative_step', v)}
+        disabled={isSaving}
+      />
+    </WorksheetShell>
   );
 };
 

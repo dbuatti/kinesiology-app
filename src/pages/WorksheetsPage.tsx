@@ -11,10 +11,8 @@ import {
   FileText,
   DollarSign,
   Compass,
-  ArrowLeft,
   BookOpen,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 import WhereYourValueBeginsWorksheet from "@/components/worksheets/WhereYourValueBeginsWorksheet";
 import FearCreativityWorksheet from "@/components/worksheets/FearCreativityWorksheet";
@@ -58,7 +56,7 @@ const WORKSHEETS: WorksheetItem[] = [
     icon: LayoutGrid,
     group: "Business",
     description: "Define your ideal customer, the problem you solve, and your revenue streams.",
-    render: () => <BusinessModelWorksheet submissionId={null} onComplete={() => {}} />,
+    render: (onBack) => <BusinessModelWorksheet submissionId={null} onComplete={() => {}} onBack={onBack} />,
   },
   {
     id: "north-star",
@@ -66,7 +64,7 @@ const WORKSHEETS: WorksheetItem[] = [
     icon: Target,
     group: "Personal Growth",
     description: "Clarify your yearly intention and the keystone practices that keep you on track.",
-    render: () => <InteractiveIntentionWorksheet />,
+    render: (onBack) => <InteractiveIntentionWorksheet onBack={onBack} />,
   },
   {
     id: "where-your-value-begins",
@@ -106,7 +104,7 @@ const WORKSHEETS: WorksheetItem[] = [
     icon: FileText,
     group: "Course",
     description: "The Week 3 companion worksheet from the Mechano course.",
-    render: () => <Week3Worksheet submissionId={null} onComplete={() => {}} />,
+    render: (onBack) => <Week3Worksheet submissionId={null} onComplete={() => {}} onBack={onBack} />,
   },
 ];
 
@@ -131,19 +129,8 @@ const WorksheetsPage = () => {
 
   if (selected) {
     return (
-      <div className="h-full flex flex-col">
-        <div className="flex items-center gap-3 px-6 py-3 border-b border-border/30 bg-background/80 backdrop-blur">
-          <Button variant="ghost" size="sm" onClick={goBack} className="rounded-xl gap-1.5">
-            <ArrowLeft className="h-4 w-4" /> Worksheets
-          </Button>
-          <div className="flex items-center gap-2">
-            <selected.icon size={16} className="text-chart-primary" />
-            <span className="text-sm font-bold text-foreground">{selected.label}</span>
-          </div>
-        </div>
-        <div className="flex-1 flex flex-col overflow-hidden">
-          {selected.render(goBack)}
-        </div>
+      <div className="h-full min-h-0 overflow-hidden">
+        {selected.render(goBack)}
       </div>
     );
   }

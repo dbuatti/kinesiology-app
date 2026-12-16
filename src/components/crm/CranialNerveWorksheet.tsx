@@ -32,7 +32,10 @@ const NERVE_CHECKS: Record<number, NerveCheckGroup> = {
     midline: ["V:U", "V:D", "V:RL", "V:RR", "V:TL", "V:TR"],
   },
   9: { midline: ["Hum", "Swallow", "Taste"] },
-  10: { midline: ["Hum", "Swallow", "Aaah"] },
+  10: {
+    left: ["Concha", "Hum", "Swallow", "Aaah"],
+    right: ["Concha", "Hum", "Swallow", "Aaah"],
+  },
   11: {
     left: ["Shrug", "Rot"],
     right: ["Shrug", "Rot"],

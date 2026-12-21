@@ -104,7 +104,7 @@ Two session layouts sit side by side (`src/lib/session-preferences.ts`, localSto
 
 `/appointments/:id` and `/appointments/demo` use `SessionPageGate` in `App.tsx` to pick the layout from the preference. Demo routes are `/appointments/demo`, `/appointments/demo/v3` and `/appointments/demo/classic`.
 
-In Preliminary, the **Primitive Reflexes** and **Cranial Nerves** tabs are hidden by default because Quick Assess covers both; they are not retired — the switch "Primitive reflex & cranial nerve tabs" (Settings → Appearance, also the session rail's settings popover; localStorage `rk_show_legacy_prelim_tabs`) brings both back for the classic and one-pager layouts alike.
+Preliminary's sub-pages are one active panel at a time (driven by the one-pager's left rail on desktop, its own tab bar elsewhere): Intake & Vitals, Primitive Reflexes, Cranial Nerves, Intrinsic Stabilisation (the three checklists split out of the old Quick Assess tab), Muscles, Brain Zones, Eye Systems and Report. The original full **Primitive Reflex / Cranial Nerve assessment** tabs are hidden by default but not retired — the switch "Full reflex & nerve assessments" (Settings → Appearance, also the session rail's settings popover; localStorage `rk_show_legacy_prelim_tabs`) brings them back as "Reflex assessment (full)" and "Nerve assessment (full)" for the classic and one-pager layouts alike.
 
 ### Data layer
 
@@ -112,6 +112,12 @@ In Preliminary, the **Primitive Reflexes** and **Cranial Nerves** tabs are hidde
 - **React Query** — wraps Supabase calls for caching in list/schedule views.
 - **`src/data/store.ts`** — mock `Client[]` and `Appointment[]` used in demo/offline scenarios only.
 - **`src/data/*.ts`** — large static domain data files (muscle anatomy, TCM channels, Luscher colours, quiz questions, mechano lessons). These are domain knowledge constants, not app state.
+
+### Cranial nerve data (`src/data/cranial-nerve-data.ts`)
+
+Canonical 12-nerve data for the reference page, assessment, printable, search and brain-reflex mapping. Synced Dec 2026 to `https://fnhrefapp.com/cranial-nerves` plus the FNH Foundations 2026 "Full Assessment" handout and lessons: each nerve carries `stemPoint`, `primaryEfferent`, `dysfunctionSigns` and `assessmentProtocol`. Key 2026 points: reflex point first, stimulus second; cranial nerves only inhibit (never hypertonicity); CN III = eye toward the bridge of the nose (convergence/medial), CN IV = down toward the tip of the nose, CN VI = lateral only (the old `HIDDEN_STIMS[3]` hide was removed); midbrain stem stim is GV26 philtrum + auditory nerve activation (not clavicle/ear cupping); CN VIII sits at the ponto-medullary junction. Rehab Calc follows the graded-reps protocol: find the level, dose 70% (just below), double weekly, every 30–60 min, match position, one drill.
+
+Digital 21-day CN I–III challenge lives at Practice → CN I–III 21-Day Challenge (`src/components/crm/CranialNerveChallengeTool.tsx`, `src/lib/cranial-challenge.ts`), linked from Cranial Nerves Library. It saves every field to `cranial_nerve_daily_logs` and weekly reflections to `cranial_nerve_challenge_reviews` (migration `0222_create_cranial_nerve_challenge.sql`, practitioner-only RLS): stems I–III, every CN II light direction per eye, CN III isolate directions per eye, date, baseline IM, context, symptoms and notes.
 
 ### ClinicalRegistry (`src/logic/registry.ts`)
 

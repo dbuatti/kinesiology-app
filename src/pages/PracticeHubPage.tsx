@@ -1,15 +1,17 @@
 import { useMemo, useState } from "react";
-import { User, Trophy, Brain, Zap } from "lucide-react";
+import { User, Trophy, Brain, Zap, ListChecks } from "lucide-react";
 import UnifiedEditor, { type UnifiedEditorSection } from "@/components/crm/UnifiedEditor";
 import { SelfPracticeTool } from "@/pages/SelfPracticePage";
 import { ProceduresTool } from "@/pages/ProceduresPage";
 import { QuizTool } from "@/pages/QuizPage";
 import { QuickCalibrateTool } from "@/pages/QuickCalibratePage";
+import { CranialNerveChallengeTool } from "@/components/crm/CranialNerveChallengeTool";
 
 interface RawItem { id: string; label: string; icon: React.ElementType; group: string }
 
 const TREE: RawItem[] = [
   { id: "self-practice", label: "Self Practice", icon: User, group: "Daily Practice" },
+  { id: "cranial-challenge", label: "CN I–III 21-Day Challenge", icon: ListChecks, group: "Daily Practice" },
   { id: "procedures", label: "Procedures & Mastery", icon: Trophy, group: "Mastery" },
   { id: "quiz", label: "Knowledge Quiz", icon: Brain, group: "Mastery" },
   { id: "calibrate", label: "Quick Calibrate", icon: Zap, group: "Mastery" },
@@ -26,6 +28,7 @@ const PracticeHubPage = () => {
   const sections = useMemo<UnifiedEditorSection[]>(
     () => [
       { id: "self-practice", label: "Self Practice", icon: User, group: "Daily Practice", render: () => <SelfPracticeTool nested /> },
+      { id: "cranial-challenge", label: "CN I–III 21-Day Challenge", icon: ListChecks, group: "Daily Practice", render: () => <div className="p-5 sm:p-6 lg:p-8"><CranialNerveChallengeTool /></div> },
       { id: "procedures", label: "Procedures & Mastery", icon: Trophy, group: "Mastery", render: () => <div className="p-5 sm:p-6 lg:p-8"><ProceduresTool /></div> },
       { id: "quiz", label: "Knowledge Quiz", icon: Brain, group: "Mastery", render: () => <QuizTool embedded onExit={() => setSelectedId("self-practice")} /> },
       { id: "calibrate", label: "Quick Calibrate", icon: Zap, group: "Mastery", render: () => <div className="p-5 sm:p-6 lg:p-8"><QuickCalibrateTool /></div> },

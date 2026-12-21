@@ -65,7 +65,7 @@ const CranialNerveHomeworkTool = () => {
             <Info size={18} className="text-primary shrink-0 mt-0.5" />
             <p className="text-xs text-primary font-medium leading-relaxed">
               {mode === 'nerve' 
-                ? "Identify the point where the stimulus causes the IM to inhibit (the threshold). Prescribe 70% of that value for Week 1."
+                ? "Find the client's level — the rep where the circuit blows (inhibition). Prescribe just below it: 70% of that value for Week 1 (e.g. level 3 → 2 reps). Homework is only for the priorities you corrected."
                 : "For reflexes, prescribe the specific integration movement. Use the same 3-week progression to ensure the pathway remains strong."}
             </p>
           </div>
@@ -93,7 +93,7 @@ const CranialNerveHomeworkTool = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-medium text-muted-foreground">2. Max Threshold (Inhibition Point)</label>
+                <label className="text-xs font-medium text-muted-foreground">2. Level (Rep/Time Where the Circuit Blows)</label>
                 <Input 
                   type="number" 
                   placeholder={`e.g. 10 ${unit}`}
@@ -108,7 +108,7 @@ const CranialNerveHomeworkTool = () => {
               <label className="text-xs font-medium text-muted-foreground">3. 3-Week Progression Plan</label>
               <div className="grid grid-cols-1 gap-3">
                 {[
-                  { week: 1, val: week1Value, label: "70% Threshold", color: "bg-indigo-50 border-indigo-100 text-indigo-700" },
+                  { week: 1, val: week1Value, label: "Just below threshold (70%)", color: "bg-indigo-50 border-indigo-100 text-indigo-700" },
                   { week: 2, val: week2Value, label: "Double Week 1", color: "bg-primary/5 border-primary/20 text-primary-strong" },
                   { week: 3, val: week3Value, label: "Double Week 2", color: "bg-primary/10 border-primary/25 text-primary-strong" }
                 ].map((w) => (
@@ -133,8 +133,8 @@ const CranialNerveHomeworkTool = () => {
               <h4 className="text-[10px] font-semibold text-indigo-400 uppercase tracking-[0.14em] flex items-center gap-2">
                 <Clock size={14} /> Frequency
               </h4>
-              <p className="text-lg font-bold leading-tight">Every hour on the hour.</p>
-              <p className="text-[10px] text-muted-foreground font-medium">Or at least 10x daily to keep the drill top of mind.</p>
+              <p className="text-lg font-bold leading-tight">Every 30–60 min.</p>
+              <p className="text-[10px] text-muted-foreground font-medium">A couple of reps each time — keep the drill top of mind.</p>
             </div>
 
             <div className="p-5 bg-foreground text-primary-foreground rounded-2xl space-y-3 relative overflow-hidden">
@@ -142,8 +142,8 @@ const CranialNerveHomeworkTool = () => {
               <h4 className="text-[10px] font-semibold text-indigo-400 uppercase tracking-[0.14em] flex items-center gap-2">
                 <Calendar size={14} /> Duration
               </h4>
-              <p className="text-lg font-bold leading-tight">3 Full Weeks.</p>
-              <p className="text-[10px] text-muted-foreground font-medium">The pathway typically requires 21 days of regular input to remain strong.</p>
+              <p className="text-lg font-bold leading-tight">3 weeks — then retest.</p>
+              <p className="text-[10px] text-muted-foreground font-medium">Double weekly until it integrates (e.g. 2 → 4 → 8 reps).</p>
             </div>
 
             <div className="p-5 bg-foreground text-primary-foreground rounded-2xl space-y-3 relative overflow-hidden">
@@ -151,8 +151,8 @@ const CranialNerveHomeworkTool = () => {
               <h4 className="text-[10px] font-semibold text-indigo-400 uppercase tracking-[0.14em] flex items-center gap-2">
                 <TrendingUp size={14} /> Progression
               </h4>
-              <p className="text-lg font-bold leading-tight">Double every 7 days.</p>
-              <p className="text-[10px] text-muted-foreground font-medium">If the pathway tests clear at the end of the week, proceed to double the reps/time.</p>
+              <p className="text-lg font-bold leading-tight">Double each week.</p>
+              <p className="text-[10px] text-muted-foreground font-medium">If it tests clear, double the reps/time; retest to confirm integration.</p>
             </div>
           </div>
         </CardContent>
@@ -165,7 +165,28 @@ const CranialNerveHomeworkTool = () => {
         <div className="space-y-2">
           <h4 className="text-xl font-semibold text-amber-900">Clinical Insight</h4>
           <p className="text-amber-800 font-medium leading-relaxed italic">
-            "Usually people forget to do it every hour, but at least it's top of mind for them. The pathway will generally be strong again after 3 weeks of regular drills. You can muscle test to confirm the exact number of hours or days required for each specific case."
+            "Correcting fixes where the issue is; homework is 'deadlifts for the cranial nerve' — progressive overload of the weak circuit. Find their level, then prescribe just below it. One drill, a couple of reps: teach it once and film it (e.g. Loom) so they rewatch instead of trying to remember."
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="p-5 bg-muted/50 border border-border rounded-2xl space-y-2">
+          <h4 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Match the position</h4>
+          <p className="text-xs font-medium text-foreground leading-relaxed">
+            Lying → quadruped → seated → standing is easier → harder. Prescribe in a position the client is stable in — don't over-challenge, or they dysregulate and don't realise why.
+          </p>
+        </div>
+        <div className="p-5 bg-muted/50 border border-border rounded-2xl space-y-2">
+          <h4 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">One-sided? Almost always</h4>
+          <p className="text-xs font-medium text-foreground leading-relaxed">
+            Do the weak-side reps first, then a couple of both-sides-together reps — activate the weak one, then get them working together without disintegrating.
+          </p>
+        </div>
+        <div className="p-5 bg-muted/50 border border-border rounded-2xl space-y-2">
+          <h4 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Only corrected priorities</h4>
+          <p className="text-xs font-medium text-foreground leading-relaxed">
+            If many nerves flag, align the hierarchy — usually only 2–3 need correcting. Don't chase the rest; prescribe homework only for the ones you corrected.
           </p>
         </div>
       </div>

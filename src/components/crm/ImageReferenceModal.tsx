@@ -578,12 +578,16 @@ export function ImageReferenceModal({ open, onClose }: ImageReferenceModalProps)
               <div className="space-y-2 text-[11px]">
                 {[
                   { label: "Nuclei", value: cn.nuclei },
+                  { label: "Stem Point", value: cn.stemPoint },
                   { label: "Tone Effect", value: cn.toneEffect },
                   { label: "Reflex Point", value: cn.reflexPoint },
                   { label: "Stimulus", value: cn.stimulus },
+                  { label: "Primary Efferent", value: cn.primaryEfferent },
                   { label: "Functions", value: cn.functions?.join(", ") },
+                  { label: "Dysfunction Signs", value: cn.dysfunctionSigns?.join(", ") },
                   { label: "Clinical Pearl", value: cn.clinicalPearl },
                   { label: "Dysfunction Consequences", value: cn.dysfunctionConsequences },
+                  { label: "Assessment Protocol", value: cn.assessmentProtocol },
                   { label: "Acupoint", value: cn.acupoint },
                 ].filter((f) => f.value).map((field) => (
                   <div key={field.label} className="border-b border-border/30 pb-1.5">

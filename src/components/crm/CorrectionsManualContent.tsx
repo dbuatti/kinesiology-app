@@ -242,6 +242,8 @@ interface CorrectionsManualContentProps {
   backSignal?: number;
   /** Pathway being corrected — stamped onto every correction saved here. */
   pathwayLabel?: string;
+  /** Client DOB — resolves an age/month answer to its calendar date. */
+  clientBorn?: string | Date | null;
 }
 
 const CorrectionsManualContent = ({
@@ -256,6 +258,7 @@ const CorrectionsManualContent = ({
   onDepthChange,
   backSignal,
   pathwayLabel,
+  clientBorn,
 }: CorrectionsManualContentProps = {}) => {
   const [activeTab, setActiveTab] = useState<string>(() => initialSelection?.tab ?? "afferent");
   const [afferentActive, setAfferentActive] = useState(
@@ -497,6 +500,7 @@ const CorrectionsManualContent = ({
       step={step}
       variant="inline"
       pathwayLabel={pathwayLabel}
+      clientBorn={clientBorn}
     />
   );
 
@@ -516,6 +520,7 @@ const CorrectionsManualContent = ({
           unassigned
           variant="inline"
           pathwayLabel={pathwayLabel}
+          clientBorn={clientBorn}
         />
       </div>
     );
@@ -531,6 +536,7 @@ const CorrectionsManualContent = ({
         log={protocolLogs?.[processId]}
         onChange={(patch) => onProtocolLogChange(processId, patch)}
         pathwayLabel={pathwayLabel}
+        clientBorn={clientBorn}
       />
     );
   };

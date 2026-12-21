@@ -213,13 +213,15 @@ const HowToSearch = () => {
         icon: Brain,
         details: [
           { label: "Reflex point", value: n.reflexPoint },
+          { label: "Stem point", value: n.stemPoint },
           { label: "Nuclei", value: n.acupoint ? `${n.nuclei} · ${n.acupoint}` : n.nuclei },
           { label: "Tone", value: n.toneEffect },
           { label: "Stimulus", value: n.stimulus },
+          { label: "Primary efferent", value: n.primaryEfferent },
         ],
         bullets: n.functions,
         note: n.clinicalPearl,
-        keywords: `${n.name} ${n.latinName} ${n.nuclei} ${n.acupoint ?? ""}`,
+        keywords: `${n.name} ${n.latinName} ${n.nuclei} ${n.acupoint ?? ""} ${n.primaryEfferent} ${n.dysfunctionSigns.join(" ")}`,
       });
     }
     for (const p of PEACE_PHASES) {

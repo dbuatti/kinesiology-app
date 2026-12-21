@@ -33,6 +33,7 @@ import {
   isMidlineZone,
   isZoneValue,
   organPairFor,
+  resolveTimelineDetail,
   summariseValues,
   type BrainCategory,
   type Element,
@@ -61,6 +62,8 @@ interface ProtocolLogSheetProps {
   variant?: "card" | "inline";
   /** The pathway being corrected, stamped onto every banked correction. */
   pathwayLabel?: string;
+  /** Client DOB — resolves an age/month answer to its calendar date. */
+  clientBorn?: string | Date | null;
 }
 
 /** Progressive disclosure: only render a field once its parent is answered. */
@@ -93,6 +96,7 @@ const ProtocolLogSheet = ({
   unassigned,
   variant = "card",
   pathwayLabel,
+  clientBorn,
 }: ProtocolLogSheetProps) => {
   const values = log?.values ?? {};
   const savedCount = log?.entries?.length ?? 0;
@@ -152,7 +156,7 @@ const ProtocolLogSheet = ({
     : null;
 
   /** One line for the header — the same reader the saved list uses. */
-  const summary = summariseValues(processId, values);
+  const summary = summariseValues(processId, values, { clientBorn });
 
   /** Chips that depend on another field only offer what that field allows. */
   const optionsFor = (field: Extract<ProtocolField, { kind: "chips" }>) => {
@@ -259,11 +263,25 @@ const ProtocolLogSheet = ({
         )}
 
         {field.kind === "text" && (
-          <DraftInput
-            value={values[field.id] as string | undefined}
-            placeholder={field.placeholder}
-            onCommit={(v) => setField(field.id, v)}
-          />
+          <>
+            <DraftInput
+              value={values[field.id] as string | undefined}
+              placeholder={field.placeholder}
+              onCommit={(v) => setField(field.id, v)}
+            />
+            {field.id === "timelineDetail" && (() => {
+              const resolved = resolveTimelineDetail(values[field.id], clientBorn);
+              if (!resolved) return null;
+              return (
+                <p
+                  className="text-[11px] font-medium text-primary-strong"
+                  data-timeline-resolved={resolved.label}
+                >
+                  = {resolved.label}
+                </p>
+              );
+            })()}
+          </>
         )}
 
         {field.kind === "longtext" && (
@@ -332,6 +350,7 @@ const ProtocolLogSheet = ({
         processId={processId}
         entries={log?.entries}
         onChange={onChange}
+        clientBorn={clientBorn}
         className={cn(showLive && "border-b border-border/60")}
       />
 
@@ -447,11 +466,13 @@ const ProtocolEntryList = ({
   processId,
   entries,
   onChange,
+  clientBorn,
   className,
 }: {
   processId: string;
   entries?: ProtocolEntry[];
   onChange: (patch: ProtocolLogPatch) => void;
+  clientBorn?: string | Date | null;
   className?: string;
 }) => {
   if (!entries?.length) return null;
@@ -470,7 +491,7 @@ const ProtocolEntryList = ({
       </p>
       <ul className="max-h-28 space-y-px overflow-y-auto">
         {entries.map((entry, index) => {
-          const bits = summariseValues(processId, entry.values);
+          const bits = summariseValues(processId, entry.values, { clientBorn });
           return (
             <li
               key={entry.id}
@@ -521,15 +542,17 @@ export const ProtocolLogBar = ({
   onChange,
   heading = "Log",
   pathwayLabel,
+  clientBorn,
 }: {
   processId: string;
   log?: ProtocolLog;
   onChange?: (patch: ProtocolLogPatch) => void;
   heading?: string;
   pathwayLabel?: string;
+  clientBorn?: string | Date | null;
 }) => {
   if (!onChange) return null;
-  const bits = summariseValues(processId, log?.values ?? {});
+  const bits = summariseValues(processId, log?.values ?? {}, { clientBorn });
   const savedCount = log?.entries?.length ?? 0;
 
   return (
@@ -555,6 +578,7 @@ export const ProtocolLogBar = ({
         processId={processId}
         entries={log?.entries}
         onChange={onChange}
+        clientBorn={clientBorn}
         className="border-t border-border/60"
       />
     </div>

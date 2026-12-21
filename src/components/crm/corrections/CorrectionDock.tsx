@@ -25,7 +25,7 @@ const statusLabel = (status) => {
 };
 
 const CorrectionDock = () => {
-  const { isOpen, target, selection, openDock, closeDock, rememberSelection, protocolLogs, logProtocol, inhibitionPathway, inhibitionPathwayState, setInhibitionStatus, selectInhibitionPathway, availableInhibitionPathways } =
+  const { isOpen, target, selection, openDock, closeDock, rememberSelection, protocolLogs, clientBorn, logProtocol, inhibitionPathway, inhibitionPathwayState, setInhibitionStatus, selectInhibitionPathway, availableInhibitionPathways } =
     useCorrectionDock();
   const [depth, setDepth] = useState(0);
   const [backSignal, setBackSignal] = useState(0);
@@ -379,7 +379,7 @@ const CorrectionDock = () => {
           </button>
         </header>
         <div className="flex min-h-0 flex-1 flex-col">
-          <CorrectionsManualContent compact fill target={target} initialSelection={selection} onSelectionChange={rememberSelection} onDepthChange={setDepth} backSignal={backSignal} protocolLogs={protocolLogs} onProtocolLogChange={logProtocol} pathwayLabel={inhibitionPathwayLabel(inhibitionPathway)} />
+          <CorrectionsManualContent compact fill target={target} initialSelection={selection} onSelectionChange={rememberSelection} onDepthChange={setDepth} backSignal={backSignal} protocolLogs={protocolLogs} onProtocolLogChange={logProtocol} pathwayLabel={inhibitionPathwayLabel(inhibitionPathway)} clientBorn={clientBorn} />
         </div>
       </aside>
     </>

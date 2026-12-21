@@ -207,12 +207,12 @@ export const MULTI_STIMS: Record<number, string[]> = {
  * keyed by position (`cn-<nerve>-<index>-<side>`), so deleting an entry from
  * MULTI_STIMS would silently re-point every saved result after it at a
  * different action in historical sessions. Hide it instead.
+ *
+ * 2026 cranial-nerve update: CN III convergence-to-the-bridge is once again a
+ * visible CN III stimulus (III = convergence/medial; IV = down toward nose tip;
+ * VI = lateral). Keep this export for any saved hidden slots.
  */
-export const HIDDEN_STIMS: Record<number, number[]> = {
-  // CN III — convergence-to-the-bridge line removed; "eyes towards the tip of
-  // the nose" is CN IV's stim, not CN III's.
-  3: [2],
-};
+export const HIDDEN_STIMS: Record<number, number[]> = {};
 
 export interface NerveStimEntry {
   line: string;

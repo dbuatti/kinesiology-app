@@ -431,7 +431,7 @@ const EasePhaseV3 = ({ appointment, saveField, onJumpToPhase, onePage }: PhasePr
         </Card>
         </div>
 
-        {onJumpToPhase && (
+        {!onePage && onJumpToPhase && (
           <ConfirmationFooter
             title="Done with Ease?"
             description="Next, map the priority findings."

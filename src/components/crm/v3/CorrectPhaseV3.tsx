@@ -140,7 +140,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
           if (String(values.status ?? "").toLowerCase() === "planned") continue;
           seen.add(entryKey);
           const pathway = entry?.pathway ?? (typeof values.finding === "string" ? values.finding : undefined) ?? extractProtocolPathway(proc.id, values);
-          const summary = summariseValues(proc.id, values).join(" · ") || (typeof values.note === "string" && values.note) || "Logged";
+          const summary = summariseValues(proc.id, values, { clientBorn: appointment.clients?.born }).join(" · ") || (typeof values.note === "string" && values.note) || "Logged";
           rows.push({
             key: `${proc.id}-${entryKey}`,
             id: entryKey,
@@ -163,7 +163,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
             processTitle: proc.title,
             group: proc.group,
             pathway: stampedPathway ?? extractProtocolPathway(proc.id, log.values),
-            summary: summariseValues(proc.id, log.values ?? {}).join(" · ") || "In progress",
+            summary: summariseValues(proc.id, log.values ?? {}, { clientBorn: appointment.clients?.born }).join(" · ") || "In progress",
             savedAt: log.updatedAt,
             live: true,
           });
@@ -655,6 +655,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
                         log={log}
                         onChange={(patch) => logProtocol(pid, patch)}
                         pathwayLabel={stampedPathway}
+                        clientBorn={appointment.clients?.born}
                       />
                     </div>
                   </div>
@@ -786,7 +787,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
         </Card>
         </div>
 
-        {onJumpToPhase && (
+        {!onePage && onJumpToPhase && (
           <ConfirmationFooter
             title="Done with Correct?"
             description={appliedCorrections.length > 0 ? "Next, re-challenge and embed." : "Log at least one correction before moving to Embed."}

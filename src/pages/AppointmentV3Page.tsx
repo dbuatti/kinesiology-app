@@ -68,6 +68,7 @@ import { applyProtocolLogPatch, correctionDisplayLines, enrichInhibitionLinks } 
 import ClientIntakeSummary from "@/components/crm/ClientIntakeSummary";
 import ClientIntakeEditModal from "@/components/crm/ClientIntakeEditModal";
 import ClientSideSheet from "@/components/crm/ClientSideSheet";
+import BeliefShiftingSheet from "@/components/crm/BeliefShiftingSheet";
 import SessionDraftDialog from "@/components/crm/SessionDraftDialog";
 import SessionDraftGuide, { SESSION_DRAFT_GUIDE_SEEN_KEY } from "@/components/crm/SessionDraftGuide";
 import { PaymentStatusBadge } from "@/components/crm/PaymentStatusBadge";
@@ -221,6 +222,7 @@ const AppointmentV3Page = () => {
   const [reportOpen, setReportOpen] = useState(false);
   const [sessionSummaryOpen, setSessionSummaryOpen] = useState(false);
   const [ctmOpen, setCtmOpen] = useState(false);
+  const [beliefOpen, setBeliefOpen] = useState(false);
   const [clientSheetOpen, setClientSheetOpen] = useState(false);
   const [draftOpen, setDraftOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
@@ -314,6 +316,7 @@ const AppointmentV3Page = () => {
           metadata: current,
           processId,
           patch,
+          clientBorn: appointment.clients?.born,
           activeInhibitionPathway: (current.inhibition_pathway as InhibitionPathwayState | null | undefined) ?? null,
         });
         const md = next.metadata;
@@ -361,7 +364,7 @@ const AppointmentV3Page = () => {
 
   useEffect(() => {
     if (!showLegacyTabs && (prelimSub === "reflexes" || prelimSub === "nerves")) {
-      setPrelimSub("quick");
+      setPrelimSub(prelimSub === "reflexes" ? "quickReflexes" : "quickNerves");
     }
   }, [showLegacyTabs, prelimSub]);
 
@@ -431,7 +434,12 @@ const AppointmentV3Page = () => {
     (tab: PreliminarySubTab) => {
       setPrelimSub(tab);
       setNavOpen(false);
-      const go = () => scrollToElementId("phase-p");
+      // Land on the sub-page content itself, not the Preliminary chapter
+      // heading, so the chosen checklist fills the screen.
+      const go = () => {
+        scrollToElementId("prelim-content");
+        document.getElementById("prelim-content")?.focus({ preventScroll: true });
+      };
       if (viewMode !== "onepager") {
         setViewMode("onepager");
         window.setTimeout(go, 120);
@@ -552,13 +560,15 @@ const AppointmentV3Page = () => {
     if (history.length >= 2) items.push({ id: "recheck", label: "Recheck" });
     items.push(
       { id: "intake", label: "Intake & vitals" },
-      { id: "quick", label: "Quick assess" },
+      { id: "quickReflexes", label: "Primitive reflexes" },
+      { id: "quickNerves", label: "Cranial nerves" },
+      { id: "quickIntrinsic", label: "Intrinsic stabilisation" },
       { id: "muscles", label: "Muscles" },
     );
     if (showLegacyTabs) {
       items.push(
-        { id: "reflexes", label: "Primitive reflexes" },
-        { id: "nerves", label: "Cranial nerves" },
+        { id: "reflexes", label: "Reflex assessment (full)" },
+        { id: "nerves", label: "Nerve assessment (full)" },
       );
     }
     items.push(
@@ -640,6 +650,7 @@ const AppointmentV3Page = () => {
     updatePriorityPattern,
     onJumpToPhase: jumpToPhase,
     onePage: true,
+    onOpenBeliefShifting: () => setBeliefOpen(true),
   };
 
   const navItems = (
@@ -843,7 +854,7 @@ const AppointmentV3Page = () => {
           </div>
         )}
 
-        <div className="grid grid-cols-4 gap-1">
+        <div className="grid grid-cols-5 gap-1">
           <button
             type="button"
             onClick={() => setNotesOpen(true)}
@@ -884,6 +895,16 @@ const AppointmentV3Page = () => {
             <Sparkles size={14} />
             <span className="text-[10px] font-medium leading-none">CTM</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setBeliefOpen(true)}
+            title="Belief shifting"
+            aria-label="Open belief shifting"
+            className="flex h-9 flex-col items-center justify-center gap-0.5 rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
+          >
+            <Brain size={14} />
+            <span className="text-[10px] font-medium leading-none">Belief</span>
+          </button>
         </div>
 
         <div className="grid grid-cols-2 gap-1">
@@ -916,6 +937,7 @@ const AppointmentV3Page = () => {
       appointmentId={appointment.id}
       priorityPattern={safeParse(appointment.priority_pattern || "{}", {})}
       protocolLogs={protocolLogs}
+      clientBorn={appointment.clients?.born}
       onLogProtocol={handleLogProtocol}
       initialInhibitionPathway={savedInhibitionPathway}
       initialInhibitionPathwayState={inhibitionPathwayState}
@@ -1085,13 +1107,8 @@ const AppointmentV3Page = () => {
                           </Link>
                         </DropdownMenuItem>
                       )}
-                      <DropdownMenuItem asChild>
-                        <Link
-                          to={`/belief-shifting?${clientId ? `client=${clientId}&` : ""}appointment=${appointment.id}`}
-                          className="flex items-center gap-2"
-                        >
-                          <Brain size={14} /> Belief shifting
-                        </Link>
+                      <DropdownMenuItem onClick={() => setBeliefOpen(true)} className="flex items-center gap-2">
+                        <Brain size={14} /> Belief shifting
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={handleCopySessionContext} className="flex items-center gap-2">
                         <ClipboardCopy size={14} /> Copy session context
@@ -1404,6 +1421,13 @@ const AppointmentV3Page = () => {
         refresh={refresh}
       />
       <CTMModal open={ctmOpen} onOpenChange={setCtmOpen} inhibitionState={inhibitionPathwayState} />
+      <BeliefShiftingSheet
+        open={beliefOpen}
+        onClose={() => setBeliefOpen(false)}
+        clientId={appointment.clients?.id}
+        clientName={appointment.clients?.name}
+        appointmentId={appointment.id}
+      />
     </CorrectionDockProvider>
   );
 };

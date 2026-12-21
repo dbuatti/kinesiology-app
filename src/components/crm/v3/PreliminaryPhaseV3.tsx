@@ -1,5 +1,5 @@
 import { Fragment, useState, useMemo, useEffect } from "react";
-import { ArrowDown, ArrowRight, ArrowUp, AlertTriangle, Check, CheckCircle2, ChevronDown, ChevronRight, Dumbbell, Baby, Zap, Brain, Activity, Compass, RotateCcw, ClipboardList, Eye, FileText, Search, ExternalLink } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, AlertTriangle, Check, ChevronDown, ChevronRight, Dumbbell, Baby, Zap, Brain, Activity, Compass, RotateCcw, ClipboardList, Eye, FileText, Search, ExternalLink } from "lucide-react";
 import { differenceInDays } from "date-fns";
 import EditableField from "@/components/shared/EditableField";
 import BoltTestSection from "@/components/crm/BoltTestSection";
@@ -48,20 +48,35 @@ import {
   SecondaryButton,
 } from "./DesignSystem";
 
-export type PreliminarySubTab = 'recheck' | 'intake' | 'quick' | 'muscles' | 'reflexes' | 'nerves' | 'zones' | 'eyes' | 'report';
+export type PreliminarySubTab =
+  | 'recheck'
+  | 'intake'
+  | 'quickReflexes'
+  | 'quickNerves'
+  | 'quickIntrinsic'
+  | 'muscles'
+  | 'reflexes'
+  | 'nerves'
+  | 'zones'
+  | 'eyes'
+  | 'report';
 
 const SUB_TABS: { id: PreliminarySubTab; label: string; icon: React.ComponentType<{ size?: number; className?: string }> }[] = [
   { id: 'intake', label: 'Intake & Vitals', icon: Activity },
-  { id: 'quick', label: 'Quick Assess', icon: CheckCircle2 },
+  // Quick Assess was split into these three checklist pages.
+  { id: 'quickReflexes', label: 'Primitive Reflexes', icon: Baby },
+  { id: 'quickNerves', label: 'Cranial Nerves', icon: Zap },
+  { id: 'quickIntrinsic', label: 'Intrinsic Stabilisation', icon: Dumbbell },
   { id: 'muscles', label: 'Muscles', icon: Dumbbell },
-  { id: 'reflexes', label: 'Primitive Reflexes', icon: Baby },
-  { id: 'nerves', label: 'Cranial Nerves', icon: Zap },
+  // Original full assessment tabs — hidden unless enabled in Settings → Appearance.
+  { id: 'reflexes', label: 'Reflex Assessment', icon: Baby },
+  { id: 'nerves', label: 'Nerve Assessment', icon: Zap },
   { id: 'zones', label: 'Brain Zones', icon: Brain },
   { id: 'eyes', label: 'Eye Systems', icon: Eye },
 ];
 
-// Quick assess already covers both of these. The full assessment tabs stay in
-// the codebase and can be switched back on in Settings → Appearance.
+// The full Primitive Reflex / Cranial Nerve assessment tabs stay in the
+// codebase and can be switched back on in Settings → Appearance.
 const LEGACY_TAB_IDS: PreliminarySubTab[] = ['reflexes', 'nerves'];
 
 /** External reference pages on fnhrefapp.com (the Foundations guide). */
@@ -396,10 +411,15 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
   const hasHistory = history.length >= 2;
   const [internalSubTab, setInternalSubTab] = useState<PreliminarySubTab>('intake');
   const { showLegacyTabs } = useSessionPreferences();
-  const requestedSubTab = subTabProp ?? internalSubTab;
-  // If the legacy tabs are hidden and something still points at one, land on
-  // Quick assess rather than rendering an invisible tab's content.
-  const subTab: PreliminarySubTab = !showLegacyTabs && LEGACY_TAB_IDS.includes(requestedSubTab) ? 'quick' : requestedSubTab;
+  const rawSubTab = subTabProp ?? internalSubTab;
+  // Quick Assess was split into three checklist tabs; a stale 'quick' value
+  // (e.g. hot reload) lands back on Intake & Vitals.
+  const requestedSubTab: PreliminarySubTab = (rawSubTab as string) === 'quick' ? 'intake' : rawSubTab;
+  // If the legacy assessment tabs are hidden and something still points at
+  // one, land on the matching checklist rather than invisible content.
+  const subTab: PreliminarySubTab = !showLegacyTabs && LEGACY_TAB_IDS.includes(requestedSubTab)
+    ? (requestedSubTab === 'reflexes' ? 'quickReflexes' : 'quickNerves')
+    : requestedSubTab;
   const setSubTab = (tab: PreliminarySubTab) => {
     if (onSubTabChange) onSubTabChange(tab);
     else setInternalSubTab(tab);
@@ -486,8 +506,13 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
           </button>
         </div>
 
-        {/* Sub-tab content */}
-        <div key={subTab} className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+        {/* Sub-tab content — sub-menu jumps land here, past the phase heading */}
+        <div
+          key={subTab}
+          id="prelim-content"
+          tabIndex={-1}
+          className="scroll-mt-[72px] outline-none animate-in fade-in slide-in-from-bottom-2 duration-300"
+        >
           {subTab === 'recheck' && (
             <Card className="space-y-4" padding="comfortable">
               <SectionHeader
@@ -623,7 +648,7 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
             </div>
           )}
 
-          {subTab === 'quick' && (() => {
+          {(subTab === 'quickReflexes' || subTab === 'quickNerves' || subTab === 'quickIntrinsic') && (() => {
             const pattern = safeParse<QuickPattern>(appointment.priority_pattern, {});
             const quickToggle = (cat: string, name: string, nextStatus: string, side?: 'L' | 'R') => {
               updatePriorityPattern(cat, name, nextStatus === 'Clear' ? null : nextStatus, side);
@@ -674,11 +699,9 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
               }
             };
             return (
-              <div className={cn(
-                "grid grid-cols-1 gap-4 items-start",
-                onePage ? "xl:grid-cols-2" : "md:grid-cols-2"
-              )}>
-                {/* Primitive Reflexes — column 1 */}
+              <div className="space-y-4">
+                {/* Primitive Reflexes checklist */}
+                {subTab === 'quickReflexes' && (
                 <Card className="space-y-3" padding="comfortable">
                   <SectionHeader icon={Baby} title="Primitive reflexes" iconTone={categoryTone('primitiveReflexes').tile}>
                     <ResourceLink href={FNH_LINKS.primitiveReflexes} title="Primitive reflexes" />
@@ -818,9 +841,10 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
                     })}
                   </div>
                 </Card>
+                )}
 
-                {/* Cranial Nerves + Intrinsic — column 2 */}
-                <div className="space-y-4">
+                {/* Cranial Nerves checklist */}
+                {subTab === 'quickNerves' && (
                 <Card className="space-y-2" padding="comfortable">
                   <SectionHeader icon={Zap} title="Cranial nerves" iconTone={categoryTone('cranialNerves').tile}>
                     <ResourceLink href={FNH_LINKS.cranialNerves} title="Cranial nerves" />
@@ -831,8 +855,10 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
                     ))}
                   </div>
                 </Card>
+                )}
 
-                {/* Muscles — Intrinsic Stabilisation */}
+                {/* Intrinsic stabilisation checklist */}
+                {subTab === 'quickIntrinsic' && (
                 <Card className="space-y-3" padding="comfortable">
                   <SectionHeader icon={Dumbbell} title="Intrinsic stabilisation" iconTone={categoryTone('muscles').tile}>
                     <div className="flex items-center gap-3 text-[11px] text-muted-foreground/60">
@@ -844,7 +870,7 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
                   </SectionHeader>
                   <MuscleGroupGrid muscles={MUSCLE_GROUPS['Intrinsic Stabilisation'] || []} pattern={pattern} onToggle={quickToggle} onSelectMuscle={setSelectedMuscle} getCorrections={getCorrections} isPriority={isPriority} getPriorityTier={getPriorityTier} setPriorityTier={setPriorityTier} setPriorityTierForSides={setPriorityTierForSides} addCorrection={addCorrection} updateCorrection={updateCorrection} toggleHolding={toggleHolding} removeCorrection={removeCorrection} togglePriority={togglePriority} />
                 </Card>
-                </div>
+                )}
               </div>
             );
           })()}
@@ -1310,8 +1336,9 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
           );
         })()}
 
-        {/* Done affordance — calm confirmation */}
-        {subTab !== 'report' && onJumpToPhase && (
+        {/* Done affordance — calm confirmation (the classic view only; the
+            one-pager continues straight into the next phase section) */}
+        {!onePage && subTab !== 'report' && onJumpToPhase && (
           <ConfirmationFooter
             title="Done with Preliminary?"
             description="Next, down-regulate the nervous system."

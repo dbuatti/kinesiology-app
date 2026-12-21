@@ -209,6 +209,7 @@ const AppointmentV2Page = () => {
           metadata: current,
           processId,
           patch,
+          clientBorn: appointment.clients?.born,
           activeInhibitionPathway: (current.inhibition_pathway as InhibitionPathwayState | null | undefined) ?? null,
         });
         const md = next.metadata;
@@ -443,6 +444,7 @@ const AppointmentV2Page = () => {
       appointmentId={appointment.id}
       priorityPattern={safeParse(appointment.priority_pattern || "{}", {})}
       protocolLogs={protocolLogs}
+      clientBorn={appointment.clients?.born}
       onLogProtocol={handleLogProtocol}
       initialInhibitionPathway={savedInhibitionPathway}
       initialInhibitionPathwayState={inhibitionPathwayState}

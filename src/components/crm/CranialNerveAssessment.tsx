@@ -257,6 +257,14 @@ const NerveTestItem = ({ nerve, test, statusL, statusR, statusMidline, isLateral
               </div>
             </div>
 
+            <div className="space-y-1">
+              <div className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                <ArrowRightLeft size={10} /> Stem & Primary Efferent
+              </div>
+              <p className="text-xs font-semibold text-foreground leading-tight">{nerve.stemPoint}</p>
+              <p className="text-[10px] font-medium text-muted-foreground leading-relaxed">{nerve.primaryEfferent}</p>
+            </div>
+
             {nerve.delineationGuide && (
               <div className="p-3 bg-muted/50 rounded-xl border border-border animate-in fade-in slide-in-from-top-1 duration-300">
                 <div className="flex items-center gap-2 mb-2">
@@ -278,9 +286,9 @@ const NerveTestItem = ({ nerve, test, statusL, statusR, statusMidline, isLateral
               />
             </div>
 
-            {(nerve.dysfunctionConsequences || nerve.assessmentProtocol) && (
+            {(nerve.dysfunctionConsequences || nerve.assessmentProtocol || nerve.dysfunctionSigns?.length) && (
               <div className="space-y-2 pt-2 border-t border-border/50 print:hidden">
-                {nerve.dysfunctionConsequences && (
+                {(nerve.dysfunctionConsequences || nerve.dysfunctionSigns?.length) && (
                   <>
                     <button
                       onClick={() => setShowDysfunction(!showDysfunction)}
@@ -288,13 +296,25 @@ const NerveTestItem = ({ nerve, test, statusL, statusR, statusMidline, isLateral
                     >
                       {showDysfunction ? <ChevronDown size={10} /> : <ChevronRight size={10} />}
                       <AlertTriangle size={10} className="text-destructive" />
-                      Dysfunction Consequences
+                      Dysfunction Signs & Consequences
                     </button>
                     {showDysfunction && (
-                      <div className="p-3 bg-destructive/5 rounded-xl border border-destructive/10 animate-in fade-in duration-200">
-                        <p className="text-[10px] font-medium text-foreground/80 leading-relaxed whitespace-pre-line">
-                          {nerve.dysfunctionConsequences}
-                        </p>
+                      <div className="p-3 bg-destructive/5 rounded-xl border border-destructive/10 animate-in fade-in duration-200 space-y-2">
+                        {nerve.dysfunctionSigns?.length ? (
+                          <ul className="space-y-1">
+                            {nerve.dysfunctionSigns.map((sign) => (
+                              <li key={sign} className="flex items-start gap-2 text-[10px] font-medium text-foreground/80 leading-relaxed">
+                                <span className="w-1 h-1 rounded-full bg-destructive mt-1.5 shrink-0" />
+                                {sign}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
+                        {nerve.dysfunctionConsequences && (
+                          <p className="text-[10px] font-medium text-foreground/80 leading-relaxed whitespace-pre-line">
+                            {nerve.dysfunctionConsequences}
+                          </p>
+                        )}
                       </div>
                     )}
                   </>
@@ -409,8 +429,10 @@ export function CranialNerveAssessment({
       const test = tests.find(t => t.nerve_id === nerve.id.toString()) || { is_inhibited: false };
       const nerveName = `${nerve.name}: ${nerve.latinName}`;
       
-      const matchesSearch = nerveName.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                           nerve.nuclei.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesSearch = nerveName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                           nerve.nuclei.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                           nerve.stemPoint.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                           nerve.reflexPoint.toLowerCase().includes(searchQuery.toLowerCase());
       
       const isAnyInhib = nervePattern[`${nerveName} (L)`] === 'Inhibited' ||
                         nervePattern[`${nerveName} (R)`] === 'Inhibited' ||

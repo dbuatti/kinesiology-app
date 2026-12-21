@@ -97,6 +97,8 @@ interface CorrectionDockContextValue {
   rememberSelection: (tab: CorrectionTab, item: string) => void;
   /** Per-process logs persisted on the appointment (`metadata.protocol_logs`). */
   protocolLogs: Record<string, ProtocolLog>;
+  /** Client date of birth — resolves emotional timeline age/month to a date. */
+  clientBorn?: string | Date | null;
   /** Map processId → saved pathway state (inhibited / priority / cleared). */
   inhibitionPathwayState: Record<string, InhibitionPathwayState>;
   /** All inhibited items from the priority_pattern (for the dropdown). */
@@ -169,6 +171,7 @@ export const CorrectionDockProvider = ({
   appointmentId,
   priorityPattern,
   protocolLogs = EMPTY_LOGS,
+  clientBorn,
   onLogProtocol,
   initialInhibitionPathway,
   initialInhibitionPathwayState,
@@ -178,6 +181,7 @@ export const CorrectionDockProvider = ({
   appointmentId?: string;
   priorityPattern?: Record<string, Record<string, string | undefined>>;
   protocolLogs?: Record<string, ProtocolLog>;
+  clientBorn?: string | Date | null;
   onLogProtocol?: (processId: string, patch: ProtocolLogPatch) => void;
   initialInhibitionPathway?: unknown;
   initialInhibitionPathwayState?: Record<string, InhibitionPathwayState>;
@@ -418,6 +422,7 @@ export const CorrectionDockProvider = ({
       clearInhibitionStatus,
       selectInhibitionPathway,
       protocolLogs,
+      clientBorn,
       logProtocol,
     }),
     [
@@ -435,6 +440,7 @@ export const CorrectionDockProvider = ({
       clearInhibitionStatus,
       selectInhibitionPathway,
       protocolLogs,
+      clientBorn,
       logProtocol,
     ]
   );

@@ -289,6 +289,7 @@ const AppRoutes = () => {
           <Route path="/practice/procedures" element={<Navigate to="/practice?tool=procedures" replace />} />
           <Route path="/practice/quiz" element={<Navigate to="/practice?tool=quiz" replace />} />
           <Route path="/practice/calibrate" element={<Navigate to="/practice?tool=calibrate" replace />} />
+          <Route path="/practice/cranial-challenge" element={<Navigate to="/practice?tool=cranial-challenge" replace />} />
           <Route path="/practice/corrections" element={<Navigate to="/library?tab=corrections-reference" replace />} />
 
           {/* Worksheets — consolidated into Library panes */}

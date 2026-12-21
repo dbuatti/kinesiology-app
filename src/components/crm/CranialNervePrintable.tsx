@@ -78,6 +78,7 @@ const CranialNervePrintable = () => {
         </div>
 
         <div className="space-y-1 text-[7px] leading-[1.1] text-foreground">
+          <p><strong>Stem:</strong> {nerve.stemPoint}</p>
           <p><strong>Reflex:</strong> {nerve.reflexPoint}</p>
           <p><strong>Stim:</strong> {nerve.stimulus}</p>
         </div>

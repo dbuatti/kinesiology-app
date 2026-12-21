@@ -737,6 +737,99 @@ export const organPairFor = (emotion: unknown): OrganOption[] =>
 export const hasValue = (value: unknown) =>
   Array.isArray(value) ? value.length > 0 : value !== null && value !== undefined && value !== "";
 
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+const MONTH_INDEX: Record<string, number> = {
+  january: 0, february: 1, march: 2, april: 3, may: 4, june: 5,
+  july: 6, august: 7, september: 8, october: 9, november: 10, december: 11,
+  jan: 0, feb: 1, mar: 2, apr: 3, jun: 5, jul: 6,
+  aug: 7, sep: 8, sept: 8, oct: 9, nov: 10, dec: 11,
+};
+
+/** Parse a client DOB into local year + month without timezone drift. */
+const birthParts = (born?: string | Date | null): { year: number; month: number } | null => {
+  if (!born) return null;
+  if (born instanceof Date) {
+    if (Number.isNaN(born.getTime())) return null;
+    return { year: born.getFullYear(), month: born.getMonth() };
+  }
+  const raw = String(born).trim();
+  if (!raw) return null;
+  const iso = raw.match(/^(\d{4})-(\d{2})/);
+  if (iso) {
+    const year = Number(iso[1]);
+    const month = Number(iso[2]) - 1;
+    if (month >= 0 && month <= 11) return { year, month };
+  }
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return null;
+  return { year: date.getFullYear(), month: date.getMonth() };
+};
+
+export interface ResolvedTimeline {
+  age: number;
+  monthIndex: number | null;
+  year: number;
+  /** "March 1989" with a month, otherwise "1989". */
+  label: string;
+}
+
+/**
+ * Turn the emotional log's free-text "Age / month" ("7 yrs, March") into the
+ * calendar date it refers to, using the client's date of birth.
+ *
+ * Age N spans the Nth to the (N+1)th birthday, so a month before the birth
+ * month lands in the next calendar year (born May 1982, age 7, March → 1990).
+ */
+export const resolveTimelineDetail = (
+  detail: unknown,
+  born?: string | Date | null
+): ResolvedTimeline | null => {
+  const text = String(detail ?? "").trim();
+  if (!text) return null;
+  const birth = birthParts(born);
+  if (!birth) return null;
+
+  // First number that isn't labelled as months ("4 months" is not an age).
+  let age: number | null = null;
+  const numberRe = /(\d+)\s*(m(?:o(?:n(?:th)?s?)?|ths?)?|y(?:ea?rs?|rs?)?)?\b/gi;
+  for (const match of text.matchAll(numberRe)) {
+    const unit = (match[2] ?? "").toLowerCase();
+    if (unit.startsWith("m")) continue;
+    const n = Number(match[1]);
+    if (Number.isFinite(n) && n >= 0 && n <= 120) {
+      age = n;
+      break;
+    }
+  }
+  if (age == null) return null;
+
+  let monthIndex: number | null = null;
+  const monthMatch = text.match(
+    /\b(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\b/i
+  );
+  if (monthMatch) {
+    const idx = MONTH_INDEX[monthMatch[1].toLowerCase()];
+    if (idx != null) monthIndex = idx;
+  }
+
+  const year = birth.year + age + (monthIndex != null && monthIndex < birth.month ? 1 : 0);
+  return {
+    age,
+    monthIndex,
+    year,
+    label: monthIndex != null ? `${MONTH_NAMES[monthIndex]} ${year}` : String(year),
+  };
+};
+
+export interface SummariseOptions {
+  /** Client DOB — lets the age/month answer also show its calendar date. */
+  clientBorn?: string | Date | null;
+}
+
 /**
  * One line per answered field, in the order the practitioner works through
  * them. Used by the log bar and by the list of saved corrections, so both
@@ -744,7 +837,8 @@ export const hasValue = (value: unknown) =>
  */
 export const summariseValues = (
   processId: string,
-  values: Record<string, unknown> = {}
+  values: Record<string, unknown> = {},
+  options: SummariseOptions = {}
 ): string[] => {
   const fields = PROTOCOL_FIELDS[processId] ?? [];
   const parts: string[] = [];
@@ -752,6 +846,15 @@ export const summariseValues = (
   for (const field of fields) {
     const value = values[field.id];
     if (!hasValue(value)) continue;
+
+    if (field.id === "timelineDetail") {
+      const text = String(value);
+      const resolved = resolveTimelineDetail(value, options.clientBorn);
+      if (resolved && !new RegExp(`\\b${resolved.year}\\b`).test(text)) {
+        parts.push(`${text} (${resolved.label})`);
+        continue;
+      }
+    }
 
     if (field.kind === "toggle") {
       parts.push(field.label);

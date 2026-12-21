@@ -278,12 +278,12 @@ function recordFromMetadata(c: unknown): CorrectionRecord | null {
   };
 }
 
-function recordFromProtocol(processId: string, log: ProtocolLog, entry: ProtocolEntry, _live = false): CorrectionRecord | null {
+function recordFromProtocol(processId: string, log: ProtocolLog, entry: ProtocolEntry, _live = false, clientBorn?: string | Date | null): CorrectionRecord | null {
   if (!entry) return null;
   const values: Record<string, unknown> = isObj(entry.values) ? entry.values : {};
   const finding = typeof values.finding === "string" ? values.finding : typeof entry.pathway === "string" ? entry.pathway : undefined;
   const parsed = parseFindingLabel(finding);
-  const summary = summariseValues(processId, values).join(" · ") || (typeof values.note === "string" ? values.note : "") || "Logged";
+  const summary = summariseValues(processId, values, { clientBorn }).join(" · ") || (typeof values.note === "string" ? values.note : "") || "Logged";
   // Legacy JSON entries may carry a category the ProtocolEntry type doesn't declare.
   const entryCategory = (entry as ProtocolEntry & { category?: unknown }).category;
   const rawStatus = String(values.status ?? "").toLowerCase();
@@ -324,8 +324,9 @@ function dedupeRecords(records: CorrectionRecord[]): CorrectionRecord[] {
   return [...byId.values()].sort((a, b) => String(a.timestamp ?? a.updatedAt ?? a.createdAt ?? "").localeCompare(String(b.timestamp ?? b.updatedAt ?? b.createdAt ?? "")));
 }
 
-export function collectCorrectionRecords(appointment: { priority_pattern?: string | null; metadata?: string | null }): CorrectionRecord[] {
+export function collectCorrectionRecords(appointment: { priority_pattern?: string | null; metadata?: string | null; clients?: { born?: string | Date | null } | null }): CorrectionRecord[] {
   const { metadata, itemCorrections } = parseCorrectionStores(appointment);
+  const clientBorn = appointment.clients?.born;
   const records: CorrectionRecord[] = [];
 
   for (const [key, list] of Object.entries(itemCorrections)) {
@@ -346,11 +347,11 @@ export function collectCorrectionRecords(appointment: { priority_pattern?: strin
   for (const [processId, log] of Object.entries(logs)) {
     if (!log || typeof log !== "object") continue;
     for (const entry of log.entries ?? []) {
-      const rec = recordFromProtocol(processId, log, entry);
+      const rec = recordFromProtocol(processId, log, entry, false, clientBorn);
       if (rec) records.push(rec);
     }
     if (isObj(log.values) && Object.keys(log.values).length > 0) {
-      const rec = recordFromProtocol(processId, log, { id: `${processId}-live`, values: log.values, savedAt: log.updatedAt ?? "" }, true);
+      const rec = recordFromProtocol(processId, log, { id: `${processId}-live`, values: log.values, savedAt: log.updatedAt ?? "" }, true, clientBorn);
       if (rec) records.push(rec);
     }
   }
@@ -503,7 +504,7 @@ export function appendManualCorrectionRecord(args: {
   return { pattern, metadata: enrichInhibitionLinks(metadata, args.pathway ? [resolvePathwayIdentity({ name: args.pathway, pathway: args.pathway, notes: args.pathway, correctionId: entry.id }).processId] : []), entry };
 }
 
-export function mergeProtocolLogCorrections(metadata: Meta, processId: string, log: ProtocolLog): Meta {
+export function mergeProtocolLogCorrections(metadata: Meta, processId: string, log: ProtocolLog, clientBorn?: string | Date | null): Meta {
   const entries: ProtocolEntry[] = Array.isArray(log.entries) ? log.entries : [];
   const liveHasValues = isObj(log.values) && Object.keys(log.values).length > 0;
   let corrections: Array<Record<string, unknown>> = Array.isArray(metadata.corrections) ? [...metadata.corrections] : [];
@@ -517,7 +518,7 @@ export function mergeProtocolLogCorrections(metadata: Meta, processId: string, l
   });
 
   for (const entry of entries) {
-    const rec = recordFromProtocol(processId, log as ProtocolLog, entry);
+    const rec = recordFromProtocol(processId, log as ProtocolLog, entry, false, clientBorn);
     if (!rec) continue;
     corrections = upsertById(corrections, {
       id: rec.id,
@@ -534,7 +535,7 @@ export function mergeProtocolLogCorrections(metadata: Meta, processId: string, l
     });
   }
   if (entries.length === 0 && liveHasValues) {
-    const rec = recordFromProtocol(processId, log, { id: `${processId}-live`, values: log.values ?? {}, savedAt: log.updatedAt ?? "" }, true);
+    const rec = recordFromProtocol(processId, log, { id: `${processId}-live`, values: log.values ?? {}, savedAt: log.updatedAt ?? "" }, true, clientBorn);
     if (rec) corrections = upsertById(corrections, {
       id: rec.id, processId, finding: rec.finding, pathway: rec.pathway || processId, direction: rec.direction, summary: rec.summary,
       timestamp: rec.timestamp, status: rec.status || "pending", source: "protocol-log", details: rec.details, category: rec.category,
@@ -547,6 +548,7 @@ export function applyProtocolLogPatch(args: {
   metadata: Meta;
   processId: string;
   patch: ProtocolLogPatch;
+  clientBorn?: string | Date | null;
   activeInhibitionPathway?: InhibitionPathwayState | null;
 }) {
   const metadata = { ...(args.metadata ?? {}) };
@@ -591,6 +593,7 @@ export function applyProtocolLogPatch(args: {
     { ...metadata, protocol_logs: logs, inhibition_pathway_state: inhState, inhibition_pathway: inhibitionPathway },
     args.processId,
     nextLog,
+    args.clientBorn,
   );
 
   const finalMetadata = enrichInhibitionLinks({

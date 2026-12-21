@@ -79,7 +79,7 @@ interface InhibitedItem {
   side?: 'L' | 'R';
 }
 
-const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorityPattern, onJumpToPhase }: PhaseProps) => {
+const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorityPattern, onJumpToPhase, onePage, onOpenBeliefShifting }: PhaseProps) => {
   const [muscleTests, setMuscleTests] = useState<{ id: string; status: string; muscle_name?: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -750,6 +750,25 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
           </div>
         </div>
         </div>
+
+        {/* Limiting belief work — contextual entry in the one-pager, opening the
+            in-session sheet so the session is never left. */}
+        {onePage && onOpenBeliefShifting && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-primary/[0.05] px-5 py-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-strong">
+                <Brain size={16} />
+              </span>
+              <div className="min-w-0">
+                <p className="text-card-title">Limiting belief work</p>
+                <p className="text-meta">Open belief shifting for this client and session without leaving the one-pager.</p>
+              </div>
+            </div>
+            <SecondaryButton onClick={onOpenBeliefShifting} className="h-9 shrink-0 text-[13px]">
+              <Brain size={13} /> Open belief shifting
+            </SecondaryButton>
+          </div>
+        )}
 
         {/* Notes */}
         <div id="embed-notes" className="scroll-mt-[72px] grid grid-cols-1 gap-4 md:grid-cols-2">

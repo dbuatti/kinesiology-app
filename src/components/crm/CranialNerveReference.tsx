@@ -16,6 +16,7 @@ import {
   ArrowRightLeft,
   Printer,
   FileText,
+  ListChecks,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -26,9 +27,16 @@ const CranialNerveReference = () => {
   const [selectedNuclei, setSelectedNuclei] = useState<BrainstemNuclei | 'All'>('All');
 
   const filteredNerves = CRANIAL_NERVES.filter(n => {
-    const matchesSearch = n.name.toLowerCase().includes(search.toLowerCase()) || 
-                         n.latinName.toLowerCase().includes(search.toLowerCase()) ||
-                         n.stimulus.toLowerCase().includes(search.toLowerCase());
+    const q = search.toLowerCase();
+    const matchesSearch = n.name.toLowerCase().includes(q) ||
+                         n.latinName.toLowerCase().includes(q) ||
+                         n.stimulus.toLowerCase().includes(q) ||
+                         n.reflexPoint.toLowerCase().includes(q) ||
+                         n.stemPoint.toLowerCase().includes(q) ||
+                         n.primaryEfferent.toLowerCase().includes(q) ||
+                         n.functions.some(f => f.toLowerCase().includes(q)) ||
+                         n.dysfunctionSigns.some(s => s.toLowerCase().includes(q)) ||
+                         n.clinicalPearl.toLowerCase().includes(q);
     const matchesNuclei = selectedNuclei === 'All' || n.nuclei === selectedNuclei;
     return matchesSearch && matchesNuclei;
   });
@@ -66,7 +74,7 @@ const CranialNerveReference = () => {
         <div className="relative flex-1">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
           <Input 
-            placeholder="Search nerves, functions, stims..." 
+            placeholder="Search nerves, functions, stims, signs..."
             className="pl-12 bg-card border-border rounded-xl h-14 shadow-sm font-medium focus:ring-2 focus:ring-chart-primary"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -103,6 +111,15 @@ const CranialNerveReference = () => {
             >
               <Link to="/resources/cranial-nerves/worksheet">
                 <FileText size={18} className="mr-2" /> Worksheet
+              </Link>
+            </Button>
+            <Button
+              variant="outline"
+              asChild
+              className="rounded-xl h-14 px-6 font-medium text-[11px] border-border text-foreground hover:bg-muted"
+            >
+              <Link to="/practice?tool=cranial-challenge">
+                <ListChecks size={18} className="mr-2" /> 21-day challenge
               </Link>
             </Button>
           </div>
@@ -142,6 +159,7 @@ const CranialNerveReference = () => {
                     {nerve.acupoint && (
                       <p className="text-[10px] font-medium text-chart-primary uppercase tracking-[0.14em]">{nerve.acupoint}</p>
                     )}
+                    <p className="text-[10px] font-medium text-muted-foreground">Stem: {nerve.stemPoint}</p>
                   </div>
                   <div className={cn(
                     "w-12 h-12 rounded-xl flex items-center justify-center shadow-sm text-primary-foreground",
@@ -165,6 +183,13 @@ const CranialNerveReference = () => {
                     </p>
                     <p className="text-sm font-medium text-foreground leading-relaxed">{nerve.stimulus}</p>
                   </div>
+                  <div className="p-4 bg-muted/50 rounded-xl border border-border">
+                    <p className="text-[10px] font-medium text-chart-primary uppercase tracking-[0.14em] mb-1 flex items-center gap-1">
+                      <Workflow size={12} /> Stem & Primary Efferent
+                    </p>
+                    <p className="text-xs font-semibold text-foreground leading-relaxed">{nerve.stemPoint}</p>
+                    <p className="text-xs font-medium text-muted-foreground leading-relaxed mt-1">{nerve.primaryEfferent}</p>
+                  </div>
                 </div>
 
                 {nerve.delineationGuide && (
@@ -186,6 +211,18 @@ const CranialNerveReference = () => {
                       <div key={f} className="flex items-start gap-2 text-xs font-medium text-muted-foreground">
                         <div className="w-1 h-1 rounded-full bg-chart-primary mt-1.5 shrink-0" />
                         {f}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <p className="text-xs font-medium text-muted-foreground">Dysfunction Signs</p>
+                  <div className="space-y-1.5">
+                    {nerve.dysfunctionSigns.map(sign => (
+                      <div key={sign} className="flex items-start gap-2 text-xs font-medium text-muted-foreground">
+                        <div className="w-1 h-1 rounded-full bg-chart-destructive mt-1.5 shrink-0" />
+                        {sign}
                       </div>
                     ))}
                   </div>
@@ -217,6 +254,9 @@ const CranialNerveReference = () => {
             </h4>
             <p className="text-muted-foreground font-medium leading-relaxed text-lg">
               "When a CN reflex point test produces an Indicator Response, determine the direction of treatment: **Afferent** (mechano-vestibular, nociceptive, physiology) or **Efferent** (cortical, sub-cortical, emotions). No response = pathway normal."
+            </p>
+            <p className="text-sm font-medium text-muted-foreground/80 leading-relaxed">
+              Screen the twelve, correct the few. Reflex point first, stimulus second. Cranial nerve dysfunction only inhibits — never hypertonicity — and a flagged nerve produces global inhibition for ~5–10 seconds. Each nerve's stem point is your first efferent coordinate: III–IV midbrain · V–VIII pons · IX–XII medulla (I & II special). Isolate the eye nerves: III = toward the bridge of the nose (convergence / medial) · IV = down toward the tip of the nose · VI = lateral only.
             </p>
             <div className="flex flex-wrap gap-4 pt-2">
               <div className="flex items-center gap-2">

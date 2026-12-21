@@ -41,7 +41,7 @@ type MarkedStimEntry = MarkedCranialStim;
 
 type Filter = 'all' | 'priority' | string;
 
-const AlignPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPattern, onJumpToPhase }: PhaseProps) => {
+const AlignPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPattern, onJumpToPhase, onePage }: PhaseProps) => {
   const { tests: nerveTests } = useCranialNerveTests(appointment.id, appointment.priority_pattern, updatePriorityPattern);
   const { openDock } = useCorrectionDock();
 
@@ -421,7 +421,7 @@ const AlignPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPattern,
         )}
         </div>
 
-        {onJumpToPhase && allFindings.length > 0 && (
+        {!onePage && onJumpToPhase && allFindings.length > 0 && (
           <ConfirmationFooter
             title="Done with Align?"
             description="Next, run the correction."

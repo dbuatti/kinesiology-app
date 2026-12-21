@@ -9,4 +9,6 @@ export interface PhaseProps {
   onJumpToPhase: (index: number) => void;
   /** True when the phase is rendered inside the v3 one-page scroll. */
   onePage?: boolean;
+  /** One-pager only: open the in-session Belief Shifting sheet. */
+  onOpenBeliefShifting?: () => void;
 }

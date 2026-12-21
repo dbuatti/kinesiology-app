@@ -83,15 +83,15 @@ const SessionPreferencesControls = ({
 
       <div className="flex items-start justify-between gap-4 rounded-xl border border-border/60 bg-muted/20 p-3">
         <div className="min-w-0 space-y-0.5">
-          <p className="text-[13px] font-medium text-foreground">Primitive reflex &amp; cranial nerve tabs</p>
+          <p className="text-[13px] font-medium text-foreground">Full reflex &amp; nerve assessments</p>
           <p className="text-[11px] leading-relaxed text-muted-foreground">
-            Brings the two original assessment tabs back to Preliminary. Off by default — Quick assess already covers both.
+            Adds the original full-assessment tabs back to Preliminary, alongside the three checklists. Off by default.
           </p>
         </div>
         <Switch
           checked={showLegacyTabs}
           onCheckedChange={setShowLegacyTabs}
-          aria-label="Show primitive reflex and cranial nerve tabs in Preliminary"
+          aria-label="Show full reflex and nerve assessment tabs in Preliminary"
         />
       </div>
     </div>

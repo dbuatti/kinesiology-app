@@ -21,7 +21,10 @@ premium — Linear's restraint, not dashboard slop.
    or forms; internal scroll is only for real chat panes and side rails.
 3. **Borders separate regions, not decoration.** A sidebar-vs-content split
    earns a border; a section in normal page flow usually gets spacing + a
-   heading instead of a boxed card.
+   heading instead of a boxed card. **No cards in cards:** a page usually has
+   one surface — use section headings, hairline dividers and tables. Don't wrap
+   rows, fields or groups in their own bordered cards; a control can have a
+   border, a group should not.
 4. **Content uses the width it's given.** Watch for compounding padding
    (page padding + card padding + grid padding). Prefer stacking full-width
    over columns unless there's real room.

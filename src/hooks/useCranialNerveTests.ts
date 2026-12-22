@@ -91,7 +91,8 @@ export function useCranialNerveTests(
           latestPattern = await updatePriorityPattern('cranialNerves', nerveName, updates.is_inhibited ? 'Inhibited' : null, side);
         }
         
-        // Determine if the nerve is still inhibited globally (either L or R) using the latest pattern
+        // Keep the legacy row-level is_inhibited flag true while either side is
+        // still inhibited — but do NOT re-inhibit the side the user just cleared.
         if (isLat && latestPattern) {
           const nervePattern = latestPattern.cranialNerves || {};
           const sidesToCheck = side ? [side] : ['L', 'R'];
@@ -99,10 +100,9 @@ export function useCranialNerveTests(
             const otherSide = s === 'L' ? 'R' : 'L';
             const otherSideStatus = nervePattern[`${nerveName} (${otherSide})`] || '';
             const isOtherSideInhibited = otherSideStatus.startsWith('Inhibited');
-            
+
             if (!updates.is_inhibited && isOtherSideInhibited) {
               updates.is_inhibited = true;
-              await updatePriorityPattern('cranialNerves', nerveName, 'Inhibited', s as 'L' | 'R');
             }
           }
         }

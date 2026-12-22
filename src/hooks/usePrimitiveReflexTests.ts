@@ -78,7 +78,8 @@ export function usePrimitiveReflexTests(
           latestPattern = await updatePriorityPattern('primitiveReflexes', patternKey, updates.is_inhibited ? 'Inhibited' : null);
         }
         
-        // Determine if the reflex is still inhibited globally (either L or R) using the latest pattern
+        // Keep the legacy row-level is_inhibited flag true while either side is
+        // still inhibited — but do NOT re-inhibit the side the user just cleared.
         if (isLat && latestPattern) {
           const reflexPattern = latestPattern.primitiveReflexes || {};
           const sidesToCheck = side ? [side] : ['L', 'R'];
@@ -86,10 +87,9 @@ export function usePrimitiveReflexTests(
             const otherSide = s === 'L' ? 'R' : 'L';
             const otherSideStatus = reflexPattern[`${patternKey} (${otherSide})`] || '';
             const isOtherSideInhibited = otherSideStatus.startsWith('Inhibited');
-            
+
             if (!updates.is_inhibited && isOtherSideInhibited) {
               updates.is_inhibited = true;
-              await updatePriorityPattern('primitiveReflexes', patternKey, 'Inhibited', s as 'L' | 'R');
             }
           }
         }

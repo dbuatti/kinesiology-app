@@ -149,7 +149,10 @@ export function CranialNerveCorrectionPanel({
         id: correction.id,
         pathway_key: modal.pathwayKey,
         pathway_name: modal.pathwayName,
-        correction,
+        // In the self-practice challenge, "clear" is tracked separately in
+        // cleared_fields (after recheck). The correction itself is Applied or
+        // Planned — it should not imply the pathway is clear on save.
+        correction: { ...correction, holding: false },
       };
       const next = existing.some((item) => item.id === correction.id)
         ? existing.map((item) => (item.id === correction.id ? saved : item))
@@ -382,9 +385,13 @@ export function CranialNerveCorrectionPanel({
                             <Icon size={12} />
                             {PATHWAY_SHORT_LABEL[correction.pathway]}
                             <span className="font-normal text-muted-foreground">· {correction.direction}</span>
-                            {correction.holding && (
+                            {correction.applied === false ? (
+                              <span className="rounded-full border border-dashed border-border bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                                Planned
+                              </span>
+                            ) : (
                               <span className="rounded-full border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary-strong">
-                                Clear
+                                Applied
                               </span>
                             )}
                           </p>

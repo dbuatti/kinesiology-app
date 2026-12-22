@@ -38,7 +38,6 @@ import {
   primitiveStimKey,
   primitiveStimKeyAt,
   nerveStimEntries,
-  nerveStimAllIndexes,
   isLateralStim,
   cranialSideKey,
   cranialStimKey,
@@ -72,8 +71,8 @@ const EmbedPhaseV2 = ({ appointment, history, onUpdate, saveField, updatePriorit
   const [clearingStimId, setClearingStimId] = useState<string | null>(null);
   const [bookNextOpen, setBookNextOpen] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<{ date: Date; time: string; slotTime: string } | null>(null);
-  const { tests: reflexTests, refresh: refreshReflexTests, updateTest: reflexUpdate } = usePrimitiveReflexTests(appointment.id, appointment.priority_pattern);
-  const { tests: nerveTests, refresh: refreshNerveTests, updateTest: nerveUpdate } = useCranialNerveTests(appointment.id, appointment.priority_pattern);
+  const { tests: reflexTests, updateTest: reflexUpdate } = usePrimitiveReflexTests(appointment.id, appointment.priority_pattern);
+  const { tests: nerveTests, updateTest: nerveUpdate } = useCranialNerveTests(appointment.id, appointment.priority_pattern);
 
   const metadata = useMemo(() => {
     if (!appointment.metadata) return {};
@@ -240,64 +239,6 @@ const EmbedPhaseV2 = ({ appointment, history, onUpdate, saveField, updatePriorit
     return inhibitedItems.filter(item => clearedFindings.has(item.id));
   }, [inhibitedItems, clearedFindings]);
 
-  // Clear the underlying stim marks (and the priority_pattern entry) for a
-  // pattern finding, so the GRID reflects the cleared state after re-challenge.
-  const clearStims = async (item: InhibitedItem) => {
-    if (item.category === 'cranialNerves') {
-      const nerve = CRANIAL_NERVES.find(n => `${n.name}: ${n.latinName}` === item.name || n.name === item.name);
-      const test = nerve && nerveTests.find(t => t.nerve_id === nerve.id.toString());
-      if (nerve && test?.stim_results) {
-        const next = { ...test.stim_results };
-        if (item.side && nerve.isLateralized) {
-          nerveStimAllIndexes(nerve).forEach((i) => {
-            if (isLateralStim(nerve.id, i)) delete next[cranialSideKey(nerve.id, i, item.side!)];
-          });
-        } else {
-          nerveStimAllIndexes(nerve).forEach((i) => {
-            if (isLateralStim(nerve.id, i)) {
-              delete next[cranialSideKey(nerve.id, i, 'L')];
-              delete next[cranialSideKey(nerve.id, i, 'R')];
-            } else {
-              delete next[cranialStimKey(nerve.id, i)];
-            }
-          });
-        }
-        const isInhibited = Object.values(next).some(Boolean);
-        const { error } = await supabase
-          .from('cranial_nerve_tests')
-          .update({ stim_results: next, is_inhibited: isInhibited, updated_at: new Date().toISOString() })
-          .eq('id', test.id);
-        if (error) throw error;
-      }
-      if (nerve) {
-        await updatePriorityPattern('cranialNerves', `${nerve.name}: ${nerve.latinName}`, null, item.side);
-      }
-    } else if (item.category === 'primitiveReflexes') {
-      const reflex = PRIMITIVE_REFLEXES.find(r => r.name === item.name);
-      const gridReflex = findGridReflex(reflex?.id || '', reflex?.name);
-      const test = reflex && reflexTests.find(t => t.reflex_id === reflex.id);
-      if (reflex && gridReflex && test?.stim_results) {
-        const next = { ...test.stim_results };
-        if (item.side && gridReflex.lateralized) {
-          delete next[primitiveSideKey(gridReflex, item.side)];
-        } else if (gridReflex.stims?.length) {
-          gridReflex.stims.forEach((_, i) => delete next[primitiveStimKeyAt(gridReflex, i)]);
-        } else {
-          delete next[primitiveStimKey(gridReflex)];
-        }
-        const isInhibited = Object.values(next).some(Boolean);
-        const { error } = await supabase
-          .from('primitive_reflex_tests')
-          .update({ stim_results: next, is_inhibited: isInhibited, updated_at: new Date().toISOString() })
-          .eq('id', test.id);
-        if (error) throw error;
-      }
-      if (reflex) {
-        await updatePriorityPattern('primitiveReflexes', reflex.name, null, item.side);
-      }
-    }
-  };
-
   const handleClearItem = async (item: InhibitedItem) => {
     setClearingId(item.id);
     try {
@@ -305,11 +246,9 @@ const EmbedPhaseV2 = ({ appointment, history, onUpdate, saveField, updatePriorit
         const { error } = await supabase.from('muscle_tests').update({ status: 'Normotonic' }).eq('id', item.id);
         if (error) throw error;
         await fetchMuscleTests();
-      } else {
-        await clearStims(item);
-        refreshNerveTests();
-        refreshReflexTests();
       }
+      // Keep the original inhibition record for nerves/reflexes; the clear
+      // overlay lives in cleared_findings so clearedItems and Undo both work.
       const newCleared = [...(metadata.cleared_findings || []), item.id];
       const clearedMuscleStatus = {
         ...(metadata.cleared_muscle_status || {}),

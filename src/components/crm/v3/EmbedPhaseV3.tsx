@@ -35,7 +35,6 @@ import { PRIMITIVE_REFLEXES } from "@/data/primitive-reflex-data";
 import { getInhibitedFindings } from "@/components/crm/v2/v2-utils";
 import { categoryTone } from "@/components/crm/v2/categoryConstants";
 import {
-  cranialStimPatternFindings,
   markedCranialStims,
   parseCranialStimFinding,
 } from "@/lib/cranial-stim-findings";
@@ -44,10 +43,6 @@ import {
   primitiveSideKey,
   primitiveStimKey,
   primitiveStimKeyAt,
-  nerveStimLines,
-  isLateralStim,
-  cranialSideKey,
-  cranialStimKey,
 } from "@/components/crm/pathway-reflex-stim-data";
 import {
   Dialog,
@@ -87,8 +82,8 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
   const [clearingStimId, setClearingStimId] = useState<string | null>(null);
   const [bookNextOpen, setBookNextOpen] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<{ date: Date; time: string; slotTime: string } | null>(null);
-  const { tests: reflexTests, refresh: refreshReflexTests, updateTest: reflexUpdate } = usePrimitiveReflexTests(appointment.id, appointment.priority_pattern);
-  const { tests: nerveTests, refresh: refreshNerveTests, updateTest: nerveUpdate } = useCranialNerveTests(appointment.id, appointment.priority_pattern);
+  const { tests: reflexTests, updateTest: reflexUpdate } = usePrimitiveReflexTests(appointment.id, appointment.priority_pattern);
+  const { tests: nerveTests, updateTest: nerveUpdate } = useCranialNerveTests(appointment.id, appointment.priority_pattern);
 
   const metadata = useMemo(() => {
     if (!appointment.metadata) return {};
@@ -273,67 +268,6 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
     return inhibitedItems.filter(item => clearedFindings.has(item.id));
   }, [inhibitedItems, clearedFindings]);
 
-  const clearStims = async (item: InhibitedItem) => {
-    if (item.category === 'cranialNerves') {
-      const nerve = CRANIAL_NERVES.find(n => `${n.name}: ${n.latinName}` === item.name || n.name === item.name);
-      const test = nerve && nerveTests.find(t => t.nerve_id === nerve.id.toString());
-      if (nerve && test?.stim_results && !isDemo) {
-        const next = { ...test.stim_results };
-        if (item.side && nerve.isLateralized) {
-          nerveStimLines(nerve).forEach((_, i) => {
-            if (isLateralStim(nerve.id, i)) delete next[cranialSideKey(nerve.id, i, item.side!)];
-          });
-        } else {
-          nerveStimLines(nerve).forEach((_, i) => {
-            if (isLateralStim(nerve.id, i)) {
-              delete next[cranialSideKey(nerve.id, i, 'L')];
-              delete next[cranialSideKey(nerve.id, i, 'R')];
-            } else {
-              delete next[cranialStimKey(nerve.id, i)];
-            }
-          });
-        }
-        const isInhibited = Object.values(next).some(Boolean);
-        const { error } = await supabase
-          .from('cranial_nerve_tests')
-          .update({ stim_results: next, is_inhibited: isInhibited, updated_at: new Date().toISOString() })
-          .eq('id', test.id);
-        if (error) throw error;
-      }
-      if (nerve) {
-        const legacyStims = cranialStimPatternFindings(patternNerves)
-          .filter(p => p.nerve.id === nerve.id && (!item.side || p.side === item.side));
-        for (const stim of legacyStims) {
-          await updatePriorityPattern('cranialNerves', stim.nerveName, null, stim.side);
-        }
-        await updatePriorityPattern('cranialNerves', `${nerve.name}: ${nerve.latinName}`, 'Clear', item.side);
-      }
-    } else if (item.category === 'primitiveReflexes') {
-      const reflex = PRIMITIVE_REFLEXES.find(r => r.name === item.name);
-      const gridReflex = findGridReflex(reflex?.id || '', reflex?.name);
-      const test = reflex && reflexTests.find(t => t.reflex_id === reflex.id);
-      if (reflex && gridReflex && test?.stim_results && !isDemo) {
-        const next = { ...test.stim_results };
-        if (item.side && gridReflex.lateralized) {
-          delete next[primitiveSideKey(gridReflex, item.side)];
-        } else if (gridReflex.stims?.length) {
-          gridReflex.stims.forEach((_, i) => delete next[primitiveStimKeyAt(gridReflex, i)]);
-        } else {
-          delete next[primitiveStimKey(gridReflex)];
-        }
-        const isInhibited = Object.values(next).some(Boolean);
-        const { error } = await supabase
-          .from('primitive_reflex_tests')
-          .update({ stim_results: next, is_inhibited: isInhibited, updated_at: new Date().toISOString() })
-          .eq('id', test.id);
-        if (error) throw error;
-      }
-      if (reflex) {
-        await updatePriorityPattern('primitiveReflexes', reflex.name, 'Clear', item.side);
-      }
-    }
-  };
-
   const handleClearItem = async (item: InhibitedItem) => {
     if (clearingId) return;
     setClearingId(item.id);
@@ -344,11 +278,11 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
           if (error) throw error;
         }
         await fetchMuscleTests();
-      } else {
-        await clearStims(item);
-        refreshNerveTests();
-        refreshReflexTests();
       }
+      // Cranial nerves and primitive reflexes keep their original inhibition
+      // record in priority_pattern / stim_results. cleared_findings is the
+      // clear overlay — so clearedItems still shows them and Undo can restore
+      // them without losing the inhibition history.
       const newCleared = [...(metadata.cleared_findings || []), item.id];
       const clearedMuscleStatus = {
         ...(metadata.cleared_muscle_status || {}),

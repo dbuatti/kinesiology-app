@@ -32,6 +32,7 @@ import StimResultsSummary from "@/components/crm/StimResultsSummary";
 import { PathwayRow } from "@/components/crm/reflex-corrections/PathwayRow";
 import { useItemCorrections } from "@/components/crm/reflex-corrections/useItemCorrections";
 import { clickableProps } from '@/lib/a11y';
+import type { FindingPriority } from "@/components/crm/v2/v2-utils";
 
 interface NerveTestItemProps {
   nerve: CranialNerve;
@@ -43,11 +44,13 @@ interface NerveTestItemProps {
   images: { primary: string | null, secondary: string | null } | undefined;
   showImage: boolean;
   compact?: boolean;
+  priorityTier?: FindingPriority | null;
+  onSetPriorityTier?: (tier: FindingPriority | null) => void;
   onUpdate: (nerveId: string, updates: Partial<CranialNerveTest>, side?: 'L' | 'R') => Promise<void>;
   onShowInfo?: (nerveId: number) => void;
 }
 
-const NerveTestItem = ({ nerve, test, statusL, statusR, statusMidline, isLateralized, images, showImage, compact, onUpdate, onShowInfo }: NerveTestItemProps) => {
+const NerveTestItem = ({ nerve, test, statusL, statusR, statusMidline, isLateralized, images, showImage, compact, priorityTier = null, onSetPriorityTier, onUpdate, onShowInfo }: NerveTestItemProps) => {
   const [localNotes, setLocalNotes] = useState(test.notes || "");
   const [showDysfunction, setShowDysfunction] = useState(false);
   const [showProtocol, setShowProtocol] = useState(false);
@@ -69,17 +72,13 @@ const NerveTestItem = ({ nerve, test, statusL, statusR, statusMidline, isLateral
   };
 
   const handleClear = async () => {
-    if (isLateralized) {
-      await onUpdate(nerve.id.toString(), { is_inhibited: false }, 'L');
-      await onUpdate(nerve.id.toString(), { is_inhibited: false }, 'R');
-    } else {
-      await onUpdate(nerve.id.toString(), { is_inhibited: false });
-    }
-    await onUpdate(nerve.id.toString(), { 
-      is_inhibited: false, 
-      is_priority: false, 
-      is_primary_priority: false 
+    await onUpdate(nerve.id.toString(), {
+      is_inhibited: false,
+      stim_results: {},
+      is_priority: false,
+      is_primary_priority: false,
     });
+    onSetPriorityTier?.(null);
   };
 
   const handleBilateralToggle = async (checked: boolean) => {
@@ -105,8 +104,8 @@ const NerveTestItem = ({ nerve, test, statusL, statusR, statusMidline, isLateral
     <section className={cn(
       "rounded-xl border transition-all",
       compact ? "p-2 space-y-1" : "p-3 space-y-2",
-      test.is_primary_priority ? "bg-gold/[0.06] border-gold/35" :
-      test.is_priority ? "bg-primary/[0.04] border-primary/20" :
+      priorityTier === "primary" ? "bg-gold/[0.06] border-gold/35" :
+      priorityTier === "priority" ? "bg-primary/[0.04] border-primary/20" :
       !isAnyInhibited && (statusL === 'Clear' || statusR === 'Clear' || statusMidline === 'Clear') ? "bg-success/[0.04] border-success/20" :
       "border-border bg-card"
     )}>
@@ -198,8 +197,8 @@ const NerveTestItem = ({ nerve, test, statusL, statusR, statusMidline, isLateral
             <div className="flex items-center gap-2">
               <Checkbox 
                 id={`priority-${nerve.id}`}
-                checked={test.is_priority}
-                onCheckedChange={(checked) => onUpdate(nerve.id.toString(), { is_priority: !!checked })}
+                checked={priorityTier === "priority" || priorityTier === "primary"}
+                onCheckedChange={(checked) => onSetPriorityTier?.(checked ? "priority" : null)}
                 className="h-3.5 w-3.5 border-border rounded-sm"
               />
               <label htmlFor={`priority-${nerve.id}`} className="text-xs font-medium cursor-pointer text-muted-foreground">
@@ -209,13 +208,13 @@ const NerveTestItem = ({ nerve, test, statusL, statusR, statusMidline, isLateral
             <Button 
               variant="ghost" 
               size="sm" 
-              onClick={() => onUpdate(nerve.id.toString(), { is_primary_priority: !test.is_primary_priority })}
+              onClick={() => onSetPriorityTier?.(priorityTier === "primary" ? "priority" : "primary")}
               className={cn(
                 "h-5 px-2 text-[10px] font-medium transition-all rounded-md",
-                test.is_primary_priority ? "bg-gold text-foreground dark:text-background" : "text-muted-foreground hover:text-foreground"
+                priorityTier === "primary" ? "bg-gold text-foreground dark:text-background" : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {test.is_primary_priority ? "Primary priority" : "Set 1°"}
+              {priorityTier === "primary" ? "Primary priority" : "Set 1°"}
             </Button>
             <Button 
               variant="ghost" 
@@ -441,12 +440,14 @@ export function CranialNerveAssessment({
 
       const matchesInhibited = showOnlyInhibited ? isAnyInhib : true;
       
-      const isPriority = 'is_primary_priority' in test ? test.is_primary_priority : false;
-      const matchesPriority = showOnlyPriority ? isPriority : true;
+      const priorityTier = nerve.isLateralized
+        ? corrections.getPriorityTier("cranialNerves", nerveName, "L") ?? corrections.getPriorityTier("cranialNerves", nerveName, "R")
+        : corrections.getPriorityTier("cranialNerves", nerveName);
+      const matchesPriority = showOnlyPriority ? Boolean(priorityTier) : true;
       
       return matchesSearch && matchesInhibited && matchesPriority;
     });
-  }, [tests, searchQuery, showOnlyInhibited, showOnlyPriority, nervePattern]);
+  }, [tests, searchQuery, showOnlyInhibited, showOnlyPriority, nervePattern, corrections]);
 
   if (loading) {
     return (
@@ -495,7 +496,14 @@ export function CranialNerveAssessment({
         </div>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="bg-card border-border font-medium text-[10px] uppercase tracking-[0.14em] px-2 py-1 rounded-full">
-            {tests.filter(t => t.is_inhibited).length} Active
+            {CRANIAL_NERVES.filter((nerve) => {
+              const name = `${nerve.name}: ${nerve.latinName}`;
+              const test = tests.find((t) => t.nerve_id === nerve.id.toString());
+              return nervePattern[`${name} (L)`] === 'Inhibited' ||
+                nervePattern[`${name} (R)`] === 'Inhibited' ||
+                nervePattern[name] === 'Inhibited' ||
+                Boolean(test?.is_inhibited);
+            }).length} Active
           </Badge>
         </div>
       </div>
@@ -519,13 +527,23 @@ export function CranialNerveAssessment({
               <div className="grid grid-cols-1 gap-4">
                 {clusterNerves.map((nerve) => {
                   const nerveName = `${nerve.name}: ${nerve.latinName}`;
+                  const priorityTier = nerve.isLateralized
+                    ? corrections.getPriorityTier("cranialNerves", nerveName, "L") ?? corrections.getPriorityTier("cranialNerves", nerveName, "R")
+                    : corrections.getPriorityTier("cranialNerves", nerveName);
+                  const setPriorityTier = (tier: FindingPriority | null) => {
+                    if (nerve.isLateralized) corrections.setPriorityTierForSides("cranialNerves", nerveName, ["L", "R"], tier);
+                    else corrections.setPriorityTier("cranialNerves", nerveName, undefined, tier);
+                  };
+                  const correctionSide = nerve.isLateralized
+                    ? (nervePattern[`${nerveName} (R)`] === 'Inhibited' && nervePattern[`${nerveName} (L)`] !== 'Inhibited' ? "R" : "L")
+                    : undefined;
                   const correctionProps = {
                     corrections: nerve.isLateralized ? [...corrections.getCorrections("cranialNerves", nerveName, "L"), ...corrections.getCorrections("cranialNerves", nerveName, "R")] : corrections.getCorrections("cranialNerves", nerveName),
-                    isPriority: nerve.isLateralized ? corrections.isPriority("cranialNerves", nerveName, "L") || corrections.isPriority("cranialNerves", nerveName, "R") : corrections.isPriority("cranialNerves", nerveName),
-                    onTogglePriority: () => nerve.isLateralized ? (corrections.togglePriority("cranialNerves", nerveName, "L"), corrections.togglePriority("cranialNerves", nerveName, "R")) : corrections.togglePriority("cranialNerves", nerveName),
-                    priorityTier: nerve.isLateralized ? corrections.getPriorityTier("cranialNerves", nerveName, "L") ?? corrections.getPriorityTier("cranialNerves", nerveName, "R") : corrections.getPriorityTier("cranialNerves", nerveName),
-                    onSetPriorityTier: (tier: any) => nerve.isLateralized ? corrections.setPriorityTierForSides("cranialNerves", nerveName, ["L", "R"], tier) : corrections.setPriorityTier("cranialNerves", nerveName, undefined, tier),
-                    onAddCorrection: (c: any) => corrections.addCorrection("cranialNerves", nerveName, c, nerve.isLateralized ? "L" : undefined),
+                    isPriority: Boolean(priorityTier),
+                    onTogglePriority: () => setPriorityTier(priorityTier ? null : "priority"),
+                    priorityTier,
+                    onSetPriorityTier: setPriorityTier,
+                    onAddCorrection: (c: any) => corrections.addCorrection("cranialNerves", nerveName, c, correctionSide),
                     onUpdateCorrection: (c: any) => { const side = nerve.isLateralized ? (corrections.getCorrections("cranialNerves", nerveName, "L").some(x=>x.id===c.id) ? "L" : corrections.getCorrections("cranialNerves", nerveName, "R").some(x=>x.id===c.id) ? "R" : "L") : undefined; corrections.updateCorrection("cranialNerves", nerveName, c, side); },
                     onToggleHolding: (id: string) => { if (nerve.isLateralized) { if (corrections.getCorrections("cranialNerves", nerveName, "L").some(x=>x.id===id)) corrections.toggleHolding("cranialNerves", nerveName, id, "L"); else corrections.toggleHolding("cranialNerves", nerveName, id, "R"); } else corrections.toggleHolding("cranialNerves", nerveName, id); },
                     onRemoveCorrection: (id: string) => { if (nerve.isLateralized) { if (corrections.getCorrections("cranialNerves", nerveName, "L").some(x=>x.id===id)) corrections.removeCorrection("cranialNerves", nerveName, id, "L"); else corrections.removeCorrection("cranialNerves", nerveName, id, "R"); } else corrections.removeCorrection("cranialNerves", nerveName, id); },
@@ -542,6 +560,8 @@ export function CranialNerveAssessment({
                         images={customImages[`cn${nerve.id}`]}
                         showImage={showImages}
                         compact={compactMode}
+                        priorityTier={priorityTier}
+                        onSetPriorityTier={setPriorityTier}
                         onUpdate={updateTest}
                         onShowInfo={onShowInfo}
                       />

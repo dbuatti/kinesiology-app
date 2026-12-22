@@ -38,21 +38,61 @@ const PracticeHubPage = () => {
 
   const selected = sections.find((s) => s.id === selectedId) ?? null;
 
+  const selectTool = (id: string) => {
+    if (!VALID_IDS.has(id)) return;
+    setSelectedId(id);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tool", id);
+    window.history.replaceState({}, "", url);
+  };
+
+  const groups = useMemo(() => {
+    const map = new Map<string, RawItem[]>();
+    TREE.forEach((item) => {
+      const list = map.get(item.group) ?? [];
+      list.push(item);
+      map.set(item.group, list);
+    });
+    return Array.from(map.entries());
+  }, []);
+
   return (
     <UnifiedEditor
       className="h-full"
       leftTitle="Practice Hub"
+      mobileBack={false}
       rightHeader={
         selected ? (
-          <div className="px-6 h-12 flex items-center gap-3">
-            {selected.icon && <selected.icon size={16} className="text-primary" />}
-            <span className="text-sm font-semibold text-foreground">{selected.label}</span>
+          <div className="px-4 sm:px-6 h-12 flex items-center gap-2.5">
+            {selected.icon && <selected.icon size={16} className="shrink-0 text-primary" />}
+            <span className="hidden md:inline text-sm font-semibold text-foreground">{selected.label}</span>
+            <div className="flex md:hidden flex-1 items-center">
+              <label htmlFor="practice-tool-switcher" className="sr-only">
+                Switch practice tool
+              </label>
+              <select
+                id="practice-tool-switcher"
+                value={selectedId ?? ""}
+                onChange={(event) => selectTool(event.target.value)}
+                className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-card px-2.5 text-[16px] font-medium text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 md:text-[13px]"
+              >
+                {groups.map(([group, items]) => (
+                  <optgroup key={group} label={group}>
+                    {items.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
           </div>
         ) : null
       }
       sections={sections}
       selectedId={selectedId}
-      onSelect={setSelectedId}
+      onSelect={selectTool}
       emptyState={
         <div className="h-full flex flex-col items-center justify-center gap-4 p-8 text-center">
           <div className="w-16 h-16 rounded-2xl bg-chart-primary/10 flex items-center justify-center">

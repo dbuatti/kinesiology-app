@@ -22,6 +22,8 @@ interface UnifiedEditorProps {
   rightHeader?: ReactNode;
   emptyState?: ReactNode;
   className?: string;
+  /** Floating "Back to list" pill on phones. Defaults to true. */
+  mobileBack?: boolean;
 }
 
 const UnifiedEditor = ({
@@ -32,6 +34,7 @@ const UnifiedEditor = ({
   rightHeader,
   emptyState,
   className,
+  mobileBack = true,
 }: UnifiedEditorProps) => {
   const selected = sections.find((s) => s.id === selectedId) ?? null;
   const scope = useId();
@@ -256,12 +259,12 @@ const UnifiedEditor = ({
         </div>
       </section>
 
-      {selected && (
+      {selected && mobileBack && (
         <Button
           variant="ghost"
           size="sm"
           onClick={() => onSelect("")}
-          className="md:hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40 h-9 gap-1 rounded-full bg-card/90 px-4 text-[13px] font-medium shadow-lg border border-border backdrop-blur-xl"
+          className="md:hidden fixed bottom-[calc(72px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 h-9 gap-1 rounded-full bg-card/90 px-4 text-[13px] font-medium shadow-lg border border-border backdrop-blur-xl"
         >
           <ChevronLeft size={14} /> Back
         </Button>

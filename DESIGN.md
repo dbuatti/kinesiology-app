@@ -145,6 +145,8 @@ Scale (use these, don't improvise):
 | Page title (serif) | `font-serif text-[26px] font-medium tracking-[-0.02em]` |
 
 Body copy never smaller than 10px. Numbers/tabular data get `tabular-nums`.
+Mobile form controls (selects/inputs) use `text-[16px]` on phones so iOS Safari
+does not zoom the page on focus; drop to 13px at `md:`+.
 
 ---
 

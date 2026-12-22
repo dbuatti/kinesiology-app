@@ -21,7 +21,6 @@ import {
 } from "@/lib/cranial-challenge";
 import {
   CRANIAL_FIELD_META,
-  clearCranialLogFields,
   deriveInhibitedPathways,
   saveCranialChallengeState,
   type CranialChallengeStateRow,
@@ -53,7 +52,6 @@ interface Props {
   isToday: boolean;
   dirty?: boolean;
   onStateChange: (row: CranialChallengeStateRow) => void;
-  onLogUpdated: (row: CranialDailyLogRow) => void;
   onOpenDailyLog: () => void;
 }
 
@@ -65,7 +63,6 @@ export function CranialNerveCorrectionPanel({
   isToday,
   dirty = false,
   onStateChange,
-  onLogUpdated,
   onOpenDailyLog,
 }: Props) {
   const [selectedPathwayKey, setSelectedPathwayKey] = useState<CranialPathwayKey | null>(null);
@@ -98,6 +95,8 @@ export function CranialNerveCorrectionPanel({
   const selectedCorrections = (state?.corrections ?? []).filter(
     (saved) => saved.pathway_key === activeKey,
   );
+  const clearedFields = state?.cleared_fields ?? [];
+  const clearedSet = useMemo(() => new Set<DailyStatusField>(clearedFields), [clearedFields]);
 
   const togglePriority = async () => {
     if (!activeKey || !activePathway) return;
@@ -157,6 +156,7 @@ export function CranialNerveCorrectionPanel({
         : [...existing, saved];
       const updated = await saveCranialChallengeState(userId, logDate, {
         corrections: next,
+        cleared_fields: clearedFields,
       });
       onStateChange(updated);
       showSuccess("Correction saved.");
@@ -173,6 +173,7 @@ export function CranialNerveCorrectionPanel({
       const existing = state?.corrections ?? [];
       const updated = await saveCranialChallengeState(userId, logDate, {
         corrections: existing.filter((item) => item.id !== savedId),
+        cleared_fields: clearedFields,
       });
       onStateChange(updated);
       showSuccess("Correction removed.");
@@ -182,32 +183,31 @@ export function CranialNerveCorrectionPanel({
     }
   };
 
-  const markCleared = async (
-    pathwayKey: CranialPathwayKey,
-    fields: DailyStatusField[],
-  ) => {
+  const setFieldsCleared = async (fields: DailyStatusField[], clear: boolean) => {
     if (fields.length === 0) return;
-    const clearingId = `${pathwayKey}:${fields.join(",")}`;
+    const clearingId = `${fields.join(",")}:${clear}`;
     setClearingKey(clearingId);
     try {
-      const updatedLog = await clearCranialLogFields(userId, logDate, fields);
-      onLogUpdated(updatedLog);
-      const remaining = deriveInhibitedPathways(rowToDailyForm(updatedLog));
-      const previousPriority = state?.priority_pathway ?? null;
-      if (previousPriority && !remaining.some((pathway) => pathway.key === previousPriority)) {
-        const updatedState = await saveCranialChallengeState(userId, logDate, {
-          priority_pathway: null,
-        });
-        onStateChange(updatedState);
-      }
+      const next = new Set<DailyStatusField>(clearedFields);
+      fields.forEach((field) => {
+        if (clear) next.add(field);
+        else next.delete(field);
+      });
+      const updatedState = await saveCranialChallengeState(userId, logDate, {
+        corrections: state?.corrections ?? [],
+        cleared_fields: Array.from(next),
+      });
+      onStateChange(updatedState);
       showSuccess(
-        fields.length > 1
-          ? "Pathway marked cleared."
-          : "Item marked cleared.",
+        clear
+          ? fields.length > 1
+            ? "Pathway marked cleared after correction."
+            : "Marked cleared after correction."
+          : "Cleared mark removed.",
       );
     } catch (err: any) {
-      console.error("Error clearing inhibited fields:", err);
-      showError(err?.message || "Couldn't mark that cleared.");
+      console.error("Error saving cleared status:", err);
+      showError(err?.message || "Couldn't save the cleared status.");
     } finally {
       setClearingKey(null);
     }
@@ -263,6 +263,7 @@ export function CranialNerveCorrectionPanel({
                   <option key={pathway.key} value={pathway.key}>
                     {pathway.displayName}
                     {priority === pathway.key ? " · priority" : ""}
+                    {pathway.fields.every((field) => clearedSet.has(field)) ? " · cleared" : ""}
                   </option>
                 ))}
               </select>
@@ -292,14 +293,23 @@ export function CranialNerveCorrectionPanel({
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {activePathway.fields.map((field) => (
-                  <span
-                    key={field}
-                    className="inline-flex items-center rounded-full border border-rose-500/25 bg-rose-500/10 px-2.5 py-1 text-[11px] font-medium text-rose-700 dark:text-rose-300"
-                  >
-                    {CRANIAL_FIELD_META[field].label}
-                  </span>
-                ))}
+                {activePathway.fields.map((field) => {
+                  const cleared = clearedSet.has(field);
+                  return (
+                    <span
+                      key={field}
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium",
+                        cleared
+                          ? "border-cleared/25 bg-cleared/10 text-cleared"
+                          : "border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-300",
+                      )}
+                    >
+                      {CRANIAL_FIELD_META[field].label}
+                      {cleared && <span className="font-semibold">· cleared</span>}
+                    </span>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -416,67 +426,79 @@ export function CranialNerveCorrectionPanel({
                 Recheck inhibited pathways &amp; stims
               </h3>
               <p className="text-[12px] text-muted-foreground">
-                Retest each flagged item after correction. Mark it cleared when it no longer inhibits.
+                Retest each flagged item after correction. Marking it cleared records that the correction integrated it — the original inhibition stays in the daily log for pattern tracking.
               </p>
             </div>
             <div className="space-y-3">
-              {inhibited.map((pathway) => (
-                <div key={pathway.key} className="space-y-1">
-                  <div className="flex items-center justify-between gap-3 border-b border-border pb-1.5">
-                    <p className="text-[12px] font-semibold text-foreground">
-                      {pathway.displayName}
-                      {priority === pathway.key && (
-                        <span className="ml-2 text-[10px] font-medium uppercase tracking-[0.08em] text-primary-strong">
-                          Priority
-                        </span>
-                      )}
-                    </p>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="h-7 px-2 text-[11px]"
-                      disabled={clearingKey !== null}
-                      onClick={() => markCleared(pathway.key, pathway.fields)}
-                    >
-                      {clearingKey === `${pathway.key}:${pathway.fields.join(",")}` ? (
-                        <Loader2 size={12} className="animate-spin" />
-                      ) : (
-                        <Check size={12} />
-                      )}
-                      Mark pathway clear
-                    </Button>
-                  </div>
-                  {pathway.fields.map((field) => {
-                    const clearingId = `${pathway.key}:${field}`;
-                    return (
-                      <div
-                        key={field}
-                        className="flex items-center justify-between gap-3 border-b border-border/50 py-1.5 pl-3 last:border-b-0"
+              {inhibited.map((pathway) => {
+                const allCleared = pathway.fields.every((field) => clearedSet.has(field));
+                const anyCleared = pathway.fields.some((field) => clearedSet.has(field));
+                const pathwayClearingId = `${pathway.fields.join(",")}:${!allCleared}`;
+                return (
+                  <div key={pathway.key} className="space-y-1">
+                    <div className="flex items-center justify-between gap-3 border-b border-border pb-1.5">
+                      <p className="text-[12px] font-semibold text-foreground">
+                        {pathway.displayName}
+                        {priority === pathway.key && (
+                          <span className="ml-2 text-[10px] font-medium uppercase tracking-[0.08em] text-primary-strong">
+                            Priority
+                          </span>
+                        )}
+                        {anyCleared && (
+                          <span className="ml-2 text-[10px] font-medium text-cleared">
+                            {allCleared ? "Cleared after correction" : "Partly cleared"}
+                          </span>
+                        )}
+                      </p>
+                      <Button
+                        type="button"
+                        variant={allCleared ? "secondary" : "outline"}
+                        size="sm"
+                        className={cn("h-7 px-2 text-[11px]", allCleared && "text-cleared")}
+                        disabled={clearingKey !== null}
+                        onClick={() => setFieldsCleared(pathway.fields, !allCleared)}
                       >
-                        <span className="text-[12px] text-muted-foreground">
-                          {CRANIAL_FIELD_META[field].label}
-                        </span>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 px-2 text-[11px]"
-                          disabled={clearingKey !== null}
-                          onClick={() => markCleared(pathway.key, [field])}
+                        {clearingKey === pathwayClearingId ? (
+                          <Loader2 size={12} className="animate-spin" />
+                        ) : (
+                          <Check size={12} />
+                        )}
+                        {allCleared ? "Undo clear" : "Mark pathway clear"}
+                      </Button>
+                    </div>
+                    {pathway.fields.map((field) => {
+                      const cleared = clearedSet.has(field);
+                      const clearingId = `${field}:${!cleared}`;
+                      return (
+                        <div
+                          key={field}
+                          className="flex items-center justify-between gap-3 border-b border-border/50 py-1.5 pl-3 last:border-b-0"
                         >
-                          {clearingKey === clearingId ? (
-                            <Loader2 size={12} className="animate-spin" />
-                          ) : (
-                            <Check size={12} />
-                          )}
-                          Mark cleared
-                        </Button>
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
+                          <span className={cn("text-[12px]", cleared ? "text-cleared" : "text-muted-foreground")}>
+                            {CRANIAL_FIELD_META[field].label}
+                            {cleared && <span className="ml-1.5 text-[10px] font-semibold uppercase tracking-[0.06em]">cleared</span>}
+                          </span>
+                          <Button
+                            type="button"
+                            variant={cleared ? "secondary" : "ghost"}
+                            size="sm"
+                            className={cn("h-7 px-2 text-[11px]", cleared && "text-cleared")}
+                            disabled={clearingKey !== null}
+                            onClick={() => setFieldsCleared([field], !cleared)}
+                          >
+                            {clearingKey === clearingId ? (
+                              <Loader2 size={12} className="animate-spin" />
+                            ) : (
+                              <Check size={12} />
+                            )}
+                            {cleared ? "Cleared · undo" : "Mark cleared"}
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

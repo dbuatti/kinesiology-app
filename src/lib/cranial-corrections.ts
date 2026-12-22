@@ -119,14 +119,53 @@ export interface CranialChallengeStateRow {
   log_date: string;
   priority_pathway: CranialPathwayKey | null;
   corrections: SavedCranialCorrection[];
+  cleared_fields: DailyStatusField[];
   updated_at?: string;
 }
 
-const normalizeCorrections = (value: unknown): SavedCranialCorrection[] =>
-  Array.isArray(value) ? (value as SavedCranialCorrection[]) : [];
-
 const normalizePriority = (value: unknown): CranialPathwayKey | null =>
   value === "cn1" || value === "cn2" || value === "cn3" ? value : null;
+
+const normalizeClearedFields = (value: unknown): DailyStatusField[] => {
+  if (!Array.isArray(value)) return [];
+  const valid = new Set<string>(DAILY_STATUS_FIELDS);
+  return value.filter((item): item is DailyStatusField => typeof item === "string" && valid.has(item));
+};
+
+/**
+ * `corrections` JSONB holds both saved corrections and cleared-after-correction
+ * field keys, so no extra column is needed:
+ *   { version: 2, items: SavedCranialCorrection[], cleared_fields: string[] }
+ * Legacy rows may be a plain array of SavedCranialCorrection.
+ */
+const parseCorrectionsPayload = (value: unknown): {
+  corrections: SavedCranialCorrection[];
+  clearedFields: DailyStatusField[];
+} => {
+  if (Array.isArray(value)) {
+    return { corrections: value as SavedCranialCorrection[], clearedFields: [] };
+  }
+  if (value && typeof value === "object") {
+    const payload = value as { items?: unknown; cleared_fields?: unknown };
+    return {
+      corrections: Array.isArray(payload.items) ? (payload.items as SavedCranialCorrection[]) : [],
+      clearedFields: normalizeClearedFields(payload.cleared_fields),
+    };
+  }
+  return { corrections: [], clearedFields: [] };
+};
+
+const rowToState = (row: any): CranialChallengeStateRow => {
+  const { corrections, clearedFields } = parseCorrectionsPayload(row?.corrections);
+  return {
+    user_id: row.user_id,
+    log_date: row.log_date,
+    priority_pathway: normalizePriority(row.priority_pathway),
+    corrections,
+    cleared_fields: clearedFields,
+    updated_at: row.updated_at,
+  };
+};
 
 export async function fetchCranialChallengeStates(
   userId: string,
@@ -138,11 +177,7 @@ export async function fetchCranialChallengeStates(
   if (error) throw error;
   const map: Record<string, CranialChallengeStateRow> = {};
   (data ?? []).forEach((row: any) => {
-    map[row.log_date] = {
-      ...row,
-      priority_pathway: normalizePriority(row.priority_pathway),
-      corrections: normalizeCorrections(row.corrections),
-    };
+    map[row.log_date] = rowToState(row);
   });
   return map;
 }
@@ -153,48 +188,29 @@ export async function saveCranialChallengeState(
   patch: {
     priority_pathway?: CranialPathwayKey | null;
     corrections?: SavedCranialCorrection[];
+    cleared_fields?: DailyStatusField[];
   },
 ): Promise<CranialChallengeStateRow> {
+  const payload: Record<string, unknown> = {
+    user_id: userId,
+    log_date: logDate,
+    updated_at: new Date().toISOString(),
+  };
+  if (patch.priority_pathway !== undefined) payload.priority_pathway = patch.priority_pathway;
+  if (patch.corrections !== undefined || patch.cleared_fields !== undefined) {
+    payload.corrections = {
+      version: 2,
+      items: patch.corrections ?? [],
+      cleared_fields: patch.cleared_fields ?? [],
+    };
+  }
   const { data, error } = await supabase
     .from("cranial_nerve_challenge_state")
-    .upsert(
-      {
-        user_id: userId,
-        log_date: logDate,
-        ...patch,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "user_id,log_date" },
-    )
+    .upsert(payload, { onConflict: "user_id,log_date" })
     .select("*")
     .single();
   if (error) throw error;
-  const row = data as any;
-  return {
-    ...row,
-    priority_pathway: normalizePriority(row.priority_pathway),
-    corrections: normalizeCorrections(row.corrections),
-  };
-}
-
-export async function clearCranialLogFields(
-  userId: string,
-  logDate: string,
-  fields: DailyStatusField[],
-): Promise<CranialDailyLogRow> {
-  const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
-  fields.forEach((field) => {
-    patch[field] = "C";
-  });
-  const { data, error } = await supabase
-    .from("cranial_nerve_daily_logs")
-    .update(patch)
-    .eq("user_id", userId)
-    .eq("log_date", logDate)
-    .select("*")
-    .single();
-  if (error) throw error;
-  return data as CranialDailyLogRow;
+  return rowToState(data);
 }
 
 export const cranialStatusText = (status: CnStatus): string => {
@@ -212,6 +228,11 @@ export function formatDailyLogReport(
   } = {},
 ): string {
   const form = rowToDailyForm(log);
+  const cleared = new Set<DailyStatusField>(options.state?.cleared_fields ?? []);
+  const statusFor = (field: DailyStatusField): string => {
+    const base = cranialStatusText(form[field]);
+    return cleared.has(field) ? `${base} (cleared after correction)` : base;
+  };
   const dateLabel = (() => {
     try {
       return format(parseISO(log.log_date), "EEE d MMM yyyy");
@@ -228,33 +249,45 @@ export function formatDailyLogReport(
     `Baseline IM: ${form.baseline_im ? "Strong" : "Not recorded"}`,
     "",
     "CN I — Olfactory",
-    `  Reflex point — Yintang: ${cranialStatusText(form.cn1_point)}`,
-    `  Left nostril — smell stim: ${cranialStatusText(form.cn1_smell_l)}`,
-    `  Right nostril — smell stim: ${cranialStatusText(form.cn1_smell_r)}`,
+    `  Reflex point — Yintang: ${statusFor("cn1_point")}`,
+    `  Left nostril — smell stim: ${statusFor("cn1_smell_l")}`,
+    `  Right nostril — smell stim: ${statusFor("cn1_smell_r")}`,
     "",
     "CN II — Optic",
-    `  Left eye — BL2 reflex point: ${cranialStatusText(form.cn2_point_l)}`,
+    `  Left eye — BL2 reflex point: ${statusFor("cn2_point_l")}`,
     ...LIGHT_DIRECTIONS.map(
-      (direction) => `    Left eye — ${direction.label}: ${cranialStatusText(form[cn2LightField("l", direction.key)])}`,
+      (direction) => {
+        const field = cn2LightField("l", direction.key);
+        return `    Left eye — ${direction.label}: ${statusFor(field)}`;
+      },
     ),
-    `  Right eye — BL2 reflex point: ${cranialStatusText(form.cn2_point_r)}`,
+    `  Right eye — BL2 reflex point: ${statusFor("cn2_point_r")}`,
     ...LIGHT_DIRECTIONS.map(
-      (direction) => `    Right eye — ${direction.label}: ${cranialStatusText(form[cn2LightField("r", direction.key)])}`,
+      (direction) => {
+        const field = cn2LightField("r", direction.key);
+        return `    Right eye — ${direction.label}: ${statusFor(field)}`;
+      },
     ),
     "",
     "CN III — Oculomotor",
-    `  Left eye — eyelid reflex point: ${cranialStatusText(form.cn3_lid_l)}`,
+    `  Left eye — eyelid reflex point: ${statusFor("cn3_lid_l")}`,
     ...CN3_CORE_DIRECTIONS.map(
-      (direction) => `    Left eye — ${direction.label}: ${cranialStatusText(form[cn3CoreField("l", direction.key)])}`,
+      (direction) => {
+        const field = cn3CoreField("l", direction.key);
+        return `    Left eye — ${direction.label}: ${statusFor(field)}`;
+      },
     ),
-    `    Left eye — optional diagonal up-right: ${cranialStatusText(form.cn3_l_up_right)}`,
-    `    Left eye — optional diagonal down-right: ${cranialStatusText(form.cn3_l_down_right)}`,
-    `  Right eye — eyelid reflex point: ${cranialStatusText(form.cn3_lid_r)}`,
+    `    Left eye — optional diagonal up-right: ${statusFor("cn3_l_up_right")}`,
+    `    Left eye — optional diagonal down-right: ${statusFor("cn3_l_down_right")}`,
+    `  Right eye — eyelid reflex point: ${statusFor("cn3_lid_r")}`,
     ...CN3_CORE_DIRECTIONS.map(
-      (direction) => `    Right eye — ${direction.label}: ${cranialStatusText(form[cn3CoreField("r", direction.key)])}`,
+      (direction) => {
+        const field = cn3CoreField("r", direction.key);
+        return `    Right eye — ${direction.label}: ${statusFor(field)}`;
+      },
     ),
-    `    Right eye — optional diagonal up-left: ${cranialStatusText(form.cn3_r_up_left)}`,
-    `    Right eye — optional diagonal down-left: ${cranialStatusText(form.cn3_r_down_left)}`,
+    `    Right eye — optional diagonal up-left: ${statusFor("cn3_r_up_left")}`,
+    `    Right eye — optional diagonal down-left: ${statusFor("cn3_r_down_left")}`,
     "",
     "Context",
     `  Sleep: ${form.sleep_hours ?? "—"} h · Screen: ${form.screen_hours ?? "—"} h · Stress: ${form.stress ?? "—"}/5`,
@@ -278,6 +311,13 @@ export function formatDailyLogReport(
           correction.note ? ` — ${correction.note}` : ""
         }`,
       );
+    });
+  }
+  if (cleared.size > 0) {
+    lines.push("", "Cleared after correction (original inhibition preserved)");
+    cleared.forEach((field) => {
+      const meta = CRANIAL_FIELD_META[field];
+      lines.push(`  ${meta?.nerveName ?? meta?.pathway ?? "CN"} — ${meta?.label ?? field}`);
     });
   }
   return lines.join("\n");

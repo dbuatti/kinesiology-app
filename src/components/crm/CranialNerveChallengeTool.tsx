@@ -173,29 +173,36 @@ function StatusRow({
   );
 }
 
-function ReportStatus({ status }: { status: CnStatus }) {
+function ReportStatus({ status, cleared = false }: { status: CnStatus; cleared?: boolean }) {
   return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold",
-        status === "I"
-          ? "border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-300"
-          : status === "C"
-            ? "border-primary/30 bg-primary/10 text-primary-strong"
-            : "border-border bg-muted text-muted-foreground",
+    <span className="inline-flex shrink-0 items-center gap-1.5">
+      <span
+        className={cn(
+          "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold",
+          status === "I"
+            ? "border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-300"
+            : status === "C"
+              ? "border-primary/30 bg-primary/10 text-primary-strong"
+              : "border-border bg-muted text-muted-foreground",
+        )}
+      >
+        <span aria-hidden>{status === "I" ? "↓" : status === "C" ? "✓" : "—"}</span>
+        {cranialStatusText(status)}
+      </span>
+      {cleared && (
+        <span className="rounded-full border border-cleared/25 bg-cleared/10 px-1.5 py-0.5 text-[10px] font-semibold text-cleared">
+          cleared
+        </span>
       )}
-    >
-      <span aria-hidden>{status === "I" ? "↓" : status === "C" ? "✓" : "—"}</span>
-      {cranialStatusText(status)}
     </span>
   );
 }
 
-function ReportRow({ label, status }: { label: string; status: CnStatus }) {
+function ReportRow({ label, status, cleared }: { label: string; status: CnStatus; cleared?: boolean }) {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-border/50 py-1.5 last:border-b-0">
       <span className="text-[12px] text-foreground">{label}</span>
-      <ReportStatus status={status} />
+      <ReportStatus status={status} cleared={cleared} />
     </div>
   );
 }
@@ -365,19 +372,6 @@ export function CranialNerveChallengeTool() {
       showError(err?.message || "Couldn't delete the daily log.");
     } finally {
       setDeleting(false);
-    }
-  };
-
-  const handleCorrectionLogUpdated = (updatedLog: CranialDailyLogRow) => {
-    setLogs((previous) =>
-      previous
-        .map((row) => (row.log_date === updatedLog.log_date ? updatedLog : row))
-        .sort((a, b) => b.log_date.localeCompare(a.log_date)),
-    );
-    if (selectedDate === updatedLog.log_date) {
-      setForm(rowToDailyForm(updatedLog));
-      setDirty(false);
-      setSavedAt(updatedLog.updated_at ?? new Date().toISOString());
     }
   };
 
@@ -880,6 +874,8 @@ export function CranialNerveChallengeTool() {
 
               {(() => {
                 const reportForm = rowToDailyForm(activeReportLog);
+                const isCleared = (field: DailyStatusField) =>
+                  activeReportState?.cleared_fields?.includes(field) ?? false;
                 return (
                   <>
                     <div className="grid grid-cols-2 gap-3 border-b border-border pb-3 sm:grid-cols-4">
@@ -918,16 +914,16 @@ export function CranialNerveChallengeTool() {
                     <section className="space-y-3 border-t border-border pt-4">
                       <SectionHeader title="CN I — Olfactory" />
                       <div className="max-w-md">
-                        <ReportRow label="Reflex point (single, midline) — Yintang" status={reportForm.cn1_point} />
+                        <ReportRow label="Reflex point (single, midline) — Yintang" status={reportForm.cn1_point} cleared={isCleared("cn1_point")} />
                       </div>
                       <div className="grid gap-x-8 md:grid-cols-2">
                         <div className="space-y-1">
                           <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Left</p>
-                          <ReportRow label="Smell stim — left nostril" status={reportForm.cn1_smell_l} />
+                          <ReportRow label="Smell stim — left nostril" status={reportForm.cn1_smell_l} cleared={isCleared("cn1_smell_l")} />
                         </div>
                         <div className="space-y-1">
                           <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Right</p>
-                          <ReportRow label="Smell stim — right nostril" status={reportForm.cn1_smell_r} />
+                          <ReportRow label="Smell stim — right nostril" status={reportForm.cn1_smell_r} cleared={isCleared("cn1_smell_r")} />
                         </div>
                       </div>
                     </section>
@@ -943,18 +939,23 @@ export function CranialNerveChallengeTool() {
                             <ReportRow
                               label={`Reflex point — BL2 ${side === "l" ? "left" : "right"}`}
                               status={reportForm[side === "l" ? "cn2_point_l" : "cn2_point_r"]}
+                              cleared={isCleared(side === "l" ? "cn2_point_l" : "cn2_point_r")}
                             />
                             <div className="pt-1">
                               <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground/70">
                                 Light stims
                               </p>
-                              {LIGHT_DIRECTIONS.map((direction) => (
-                                <ReportRow
-                                  key={direction.key}
-                                  label={`${direction.label} (${direction.short})`}
-                                  status={reportForm[cn2LightField(side, direction.key)]}
-                                />
-                              ))}
+                              {LIGHT_DIRECTIONS.map((direction) => {
+                                const field = cn2LightField(side, direction.key);
+                                return (
+                                  <ReportRow
+                                    key={direction.key}
+                                    label={`${direction.label} (${direction.short})`}
+                                    status={reportForm[field]}
+                                    cleared={isCleared(field)}
+                                  />
+                                );
+                              })}
                             </div>
                           </div>
                         ))}
@@ -974,25 +975,32 @@ export function CranialNerveChallengeTool() {
                               <ReportRow
                                 label={`Eyelid point — ${side === "l" ? "left" : "right"}`}
                                 status={reportForm[side === "l" ? "cn3_lid_l" : "cn3_lid_r"]}
+                                cleared={isCleared(side === "l" ? "cn3_lid_l" : "cn3_lid_r")}
                               />
                               <div className="pt-1">
                                 <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground/70">
                                   Isolate CN III
                                 </p>
-                                {CN3_CORE_DIRECTIONS.map((direction) => (
-                                  <ReportRow
-                                    key={direction.key}
-                                    label={`${direction.label} (${direction.short})`}
-                                    status={reportForm[cn3CoreField(side, direction.key)]}
-                                  />
-                                ))}
+                                {CN3_CORE_DIRECTIONS.map((direction) => {
+                                  const field = cn3CoreField(side, direction.key);
+                                  return (
+                                    <ReportRow
+                                      key={direction.key}
+                                      label={`${direction.label} (${direction.short})`}
+                                      status={reportForm[field]}
+                                      cleared={isCleared(field)}
+                                    />
+                                  );
+                                })}
                                 <ReportRow
                                   label={side === "l" ? "Optional diagonal — up-right" : "Optional diagonal — up-left"}
                                   status={reportForm[diagonalFields[0]]}
+                                  cleared={isCleared(diagonalFields[0])}
                                 />
                                 <ReportRow
                                   label={side === "l" ? "Optional diagonal — down-right" : "Optional diagonal — down-left"}
                                   status={reportForm[diagonalFields[1]]}
+                                  cleared={isCleared(diagonalFields[1])}
                                 />
                               </div>
                             </div>
@@ -1079,7 +1087,6 @@ export function CranialNerveChallengeTool() {
           isToday={selectedDate === todayISO()}
           dirty={dirty}
           onStateChange={handleCorrectionStateChange}
-          onLogUpdated={handleCorrectionLogUpdated}
           onOpenDailyLog={() => setActiveTab("log")}
         />
       )}

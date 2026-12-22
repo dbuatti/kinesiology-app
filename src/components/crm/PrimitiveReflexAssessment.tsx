@@ -26,6 +26,7 @@ import { PrimitiveReflexTest } from "@/types/crm";
 import StimResultsSummary from "@/components/crm/StimResultsSummary";
 import { PathwayRow } from "@/components/crm/reflex-corrections/PathwayRow";
 import { useItemCorrections } from "@/components/crm/reflex-corrections/useItemCorrections";
+import type { FindingPriority } from "@/components/crm/v2/v2-utils";
 
 function HighlightPattern({ text }: { text: string }) {
   const parts = text.split(/(flexors|extensors|flexor|extensor)/gi);
@@ -54,10 +55,12 @@ interface ReflexTestItemProps {
   isLateralized: boolean;
   images: { primary: string | null, secondary: string | null } | undefined;
   compact?: boolean;
+  priorityTier?: FindingPriority | null;
+  onSetPriorityTier?: (tier: FindingPriority | null) => void;
   onUpdate: (reflexId: string, updates: Partial<PrimitiveReflexTest>, side?: 'L' | 'R', reflexName?: string) => Promise<void>;
 }
 
-const ReflexTestItem = ({ reflex, test, statusL, statusR, statusMidline, isLateralized, images, compact, onUpdate }: ReflexTestItemProps) => {
+const ReflexTestItem = ({ reflex, test, statusL, statusR, statusMidline, isLateralized, images, compact, priorityTier = null, onSetPriorityTier, onUpdate }: ReflexTestItemProps) => {
   const [localNotes, setLocalNotes] = useState(test.notes || "");
   const [showDetails, setShowDetails] = useState(false);
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -78,24 +81,18 @@ const ReflexTestItem = ({ reflex, test, statusL, statusR, statusMidline, isLater
   };
 
   const handleClear = async () => {
-    if (isLateralized) {
-      await onUpdate(reflex.id, { 
-        is_inhibited: false, 
-        is_priority: false, 
-        is_primary_priority: false 
-      }, 'L', reflex.name);
-      await onUpdate(reflex.id, { 
-        is_inhibited: false, 
-        is_priority: false, 
-        is_primary_priority: false 
-      }, 'R', reflex.name);
-    } else {
-      await onUpdate(reflex.id, { 
-        is_inhibited: false, 
-        is_priority: false, 
-        is_primary_priority: false 
-      }, undefined, reflex.name);
-    }
+    await onUpdate(
+      reflex.id,
+      {
+        is_inhibited: false,
+        stim_results: {},
+        is_priority: false,
+        is_primary_priority: false,
+      },
+      isLateralized ? 'L' : undefined,
+      reflex.name,
+    );
+    onSetPriorityTier?.(null);
   };
 
   const handleBilateralToggle = async (checked: boolean) => {
@@ -110,8 +107,8 @@ const ReflexTestItem = ({ reflex, test, statusL, statusR, statusMidline, isLater
     <section className={cn(
       "rounded-xl border transition-all",
       compact ? "p-2 space-y-1" : "p-3 space-y-2",
-      test.is_primary_priority ? "bg-gold/[0.06] border-gold/35" :
-      test.is_priority ? "bg-primary/[0.04] border-primary/20" :
+      priorityTier === "primary" ? "bg-gold/[0.06] border-gold/35" :
+      priorityTier === "priority" ? "bg-primary/[0.04] border-primary/20" :
       !isAnyInhibited && (statusL === 'Clear' || statusR === 'Clear' || statusMidline === 'Clear') ? "bg-success/[0.04] border-success/20" :
       "border-border bg-card"
     )}>
@@ -226,8 +223,8 @@ const ReflexTestItem = ({ reflex, test, statusL, statusR, statusMidline, isLater
           <div className="flex items-center gap-1">
             <Checkbox 
               id={`priority-reflex-${reflex.id}`}
-              checked={test.is_priority}
-              onCheckedChange={(checked) => onUpdate(reflex.id, { is_priority: !!checked })}
+              checked={priorityTier === "priority" || priorityTier === "primary"}
+              onCheckedChange={(checked) => onSetPriorityTier?.(checked ? "priority" : null)}
               className="h-3.5 w-3.5 border-border rounded-sm"
             />
             <label htmlFor={`priority-reflex-${reflex.id}`} className="text-xs font-medium cursor-pointer text-muted-foreground">
@@ -237,13 +234,13 @@ const ReflexTestItem = ({ reflex, test, statusL, statusR, statusMidline, isLater
           <Button 
             variant="ghost" 
             size="sm" 
-            onClick={() => onUpdate(reflex.id, { is_primary_priority: !test.is_primary_priority })}
+            onClick={() => onSetPriorityTier?.(priorityTier === "primary" ? "priority" : "primary")}
             className={cn(
               "h-5 px-2 text-[10px] font-medium transition-all rounded-md",
-              test.is_primary_priority ? "bg-gold text-foreground dark:text-background" : "text-muted-foreground hover:text-foreground"
+              priorityTier === "primary" ? "bg-gold text-foreground dark:text-background" : "text-muted-foreground hover:text-foreground"
             )}
           >
-            {test.is_primary_priority ? "Primary priority" : "Set 1°"}
+            {priorityTier === "primary" ? "Primary priority" : "Set 1°"}
           </Button>
           <Button 
             variant="ghost" 
@@ -382,14 +379,19 @@ export function PrimitiveReflexAssessment({
 
         const isAnyClearA = reflexPattern[`${a.name} (L)`] === 'Clear' || reflexPattern[`${a.name} (R)`] === 'Clear' || reflexPattern[a.name] === 'Clear';
         const isAnyClearB = reflexPattern[`${b.name} (L)`] === 'Clear' || reflexPattern[`${b.name} (R)`] === 'Clear' || reflexPattern[b.name] === 'Clear';
-
-        const scoreA = (testA?.is_primary_priority ? 1000 : 0) + (testA?.is_priority ? 500 : 0) + (isAnyInhibA ? 100 : 0) + (isAnyClearA ? -100 : 0);
-        const scoreB = (testB?.is_primary_priority ? 1000 : 0) + (testB?.is_priority ? 500 : 0) + (isAnyInhibB ? 100 : 0) + (isAnyClearB ? -100 : 0);
+        const tierA = a.isLateralized
+          ? corrections.getPriorityTier("primitiveReflexes", a.name, "L") ?? corrections.getPriorityTier("primitiveReflexes", a.name, "R")
+          : corrections.getPriorityTier("primitiveReflexes", a.name);
+        const tierB = b.isLateralized
+          ? corrections.getPriorityTier("primitiveReflexes", b.name, "L") ?? corrections.getPriorityTier("primitiveReflexes", b.name, "R")
+          : corrections.getPriorityTier("primitiveReflexes", b.name);
+        const scoreA = (tierA === "primary" ? 1000 : tierA === "priority" ? 500 : 0) + (isAnyInhibA ? 100 : 0) + (isAnyClearA ? -100 : 0);
+        const scoreB = (tierB === "primary" ? 1000 : tierB === "priority" ? 500 : 0) + (isAnyInhibB ? 100 : 0) + (isAnyClearB ? -100 : 0);
         
         if (scoreA !== scoreB) return scoreB - scoreA;
         return PRIMITIVE_REFLEXES.indexOf(a) - PRIMITIVE_REFLEXES.indexOf(b);
       });
-  }, [tests, searchQuery, showOnlyInhibited, reflexPattern]);
+  }, [tests, searchQuery, showOnlyInhibited, reflexPattern, corrections]);
 
   if (loading) {
     return (
@@ -427,7 +429,13 @@ export function PrimitiveReflexAssessment({
         </div>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="bg-card border-border font-medium text-[10px] uppercase tracking-[0.14em] px-2 py-1 rounded-full">
-            {tests.filter(t => t.is_inhibited).length} Active
+            {PRIMITIVE_REFLEXES.filter((reflex) => {
+              const test = tests.find((t) => t.reflex_id === reflex.id);
+              return reflexPattern[`${reflex.name} (L)`] === 'Inhibited' ||
+                reflexPattern[`${reflex.name} (R)`] === 'Inhibited' ||
+                reflexPattern[reflex.name] === 'Inhibited' ||
+                Boolean(test?.is_inhibited);
+            }).length} Active
           </Badge>
         </div>
       </div>
@@ -492,23 +500,25 @@ export function PrimitiveReflexAssessment({
                     <div className="flex-1 h-px bg-border" />
                   </div>
                   {group.reflexes.map(reflex => {
+                    const priorityTier = reflex.isLateralized
+                      ? corrections.getPriorityTier("primitiveReflexes", reflex.name, "L") ?? corrections.getPriorityTier("primitiveReflexes", reflex.name, "R")
+                      : corrections.getPriorityTier("primitiveReflexes", reflex.name);
+                    const setPriorityTier = (tier: FindingPriority | null) => {
+                      if (reflex.isLateralized) corrections.setPriorityTierForSides("primitiveReflexes", reflex.name, ["L", "R"], tier);
+                      else corrections.setPriorityTier("primitiveReflexes", reflex.name, undefined, tier);
+                    };
+                    const correctionSide = reflex.isLateralized
+                      ? (reflexPattern[`${reflex.name} (R)`] === 'Inhibited' && reflexPattern[`${reflex.name} (L)`] !== 'Inhibited' ? "R" : "L")
+                      : undefined;
                     const correctionProps = {
                       corrections: reflex.isLateralized
                         ? [...corrections.getCorrections("primitiveReflexes", reflex.name, "L"), ...corrections.getCorrections("primitiveReflexes", reflex.name, "R")]
                         : corrections.getCorrections("primitiveReflexes", reflex.name),
-                      isPriority: reflex.isLateralized
-                        ? corrections.isPriority("primitiveReflexes", reflex.name, "L") || corrections.isPriority("primitiveReflexes", reflex.name, "R")
-                        : corrections.isPriority("primitiveReflexes", reflex.name),
-                      onTogglePriority: () => reflex.isLateralized
-                        ? (corrections.togglePriority("primitiveReflexes", reflex.name, "L"), corrections.togglePriority("primitiveReflexes", reflex.name, "R"))
-                        : corrections.togglePriority("primitiveReflexes", reflex.name),
-                      priorityTier: reflex.isLateralized
-                        ? corrections.getPriorityTier("primitiveReflexes", reflex.name, "L") ?? corrections.getPriorityTier("primitiveReflexes", reflex.name, "R")
-                        : corrections.getPriorityTier("primitiveReflexes", reflex.name),
-                      onSetPriorityTier: (tier: any) => reflex.isLateralized
-                        ? corrections.setPriorityTierForSides("primitiveReflexes", reflex.name, ["L", "R"], tier)
-                        : corrections.setPriorityTier("primitiveReflexes", reflex.name, undefined, tier),
-                      onAddCorrection: (c: any) => corrections.addCorrection("primitiveReflexes", reflex.name, c, reflex.isLateralized ? "L" : undefined),
+                      isPriority: Boolean(priorityTier),
+                      onTogglePriority: () => setPriorityTier(priorityTier ? null : "priority"),
+                      priorityTier,
+                      onSetPriorityTier: setPriorityTier,
+                      onAddCorrection: (c: any) => corrections.addCorrection("primitiveReflexes", reflex.name, c, correctionSide),
                     onUpdateCorrection: (c: any) => { const side = reflex.isLateralized ? (corrections.getCorrections("primitiveReflexes", reflex.name, "L").some(x=>x.id===c.id) ? "L" : corrections.getCorrections("primitiveReflexes", reflex.name, "R").some(x=>x.id===c.id) ? "R" : "L") : undefined; corrections.updateCorrection("primitiveReflexes", reflex.name, c, side); },
                       onToggleHolding: (id: string) => {
                         if (reflex.isLateralized) {
@@ -534,6 +544,8 @@ export function PrimitiveReflexAssessment({
                           isLateralized={reflex.isLateralized}
                           images={customImages[reflex.id]}
                           compact={compactMode}
+                          priorityTier={priorityTier}
+                          onSetPriorityTier={setPriorityTier}
                           onUpdate={updateTest}
                         />
                       </PathwayRow>
@@ -552,20 +564,30 @@ export function PrimitiveReflexAssessment({
                   <div className="flex-1 h-px bg-border" />
                 </div>
                 {noTrack.map(reflex => {
+                  const priorityTier = reflex.isLateralized
+                    ? corrections.getPriorityTier("primitiveReflexes", reflex.name, "L") ?? corrections.getPriorityTier("primitiveReflexes", reflex.name, "R")
+                    : corrections.getPriorityTier("primitiveReflexes", reflex.name);
+                  const setPriorityTier = (tier: FindingPriority | null) => {
+                    if (reflex.isLateralized) corrections.setPriorityTierForSides("primitiveReflexes", reflex.name, ["L", "R"], tier);
+                    else corrections.setPriorityTier("primitiveReflexes", reflex.name, undefined, tier);
+                  };
+                  const correctionSide = reflex.isLateralized
+                    ? (reflexPattern[`${reflex.name} (R)`] === 'Inhibited' && reflexPattern[`${reflex.name} (L)`] !== 'Inhibited' ? "R" : "L")
+                    : undefined;
                   const correctionProps = {
                     corrections: reflex.isLateralized ? [...corrections.getCorrections("primitiveReflexes", reflex.name, "L"), ...corrections.getCorrections("primitiveReflexes", reflex.name, "R")] : corrections.getCorrections("primitiveReflexes", reflex.name),
-                    isPriority: reflex.isLateralized ? corrections.isPriority("primitiveReflexes", reflex.name, "L") || corrections.isPriority("primitiveReflexes", reflex.name, "R") : corrections.isPriority("primitiveReflexes", reflex.name),
-                    onTogglePriority: () => reflex.isLateralized ? (corrections.togglePriority("primitiveReflexes", reflex.name, "L"), corrections.togglePriority("primitiveReflexes", reflex.name, "R")) : corrections.togglePriority("primitiveReflexes", reflex.name),
-                    priorityTier: reflex.isLateralized ? corrections.getPriorityTier("primitiveReflexes", reflex.name, "L") ?? corrections.getPriorityTier("primitiveReflexes", reflex.name, "R") : corrections.getPriorityTier("primitiveReflexes", reflex.name),
-                    onSetPriorityTier: (tier: any) => reflex.isLateralized ? corrections.setPriorityTierForSides("primitiveReflexes", reflex.name, ["L", "R"], tier) : corrections.setPriorityTier("primitiveReflexes", reflex.name, undefined, tier),
-                    onAddCorrection: (c: any) => corrections.addCorrection("primitiveReflexes", reflex.name, c, reflex.isLateralized ? "L" : undefined),
+                    isPriority: Boolean(priorityTier),
+                    onTogglePriority: () => setPriorityTier(priorityTier ? null : "priority"),
+                    priorityTier,
+                    onSetPriorityTier: setPriorityTier,
+                    onAddCorrection: (c: any) => corrections.addCorrection("primitiveReflexes", reflex.name, c, correctionSide),
                     onUpdateCorrection: (c: any) => { const side = reflex.isLateralized ? (corrections.getCorrections("primitiveReflexes", reflex.name, "L").some(x=>x.id===c.id) ? "L" : corrections.getCorrections("primitiveReflexes", reflex.name, "R").some(x=>x.id===c.id) ? "R" : "L") : undefined; corrections.updateCorrection("primitiveReflexes", reflex.name, c, side); },
                     onToggleHolding: (id: string) => { if (reflex.isLateralized) { if (corrections.getCorrections("primitiveReflexes", reflex.name, "L").some(x=>x.id===id)) corrections.toggleHolding("primitiveReflexes", reflex.name, id, "L"); else corrections.toggleHolding("primitiveReflexes", reflex.name, id, "R"); } else corrections.toggleHolding("primitiveReflexes", reflex.name, id); },
                     onRemoveCorrection: (id: string) => { if (reflex.isLateralized) { if (corrections.getCorrections("primitiveReflexes", reflex.name, "L").some(x=>x.id===id)) corrections.removeCorrection("primitiveReflexes", reflex.name, id, "L"); else corrections.removeCorrection("primitiveReflexes", reflex.name, id, "R"); } else corrections.removeCorrection("primitiveReflexes", reflex.name, id); },
                   };
                   return (
                     <PathwayRow key={reflex.id} itemName={reflex.name} {...correctionProps}>
-                      <ReflexTestItem reflex={reflex} test={tests.find(t => t.reflex_id === reflex.id) || {}} statusL={reflexPattern[`${reflex.name} (L)`]} statusR={reflexPattern[`${reflex.name} (R)`]} statusMidline={reflexPattern[reflex.name]} isLateralized={reflex.isLateralized} images={customImages[reflex.id]} compact={compactMode} onUpdate={updateTest} />
+                      <ReflexTestItem reflex={reflex} test={tests.find(t => t.reflex_id === reflex.id) || {}} statusL={reflexPattern[`${reflex.name} (L)`]} statusR={reflexPattern[`${reflex.name} (R)`]} statusMidline={reflexPattern[reflex.name]} isLateralized={reflex.isLateralized} images={customImages[reflex.id]} compact={compactMode} priorityTier={priorityTier} onSetPriorityTier={setPriorityTier} onUpdate={updateTest} />
                     </PathwayRow>
                   );
                 })}

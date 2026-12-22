@@ -468,6 +468,9 @@ export function CranialNerveChallengeTool() {
 
           <section className="space-y-2">
             <SectionHeader title="CN I — Olfactory" meta="Stem: olfactory bulb (forebrain)" />
+            <p className="text-[11px] text-muted-foreground">
+              One reflex point: Yintang (between/above eyebrows). If it flags, use the smell stimulus one nostril at a time to lateralise left vs right.
+            </p>
             <div className="grid gap-x-8 md:grid-cols-2">
               <StatusRow
                 label="Stem check — olfactory bulb (forebrain)"
@@ -475,17 +478,17 @@ export function CranialNerveChallengeTool() {
                 onChange={(value) => setStatus("cn1_stem", value)}
               />
               <StatusRow
-                label="Reflex point — Yintang (between/above eyebrows)"
+                label="Reflex point (single, midline) — Yintang"
                 value={form.cn1_point}
                 onChange={(value) => setStatus("cn1_point", value)}
               />
               <StatusRow
-                label="Smell — left nostril"
+                label="Smell stim — left nostril (lateralises)"
                 value={form.cn1_smell_l}
                 onChange={(value) => setStatus("cn1_smell_l", value)}
               />
               <StatusRow
-                label="Smell — right nostril"
+                label="Smell stim — right nostril (lateralises)"
                 value={form.cn1_smell_r}
                 onChange={(value) => setStatus("cn1_smell_r", value)}
               />

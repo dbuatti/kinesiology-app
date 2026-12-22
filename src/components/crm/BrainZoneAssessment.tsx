@@ -215,7 +215,14 @@ export function BrainZoneAssessment({
             onTogglePriority: () => isLateralized ? (corrections.togglePriority("brainZones", point.name, "L"), corrections.togglePriority("brainZones", point.name, "R")) : corrections.togglePriority("brainZones", point.name),
             priorityTier: isLateralized ? corrections.getPriorityTier("brainZones", point.name, "L") ?? corrections.getPriorityTier("brainZones", point.name, "R") : corrections.getPriorityTier("brainZones", point.name),
             onSetPriorityTier: (tier: any) => isLateralized ? corrections.setPriorityTierForSides("brainZones", point.name, ["L", "R"], tier) : corrections.setPriorityTier("brainZones", point.name, undefined, tier),
-            onAddCorrection: (c: any) => corrections.addCorrection("brainZones", point.name, c, isLateralized ? "L" : undefined),
+            onAddCorrection: (c: any) => corrections.addCorrection(
+              "brainZones",
+              point.name,
+              c,
+              isLateralized
+                ? (zonePattern[`${point.name} (R)`] === 'Inhibited' && zonePattern[`${point.name} (L)`] !== 'Inhibited' ? "R" : "L")
+                : undefined,
+            ),
                     onUpdateCorrection: (c: any) => { const side = isLateralized ? (corrections.getCorrections("brainZones", point.name, "L").some(x=>x.id===c.id) ? "L" : corrections.getCorrections("brainZones", point.name, "R").some(x=>x.id===c.id) ? "R" : "L") : undefined; corrections.updateCorrection("brainZones", point.name, c, side); },
             onToggleHolding: (id: string) => { if (isLateralized) { if (corrections.getCorrections("brainZones", point.name, "L").some(x=>x.id===id)) corrections.toggleHolding("brainZones", point.name, id, "L"); else corrections.toggleHolding("brainZones", point.name, id, "R"); } else corrections.toggleHolding("brainZones", point.name, id); },
             onRemoveCorrection: (id: string) => { if (isLateralized) { if (corrections.getCorrections("brainZones", point.name, "L").some(x=>x.id===id)) corrections.removeCorrection("brainZones", point.name, id, "L"); else corrections.removeCorrection("brainZones", point.name, id, "R"); } else corrections.removeCorrection("brainZones", point.name, id); },

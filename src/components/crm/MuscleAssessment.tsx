@@ -204,7 +204,12 @@ export function MuscleAssessment({
                   onTogglePriority: () => { corrections.togglePriority("muscles", muscle, "L"); corrections.togglePriority("muscles", muscle, "R"); },
                   priorityTier: corrections.getPriorityTier("muscles", muscle, "L") ?? corrections.getPriorityTier("muscles", muscle, "R"),
                   onSetPriorityTier: (tier: any) => corrections.setPriorityTierForSides("muscles", muscle, ["L", "R"], tier),
-                  onAddCorrection: (c: any) => corrections.addCorrection("muscles", muscle, c, "L"),
+                  onAddCorrection: (c: any) => corrections.addCorrection(
+                    "muscles",
+                    muscle,
+                    c,
+                    musclePattern[`${muscle} (R)`] === 'Inhibited' && musclePattern[`${muscle} (L)`] !== 'Inhibited' ? "R" : "L",
+                  ),
                     onUpdateCorrection: (c: any) => { const side = corrections.getCorrections("muscles", muscle, "L").some(x=>x.id===c.id) ? "L" : corrections.getCorrections("muscles", muscle, "R").some(x=>x.id===c.id) ? "R" : "L"; corrections.updateCorrection("muscles", muscle, c, side); },
                   onToggleHolding: (id: string) => { if (corrections.getCorrections("muscles", muscle, "L").some(x=>x.id===id)) corrections.toggleHolding("muscles", muscle, id, "L"); else corrections.toggleHolding("muscles", muscle, id, "R"); },
                   onRemoveCorrection: (id: string) => { if (corrections.getCorrections("muscles", muscle, "L").some(x=>x.id===id)) corrections.removeCorrection("muscles", muscle, id, "L"); else corrections.removeCorrection("muscles", muscle, id, "R"); },

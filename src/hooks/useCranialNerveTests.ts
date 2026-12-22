@@ -89,6 +89,9 @@ export function useCranialNerveTests(
           latestPattern = await updatePriorityPattern('cranialNerves', nerveName, updates.is_inhibited ? 'Inhibited' : null, 'R');
         } else if (side) {
           latestPattern = await updatePriorityPattern('cranialNerves', nerveName, updates.is_inhibited ? 'Inhibited' : null, side);
+        } else if (!isLat) {
+          // Midline nerves (e.g. CN XII) are stored without a side suffix.
+          latestPattern = await updatePriorityPattern('cranialNerves', nerveName, updates.is_inhibited ? 'Inhibited' : null);
         }
         
         // Keep the legacy row-level is_inhibited flag true while either side is

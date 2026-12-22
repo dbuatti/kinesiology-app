@@ -30,47 +30,48 @@ export interface CranialFieldMeta {
   nerveName: string;
   label: string;
   side: "L" | "R" | "midline";
+  kind: "reflex" | "stim";
 }
 
 const fieldEntries: Array<[DailyStatusField, Omit<CranialFieldMeta, "key">]> = [
-  ["cn1_point", { pathway: "cn1", nerveName: CRANIAL_PATHWAY_NAMES.cn1, label: "Reflex point — Yintang", side: "midline" }],
-  ["cn1_smell_l", { pathway: "cn1", nerveName: CRANIAL_PATHWAY_NAMES.cn1, label: "Smell stim — left nostril", side: "L" }],
-  ["cn1_smell_r", { pathway: "cn1", nerveName: CRANIAL_PATHWAY_NAMES.cn1, label: "Smell stim — right nostril", side: "R" }],
-  ["cn2_point_l", { pathway: "cn2", nerveName: CRANIAL_PATHWAY_NAMES.cn2, label: "Reflex point — BL2 left", side: "L" }],
-  ["cn2_point_r", { pathway: "cn2", nerveName: CRANIAL_PATHWAY_NAMES.cn2, label: "Reflex point — BL2 right", side: "R" }],
-  ["cn3_lid_l", { pathway: "cn3", nerveName: CRANIAL_PATHWAY_NAMES.cn3, label: "Eyelid point — left (III / IV / VI cluster)", side: "L" }],
-  ["cn3_lid_r", { pathway: "cn3", nerveName: CRANIAL_PATHWAY_NAMES.cn3, label: "Eyelid point — right (III / IV / VI cluster)", side: "R" }],
+  ["cn1_point", { pathway: "cn1", nerveName: CRANIAL_PATHWAY_NAMES.cn1, label: "Reflex point — Yintang", side: "midline", kind: "reflex" }],
+  ["cn1_smell_l", { pathway: "cn1", nerveName: CRANIAL_PATHWAY_NAMES.cn1, label: "Smell stim — left nostril", side: "L", kind: "stim" }],
+  ["cn1_smell_r", { pathway: "cn1", nerveName: CRANIAL_PATHWAY_NAMES.cn1, label: "Smell stim — right nostril", side: "R", kind: "stim" }],
+  ["cn2_point_l", { pathway: "cn2", nerveName: CRANIAL_PATHWAY_NAMES.cn2, label: "Reflex point — BL2 left", side: "L", kind: "reflex" }],
+  ["cn2_point_r", { pathway: "cn2", nerveName: CRANIAL_PATHWAY_NAMES.cn2, label: "Reflex point — BL2 right", side: "R", kind: "reflex" }],
+  ["cn3_lid_l", { pathway: "cn3", nerveName: CRANIAL_PATHWAY_NAMES.cn3, label: "Eyelid point — left (III / IV / VI cluster)", side: "L", kind: "reflex" }],
+  ["cn3_lid_r", { pathway: "cn3", nerveName: CRANIAL_PATHWAY_NAMES.cn3, label: "Eyelid point — right (III / IV / VI cluster)", side: "R", kind: "reflex" }],
 ];
 
 for (const direction of LIGHT_DIRECTIONS) {
   fieldEntries.push([
     cn2LightField("l", direction.key),
-    { pathway: "cn2", nerveName: CRANIAL_PATHWAY_NAMES.cn2, label: `Left eye light — ${direction.label} (${direction.short})`, side: "L" },
+    { pathway: "cn2", nerveName: CRANIAL_PATHWAY_NAMES.cn2, label: `Left eye light — ${direction.label} (${direction.short})`, side: "L", kind: "stim" },
   ]);
   fieldEntries.push([
     cn2LightField("r", direction.key),
-    { pathway: "cn2", nerveName: CRANIAL_PATHWAY_NAMES.cn2, label: `Right eye light — ${direction.label} (${direction.short})`, side: "R" },
+    { pathway: "cn2", nerveName: CRANIAL_PATHWAY_NAMES.cn2, label: `Right eye light — ${direction.label} (${direction.short})`, side: "R", kind: "stim" },
   ]);
 }
 
 for (const direction of CN3_CORE_DIRECTIONS) {
   fieldEntries.push([
     cn3CoreField("l", direction.key),
-    { pathway: "cn3", nerveName: CRANIAL_PATHWAY_NAMES.cn3, label: `Left eye isolate — ${direction.label} (${direction.short})`, side: "L" },
+    { pathway: "cn3", nerveName: CRANIAL_PATHWAY_NAMES.cn3, label: `Left eye isolate — ${direction.label} (${direction.short})`, side: "L", kind: "stim" },
   ]);
   fieldEntries.push([
     cn3CoreField("r", direction.key),
-    { pathway: "cn3", nerveName: CRANIAL_PATHWAY_NAMES.cn3, label: `Right eye isolate — ${direction.label} (${direction.short})`, side: "R" },
+    { pathway: "cn3", nerveName: CRANIAL_PATHWAY_NAMES.cn3, label: `Right eye isolate — ${direction.label} (${direction.short})`, side: "R", kind: "stim" },
   ]);
 }
 
 const [cn3LeftUp, cn3LeftDown] = cn3DiagonalFields("l");
 const [cn3RightUp, cn3RightDown] = cn3DiagonalFields("r");
 fieldEntries.push(
-  [cn3LeftUp, { pathway: "cn3", nerveName: CRANIAL_PATHWAY_NAMES.cn3, label: "Left eye isolate — up-right (optional diagonal)", side: "L" }],
-  [cn3LeftDown, { pathway: "cn3", nerveName: CRANIAL_PATHWAY_NAMES.cn3, label: "Left eye isolate — down-right (optional diagonal)", side: "L" }],
-  [cn3RightUp, { pathway: "cn3", nerveName: CRANIAL_PATHWAY_NAMES.cn3, label: "Right eye isolate — up-left (optional diagonal)", side: "R" }],
-  [cn3RightDown, { pathway: "cn3", nerveName: CRANIAL_PATHWAY_NAMES.cn3, label: "Right eye isolate — down-left (optional diagonal)", side: "R" }],
+  [cn3LeftUp, { pathway: "cn3", nerveName: CRANIAL_PATHWAY_NAMES.cn3, label: "Left eye isolate — up-right (optional diagonal)", side: "L", kind: "stim" }],
+  [cn3LeftDown, { pathway: "cn3", nerveName: CRANIAL_PATHWAY_NAMES.cn3, label: "Left eye isolate — down-right (optional diagonal)", side: "L", kind: "stim" }],
+  [cn3RightUp, { pathway: "cn3", nerveName: CRANIAL_PATHWAY_NAMES.cn3, label: "Right eye isolate — up-left (optional diagonal)", side: "R", kind: "stim" }],
+  [cn3RightDown, { pathway: "cn3", nerveName: CRANIAL_PATHWAY_NAMES.cn3, label: "Right eye isolate — down-left (optional diagonal)", side: "R", kind: "stim" }],
 );
 
 export const CRANIAL_FIELD_META = Object.fromEntries(

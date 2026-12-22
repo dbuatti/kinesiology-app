@@ -36,6 +36,12 @@ const formatLogDate = (date: string) => {
   }
 };
 
+const reflexFieldsOf = (pathway: { fields: DailyStatusField[] }) =>
+  pathway.fields.filter((field) => CRANIAL_FIELD_META[field].kind === "reflex");
+
+const stimFieldsOf = (pathway: { fields: DailyStatusField[] }) =>
+  pathway.fields.filter((field) => CRANIAL_FIELD_META[field].kind === "stim");
+
 interface CorrectionModalState {
   direction: CorrectionDirection;
   pathway: CorrectionPathway;
@@ -247,14 +253,14 @@ export function CranialNerveCorrectionPanel({
         </div>
       ) : inhibited.length === 0 ? (
         <div className="text-[12px] text-muted-foreground">
-          No inhibited pathways in the {formatLogDate(logDate)} log. Everything recorded there is clear.
+          No inhibited nerves in the {formatLogDate(logDate)} log. Everything recorded there is clear.
         </div>
       ) : (
         <div className="space-y-5">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div className="w-full max-w-md space-y-1.5">
               <label htmlFor="cranial-inhibited-pathway" className="text-[11px] font-medium text-muted-foreground">
-                Inhibited pathway
+                Inhibited nerve — reflex point
               </label>
               <select
                 id="cranial-inhibited-pathway"
@@ -285,43 +291,80 @@ export function CranialNerveCorrectionPanel({
             </div>
           </div>
 
-          {activePathway && (
-            <div className="space-y-2 border-t border-border pt-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="text-[13px] font-semibold text-foreground">
-                  {activePathway.displayName}
-                </h3>
-                <span className="text-[11px] text-muted-foreground">
-                  {activePathway.fields.length} inhibited {activePathway.fields.length === 1 ? "item" : "items"}
-                </span>
+          {activePathway && (() => {
+            const reflexFields = reflexFieldsOf(activePathway);
+            const stimFields = stimFieldsOf(activePathway);
+            return (
+              <div className="space-y-3 border-t border-border pt-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="text-[13px] font-semibold text-foreground">
+                    {activePathway.displayName}
+                  </h3>
+                  <span className="text-[11px] text-muted-foreground">
+                    Reflex point is the nerve · {stimFields.length} stim {stimFields.length === 1 ? "marker" : "markers"}
+                  </span>
+                </div>
+                {reflexFields.length > 0 && (
+                  <div className="space-y-1.5">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                      Reflex point — the nerve
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {reflexFields.map((field) => {
+                        const cleared = clearedSet.has(field);
+                        return (
+                          <span
+                            key={field}
+                            className={cn(
+                              "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium",
+                              cleared
+                                ? "border-cleared/25 bg-cleared/10 text-cleared"
+                                : "border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-300",
+                            )}
+                          >
+                            {CRANIAL_FIELD_META[field].label}
+                            {cleared && <span className="font-semibold">· cleared</span>}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+                {stimFields.length > 0 && (
+                  <div className="space-y-1.5">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                      Stim markers — information on the nerve
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {stimFields.map((field) => {
+                        const cleared = clearedSet.has(field);
+                        return (
+                          <span
+                            key={field}
+                            className={cn(
+                              "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium",
+                              cleared
+                                ? "border-cleared/25 bg-cleared/10 text-cleared"
+                                : "border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-300",
+                            )}
+                          >
+                            {CRANIAL_FIELD_META[field].label}
+                            {cleared && <span className="font-semibold">· cleared</span>}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                {activePathway.fields.map((field) => {
-                  const cleared = clearedSet.has(field);
-                  return (
-                    <span
-                      key={field}
-                      className={cn(
-                        "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium",
-                        cleared
-                          ? "border-cleared/25 bg-cleared/10 text-cleared"
-                          : "border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-300",
-                      )}
-                    >
-                      {CRANIAL_FIELD_META[field].label}
-                      {cleared && <span className="font-semibold">· cleared</span>}
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+            );
+          })()}
 
           <div className="space-y-3 border-t border-border pt-4">
             <div>
               <h3 className="text-[13px] font-semibold text-foreground">Afferent or efferent correction</h3>
               <p className="text-[12px] text-muted-foreground">
-                Choose a direction and pathway to open the correction form. It saves against {activePathway?.displayName}.
+                Choose a direction and correction pathway to open the correction form. It saves against {activePathway?.displayName}.
               </p>
             </div>
             <div className="grid gap-4 md:grid-cols-2">
@@ -430,17 +473,49 @@ export function CranialNerveCorrectionPanel({
           <div className="space-y-3 border-t border-border pt-4">
             <div>
               <h3 className="text-[13px] font-semibold text-foreground">
-                Recheck inhibited pathways &amp; stims
+                Recheck inhibited nerves &amp; stim markers
               </h3>
               <p className="text-[12px] text-muted-foreground">
-                Retest each flagged item after correction. Marking it cleared records that the correction integrated it — the original inhibition stays in the daily log for pattern tracking.
+                The reflex point is the nerve’s stand-in — clearing the nerve marks its reflex point clear. Stim markers are information on the nerve and can be cleared too. Original inhibition stays in the daily log for pattern tracking.
               </p>
             </div>
-            <div className="space-y-3">
+            <div className="space-y-4">
               {inhibited.map((pathway) => {
                 const allCleared = pathway.fields.every((field) => clearedSet.has(field));
                 const anyCleared = pathway.fields.some((field) => clearedSet.has(field));
+                const reflexFields = reflexFieldsOf(pathway);
+                const stimFields = stimFieldsOf(pathway);
                 const pathwayClearingId = `${pathway.fields.join(",")}:${!allCleared}`;
+                const renderFieldRow = (field: DailyStatusField, kind: "reflex" | "stim") => {
+                  const cleared = clearedSet.has(field);
+                  const clearingId = `${field}:${!cleared}`;
+                  return (
+                    <div
+                      key={field}
+                      className="flex items-center justify-between gap-3 border-b border-border/50 py-1.5 pl-3 last:border-b-0"
+                    >
+                      <span className={cn("text-[12px]", cleared ? "text-cleared" : "text-muted-foreground")}>
+                        {CRANIAL_FIELD_META[field].label}
+                        {cleared && <span className="ml-1.5 text-[10px] font-semibold uppercase tracking-[0.06em]">cleared</span>}
+                      </span>
+                      <Button
+                        type="button"
+                        variant={cleared ? "secondary" : "ghost"}
+                        size="sm"
+                        className={cn("h-7 px-2 text-[11px]", cleared && "text-cleared")}
+                        disabled={clearingKey !== null}
+                        onClick={() => setFieldsCleared([field], !cleared)}
+                      >
+                        {clearingKey === clearingId ? (
+                          <Loader2 size={12} className="animate-spin" />
+                        ) : (
+                          <Check size={12} />
+                        )}
+                        {cleared ? "Cleared · undo" : kind === "reflex" ? "Mark reflex point clear" : "Mark stim clear"}
+                      </Button>
+                    </div>
+                  );
+                };
                 return (
                   <div key={pathway.key} className="space-y-1">
                     <div className="flex items-center justify-between gap-3 border-b border-border pb-1.5">
@@ -470,39 +545,25 @@ export function CranialNerveCorrectionPanel({
                         ) : (
                           <Check size={12} />
                         )}
-                        {allCleared ? "Undo clear" : "Mark pathway clear"}
+                        {allCleared ? "Undo clear" : "Mark nerve clear"}
                       </Button>
                     </div>
-                    {pathway.fields.map((field) => {
-                      const cleared = clearedSet.has(field);
-                      const clearingId = `${field}:${!cleared}`;
-                      return (
-                        <div
-                          key={field}
-                          className="flex items-center justify-between gap-3 border-b border-border/50 py-1.5 pl-3 last:border-b-0"
-                        >
-                          <span className={cn("text-[12px]", cleared ? "text-cleared" : "text-muted-foreground")}>
-                            {CRANIAL_FIELD_META[field].label}
-                            {cleared && <span className="ml-1.5 text-[10px] font-semibold uppercase tracking-[0.06em]">cleared</span>}
-                          </span>
-                          <Button
-                            type="button"
-                            variant={cleared ? "secondary" : "ghost"}
-                            size="sm"
-                            className={cn("h-7 px-2 text-[11px]", cleared && "text-cleared")}
-                            disabled={clearingKey !== null}
-                            onClick={() => setFieldsCleared([field], !cleared)}
-                          >
-                            {clearingKey === clearingId ? (
-                              <Loader2 size={12} className="animate-spin" />
-                            ) : (
-                              <Check size={12} />
-                            )}
-                            {cleared ? "Cleared · undo" : "Mark cleared"}
-                          </Button>
-                        </div>
-                      );
-                    })}
+                    {reflexFields.length > 0 && (
+                      <div className="space-y-0.5">
+                        <p className="pl-3 pt-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground/80">
+                          Reflex point — the nerve
+                        </p>
+                        {reflexFields.map((field) => renderFieldRow(field, "reflex"))}
+                      </div>
+                    )}
+                    {stimFields.length > 0 && (
+                      <div className="space-y-0.5">
+                        <p className="pl-3 pt-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground/80">
+                          Stim markers — information on the nerve
+                        </p>
+                        {stimFields.map((field) => renderFieldRow(field, "stim"))}
+                      </div>
+                    )}
                   </div>
                 );
               })}

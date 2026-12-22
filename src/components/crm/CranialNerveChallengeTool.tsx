@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { format, parseISO } from "date-fns";
-import { Check, Info, ListChecks, Loader2, Save, Trash2 } from "lucide-react";
+import { Check, Clipboard, Info, ListChecks, Loader2, Save, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/shared/PageHeader";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { showError, showSuccess } from "@/utils/toast";
+import { PATHWAY_DIRECTION } from "@/lib/pathway-direction";
+import {
+  PATHWAY_SHORT_LABEL,
+} from "@/components/crm/reflex-corrections/types";
+import { correctionSummary } from "@/lib/corrections";
+import { CranialNerveCorrectionPanel } from "@/components/crm/CranialNerveCorrectionPanel";
 import {
   CN3_CORE_DIRECTIONS,
   LIGHT_DIRECTIONS,
@@ -33,6 +39,14 @@ import {
   type SymptomCode,
   type WeeklyReviewForm,
 } from "@/lib/cranial-challenge";
+import {
+  CRANIAL_PATHWAY_NAMES,
+  cranialStatusText,
+  fetchCranialChallengeStates,
+  formatAllLogsReport,
+  formatDailyLogReport,
+  type CranialChallengeStateRow,
+} from "@/lib/cranial-corrections";
 
 const todayISO = () => format(new Date(), "yyyy-MM-dd");
 
@@ -40,6 +54,14 @@ const formatLogDate = (date: string) => {
   if (!date) return "No date";
   try {
     return format(parseISO(date), "EEE d MMM yyyy");
+  } catch {
+    return date;
+  }
+};
+
+const formatShortLogDate = (date: string) => {
+  try {
+    return format(parseISO(date), "EEE d MMM");
   } catch {
     return date;
   }
@@ -151,6 +173,33 @@ function StatusRow({
   );
 }
 
+function ReportStatus({ status }: { status: CnStatus }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold",
+        status === "I"
+          ? "border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-300"
+          : status === "C"
+            ? "border-primary/30 bg-primary/10 text-primary-strong"
+            : "border-border bg-muted text-muted-foreground",
+      )}
+    >
+      <span aria-hidden>{status === "I" ? "↓" : status === "C" ? "✓" : "—"}</span>
+      {cranialStatusText(status)}
+    </span>
+  );
+}
+
+function ReportRow({ label, status }: { label: string; status: CnStatus }) {
+  return (
+    <div className="flex items-center justify-between gap-3 border-b border-border/50 py-1.5 last:border-b-0">
+      <span className="text-[12px] text-foreground">{label}</span>
+      <ReportStatus status={status} />
+    </div>
+  );
+}
+
 function SectionHeader({ title, meta }: { title: string; meta?: string }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -164,11 +213,12 @@ function FieldLabel({ children }: { children: ReactNode }) {
   return <p className="text-[11px] font-medium text-muted-foreground">{children}</p>;
 }
 
-type TabId = "log" | "history" | "review";
+type TabId = "log" | "history" | "corrections" | "review";
 
 export function CranialNerveChallengeTool() {
   const [userId, setUserId] = useState<string | null>(null);
   const [logs, setLogs] = useState<CranialDailyLogRow[]>([]);
+  const [states, setStates] = useState<Record<string, CranialChallengeStateRow>>({});
   const [reviews, setReviews] = useState<Record<number, WeeklyReviewForm>>({
     1: emptyWeeklyReview(1),
     2: emptyWeeklyReview(2),
@@ -184,6 +234,8 @@ export function CranialNerveChallengeTool() {
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<CranialDailyLogRow | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [reportDate, setReportDate] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [reviewWeek, setReviewWeek] = useState(1);
   const [reviewDirty, setReviewDirty] = useState(false);
   const [savingReview, setSavingReview] = useState(false);
@@ -199,12 +251,14 @@ export function CranialNerveChallengeTool() {
         }
         if (cancelled) return;
         setUserId(user.id);
-        const [logRows, reviewRows] = await Promise.all([
+        const [logRows, reviewRows, stateRows] = await Promise.all([
           fetchCranialChallengeLogs(user.id),
           fetchCranialChallengeReviews(user.id),
+          fetchCranialChallengeStates(user.id),
         ]);
         if (cancelled) return;
         setLogs(logRows);
+        setStates(stateRows);
         const nextReviews: Record<number, WeeklyReviewForm> = {
           1: emptyWeeklyReview(1),
           2: emptyWeeklyReview(2),
@@ -219,6 +273,7 @@ export function CranialNerveChallengeTool() {
         setSelectedDate(date);
         setForm(existing ? rowToDailyForm(existing) : emptyDailyLog(date));
         setSavedAt(existing?.updated_at ?? null);
+        setReportDate(logRows[0]?.log_date ?? null);
       } catch (err: any) {
         console.error("Error loading cranial nerve challenge:", err);
         if (!cancelled) setLoadError(err?.message || "Couldn't load your challenge data.");
@@ -278,6 +333,7 @@ export function CranialNerveChallengeTool() {
       setSelectedDate(saved.log_date);
       setDirty(false);
       setSavedAt(saved.updated_at ?? new Date().toISOString());
+      setReportDate(saved.log_date);
       showSuccess("Daily log saved.");
     } catch (err: any) {
       console.error("Error saving cranial daily log:", err);
@@ -292,11 +348,15 @@ export function CranialNerveChallengeTool() {
     setDeleting(true);
     try {
       await deleteCranialDailyLog(deleteTarget.id);
-      setLogs((previous) => previous.filter((row) => row.id !== deleteTarget.id));
+      const remaining = logs.filter((row) => row.id !== deleteTarget.id);
+      setLogs(remaining);
       if (deleteTarget.log_date === selectedDate) {
         setForm(emptyDailyLog(selectedDate));
         setDirty(false);
         setSavedAt(null);
+      }
+      if (reportDate === deleteTarget.log_date) {
+        setReportDate(remaining[0]?.log_date ?? null);
       }
       setDeleteTarget(null);
       showSuccess("Daily log deleted.");
@@ -306,6 +366,23 @@ export function CranialNerveChallengeTool() {
     } finally {
       setDeleting(false);
     }
+  };
+
+  const handleCorrectionLogUpdated = (updatedLog: CranialDailyLogRow) => {
+    setLogs((previous) =>
+      previous
+        .map((row) => (row.log_date === updatedLog.log_date ? updatedLog : row))
+        .sort((a, b) => b.log_date.localeCompare(a.log_date)),
+    );
+    if (selectedDate === updatedLog.log_date) {
+      setForm(rowToDailyForm(updatedLog));
+      setDirty(false);
+      setSavedAt(updatedLog.updated_at ?? new Date().toISOString());
+    }
+  };
+
+  const handleCorrectionStateChange = (row: CranialChallengeStateRow) => {
+    setStates((previous) => ({ ...previous, [row.log_date]: row }));
   };
 
   const review = reviews[reviewWeek];
@@ -336,12 +413,33 @@ export function CranialNerveChallengeTool() {
     }
   };
 
+  const copyToClipboard = async (key: string, text: string, message: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      showSuccess(message);
+      window.setTimeout(() => {
+        setCopiedKey((current) => (current === key ? null : current));
+      }, 2000);
+    } catch (err) {
+      console.error("Error copying results:", err);
+      showError("Couldn't copy to the clipboard.");
+    }
+  };
+
   const sortedDates = useMemo(
     () => logs.map((row) => row.log_date).sort((a, b) => a.localeCompare(b)),
     [logs],
   );
   const dayNumber = sortedDates.includes(selectedDate) ? sortedDates.indexOf(selectedDate) + 1 : null;
   const progressPercent = Math.min(100, (logs.length / 21) * 100);
+  const currentLog = logs.find((row) => row.log_date === selectedDate) ?? null;
+  const activeReportLog =
+    logs.find((row) => row.log_date === reportDate) ?? logs[0] ?? null;
+  const activeReportDay = activeReportLog
+    ? sortedDates.indexOf(activeReportLog.log_date) + 1
+    : null;
+  const activeReportState = activeReportLog ? states[activeReportLog.log_date] : undefined;
 
   if (loading) {
     return (
@@ -364,6 +462,7 @@ export function CranialNerveChallengeTool() {
   const tabs: { id: TabId; label: string; count?: number }[] = [
     { id: "log", label: "Daily log" },
     { id: "history", label: "History", count: logs.length },
+    { id: "corrections", label: "Corrections" },
     { id: "review", label: "Weekly review" },
   ];
 
@@ -464,180 +563,121 @@ export function CranialNerveChallengeTool() {
             </p>
           </div>
 
-          <section className="space-y-2">
+          <section className="space-y-3">
             <SectionHeader title="CN I — Olfactory" />
-            <p className="text-[11px] text-muted-foreground">
-              One reflex point: Yintang (between/above eyebrows). If it flags, use the smell stimulus one nostril at a time to lateralise left vs right.
-            </p>
-            <div className="grid gap-x-8 md:grid-cols-2">
+            <div className="max-w-md">
               <StatusRow
                 label="Reflex point (single, midline) — Yintang"
                 value={form.cn1_point}
                 onChange={(value) => setStatus("cn1_point", value)}
               />
-              <StatusRow
-                label="Smell stim — left nostril (lateralises)"
-                value={form.cn1_smell_l}
-                onChange={(value) => setStatus("cn1_smell_l", value)}
-              />
-              <StatusRow
-                label="Smell stim — right nostril (lateralises)"
-                value={form.cn1_smell_r}
-                onChange={(value) => setStatus("cn1_smell_r", value)}
-              />
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              One reflex point. If it flags, use the smell stim one nostril at a time to lateralise left vs right.
+            </p>
+            <div className="grid gap-x-8 md:grid-cols-2">
+              <div className="space-y-1">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Left</p>
+                <StatusRow
+                  label="Smell stim — left nostril"
+                  value={form.cn1_smell_l}
+                  onChange={(value) => setStatus("cn1_smell_l", value)}
+                />
+              </div>
+              <div className="space-y-1">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Right</p>
+                <StatusRow
+                  label="Smell stim — right nostril"
+                  value={form.cn1_smell_r}
+                  onChange={(value) => setStatus("cn1_smell_r", value)}
+                />
+              </div>
             </div>
           </section>
 
-          <section className="space-y-2 border-t border-border pt-4">
+          <section className="space-y-3 border-t border-border pt-4">
             <SectionHeader title="CN II — Optic" />
-            <div className="grid gap-x-8 md:grid-cols-2">
-              <StatusRow
-                label="Reflex point — BL2 left (inner eyebrow)"
-                value={form.cn2_point_l}
-                onChange={(value) => setStatus("cn2_point_l", value)}
-              />
-              <StatusRow
-                label="Reflex point — BL2 right (inner eyebrow)"
-                value={form.cn2_point_r}
-                onChange={(value) => setStatus("cn2_point_r", value)}
-              />
+            <div className="grid gap-x-8 gap-y-5 md:grid-cols-2">
+              {(["l", "r"] as const).map((side) => (
+                <div key={side} className={cn("space-y-1", side === "r" && "md:border-l md:border-border md:pl-6")}>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                    {side === "l" ? "Left eye" : "Right eye"}
+                  </p>
+                  <StatusRow
+                    label={`Reflex point — BL2 ${side === "l" ? "left" : "right"} (inner eyebrow)`}
+                    value={form[side === "l" ? "cn2_point_l" : "cn2_point_r"]}
+                    onChange={(value) => setStatus(side === "l" ? "cn2_point_l" : "cn2_point_r", value)}
+                  />
+                  <div className="pt-1">
+                    <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground/70">
+                      Light stims
+                    </p>
+                    <div className="space-y-0">
+                      {LIGHT_DIRECTIONS.map((direction) => {
+                        const field = cn2LightField(side, direction.key);
+                        return (
+                          <StatusRow
+                            key={field}
+                            label={`${direction.label} (${direction.short})`}
+                            value={form[field]}
+                            onChange={(value) => setStatus(field, value)}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
-            <table className="w-full border-collapse text-[12px]">
-              <thead>
-                <tr className="border-b border-border">
-                  <th className="pb-1.5 pr-3 text-left text-[11px] font-medium text-muted-foreground">Light direction</th>
-                  <th className="pb-1.5 text-center text-[11px] font-medium text-muted-foreground">Left eye</th>
-                  <th className="pb-1.5 text-center text-[11px] font-medium text-muted-foreground">Right eye</th>
-                </tr>
-              </thead>
-              <tbody>
-                {LIGHT_DIRECTIONS.map((direction) => {
-                  const leftField = cn2LightField("l", direction.key);
-                  const rightField = cn2LightField("r", direction.key);
-                  return (
-                    <tr key={direction.key} className="border-b border-border/60 last:border-b-0">
-                      <td className="py-1.5 pr-3 text-foreground">
-                        {direction.label} <span className="text-muted-foreground">({direction.short})</span>
-                      </td>
-                      <td className="px-2 py-1.5 text-center">
-                        <StatusControl
-                          label={`${direction.label} — left eye`}
-                          value={form[leftField]}
-                          onChange={(value) => setStatus(leftField, value)}
-                        />
-                      </td>
-                      <td className="px-2 py-1.5 text-center">
-                        <StatusControl
-                          label={`${direction.label} — right eye`}
-                          value={form[rightField]}
-                          onChange={(value) => setStatus(rightField, value)}
-                        />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
           </section>
 
-          <section className="space-y-2 border-t border-border pt-4">
+          <section className="space-y-3 border-t border-border pt-4">
             <SectionHeader title="CN III — Oculomotor" />
-            <div className="grid gap-x-8 md:grid-cols-2">
-              <StatusRow
-                label="Eyelid point — left (III / IV / VI cluster)"
-                value={form.cn3_lid_l}
-                onChange={(value) => setStatus("cn3_lid_l", value)}
-              />
-              <StatusRow
-                label="Eyelid point — right (III / IV / VI cluster)"
-                value={form.cn3_lid_r}
-                onChange={(value) => setStatus("cn3_lid_r", value)}
-              />
+            <div className="grid gap-x-8 gap-y-5 md:grid-cols-2">
+              {(["l", "r"] as const).map((side) => {
+                const diagonalFields = cn3DiagonalFields(side);
+                return (
+                  <div key={side} className={cn("space-y-1", side === "r" && "md:border-l md:border-border md:pl-6")}>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                      {side === "l" ? "Left eye" : "Right eye"}
+                    </p>
+                    <StatusRow
+                      label={`Eyelid point — ${side === "l" ? "left" : "right"} (III / IV / VI cluster)`}
+                      value={form[side === "l" ? "cn3_lid_l" : "cn3_lid_r"]}
+                      onChange={(value) => setStatus(side === "l" ? "cn3_lid_l" : "cn3_lid_r", value)}
+                    />
+                    <div className="pt-1">
+                      <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground/70">
+                        Isolate CN III
+                      </p>
+                      <div className="space-y-0">
+                        {CN3_CORE_DIRECTIONS.map((direction) => {
+                          const field = cn3CoreField(side, direction.key);
+                          return (
+                            <StatusRow
+                              key={field}
+                              label={`${direction.label} (${direction.short})`}
+                              value={form[field]}
+                              onChange={(value) => setStatus(field, value)}
+                            />
+                          );
+                        })}
+                        <StatusRow
+                          label={side === "l" ? "Optional diagonal — up-right" : "Optional diagonal — up-left"}
+                          value={form[diagonalFields[0]]}
+                          onChange={(value) => setStatus(diagonalFields[0], value)}
+                        />
+                        <StatusRow
+                          label={side === "l" ? "Optional diagonal — down-right" : "Optional diagonal — down-left"}
+                          value={form[diagonalFields[1]]}
+                          onChange={(value) => setStatus(diagonalFields[1], value)}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-            <table className="w-full border-collapse text-[12px]">
-              <thead>
-                <tr className="border-b border-border">
-                  <th className="pb-1.5 pr-3 text-left text-[11px] font-medium text-muted-foreground">Isolate CN III</th>
-                  <th className="pb-1.5 text-center text-[11px] font-medium text-muted-foreground">Left eye</th>
-                  <th className="pb-1.5 text-center text-[11px] font-medium text-muted-foreground">Right eye</th>
-                </tr>
-              </thead>
-              <tbody>
-                {CN3_CORE_DIRECTIONS.map((direction) => {
-                  const leftField = cn3CoreField("l", direction.key);
-                  const rightField = cn3CoreField("r", direction.key);
-                  return (
-                    <tr key={direction.key} className="border-b border-border/60 last:border-b-0">
-                      <td className="py-1.5 pr-3 text-foreground">
-                        {direction.label} <span className="text-muted-foreground">({direction.short})</span>
-                      </td>
-                      <td className="px-2 py-1.5 text-center">
-                        <StatusControl
-                          label={`${direction.label} — left eye`}
-                          value={form[leftField]}
-                          onChange={(value) => setStatus(leftField, value)}
-                        />
-                      </td>
-                      <td className="px-2 py-1.5 text-center">
-                        <StatusControl
-                          label={`${direction.label} — right eye`}
-                          value={form[rightField]}
-                          onChange={(value) => setStatus(rightField, value)}
-                        />
-                      </td>
-                    </tr>
-                  );
-                })}
-                {(() => {
-                  const [leftUp, leftDown] = cn3DiagonalFields("l");
-                  const [rightUp, rightDown] = cn3DiagonalFields("r");
-                  return (
-                    <>
-                      <tr className="border-b border-border/60">
-                        <td className="py-1.5 pr-3 text-foreground">
-                          Optional diagonal — up
-                          <span className="block text-[10px] text-muted-foreground">left eye up-right · right eye up-left</span>
-                        </td>
-                        <td className="px-2 py-1.5 text-center">
-                          <StatusControl
-                            label="Optional diagonal up — left eye (up-right)"
-                            value={form[leftUp]}
-                            onChange={(value) => setStatus(leftUp, value)}
-                          />
-                        </td>
-                        <td className="px-2 py-1.5 text-center">
-                          <StatusControl
-                            label="Optional diagonal up — right eye (up-left)"
-                            value={form[rightUp]}
-                            onChange={(value) => setStatus(rightUp, value)}
-                          />
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="py-1.5 pr-3 text-foreground">
-                          Optional diagonal — down
-                          <span className="block text-[10px] text-muted-foreground">left eye down-right · right eye down-left</span>
-                        </td>
-                        <td className="px-2 py-1.5 text-center">
-                          <StatusControl
-                            label="Optional diagonal down — left eye (down-right)"
-                            value={form[leftDown]}
-                            onChange={(value) => setStatus(leftDown, value)}
-                          />
-                        </td>
-                        <td className="px-2 py-1.5 text-center">
-                          <StatusControl
-                            label="Optional diagonal down — right eye (down-left)"
-                            value={form[rightDown]}
-                            onChange={(value) => setStatus(rightDown, value)}
-                          />
-                        </td>
-                      </tr>
-                    </>
-                  );
-                })()}
-              </tbody>
-            </table>
           </section>
 
           <section className="space-y-3 border-t border-border pt-4">
@@ -744,68 +784,304 @@ export function CranialNerveChallengeTool() {
       )}
 
       {activeTab === "history" && (
-        <div>
-          <p className="mb-3 text-[12px] text-muted-foreground">
-            {logs.length} of 21 days logged — click an entry to edit it.
-          </p>
-          {logs.length === 0 ? (
+        <div className="space-y-5">
+          {!activeReportLog ? (
             <p className="py-6 text-center text-[12px] text-muted-foreground">
               No daily logs yet. Fill in today's screen and press <b className="text-foreground">Save daily log</b>.
             </p>
           ) : (
-            <div className="divide-y divide-border">
-              {logs.map((log) => {
-                const formForLog = rowToDailyForm(log);
-                const isSelected = log.log_date === selectedDate;
-                const day = sortedDates.indexOf(log.log_date) + 1;
-                return (
-                  <div
-                    key={log.id}
-                    className={cn(
-                      "flex flex-col gap-3 py-3 transition-colors sm:flex-row sm:items-center sm:justify-between",
-                      isSelected && "bg-primary/[0.03]",
-                    )}
+            <>
+              <div className="flex flex-col gap-3 border-b border-border pb-4 md:flex-row md:items-end md:justify-between">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-primary-strong">
+                    Saved daily report
+                  </p>
+                  <h2 className="mt-1 font-serif text-[24px] font-medium leading-tight tracking-[-0.02em] text-foreground">
+                    {formatLogDate(activeReportLog.log_date)}
+                  </h2>
+                  <p className="mt-1 text-[12px] text-muted-foreground">
+                    Day {activeReportDay} of 21
+                    {activeReportLog.updated_at ? ` · saved ${format(new Date(activeReportLog.updated_at), "h:mm a")}` : ""}
+                    {` · ${logs.length} of 21 days logged`}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      copyToClipboard(
+                        "report",
+                        formatDailyLogReport(activeReportLog, {
+                          dayNumber: activeReportDay,
+                          totalDays: 21,
+                          state: activeReportState,
+                        }),
+                        "Results copied to clipboard.",
+                      )
+                    }
                   >
-                    <button
-                      type="button"
-                      onClick={() => selectDate(log.log_date, true)}
-                      className="flex min-w-0 flex-1 items-start gap-3 text-left"
+                    {copiedKey === "report" ? <Check size={14} /> : <Clipboard size={14} />}
+                    Copy results
+                  </Button>
+                  {logs.length > 1 && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        copyToClipboard(
+                          "all",
+                          formatAllLogsReport(logs, states),
+                          "All results copied to clipboard.",
+                        )
+                      }
                     >
-                      <span className="w-6 shrink-0 pt-0.5 text-[12px] font-semibold tabular-nums text-primary">
-                        {day}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-[13px] font-medium text-foreground">{formatLogDate(log.log_date)}</span>
-                        <span className="mt-1 flex flex-wrap items-center gap-1.5">
-                          <StatusChip label="CN I" value={summarizeNerve(formForLog, cn1Fields)} />
-                          <StatusChip label="CN II" value={summarizeNerve(formForLog, cn2Fields)} />
-                          <StatusChip label="CN III" value={summarizeNerve(formForLog, cn3Fields)} />
-                        </span>
-                        {log.notes && (
-                          <span className="mt-1 block truncate text-[11px] text-muted-foreground">{log.notes}</span>
+                      {copiedKey === "all" ? <Check size={14} /> : <Clipboard size={14} />}
+                      Copy all days
+                    </Button>
+                  )}
+                  <Button variant="outline" size="sm" onClick={() => selectDate(activeReportLog.log_date, true)}>
+                    Edit log
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Delete log for ${formatLogDate(activeReportLog.log_date)}`}
+                    onClick={() => setDeleteTarget(activeReportLog)}
+                    className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                  >
+                    <Trash2 size={14} />
+                  </Button>
+                </div>
+              </div>
+
+              {logs.length > 1 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {logs.map((log) => {
+                    const active = log.log_date === activeReportLog.log_date;
+                    return (
+                      <button
+                        key={log.id}
+                        type="button"
+                        onClick={() => setReportDate(log.log_date)}
+                        className={cn(
+                          "rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors",
+                          active
+                            ? "border-primary/30 bg-primary/10 text-primary-strong"
+                            : "border-border bg-card text-muted-foreground hover:bg-muted",
                         )}
-                      </span>
-                    </button>
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      <Button variant="outline" size="sm" onClick={() => selectDate(log.log_date, true)}>
-                        Edit
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Delete log for ${formatLogDate(log.log_date)}`}
-                        onClick={() => setDeleteTarget(log)}
-                        className="h-8 w-8 text-muted-foreground hover:text-destructive"
                       >
-                        <Trash2 size={14} />
-                      </Button>
+                        {formatShortLogDate(log.log_date)}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {(() => {
+                const reportForm = rowToDailyForm(activeReportLog);
+                return (
+                  <>
+                    <div className="grid grid-cols-2 gap-3 border-b border-border pb-3 sm:grid-cols-4">
+                      <div>
+                        <FieldLabel>Baseline IM</FieldLabel>
+                        <p className="text-[12px] font-medium text-foreground">
+                          {reportForm.baseline_im ? "Strong" : "Not recorded"}
+                        </p>
+                      </div>
+                      <div>
+                        <FieldLabel>Sleep</FieldLabel>
+                        <p className="text-[12px] font-medium text-foreground">
+                          {reportForm.sleep_hours ?? "—"} h
+                        </p>
+                      </div>
+                      <div>
+                        <FieldLabel>Screen</FieldLabel>
+                        <p className="text-[12px] font-medium text-foreground">
+                          {reportForm.screen_hours ?? "—"} h
+                        </p>
+                      </div>
+                      <div>
+                        <FieldLabel>Stress</FieldLabel>
+                        <p className="text-[12px] font-medium text-foreground">
+                          {reportForm.stress ?? "—"} / 5
+                        </p>
+                      </div>
                     </div>
-                  </div>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      <StatusChip label="CN I" value={summarizeNerve(reportForm, cn1Fields)} />
+                      <StatusChip label="CN II" value={summarizeNerve(reportForm, cn2Fields)} />
+                      <StatusChip label="CN III" value={summarizeNerve(reportForm, cn3Fields)} />
+                    </div>
+
+                    <section className="space-y-3 border-t border-border pt-4">
+                      <SectionHeader title="CN I — Olfactory" />
+                      <div className="max-w-md">
+                        <ReportRow label="Reflex point (single, midline) — Yintang" status={reportForm.cn1_point} />
+                      </div>
+                      <div className="grid gap-x-8 md:grid-cols-2">
+                        <div className="space-y-1">
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Left</p>
+                          <ReportRow label="Smell stim — left nostril" status={reportForm.cn1_smell_l} />
+                        </div>
+                        <div className="space-y-1">
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Right</p>
+                          <ReportRow label="Smell stim — right nostril" status={reportForm.cn1_smell_r} />
+                        </div>
+                      </div>
+                    </section>
+
+                    <section className="space-y-3 border-t border-border pt-4">
+                      <SectionHeader title="CN II — Optic" />
+                      <div className="grid gap-x-8 gap-y-5 md:grid-cols-2">
+                        {(["l", "r"] as const).map((side) => (
+                          <div key={side} className={cn("space-y-1", side === "r" && "md:border-l md:border-border md:pl-6")}>
+                            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                              {side === "l" ? "Left eye" : "Right eye"}
+                            </p>
+                            <ReportRow
+                              label={`Reflex point — BL2 ${side === "l" ? "left" : "right"}`}
+                              status={reportForm[side === "l" ? "cn2_point_l" : "cn2_point_r"]}
+                            />
+                            <div className="pt-1">
+                              <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground/70">
+                                Light stims
+                              </p>
+                              {LIGHT_DIRECTIONS.map((direction) => (
+                                <ReportRow
+                                  key={direction.key}
+                                  label={`${direction.label} (${direction.short})`}
+                                  status={reportForm[cn2LightField(side, direction.key)]}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+
+                    <section className="space-y-3 border-t border-border pt-4">
+                      <SectionHeader title="CN III — Oculomotor" />
+                      <div className="grid gap-x-8 gap-y-5 md:grid-cols-2">
+                        {(["l", "r"] as const).map((side) => {
+                          const diagonalFields = cn3DiagonalFields(side);
+                          return (
+                            <div key={side} className={cn("space-y-1", side === "r" && "md:border-l md:border-border md:pl-6")}>
+                              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                                {side === "l" ? "Left eye" : "Right eye"}
+                              </p>
+                              <ReportRow
+                                label={`Eyelid point — ${side === "l" ? "left" : "right"}`}
+                                status={reportForm[side === "l" ? "cn3_lid_l" : "cn3_lid_r"]}
+                              />
+                              <div className="pt-1">
+                                <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground/70">
+                                  Isolate CN III
+                                </p>
+                                {CN3_CORE_DIRECTIONS.map((direction) => (
+                                  <ReportRow
+                                    key={direction.key}
+                                    label={`${direction.label} (${direction.short})`}
+                                    status={reportForm[cn3CoreField(side, direction.key)]}
+                                  />
+                                ))}
+                                <ReportRow
+                                  label={side === "l" ? "Optional diagonal — up-right" : "Optional diagonal — up-left"}
+                                  status={reportForm[diagonalFields[0]]}
+                                />
+                                <ReportRow
+                                  label={side === "l" ? "Optional diagonal — down-right" : "Optional diagonal — down-left"}
+                                  status={reportForm[diagonalFields[1]]}
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </section>
+
+                    <section className="space-y-2 border-t border-border pt-4">
+                      <SectionHeader title="Context & notes" />
+                      <div className="flex flex-wrap gap-1.5">
+                        {reportForm.symptoms.length > 0 ? (
+                          SYMPTOMS.filter((symptom) => reportForm.symptoms.includes(symptom.code)).map((symptom) => (
+                            <span
+                              key={symptom.code}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground"
+                            >
+                              <span className="font-semibold text-foreground">{symptom.code}</span>
+                              {symptom.label}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-[12px] text-muted-foreground">No symptoms recorded.</span>
+                        )}
+                      </div>
+                      <p className="whitespace-pre-wrap text-[12px] leading-relaxed text-muted-foreground">
+                        {reportForm.notes?.trim() || "No notes recorded."}
+                      </p>
+                    </section>
+
+                    {(activeReportState?.priority_pathway || (activeReportState?.corrections?.length ?? 0) > 0) && (
+                      <section className="space-y-2 border-t border-border pt-4">
+                        <SectionHeader title="Corrections" />
+                        {activeReportState?.priority_pathway && (
+                          <p className="text-[12px] text-muted-foreground">
+                            Priority pathway:{" "}
+                            <span className="font-medium text-foreground">
+                              {CRANIAL_PATHWAY_NAMES[activeReportState.priority_pathway]}
+                            </span>
+                          </p>
+                        )}
+                        {activeReportState?.corrections?.length ? (
+                          <div className="divide-y divide-border/60">
+                            {activeReportState.corrections.map((saved) => {
+                              const correction = saved.correction;
+                              const direction = PATHWAY_DIRECTION[correction.direction];
+                              const Icon = direction.Icon;
+                              const summary = correctionSummary({
+                                ...correction,
+                                finding: saved.pathway_name,
+                                source: "item",
+                              } as any);
+                              return (
+                                <div key={saved.id} className="py-2">
+                                  <p className={cn("flex flex-wrap items-center gap-1.5 text-[12px] font-medium", direction.strong)}>
+                                    <Icon size={12} />
+                                    {saved.pathway_name}
+                                    <span className="font-normal text-muted-foreground">
+                                      · {PATHWAY_SHORT_LABEL[correction.pathway]} · {correction.direction}
+                                    </span>
+                                  </p>
+                                  <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">{summary}</p>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ) : null}
+                      </section>
+                    )}
+                  </>
                 );
-              })}
-            </div>
+              })()}
+            </>
           )}
         </div>
+      )}
+
+      {activeTab === "corrections" && (
+        <CranialNerveCorrectionPanel
+          userId={userId ?? ""}
+          logDate={selectedDate}
+          log={currentLog}
+          state={states[selectedDate]}
+          isToday={selectedDate === todayISO()}
+          dirty={dirty}
+          onStateChange={handleCorrectionStateChange}
+          onLogUpdated={handleCorrectionLogUpdated}
+          onOpenDailyLog={() => setActiveTab("log")}
+        />
       )}
 
       {activeTab === "review" && (

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Flag, Pause, Play, RotateCcw, Star, Timer } from "lucide-react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -459,6 +459,9 @@ export function ReflexCorrectionModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg gap-0 overflow-hidden p-0">
+        <DialogTitle className="sr-only">
+          {displayName}{side ? ` (${side})` : ""} — {direction} correction
+        </DialogTitle>
         <div className="border-b border-border/60 px-5 py-4 pr-12">
           <p className={cn("flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em]", PATHWAY_DIRECTION[direction].strong)}>
             <DirIcon size={13} />

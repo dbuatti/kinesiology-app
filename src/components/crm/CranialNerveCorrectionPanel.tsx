@@ -1,0 +1,502 @@
+import { useEffect, useMemo, useState } from "react";
+import { format, parseISO } from "date-fns";
+import { Check, Flag, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { showError, showSuccess } from "@/utils/toast";
+import { PATHWAY_DIRECTION } from "@/lib/pathway-direction";
+import { ReflexCorrectionModal } from "@/components/crm/reflex-corrections/ReflexCorrectionModal";
+import {
+  CORRECTION_OPTIONS,
+  PATHWAY_SHORT_LABEL,
+  type CorrectionDirection,
+  type CorrectionPathway,
+  type ItemCorrection,
+} from "@/components/crm/reflex-corrections/types";
+import { correctionSummary } from "@/lib/corrections";
+import {
+  rowToDailyForm,
+  type CranialDailyLogRow,
+  type DailyStatusField,
+} from "@/lib/cranial-challenge";
+import {
+  CRANIAL_FIELD_META,
+  clearCranialLogFields,
+  deriveInhibitedPathways,
+  saveCranialChallengeState,
+  type CranialChallengeStateRow,
+  type CranialPathwayKey,
+  type SavedCranialCorrection,
+} from "@/lib/cranial-corrections";
+
+const formatLogDate = (date: string) => {
+  try {
+    return format(parseISO(date), "EEE d MMM yyyy");
+  } catch {
+    return date;
+  }
+};
+
+interface CorrectionModalState {
+  direction: CorrectionDirection;
+  pathway: CorrectionPathway;
+  correction?: ItemCorrection;
+  pathwayKey: CranialPathwayKey;
+  pathwayName: string;
+}
+
+interface Props {
+  userId: string;
+  logDate: string;
+  log: CranialDailyLogRow | null;
+  state?: CranialChallengeStateRow;
+  isToday: boolean;
+  dirty?: boolean;
+  onStateChange: (row: CranialChallengeStateRow) => void;
+  onLogUpdated: (row: CranialDailyLogRow) => void;
+  onOpenDailyLog: () => void;
+}
+
+export function CranialNerveCorrectionPanel({
+  userId,
+  logDate,
+  log,
+  state,
+  isToday,
+  dirty = false,
+  onStateChange,
+  onLogUpdated,
+  onOpenDailyLog,
+}: Props) {
+  const [selectedPathwayKey, setSelectedPathwayKey] = useState<CranialPathwayKey | null>(null);
+  const [modal, setModal] = useState<CorrectionModalState | null>(null);
+  const [savingPriority, setSavingPriority] = useState(false);
+  const [clearingKey, setClearingKey] = useState<string | null>(null);
+  const [savingCorrection, setSavingCorrection] = useState(false);
+
+  useEffect(() => {
+    setSelectedPathwayKey(null);
+  }, [logDate]);
+
+  const selectedForm = useMemo(
+    () => (log ? rowToDailyForm(log) : null),
+    [log],
+  );
+  const inhibited = useMemo(
+    () => (selectedForm ? deriveInhibitedPathways(selectedForm) : []),
+    [selectedForm],
+  );
+  const activeKey = useMemo<CranialPathwayKey | null>(() => {
+    if (selectedPathwayKey && inhibited.some((pathway) => pathway.key === selectedPathwayKey)) {
+      return selectedPathwayKey;
+    }
+    return inhibited[0]?.key ?? null;
+  }, [inhibited, selectedPathwayKey]);
+  const activePathway = inhibited.find((pathway) => pathway.key === activeKey) ?? null;
+  const priority = state?.priority_pathway ?? null;
+  const isPriority = Boolean(activeKey && priority === activeKey);
+  const selectedCorrections = (state?.corrections ?? []).filter(
+    (saved) => saved.pathway_key === activeKey,
+  );
+
+  const togglePriority = async () => {
+    if (!activeKey || !activePathway) return;
+    setSavingPriority(true);
+    try {
+      const nextPriority = priority === activeKey ? null : activeKey;
+      const updated = await saveCranialChallengeState(userId, logDate, {
+        priority_pathway: nextPriority,
+      });
+      onStateChange(updated);
+      showSuccess(
+        nextPriority
+          ? `${activePathway.displayName} marked priority.`
+          : "Priority cleared.",
+      );
+    } catch (err: any) {
+      console.error("Error saving priority:", err);
+      showError(err?.message || "Couldn't save the priority.");
+    } finally {
+      setSavingPriority(false);
+    }
+  };
+
+  const openNewCorrection = (direction: CorrectionDirection, pathway: CorrectionPathway) => {
+    if (!activeKey || !activePathway) return;
+    setModal({
+      direction,
+      pathway,
+      pathwayKey: activeKey,
+      pathwayName: activePathway.displayName,
+    });
+  };
+
+  const openEditCorrection = (saved: SavedCranialCorrection) => {
+    setModal({
+      direction: saved.correction.direction,
+      pathway: saved.correction.pathway,
+      correction: saved.correction,
+      pathwayKey: saved.pathway_key,
+      pathwayName: saved.pathway_name,
+    });
+  };
+
+  const handleApplyCorrection = async (correction: ItemCorrection) => {
+    if (!modal) return;
+    setSavingCorrection(true);
+    try {
+      const existing = state?.corrections ?? [];
+      const saved: SavedCranialCorrection = {
+        id: correction.id,
+        pathway_key: modal.pathwayKey,
+        pathway_name: modal.pathwayName,
+        correction,
+      };
+      const next = existing.some((item) => item.id === correction.id)
+        ? existing.map((item) => (item.id === correction.id ? saved : item))
+        : [...existing, saved];
+      const updated = await saveCranialChallengeState(userId, logDate, {
+        corrections: next,
+      });
+      onStateChange(updated);
+      showSuccess("Correction saved.");
+    } catch (err: any) {
+      console.error("Error saving correction:", err);
+      showError(err?.message || "Couldn't save the correction.");
+    } finally {
+      setSavingCorrection(false);
+    }
+  };
+
+  const removeCorrection = async (savedId: string) => {
+    try {
+      const existing = state?.corrections ?? [];
+      const updated = await saveCranialChallengeState(userId, logDate, {
+        corrections: existing.filter((item) => item.id !== savedId),
+      });
+      onStateChange(updated);
+      showSuccess("Correction removed.");
+    } catch (err: any) {
+      console.error("Error removing correction:", err);
+      showError(err?.message || "Couldn't remove the correction.");
+    }
+  };
+
+  const markCleared = async (
+    pathwayKey: CranialPathwayKey,
+    fields: DailyStatusField[],
+  ) => {
+    if (fields.length === 0) return;
+    const clearingId = `${pathwayKey}:${fields.join(",")}`;
+    setClearingKey(clearingId);
+    try {
+      const updatedLog = await clearCranialLogFields(userId, logDate, fields);
+      onLogUpdated(updatedLog);
+      const remaining = deriveInhibitedPathways(rowToDailyForm(updatedLog));
+      const previousPriority = state?.priority_pathway ?? null;
+      if (previousPriority && !remaining.some((pathway) => pathway.key === previousPriority)) {
+        const updatedState = await saveCranialChallengeState(userId, logDate, {
+          priority_pathway: null,
+        });
+        onStateChange(updatedState);
+      }
+      showSuccess(
+        fields.length > 1
+          ? "Pathway marked cleared."
+          : "Item marked cleared.",
+      );
+    } catch (err: any) {
+      console.error("Error clearing inhibited fields:", err);
+      showError(err?.message || "Couldn't mark that cleared.");
+    } finally {
+      setClearingKey(null);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 border-b border-border pb-4 md:flex-row md:items-end md:justify-between">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-primary-strong">
+              {isToday ? "Correcting today's log" : "Correcting current log"}
+            </span>
+            <span className="text-[13px] font-semibold text-foreground">{formatLogDate(logDate)}</span>
+          </div>
+          <p className="mt-1 text-[12px] text-muted-foreground">
+            This corrections tab uses only the saved daily log for this date — it never pulls from other days.
+          </p>
+        </div>
+        <Button variant="outline" size="sm" onClick={onOpenDailyLog}>
+          Open daily log
+        </Button>
+      </div>
+
+      {dirty && (
+        <div className="border-l-2 border-amber-500/60 pl-3 text-[12px] text-muted-foreground">
+          You have unsaved changes in the Daily log. Save the daily log first so corrections use the latest statuses.
+        </div>
+      )}
+
+      {!log ? (
+        <div className="text-[12px] text-muted-foreground">
+          No saved daily log for {formatLogDate(logDate)} yet. Save the Daily log for this date first; corrections only use that saved log.
+        </div>
+      ) : inhibited.length === 0 ? (
+        <div className="text-[12px] text-muted-foreground">
+          No inhibited pathways in the {formatLogDate(logDate)} log. Everything recorded there is clear.
+        </div>
+      ) : (
+        <div className="space-y-5">
+          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div className="w-full max-w-md space-y-1.5">
+              <label htmlFor="cranial-inhibited-pathway" className="text-[11px] font-medium text-muted-foreground">
+                Inhibited pathway
+              </label>
+              <select
+                id="cranial-inhibited-pathway"
+                value={activeKey ?? ""}
+                onChange={(event) => setSelectedPathwayKey(event.target.value as CranialPathwayKey)}
+                className="h-9 w-full rounded-lg border border-border bg-card px-3 text-[13px] text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
+              >
+                {inhibited.map((pathway) => (
+                  <option key={pathway.key} value={pathway.key}>
+                    {pathway.displayName}
+                    {priority === pathway.key ? " · priority" : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant={isPriority ? "default" : "outline"}
+                onClick={togglePriority}
+                disabled={savingPriority || !activeKey}
+              >
+                {savingPriority ? <Loader2 size={14} className="animate-spin" /> : <Flag size={14} />}
+                {isPriority ? "Priority" : "Mark as priority"}
+              </Button>
+            </div>
+          </div>
+
+          {activePathway && (
+            <div className="space-y-2 border-t border-border pt-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-[13px] font-semibold text-foreground">
+                  {activePathway.displayName}
+                </h3>
+                <span className="text-[11px] text-muted-foreground">
+                  {activePathway.fields.length} inhibited {activePathway.fields.length === 1 ? "item" : "items"}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {activePathway.fields.map((field) => (
+                  <span
+                    key={field}
+                    className="inline-flex items-center rounded-full border border-rose-500/25 bg-rose-500/10 px-2.5 py-1 text-[11px] font-medium text-rose-700 dark:text-rose-300"
+                  >
+                    {CRANIAL_FIELD_META[field].label}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="space-y-3 border-t border-border pt-4">
+            <div>
+              <h3 className="text-[13px] font-semibold text-foreground">Afferent or efferent correction</h3>
+              <p className="text-[12px] text-muted-foreground">
+                Choose a direction and pathway to open the correction form. It saves against {activePathway?.displayName}.
+              </p>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              {CORRECTION_OPTIONS.map((group) => {
+                const direction = PATHWAY_DIRECTION[group.direction];
+                const Icon = direction.Icon;
+                return (
+                  <div key={group.direction} className="space-y-2">
+                    <p className={cn("flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em]", direction.strong)}>
+                      <Icon size={13} /> {group.section}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {group.items.map((item) => (
+                        <Button
+                          key={item.pathway}
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => openNewCorrection(group.direction, item.pathway)}
+                          disabled={!activeKey || savingCorrection}
+                        >
+                          {item.label}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {activeKey && (
+            <div className="space-y-2 border-t border-border pt-4">
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="text-[13px] font-semibold text-foreground">
+                  Saved corrections — {activePathway?.displayName}
+                </h3>
+                <span className="text-[11px] text-muted-foreground">
+                  {selectedCorrections.length} saved
+                </span>
+              </div>
+              {selectedCorrections.length === 0 ? (
+                <p className="text-[12px] text-muted-foreground">
+                  No correction saved for this pathway yet.
+                </p>
+              ) : (
+                <div className="divide-y divide-border/60">
+                  {selectedCorrections.map((saved) => {
+                    const correction = saved.correction;
+                    const direction = PATHWAY_DIRECTION[correction.direction];
+                    const Icon = direction.Icon;
+                    const summary = correctionSummary({
+                      ...correction,
+                      finding: saved.pathway_name,
+                      source: "item",
+                    } as any);
+                    return (
+                      <div key={saved.id} className="flex items-start justify-between gap-3 py-2">
+                        <div className="min-w-0">
+                          <p className={cn("flex flex-wrap items-center gap-1.5 text-[12px] font-medium", direction.strong)}>
+                            <Icon size={12} />
+                            {PATHWAY_SHORT_LABEL[correction.pathway]}
+                            <span className="font-normal text-muted-foreground">· {correction.direction}</span>
+                            {correction.holding && (
+                              <span className="rounded-full border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary-strong">
+                                Clear
+                              </span>
+                            )}
+                          </p>
+                          <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                            {summary}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 px-2 text-[11px]"
+                            onClick={() => openEditCorrection(saved)}
+                          >
+                            Edit
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 px-2 text-[11px] text-muted-foreground hover:text-destructive"
+                            onClick={() => removeCorrection(saved.id)}
+                          >
+                            Remove
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="space-y-3 border-t border-border pt-4">
+            <div>
+              <h3 className="text-[13px] font-semibold text-foreground">
+                Recheck inhibited pathways &amp; stims
+              </h3>
+              <p className="text-[12px] text-muted-foreground">
+                Retest each flagged item after correction. Mark it cleared when it no longer inhibits.
+              </p>
+            </div>
+            <div className="space-y-3">
+              {inhibited.map((pathway) => (
+                <div key={pathway.key} className="space-y-1">
+                  <div className="flex items-center justify-between gap-3 border-b border-border pb-1.5">
+                    <p className="text-[12px] font-semibold text-foreground">
+                      {pathway.displayName}
+                      {priority === pathway.key && (
+                        <span className="ml-2 text-[10px] font-medium uppercase tracking-[0.08em] text-primary-strong">
+                          Priority
+                        </span>
+                      )}
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-7 px-2 text-[11px]"
+                      disabled={clearingKey !== null}
+                      onClick={() => markCleared(pathway.key, pathway.fields)}
+                    >
+                      {clearingKey === `${pathway.key}:${pathway.fields.join(",")}` ? (
+                        <Loader2 size={12} className="animate-spin" />
+                      ) : (
+                        <Check size={12} />
+                      )}
+                      Mark pathway clear
+                    </Button>
+                  </div>
+                  {pathway.fields.map((field) => {
+                    const clearingId = `${pathway.key}:${field}`;
+                    return (
+                      <div
+                        key={field}
+                        className="flex items-center justify-between gap-3 border-b border-border/50 py-1.5 pl-3 last:border-b-0"
+                      >
+                        <span className="text-[12px] text-muted-foreground">
+                          {CRANIAL_FIELD_META[field].label}
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 px-2 text-[11px]"
+                          disabled={clearingKey !== null}
+                          onClick={() => markCleared(pathway.key, [field])}
+                        >
+                          {clearingKey === clearingId ? (
+                            <Loader2 size={12} className="animate-spin" />
+                          ) : (
+                            <Check size={12} />
+                          )}
+                          Mark cleared
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {modal && (
+        <ReflexCorrectionModal
+          open={Boolean(modal)}
+          onOpenChange={(open) => { if (!open) setModal(null); }}
+          itemName={modal.pathwayName}
+          direction={modal.direction}
+          pathway={modal.pathway}
+          isPriority={modal.pathwayKey === priority}
+          priorityTier={modal.pathwayKey === priority ? "priority" : null}
+          correction={modal.correction}
+          onApply={handleApplyCorrection}
+        />
+      )}
+    </div>
+  );
+}
+
+export default CranialNerveCorrectionPanel;

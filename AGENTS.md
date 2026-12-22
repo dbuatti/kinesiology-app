@@ -1,5 +1,23 @@
 # AGENTS.md
 
+## Connector with the FNH study library
+
+The FNH knowledge library lives outside this repo, at
+`~/Library/CloudStorage/Dropbox/Wellness, Meditation and Kinesiology/FNH` (in Dropbox).
+The map and rules are in its `_TOOLS/KINESIOLOGY_APP_CONNECTOR.md`; from the FNH side
+the repo is symlinked at `_TOOLS/kinesiology-app`.
+
+- **Canonical knowledge** (clinical reference notes, course content, clinical
+  references) lives in the FNH folder, not here. Read it there; never commit a copy of
+  the library into this repo.
+- **Canonical app code and client records** live here. Client details stay in Supabase
+  and the CRM, never in the FNH folder or agent files.
+- Where the app carries a derived version of an FNH note (for example
+  `src/data/cranial-nerve-data.ts`), the FNH note is updated first and filed; only
+  then update the derivative here.
+- Code, schema, edge function and UI changes belong to this project's sessions, not
+  FNH sessions.
+
 ## Coach agent
 
 The `coach` agent moved to the global config on 27 Nov 2026 so it is available from any folder:

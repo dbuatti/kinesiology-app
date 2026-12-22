@@ -52,9 +52,8 @@ const summarizeNerve = (form: DailyLogForm, fields: DailyStatusField[]): CnStatu
   return null;
 };
 
-const cn1Fields: DailyStatusField[] = ["cn1_stem", "cn1_point", "cn1_smell_l", "cn1_smell_r"];
+const cn1Fields: DailyStatusField[] = ["cn1_point", "cn1_smell_l", "cn1_smell_r"];
 const cn2Fields: DailyStatusField[] = [
-  "cn2_stem",
   "cn2_point_l",
   "cn2_point_r",
   ...LIGHT_DIRECTIONS.flatMap((direction) => [
@@ -63,7 +62,6 @@ const cn2Fields: DailyStatusField[] = [
   ]),
 ];
 const cn3Fields: DailyStatusField[] = [
-  "cn3_stem",
   "cn3_lid_l",
   "cn3_lid_r",
   ...CN3_CORE_DIRECTIONS.flatMap((direction) => [
@@ -467,16 +465,11 @@ export function CranialNerveChallengeTool() {
           </div>
 
           <section className="space-y-2">
-            <SectionHeader title="CN I — Olfactory" meta="Stem: olfactory bulb (forebrain)" />
+            <SectionHeader title="CN I — Olfactory" />
             <p className="text-[11px] text-muted-foreground">
               One reflex point: Yintang (between/above eyebrows). If it flags, use the smell stimulus one nostril at a time to lateralise left vs right.
             </p>
             <div className="grid gap-x-8 md:grid-cols-2">
-              <StatusRow
-                label="Stem check — olfactory bulb (forebrain)"
-                value={form.cn1_stem}
-                onChange={(value) => setStatus("cn1_stem", value)}
-              />
               <StatusRow
                 label="Reflex point (single, midline) — Yintang"
                 value={form.cn1_point}
@@ -496,13 +489,8 @@ export function CranialNerveChallengeTool() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-4">
-            <SectionHeader title="CN II — Optic" meta="Stem: retina → thalamus (diencephalon)" />
+            <SectionHeader title="CN II — Optic" />
             <div className="grid gap-x-8 md:grid-cols-2">
-              <StatusRow
-                label="Stem check — retina → thalamus (diencephalon)"
-                value={form.cn2_stem}
-                onChange={(value) => setStatus("cn2_stem", value)}
-              />
               <StatusRow
                 label="Reflex point — BL2 left (inner eyebrow)"
                 value={form.cn2_point_l}
@@ -553,13 +541,8 @@ export function CranialNerveChallengeTool() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-4">
-            <SectionHeader title="CN III — Oculomotor" meta="Stem: midbrain — GV26 philtrum + auditory nerve" />
+            <SectionHeader title="CN III — Oculomotor" />
             <div className="grid gap-x-8 md:grid-cols-2">
-              <StatusRow
-                label="Stem check — midbrain (GV26 + auditory nerve)"
-                value={form.cn3_stem}
-                onChange={(value) => setStatus("cn3_stem", value)}
-              />
               <StatusRow
                 label="Eyelid point — left (III / IV / VI cluster)"
                 value={form.cn3_lid_l}
@@ -797,9 +780,6 @@ export function CranialNerveChallengeTool() {
                           <StatusChip label="CN I" value={summarizeNerve(formForLog, cn1Fields)} />
                           <StatusChip label="CN II" value={summarizeNerve(formForLog, cn2Fields)} />
                           <StatusChip label="CN III" value={summarizeNerve(formForLog, cn3Fields)} />
-                          <StatusChip label="Stem I" value={log.cn1_stem} />
-                          <StatusChip label="Stem II" value={log.cn2_stem} />
-                          <StatusChip label="Stem III" value={log.cn3_stem} />
                         </span>
                         {log.notes && (
                           <span className="mt-1 block truncate text-[11px] text-muted-foreground">{log.notes}</span>

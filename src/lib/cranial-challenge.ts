@@ -40,11 +40,9 @@ export const CN3_CORE_DIRECTIONS = [
 export type Cn3CoreKey = (typeof CN3_CORE_DIRECTIONS)[number]["key"];
 
 export const DAILY_STATUS_FIELDS = [
-  "cn1_stem",
   "cn1_point",
   "cn1_smell_l",
   "cn1_smell_r",
-  "cn2_stem",
   "cn2_point_l",
   "cn2_point_r",
   "cn2_light_l_straight",
@@ -57,7 +55,6 @@ export const DAILY_STATUS_FIELDS = [
   "cn2_light_r_below",
   "cn2_light_r_lateral",
   "cn2_light_r_medial",
-  "cn3_stem",
   "cn3_lid_l",
   "cn3_lid_r",
   "cn3_l_medial",

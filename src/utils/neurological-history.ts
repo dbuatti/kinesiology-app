@@ -6,6 +6,7 @@ import { CRANIAL_NERVES } from "@/data/cranial-nerve-data";
 import { MUSCLE_GROUPS, MIDLINE_MUSCLES } from "@/data/muscle-data";
 import { safeParse } from "./safe-json";
 import { correctionDisplayLines } from "@/lib/corrections";
+import { splitCranialNervePattern } from "@/lib/cranial-stim-findings";
 
 export interface FindingHistory {
   name: string;
@@ -157,12 +158,20 @@ export function processNeurologicalHistory(appointments: any[]): FindingHistory[
     const dateStr = format(new Date(app.date), "MMM d, yyyy");
 
     Object.entries(pattern).forEach(([category, items]) => {
-      if (!items || typeof items !== 'object') return;
+      if (!items || typeof items !== 'object' || Array.isArray(items)) return;
+      // Bookkeeping maps are not findings — priorities / corrections live beside
+      // the assessment categories inside priority_pattern.
+      if (["priorities", "itemCorrections", "reflexCorrections", "correction_model_version"].includes(category)) return;
 
       // 1. Normalize all items in this category first
       const sessionItems: { base: string, side: string, status: string }[] = [];
-      Object.entries(items).forEach(([key, status]) => {
-        const strStatus = status as string;
+      // Stim rows are information on the nerve, never their own pathway/finding.
+      const entries = category === "cranialNerves"
+        ? Object.entries(splitCranialNervePattern(items as Record<string, unknown>).findings)
+        : Object.entries(items as Record<string, unknown>);
+      entries.forEach(([key, status]) => {
+        if (typeof status !== "string") return;
+        const strStatus = status;
         
         const sideMatch = key.match(/\(([LR])\)$/);
         const side = sideMatch ? sideMatch[1] : "";

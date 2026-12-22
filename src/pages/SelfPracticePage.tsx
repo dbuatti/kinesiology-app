@@ -37,6 +37,11 @@ import ClientProgressTab from "@/components/crm/ClientProgressTab";
 import AppLayout from "@/components/crm/AppLayout";
 import { PageLoader } from "@/components/shared/PageLoader";
 import HeartWallTool from "@/components/crm/HeartWallTool";
+import { fetchCranialChallengeLogs, type CranialDailyLogRow } from "@/lib/cranial-challenge";
+import {
+  fetchCranialChallengeStates,
+  type CranialChallengeStateRow,
+} from "@/lib/cranial-corrections";
 
 export function SelfPracticeTool({ nested = false }: { nested?: boolean } = {}) {
  const [searchParams, setSearchParams] = useSearchParams();
@@ -46,6 +51,8 @@ export function SelfPracticeTool({ nested = false }: { nested?: boolean } = {}) 
   
   const [selfClient, setSelfClient] = useState<any>(null);
  const [sessions, setSessions] = useState<any[]>([]);
+ const [cranialLogs, setCranialLogs] = useState<CranialDailyLogRow[]>([]);
+ const [cranialStates, setCranialStates] = useState<Record<string, CranialChallengeStateRow>>({});
  const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
@@ -87,6 +94,18 @@ export function SelfPracticeTool({ nested = false }: { nested?: boolean } = {}) 
 
  if (appError) throw appError;
  setSessions(appData || []);
+
+ // 3. Fetch 21-day challenge daily logs so self-practice progress includes them
+ try {
+   const [logRows, stateRows] = await Promise.all([
+     fetchCranialChallengeLogs(user.id),
+     fetchCranialChallengeStates(user.id),
+   ]);
+   setCranialLogs(logRows);
+   setCranialStates(stateRows);
+ } catch (cranialErr) {
+   console.error("Error fetching cranial challenge data:", cranialErr);
+ }
 
  } catch (err) {
  console.error("Error fetching self-practice data:", err);
@@ -456,6 +475,8 @@ export function SelfPracticeTool({ nested = false }: { nested?: boolean } = {}) 
  <ClientProgressTab 
  client={selfClient} 
  appointments={sessions} 
+ cranialLogs={cranialLogs}
+ cranialStates={cranialStates}
  onRefresh={fetchSelfData}
  />
  </TabsContent>

@@ -339,3 +339,72 @@ export function formatAllLogsReport(
     )
     .join("\n\n————————————————————\n\n");
 }
+
+const CRANIAL_HISTORY_NAMES: Record<CranialPathwayKey, string> = {
+  cn1: "CN I: Olfactory",
+  cn2: "CN II: Optic",
+  cn3: "CN III: Oculomotor",
+};
+
+const cranialHistoryFields = (
+  pathway: CranialPathwayKey,
+  side: "L" | "R",
+): DailyStatusField[] =>
+  DAILY_STATUS_FIELDS.filter((field) => {
+    const meta = CRANIAL_FIELD_META[field];
+    if (meta.pathway !== pathway) return false;
+    // Reflex point is the nerve: lateral points belong to their side, and a
+    // midline point (CN I Yintang) applies to both sides.
+    return meta.side === side || meta.side === "midline";
+  });
+
+/**
+ * Convert a 21-day challenge daily log into the same `priority_pattern` shape
+ * the appointment pathway tools write, so Practice Hub progress (Neurological
+ * Evolution + Brainstem Tone) includes daily self-practice findings.
+ * Reflex point = the nerve; a cleared field resolves that nerve for the day.
+ */
+export const cranialLogToPriorityPattern = (
+  log: DailyLogForm,
+  clearedFields: DailyStatusField[] = [],
+): string => {
+  const cleared = new Set(clearedFields);
+  const cranialNerves: Record<string, string> = {};
+  (Object.keys(CRANIAL_HISTORY_NAMES) as CranialPathwayKey[]).forEach((pathway) => {
+    (["L", "R"] as const).forEach((side) => {
+      const fields = cranialHistoryFields(pathway, side);
+      const inhibited = fields.filter((field) => log[field] === "I");
+      const tested = fields.filter((field) => log[field] === "I" || log[field] === "C");
+      if (inhibited.length === 0 && tested.length === 0) return;
+      const uncleared = inhibited.filter((field) => !cleared.has(field));
+      cranialNerves[`${CRANIAL_HISTORY_NAMES[pathway]} (${side})`] =
+        inhibited.length > 0 && uncleared.length === 0 ? "Clear" : uncleared.length > 0 ? "Inhibited" : "Clear";
+    });
+  });
+  return JSON.stringify({ cranialNerves });
+};
+
+export interface CranialHistoryAppointment {
+  id: string;
+  date: string;
+  priority_pattern: string;
+  notes: string | null;
+  is_cranial_log: true;
+}
+
+export const cranialLogsToHistoryAppointments = (
+  logs: CranialDailyLogRow[],
+  states: Record<string, CranialChallengeStateRow> = {},
+): CranialHistoryAppointment[] =>
+  logs
+    .map((log) => ({
+      id: `cranial-log-${log.log_date}`,
+      date: `${log.log_date}T12:00:00`,
+      priority_pattern: cranialLogToPriorityPattern(
+        rowToDailyForm(log),
+        states[log.log_date]?.cleared_fields ?? [],
+      ),
+      notes: log.notes || null,
+      is_cranial_log: true as const,
+    }))
+    .filter((app) => Object.keys(JSON.parse(app.priority_pattern).cranialNerves ?? {}).length > 0);

@@ -28,15 +28,38 @@ import NeurologicalHistoryTracker from "./NeurologicalHistoryTracker";
 import BrainstemToneMap from "./BrainstemToneMap";
 import { processNeurologicalHistory } from "@/utils/neurological-history";
 import { calculateBrainstemTone } from "@/utils/brainstem-logic";
+import {
+  cranialLogsToHistoryAppointments,
+  type CranialChallengeStateRow,
+} from "@/lib/cranial-corrections";
+import type { CranialDailyLogRow } from "@/lib/cranial-challenge";
 
 interface ClientProgressTabProps {
   client: Client;
   appointments: Appointment[];
+  cranialLogs?: CranialDailyLogRow[];
+  cranialStates?: Record<string, CranialChallengeStateRow>;
   onRefresh?: () => void;
 }
 
-const ClientProgressTab = ({ client, appointments, onRefresh }: ClientProgressTabProps) => {
+const ClientProgressTab = ({
+  client,
+  appointments,
+  cranialLogs = [],
+  cranialStates = {},
+  onRefresh,
+}: ClientProgressTabProps) => {
   const [assessmentModal, setAssessmentModal] = useState<{ open: boolean; type: 'bolt' | 'coherence' } | null>(null);
+
+  // Daily 21-day challenge logs live in their own table; merge them into the
+  // same timeline as appointments so self-practice findings show in progress.
+  const historyAppointments = useMemo(
+    () => [
+      ...appointments,
+      ...cranialLogsToHistoryAppointments(cranialLogs, cranialStates),
+    ],
+    [appointments, cranialLogs, cranialStates],
+  );
 
   const boltData = useMemo(() => {
     return [...appointments]
@@ -50,9 +73,9 @@ const ClientProgressTab = ({ client, appointments, onRefresh }: ClientProgressTa
   }, [appointments]);
 
   const threatTrendData = useMemo(() => {
-    return [...appointments]
+    return [...historyAppointments]
       .filter(app => app.priority_pattern)
-      .reverse()
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
       .map(app => {
         const nuclei = calculateBrainstemTone(app.priority_pattern || null);
         const totalThreat = nuclei.reduce((sum, n) => sum + n.threatLevel, 0);
@@ -62,18 +85,18 @@ const ClientProgressTab = ({ client, appointments, onRefresh }: ClientProgressTa
           fullDate: format(new Date(app.date), "MMMM d, yyyy")
         };
       });
-  }, [appointments]);
+  }, [historyAppointments]);
 
   const resolutionRate = useMemo(() => {
-    const history = processNeurologicalHistory(appointments);
+    const history = processNeurologicalHistory(historyAppointments);
     if (history.length === 0) return 0;
     const resolved = history.filter(h => h.isResolved).length;
     return Math.round((resolved / history.length) * 100);
-  }, [appointments]);
+  }, [historyAppointments]);
 
   const latestApp = useMemo(() => {
-    return [...appointments].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
-  }, [appointments]);
+    return [...historyAppointments].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
+  }, [historyAppointments]);
 
   const latestBolt = boltData[boltData.length - 1]?.score || null;
   const previousBolt = boltData[boltData.length - 2]?.score || null;
@@ -145,7 +168,7 @@ const ClientProgressTab = ({ client, appointments, onRefresh }: ClientProgressTa
             <p className="text-xs text-muted-foreground font-medium">Tracking reflex and nerve resolution across all sessions</p>
           </div>
         </div>
-        <NeurologicalHistoryTracker appointments={appointments} />
+        <NeurologicalHistoryTracker appointments={historyAppointments} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

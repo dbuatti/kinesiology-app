@@ -1056,45 +1056,57 @@ export function CranialNerveChallengeTool() {
                       </p>
                     </section>
 
-                    {(activeReportState?.priority_pathway || (activeReportState?.corrections?.length ?? 0) > 0) && (
-                      <section className="space-y-2 border-t border-border pt-4">
-                        <SectionHeader title="Corrections" />
-                        {activeReportState?.priority_pathway && (
-                          <p className="text-[12px] text-muted-foreground">
-                            Priority pathway:{" "}
-                            <span className="font-medium text-foreground">
-                              {CRANIAL_PATHWAY_NAMES[activeReportState.priority_pathway]}
-                            </span>
-                          </p>
-                        )}
-                        {activeReportState?.corrections?.length ? (
-                          <div className="divide-y divide-border/60">
-                            {activeReportState.corrections.map((saved) => {
-                              const correction = saved.correction;
-                              const direction = PATHWAY_DIRECTION[correction.direction];
-                              const Icon = direction.Icon;
-                              const summary = correctionSummary({
-                                ...correction,
-                                finding: saved.pathway_name,
-                                source: "item",
-                              } as any);
-                              return (
-                                <div key={saved.id} className="py-2">
-                                  <p className={cn("flex flex-wrap items-center gap-1.5 text-[12px] font-medium", direction.strong)}>
-                                    <Icon size={12} />
-                                    {saved.pathway_name}
-                                    <span className="font-normal text-muted-foreground">
-                                      · {PATHWAY_SHORT_LABEL[correction.pathway]} · {correction.direction}
-                                    </span>
-                                  </p>
-                                  <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">{summary}</p>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        ) : null}
-                      </section>
-                    )}
+                    {(() => {
+                      const reportPriorities = activeReportState?.priorities ?? {};
+                      const priorityKeys = (["cn1", "cn2", "cn3"] as const)
+                        .filter((key) => reportPriorities[key])
+                        .sort((a, b) => (reportPriorities[a] === "primary" ? 0 : 1) - (reportPriorities[b] === "primary" ? 0 : 1));
+                      const hasCorrections = (activeReportState?.corrections?.length ?? 0) > 0;
+                      if (priorityKeys.length === 0 && !hasCorrections) return null;
+                      return (
+                        <section className="space-y-2 border-t border-border pt-4">
+                          <SectionHeader title="Corrections" />
+                          {priorityKeys.length > 0 && (
+                            <div className="space-y-1 text-[12px] text-muted-foreground">
+                              {priorityKeys.map((key) => (
+                                <p key={key}>
+                                  {reportPriorities[key] === "primary" ? "Primary priority:" : "Priority:"}{" "}
+                                  <span className="font-medium text-foreground">
+                                    {CRANIAL_PATHWAY_NAMES[key]}
+                                  </span>
+                                </p>
+                              ))}
+                            </div>
+                          )}
+                          {hasCorrections ? (
+                            <div className="divide-y divide-border/60">
+                              {activeReportState!.corrections.map((saved) => {
+                                const correction = saved.correction;
+                                const direction = PATHWAY_DIRECTION[correction.direction];
+                                const Icon = direction.Icon;
+                                const summary = correctionSummary({
+                                  ...correction,
+                                  finding: saved.pathway_name,
+                                  source: "item",
+                                } as any);
+                                return (
+                                  <div key={saved.id} className="py-2">
+                                    <p className={cn("flex flex-wrap items-center gap-1.5 text-[12px] font-medium", direction.strong)}>
+                                      <Icon size={12} />
+                                      {saved.pathway_name}
+                                      <span className="font-normal text-muted-foreground">
+                                        · {PATHWAY_SHORT_LABEL[correction.pathway]} · {correction.direction}
+                                      </span>
+                                    </p>
+                                    <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">{summary}</p>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : null}
+                        </section>
+                      );
+                    })()}
                   </>
                 );
               })()}

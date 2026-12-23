@@ -54,3 +54,15 @@ describe("cranial challenge daily log history", () => {
     expect(findings.find((f) => f.name === "CN II: Optic (R)")?.history[0].status).toBe("Inhibited");
   });
 });
+
+describe("cranial challenge priority tiers", () => {
+  it("keeps one primary priority and demotes the previous primary to priority", async () => {
+    const { setCranialPriorityTier } = await import("@/lib/cranial-corrections");
+    const first = setCranialPriorityTier({ cn1: "priority" }, "cn2", "primary");
+    expect(first).toEqual({ cn1: "priority", cn2: "primary" });
+    const second = setCranialPriorityTier(first, "cn3", "primary");
+    expect(second).toEqual({ cn1: "priority", cn2: "priority", cn3: "primary" });
+    const cleared = setCranialPriorityTier(second, "cn3", null);
+    expect(cleared).toEqual({ cn1: "priority", cn2: "priority" });
+  });
+});

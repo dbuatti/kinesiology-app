@@ -115,10 +115,16 @@ export interface SavedCranialCorrection {
   correction: ItemCorrection;
 }
 
+export type CranialPriorityTier = "priority" | "primary";
+export type CranialPriorities = Partial<Record<CranialPathwayKey, CranialPriorityTier>>;
+
 export interface CranialChallengeStateRow {
   user_id: string;
   log_date: string;
+  /** Legacy single-priority column — read for old rows. */
   priority_pathway: CranialPathwayKey | null;
+  /** One primary priority across nerves; any number can be priority. */
+  priorities: CranialPriorities;
   corrections: SavedCranialCorrection[];
   cleared_fields: DailyStatusField[];
   updated_at?: string;
@@ -127,6 +133,46 @@ export interface CranialChallengeStateRow {
 const normalizePriority = (value: unknown): CranialPathwayKey | null =>
   value === "cn1" || value === "cn2" || value === "cn3" ? value : null;
 
+const normalizePriorityTier = (value: unknown): CranialPriorityTier | null =>
+  value === "primary" || value === "primary_priority" || value === "primary priority"
+    ? "primary"
+    : value === "priority"
+      ? "priority"
+      : null;
+
+const normalizePriorities = (value: unknown): CranialPriorities => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const out: CranialPriorities = {};
+  (Object.keys(CRANIAL_PATHWAY_NAMES) as CranialPathwayKey[]).forEach((key) => {
+    const tier = normalizePriorityTier((value as Record<string, unknown>)[key]);
+    if (tier) out[key] = tier;
+  });
+  let seenPrimary = false;
+  (Object.keys(out) as CranialPathwayKey[]).forEach((key) => {
+    if (out[key] !== "primary") return;
+    if (seenPrimary) out[key] = "priority";
+    else seenPrimary = true;
+  });
+  return out;
+};
+
+/** One primary priority per day; setting a new primary demotes the old one to priority. */
+export const setCranialPriorityTier = (
+  priorities: CranialPriorities,
+  key: CranialPathwayKey,
+  tier: CranialPriorityTier | null,
+): CranialPriorities => {
+  const next: CranialPriorities = { ...priorities };
+  if (tier === "primary") {
+    (Object.keys(next) as CranialPathwayKey[]).forEach((other) => {
+      if (other !== key && next[other] === "primary") next[other] = "priority";
+    });
+  }
+  if (tier) next[key] = tier;
+  else delete next[key];
+  return next;
+};
+
 const normalizeClearedFields = (value: unknown): DailyStatusField[] => {
   if (!Array.isArray(value)) return [];
   const valid = new Set<string>(DAILY_STATUS_FIELDS);
@@ -134,34 +180,44 @@ const normalizeClearedFields = (value: unknown): DailyStatusField[] => {
 };
 
 /**
- * `corrections` JSONB holds both saved corrections and cleared-after-correction
- * field keys, so no extra column is needed:
- *   { version: 2, items: SavedCranialCorrection[], cleared_fields: string[] }
+ * `corrections` JSONB holds saved corrections, cleared-after-correction field
+ * keys and priority tiers, so no extra column is needed:
+ *   { version: 2, items: SavedCranialCorrection[], cleared_fields: string[], priorities: Record<key, tier> }
  * Legacy rows may be a plain array of SavedCranialCorrection.
  */
 const parseCorrectionsPayload = (value: unknown): {
   corrections: SavedCranialCorrection[];
   clearedFields: DailyStatusField[];
+  priorities: CranialPriorities;
 } => {
   if (Array.isArray(value)) {
-    return { corrections: value as SavedCranialCorrection[], clearedFields: [] };
+    return { corrections: value as SavedCranialCorrection[], clearedFields: [], priorities: {} };
   }
   if (value && typeof value === "object") {
-    const payload = value as { items?: unknown; cleared_fields?: unknown };
+    const payload = value as { items?: unknown; cleared_fields?: unknown; priorities?: unknown };
     return {
       corrections: Array.isArray(payload.items) ? (payload.items as SavedCranialCorrection[]) : [],
       clearedFields: normalizeClearedFields(payload.cleared_fields),
+      priorities: normalizePriorities(payload.priorities),
     };
   }
-  return { corrections: [], clearedFields: [] };
+  return { corrections: [], clearedFields: [], priorities: {} };
 };
 
 const rowToState = (row: any): CranialChallengeStateRow => {
-  const { corrections, clearedFields } = parseCorrectionsPayload(row?.corrections);
+  const legacyPriority = normalizePriority(row?.priority_pathway);
+  const { corrections, clearedFields, priorities: payloadPriorities } = parseCorrectionsPayload(row?.corrections);
+  const priorities: CranialPriorities =
+    Object.keys(payloadPriorities).length > 0
+      ? payloadPriorities
+      : legacyPriority
+        ? { [legacyPriority]: "priority" }
+        : {};
   return {
     user_id: row.user_id,
     log_date: row.log_date,
-    priority_pathway: normalizePriority(row.priority_pathway),
+    priority_pathway: legacyPriority,
+    priorities,
     corrections,
     cleared_fields: clearedFields,
     updated_at: row.updated_at,
@@ -188,23 +244,48 @@ export async function saveCranialChallengeState(
   logDate: string,
   patch: {
     priority_pathway?: CranialPathwayKey | null;
+    priorities?: CranialPriorities;
     corrections?: SavedCranialCorrection[];
     cleared_fields?: DailyStatusField[];
   },
 ): Promise<CranialChallengeStateRow> {
-  const payload: Record<string, unknown> = {
+  const { data: existingRow, error: existingError } = await supabase
+    .from("cranial_nerve_challenge_state")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("log_date", logDate)
+    .maybeSingle();
+  if (existingError) throw existingError;
+  const existing = existingRow ? rowToState(existingRow) : null;
+
+  let nextPriorities: CranialPriorities;
+  if (patch.priorities !== undefined) {
+    nextPriorities = normalizePriorities(patch.priorities);
+  } else if (patch.priority_pathway !== undefined) {
+    const legacy = normalizePriority(patch.priority_pathway);
+    nextPriorities = legacy ? { [legacy]: "priority" } : {};
+  } else {
+    nextPriorities = existing?.priorities ?? {};
+  }
+  const nextCorrections = patch.corrections ?? existing?.corrections ?? [];
+  const nextCleared = patch.cleared_fields ?? existing?.cleared_fields ?? [];
+  const primaryKey =
+    (Object.keys(nextPriorities) as CranialPathwayKey[]).find(
+      (key) => nextPriorities[key] === "primary",
+    ) ?? null;
+
+  const payload = {
     user_id: userId,
     log_date: logDate,
     updated_at: new Date().toISOString(),
-  };
-  if (patch.priority_pathway !== undefined) payload.priority_pathway = patch.priority_pathway;
-  if (patch.corrections !== undefined || patch.cleared_fields !== undefined) {
-    payload.corrections = {
+    priority_pathway: primaryKey,
+    corrections: {
       version: 2,
-      items: patch.corrections ?? [],
-      cleared_fields: patch.cleared_fields ?? [],
-    };
-  }
+      items: nextCorrections,
+      cleared_fields: nextCleared,
+      priorities: nextPriorities,
+    },
+  };
   const { data, error } = await supabase
     .from("cranial_nerve_challenge_state")
     .upsert(payload, { onConflict: "user_id,log_date" })
@@ -300,8 +381,17 @@ export function formatDailyLogReport(
     `  Notes: ${form.notes?.trim() || "—"}`,
   ];
 
-  if (options.state?.priority_pathway) {
-    lines.push("", `Priority pathway: ${CRANIAL_PATHWAY_NAMES[options.state.priority_pathway]}`);
+  const priorities = options.state?.priorities ?? {};
+  const priorityEntries = (Object.keys(CRANIAL_PATHWAY_NAMES) as CranialPathwayKey[])
+    .filter((key) => priorities[key])
+    .sort((a, b) => (priorities[a] === "primary" ? 0 : 1) - (priorities[b] === "primary" ? 0 : 1));
+  if (priorityEntries.length > 0) {
+    lines.push("", "Priority");
+    priorityEntries.forEach((key) => {
+      lines.push(
+        `  ${priorities[key] === "primary" ? "Primary priority" : "Priority"}: ${CRANIAL_PATHWAY_NAMES[key]}`,
+      );
+    });
   }
   if (options.state?.corrections?.length) {
     lines.push("", "Corrections");

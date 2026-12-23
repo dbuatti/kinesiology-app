@@ -6,6 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { StimXMark } from "./StimXMark";
 import { PathwayRow } from "@/components/crm/reflex-corrections/PathwayRow";
 import type { ItemCorrection } from "@/components/crm/reflex-corrections/types";
+import type { FindingPriority } from "@/components/crm/v2/v2-utils";
 import { getMuscleInfo } from "@/data/muscle-info-data";
 import type { CranialNerve } from "@/data/cranial-nerve-data";
 import {
@@ -41,6 +42,20 @@ interface PathwayReflexStimGridBoardProps {
   showOnlyInhibited?: boolean;
   corr?: ReturnType<typeof import("@/components/crm/reflex-corrections/useItemCorrections").useItemCorrections>;
 }
+
+type GridCorr = NonNullable<PathwayReflexStimGridBoardProps["corr"]>;
+
+/** Lateral pairs show primary if either side is primary, else priority. */
+const priorityTierFor = (
+  corr: GridCorr,
+  category: string,
+  itemName: string,
+  sides?: Array<"L" | "R">,
+): FindingPriority | null => {
+  if (!sides) return corr.getPriorityTier(category, itemName);
+  const tiers = sides.map((side) => corr.getPriorityTier(category, itemName, side));
+  return tiers.includes("primary") ? "primary" : tiers.includes("priority") ? "priority" : null;
+};
 
 const SectionHeader = ({ children }: { children: React.ReactNode }) => (
   <div className="flex items-center gap-2 px-3 py-2.5">
@@ -219,6 +234,11 @@ const ReflexRow = ({
               corr.setPriorityTier(category, itemName, "R", next ? "priority" : null);
             } else corr.togglePriority(category, itemName, side);
           },
+          priorityTier: priorityTierFor(corr, category, itemName, lateral ? ["L", "R"] : undefined),
+          onSetPriorityTier: (tier: FindingPriority | null) => {
+            if (lateral) corr.setPriorityTierForSides(category, itemName, ["L", "R"], tier);
+            else corr.setPriorityTier(category, itemName, side, tier);
+          },
           onAddCorrection: (c: ItemCorrection) => corr.addCorrection(category, itemName, c, lateral ? "L" : side),
           onUpdateCorrection: (c: any) => { const s = lateral ? (corr.getCorrections(category, itemName, "L").some((x)=>x.id===c.id) ? "L" : corr.getCorrections(category, itemName, "R").some((x)=>x.id===c.id) ? "R" : "L") : side; corr.updateCorrection(category, itemName, c, s); },
           onToggleHolding: (id: string) => {
@@ -363,6 +383,11 @@ const NerveBlock = ({
               corr.setPriorityTier(category, itemName, "L", next ? "priority" : null);
               corr.setPriorityTier(category, itemName, "R", next ? "priority" : null);
             } else corr.togglePriority(category, itemName);
+          },
+          priorityTier: priorityTierFor(corr, category, itemName, lateral ? ["L", "R"] : undefined),
+          onSetPriorityTier: (tier: FindingPriority | null) => {
+            if (lateral) corr.setPriorityTierForSides(category, itemName, ["L", "R"], tier);
+            else corr.setPriorityTier(category, itemName, undefined, tier);
           },
           onAddCorrection: (c: ItemCorrection) => corr.addCorrection(category, itemName, c, lateral ? "L" : undefined),
           onToggleHolding: (id: string) => {
@@ -524,6 +549,11 @@ const MuscleRow = ({
         corr.setPriorityTier(category, itemName, "L", next ? "priority" : null);
         corr.setPriorityTier(category, itemName, "R", next ? "priority" : null);
       }
+    },
+    priorityTier: priorityTierFor(corr, category, itemName, midline ? undefined : ["L", "R"]),
+    onSetPriorityTier: (tier: FindingPriority | null) => {
+      if (midline) corr.setPriorityTier(category, itemName, undefined, tier);
+      else corr.setPriorityTierForSides(category, itemName, ["L", "R"], tier);
     },
     onAddCorrection: (c: ItemCorrection) => corr.addCorrection(category, itemName, c, midline ? undefined : "L"),
     onToggleHolding: (id: string) => {

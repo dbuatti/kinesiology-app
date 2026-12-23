@@ -1144,7 +1144,7 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
                           const hasSubs = eye.subs && eye.subs.length > 0;
                           const pri = isPriority("eyeSystems", eye.name);
                           return (
-                            <PathwayRow key={eye.name} itemName={eye.name} corrections={getCorrections("eyeSystems", eye.name)} isPriority={pri} onTogglePriority={() => togglePriority("eyeSystems", eye.name)} onAddCorrection={(c) => addCorrection("eyeSystems", eye.name, c)} onUpdateCorrection={(c)=>updateCorrection("eyeSystems", eye.name, c)} onToggleHolding={(id) => toggleHolding("eyeSystems", eye.name, id)} onRemoveCorrection={(id) => removeCorrection("eyeSystems", eye.name, id)}>
+                            <PathwayRow key={eye.name} itemName={eye.name} corrections={getCorrections("eyeSystems", eye.name)} isPriority={pri} onTogglePriority={() => togglePriority("eyeSystems", eye.name)} priorityTier={getPriorityTier("eyeSystems", eye.name)} onSetPriorityTier={(tier) => setPriorityTier("eyeSystems", eye.name, undefined, tier)} onAddCorrection={(c) => addCorrection("eyeSystems", eye.name, c)} onUpdateCorrection={(c)=>updateCorrection("eyeSystems", eye.name, c)} onToggleHolding={(id) => toggleHolding("eyeSystems", eye.name, id)} onRemoveCorrection={(id) => removeCorrection("eyeSystems", eye.name, id)}>
                               <div
                                 className={cn(
                                   "rounded-xl border p-3 space-y-2 transition-all",
@@ -1168,7 +1168,7 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
                                       
                                       const subPri = isPriority("eyeSystems", sub.name);
                                       return (
-                                        <PathwayRow key={sub.name} itemName={sub.name} corrections={getCorrections("eyeSystems", sub.name)} isPriority={subPri} onTogglePriority={() => togglePriority("eyeSystems", sub.name)} onAddCorrection={(c) => addCorrection("eyeSystems", sub.name, c)} onUpdateCorrection={(c)=>updateCorrection("eyeSystems", sub.name, c)} onToggleHolding={(id) => toggleHolding("eyeSystems", sub.name, id)} onRemoveCorrection={(id) => removeCorrection("eyeSystems", sub.name, id)} glow={false}>
+                                        <PathwayRow key={sub.name} itemName={sub.name} corrections={getCorrections("eyeSystems", sub.name)} isPriority={subPri} onTogglePriority={() => togglePriority("eyeSystems", sub.name)} priorityTier={getPriorityTier("eyeSystems", sub.name)} onSetPriorityTier={(tier) => setPriorityTier("eyeSystems", sub.name, undefined, tier)} onAddCorrection={(c) => addCorrection("eyeSystems", sub.name, c)} onUpdateCorrection={(c)=>updateCorrection("eyeSystems", sub.name, c)} onToggleHolding={(id) => toggleHolding("eyeSystems", sub.name, id)} onRemoveCorrection={(id) => removeCorrection("eyeSystems", sub.name, id)} glow={false}>
                                           <div className={cn("flex items-center justify-between gap-2 py-1 rounded-md px-1 -mx-1", subPri && "bg-primary/[0.04] ring-1 ring-primary/20")}>
                                             <div className="min-w-0">
                                               <p className="text-[11px] font-medium text-foreground/90">{sub.name.replace(eye.name + " ", "").replace(eye.name, "")}</p>

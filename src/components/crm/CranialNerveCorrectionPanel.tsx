@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { format, parseISO } from "date-fns";
-import { Check, Flag, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import PriorityTierControl from "@/components/crm/PriorityTierControl";
+import type { FindingPriority } from "@/components/crm/v2/v2-utils";
 import { cn } from "@/lib/utils";
 import { showError, showSuccess } from "@/utils/toast";
 import { PATHWAY_DIRECTION } from "@/lib/pathway-direction";
@@ -26,6 +28,7 @@ import {
   type CranialChallengeStateRow,
   type CranialPathwayKey,
   type SavedCranialCorrection,
+  setCranialPriorityTier,
 } from "@/lib/cranial-corrections";
 
 const formatLogDate = (date: string) => {
@@ -93,27 +96,27 @@ export function CranialNerveCorrectionPanel({
     return inhibited[0]?.key ?? null;
   }, [inhibited, selectedPathwayKey]);
   const activePathway = inhibited.find((pathway) => pathway.key === activeKey) ?? null;
-  const priority = state?.priority_pathway ?? null;
-  const isPriority = Boolean(activeKey && priority === activeKey);
+  const priorities = state?.priorities ?? {};
+  const activeTier: FindingPriority | null = activeKey ? priorities[activeKey] ?? null : null;
   const selectedCorrections = (state?.corrections ?? []).filter(
     (saved) => saved.pathway_key === activeKey,
   );
   const clearedFields = state?.cleared_fields ?? [];
   const clearedSet = useMemo(() => new Set<DailyStatusField>(clearedFields), [clearedFields]);
 
-  const togglePriority = async () => {
+  const setPriorityTier = async (nextTier: FindingPriority | null) => {
     if (!activeKey || !activePathway) return;
     setSavingPriority(true);
     try {
-      const nextPriority = priority === activeKey ? null : activeKey;
-      const updated = await saveCranialChallengeState(userId, logDate, {
-        priority_pathway: nextPriority,
-      });
+      const next = setCranialPriorityTier(priorities, activeKey, nextTier);
+      const updated = await saveCranialChallengeState(userId, logDate, { priorities: next });
       onStateChange(updated);
       showSuccess(
-        nextPriority
-          ? `${activePathway.displayName} marked priority.`
-          : "Priority cleared.",
+        nextTier === "primary"
+          ? `${activePathway.displayName} marked primary priority.`
+          : nextTier === "priority"
+            ? `${activePathway.displayName} marked priority.`
+            : "Priority cleared.",
       );
     } catch (err: any) {
       console.error("Error saving priority:", err);
@@ -268,23 +271,26 @@ export function CranialNerveCorrectionPanel({
                 {inhibited.map((pathway) => (
                   <option key={pathway.key} value={pathway.key}>
                     {pathway.displayName}
-                    {priority === pathway.key ? " · priority" : ""}
+                    {priorities[pathway.key] === "primary"
+                      ? " · primary priority"
+                      : priorities[pathway.key] === "priority"
+                        ? " · priority"
+                        : ""}
                     {pathway.fields.every((field) => clearedSet.has(field)) ? " · cleared" : ""}
                   </option>
                 ))}
               </select>
             </div>
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant={isPriority ? "default" : "outline"}
-                onClick={togglePriority}
-                disabled={savingPriority || !activeKey}
-              >
-                {savingPriority ? <Loader2 size={14} className="animate-spin" /> : <Flag size={14} />}
-                {isPriority ? "Priority" : "Mark as priority"}
-              </Button>
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-medium text-muted-foreground">Priority level</p>
+              <div className={cn("flex items-center gap-2", savingPriority && "pointer-events-none opacity-60")}>
+                <PriorityTierControl
+                  value={activeTier}
+                  onChange={(next) => void setPriorityTier(next)}
+                  label={`Priority level for ${activePathway?.displayName ?? "selected nerve"}`}
+                />
+                {savingPriority && <Loader2 size={14} className="animate-spin text-muted-foreground" />}
+              </div>
             </div>
           </div>
 
@@ -309,6 +315,18 @@ export function CranialNerveCorrectionPanel({
                     >
                       {nerveCleared ? "Cleared after correction" : "Inhibited"}
                     </span>
+                    {activeTier && (
+                      <span
+                        className={cn(
+                          "rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em]",
+                          activeTier === "primary"
+                            ? "border-gold/40 bg-gold/15 text-gold-strong"
+                            : "border-primary/30 bg-primary/10 text-primary-strong",
+                        )}
+                      >
+                        {activeTier === "primary" ? "Primary priority" : "Priority"}
+                      </span>
+                    )}
                   </h3>
                   <span className="text-[11px] text-muted-foreground">
                     {stimFields.length} stim {stimFields.length === 1 ? "marker" : "markers"}
@@ -514,9 +532,16 @@ export function CranialNerveCorrectionPanel({
                         >
                           {allCleared ? "Cleared" : "Inhibited"}
                         </span>
-                        {priority === pathway.key && (
-                          <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-primary-strong">
-                            Priority
+                        {priorities[pathway.key] && (
+                          <span
+                            className={cn(
+                              "text-[10px] font-medium uppercase tracking-[0.08em]",
+                              priorities[pathway.key] === "primary"
+                                ? "text-gold-strong"
+                                : "text-primary-strong",
+                            )}
+                          >
+                            {priorities[pathway.key] === "primary" ? "Primary priority" : "Priority"}
                           </span>
                         )}
                         {anyCleared && !allCleared && (
@@ -562,8 +587,8 @@ export function CranialNerveCorrectionPanel({
           itemName={modal.pathwayName}
           direction={modal.direction}
           pathway={modal.pathway}
-          isPriority={modal.pathwayKey === priority}
-          priorityTier={modal.pathwayKey === priority ? "priority" : null}
+          isPriority={Boolean(priorities[modal.pathwayKey])}
+          priorityTier={priorities[modal.pathwayKey] ?? null}
           correction={modal.correction}
           onApply={handleApplyCorrection}
         />

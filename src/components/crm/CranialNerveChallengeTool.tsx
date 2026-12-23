@@ -160,14 +160,23 @@ function StatusRow({
   label,
   value,
   onChange,
+  eyebrow,
 }: {
   label: string;
   value: CnStatus;
   onChange: (value: CnStatus) => void;
+  eyebrow?: string;
 }) {
   return (
     <div className="flex items-center justify-between gap-4 border-b border-border/60 py-1.5 last:border-b-0">
-      <span className="min-w-0 text-[12px] font-medium text-foreground">{label}</span>
+      <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        {eyebrow && (
+          <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            {eyebrow}
+          </span>
+        )}
+        <span className="min-w-0 text-[12px] font-medium text-foreground">{label}</span>
+      </span>
       <StatusControl label={label} value={value} onChange={onChange} />
     </div>
   );
@@ -631,10 +640,8 @@ export function CranialNerveChallengeTool() {
             <div className="grid gap-x-8 gap-y-5 md:grid-cols-2">
               {(["l", "r"] as const).map((side) => (
                 <div key={side} className={cn("space-y-1", side === "r" && "md:border-l md:border-border md:pl-6")}>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                    {side === "l" ? "Left eye" : "Right eye"}
-                  </p>
                   <StatusRow
+                    eyebrow={side === "l" ? "Left eye" : "Right eye"}
                     label={`Reflex point — BL2 ${side === "l" ? "left" : "right"} (inner eyebrow)`}
                     value={form[side === "l" ? "cn2_point_l" : "cn2_point_r"]}
                     onChange={(value) => setStatus(side === "l" ? "cn2_point_l" : "cn2_point_r", value)}
@@ -671,10 +678,8 @@ export function CranialNerveChallengeTool() {
                 const diagonalFields = cn3DiagonalFields(side);
                 return (
                   <div key={side} className={cn("space-y-1", side === "r" && "md:border-l md:border-border md:pl-6")}>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                      {side === "l" ? "Left eye" : "Right eye"}
-                    </p>
                     <StatusRow
+                      eyebrow={side === "l" ? "Left eye" : "Right eye"}
                       label={`Eyelid point — ${side === "l" ? "left" : "right"} (III / IV / VI cluster)`}
                       value={form[side === "l" ? "cn3_lid_l" : "cn3_lid_r"]}
                       onChange={(value) => setStatus(side === "l" ? "cn3_lid_l" : "cn3_lid_r", value)}

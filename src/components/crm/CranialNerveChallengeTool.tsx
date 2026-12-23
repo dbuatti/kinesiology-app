@@ -210,7 +210,9 @@ function ReportRow({ label, status, cleared }: { label: string; status: CnStatus
 function SectionHeader({ title, meta }: { title: string; meta?: string }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-      <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-foreground">{title}</h2>
+      <h2 className="font-serif text-[18px] font-medium leading-tight tracking-[-0.015em] text-primary-strong">
+        {title}
+      </h2>
       {meta && <span className="text-[11px] text-muted-foreground">{meta}</span>}
     </div>
   );
@@ -540,6 +542,34 @@ export function CranialNerveChallengeTool() {
             </div>
           </div>
 
+          <section className="space-y-2 border-b border-border pb-3">
+            <SectionHeader
+              title="Baseline IM"
+              meta="Test first — before the cranial nerve reflex points."
+            />
+            <button
+              type="button"
+              onClick={() => updateForm({ baseline_im: !form.baseline_im })}
+              aria-pressed={form.baseline_im}
+              className={cn(
+                "inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-[12px] font-medium transition-colors",
+                form.baseline_im
+                  ? "border-primary/30 bg-primary/10 text-primary-strong"
+                  : "border-border bg-card text-muted-foreground hover:bg-muted",
+              )}
+            >
+              <span
+                className={cn(
+                  "flex h-4 w-4 items-center justify-center rounded border",
+                  form.baseline_im ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background",
+                )}
+              >
+                {form.baseline_im && <Check size={11} />}
+              </span>
+              Baseline IM strong
+            </button>
+          </section>
+
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
             <span><b className="text-foreground">C</b> clear</span>
             <span><b className="text-rose-700 dark:text-rose-300">I</b> inhibited</span>
@@ -558,9 +588,12 @@ export function CranialNerveChallengeTool() {
           </div>
 
           <section className="space-y-3">
-            <SectionHeader title="CN I — Olfactory" />
-            <div className="max-w-md">
-              <StatusRow
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border/60 py-1.5">
+              <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <h2 className="shrink-0 font-serif text-[18px] font-medium leading-tight tracking-[-0.015em] text-primary-strong">CN I — Olfactory</h2>
+                <span className="text-[12px] font-medium text-foreground">Reflex point (single, midline) — Yintang</span>
+              </div>
+              <StatusControl
                 label="Reflex point (single, midline) — Yintang"
                 value={form.cn1_point}
                 onChange={(value) => setStatus("cn1_point", value)}
@@ -677,27 +710,6 @@ export function CranialNerveChallengeTool() {
           <section className="space-y-3 border-t border-border pt-4">
             <SectionHeader title="Context & notes" meta="Sleep, screen, stress and symptoms." />
             <div className="flex flex-wrap items-end gap-4">
-              <button
-                type="button"
-                onClick={() => updateForm({ baseline_im: !form.baseline_im })}
-                aria-pressed={form.baseline_im}
-                className={cn(
-                  "inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-[12px] font-medium transition-colors",
-                  form.baseline_im
-                    ? "border-primary/30 bg-primary/10 text-primary-strong"
-                    : "border-border bg-card text-muted-foreground hover:bg-muted",
-                )}
-              >
-                <span
-                  className={cn(
-                    "flex h-4 w-4 items-center justify-center rounded border",
-                    form.baseline_im ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background",
-                  )}
-                >
-                  {form.baseline_im && <Check size={11} />}
-                </span>
-                Baseline IM strong
-              </button>
               <div className="space-y-1">
                 <FieldLabel>Sleep h</FieldLabel>
                 <Input

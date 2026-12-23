@@ -603,22 +603,26 @@ export function CranialNerveChallengeTool() {
               One reflex point. If it flags, use the smell stim one nostril at a time to lateralise left vs right.
             </p>
             <div className="grid gap-x-8 md:grid-cols-2">
-              <div className="space-y-1">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Left</p>
-                <StatusRow
-                  label="Smell stim — left nostril"
-                  value={form.cn1_smell_l}
-                  onChange={(value) => setStatus("cn1_smell_l", value)}
-                />
-              </div>
-              <div className="space-y-1">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Right</p>
-                <StatusRow
-                  label="Smell stim — right nostril"
-                  value={form.cn1_smell_r}
-                  onChange={(value) => setStatus("cn1_smell_r", value)}
-                />
-              </div>
+              {form.cn1_point === "I" && (
+                <>
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Left</p>
+                    <StatusRow
+                      label="Smell stim — left nostril"
+                      value={form.cn1_smell_l}
+                      onChange={(value) => setStatus("cn1_smell_l", value)}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Right</p>
+                    <StatusRow
+                      label="Smell stim — right nostril"
+                      value={form.cn1_smell_r}
+                      onChange={(value) => setStatus("cn1_smell_r", value)}
+                    />
+                  </div>
+                </>
+              )}
             </div>
           </section>
 
@@ -635,24 +639,26 @@ export function CranialNerveChallengeTool() {
                     value={form[side === "l" ? "cn2_point_l" : "cn2_point_r"]}
                     onChange={(value) => setStatus(side === "l" ? "cn2_point_l" : "cn2_point_r", value)}
                   />
-                  <div className="pt-1">
-                    <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground/70">
-                      Light stims
-                    </p>
-                    <div className="space-y-0">
-                      {LIGHT_DIRECTIONS.map((direction) => {
-                        const field = cn2LightField(side, direction.key);
-                        return (
-                          <StatusRow
-                            key={field}
-                            label={`${direction.label} (${direction.short})`}
-                            value={form[field]}
-                            onChange={(value) => setStatus(field, value)}
-                          />
-                        );
-                      })}
+                  {form[side === "l" ? "cn2_point_l" : "cn2_point_r"] === "I" && (
+                    <div className="pt-1">
+                      <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground/70">
+                        Light stims
+                      </p>
+                      <div className="space-y-0">
+                        {LIGHT_DIRECTIONS.map((direction) => {
+                          const field = cn2LightField(side, direction.key);
+                          return (
+                            <StatusRow
+                              key={field}
+                              label={`${direction.label} (${direction.short})`}
+                              value={form[field]}
+                              onChange={(value) => setStatus(field, value)}
+                            />
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -673,34 +679,36 @@ export function CranialNerveChallengeTool() {
                       value={form[side === "l" ? "cn3_lid_l" : "cn3_lid_r"]}
                       onChange={(value) => setStatus(side === "l" ? "cn3_lid_l" : "cn3_lid_r", value)}
                     />
-                    <div className="pt-1">
-                      <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground/70">
-                        Isolate CN III
-                      </p>
-                      <div className="space-y-0">
-                        {CN3_CORE_DIRECTIONS.map((direction) => {
-                          const field = cn3CoreField(side, direction.key);
-                          return (
-                            <StatusRow
-                              key={field}
-                              label={`${direction.label} (${direction.short})`}
-                              value={form[field]}
-                              onChange={(value) => setStatus(field, value)}
-                            />
-                          );
-                        })}
-                        <StatusRow
-                          label={side === "l" ? "Optional diagonal — up-right" : "Optional diagonal — up-left"}
-                          value={form[diagonalFields[0]]}
-                          onChange={(value) => setStatus(diagonalFields[0], value)}
-                        />
-                        <StatusRow
-                          label={side === "l" ? "Optional diagonal — down-right" : "Optional diagonal — down-left"}
-                          value={form[diagonalFields[1]]}
-                          onChange={(value) => setStatus(diagonalFields[1], value)}
-                        />
+                    {form[side === "l" ? "cn3_lid_l" : "cn3_lid_r"] === "I" && (
+                      <div className="pt-1">
+                        <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground/70">
+                          Isolate CN III
+                        </p>
+                        <div className="space-y-0">
+                          {CN3_CORE_DIRECTIONS.map((direction) => {
+                            const field = cn3CoreField(side, direction.key);
+                            return (
+                              <StatusRow
+                                key={field}
+                                label={`${direction.label} (${direction.short})`}
+                                value={form[field]}
+                                onChange={(value) => setStatus(field, value)}
+                              />
+                            );
+                          })}
+                          <StatusRow
+                            label={side === "l" ? "Optional diagonal — up-right" : "Optional diagonal — up-left"}
+                            value={form[diagonalFields[0]]}
+                            onChange={(value) => setStatus(diagonalFields[0], value)}
+                          />
+                          <StatusRow
+                            label={side === "l" ? "Optional diagonal — down-right" : "Optional diagonal — down-left"}
+                            value={form[diagonalFields[1]]}
+                            onChange={(value) => setStatus(diagonalFields[1], value)}
+                          />
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
                 );
               })}

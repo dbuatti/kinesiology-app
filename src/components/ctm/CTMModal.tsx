@@ -1267,7 +1267,7 @@ function CTMUpdateSubModal({ onClose }: { onClose: () => void }) {
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {CTM_USE_CASES.map((useCase) => (
               <div key={useCase.title} className="rounded-xl border border-border/70 bg-card p-3">
-                <h5 className="text-xs font-bold text-foreground">{useCase.title}</h5>
+                <h5 className="text-[11px] font-bold text-foreground">{useCase.title}</h5>
                 <p className="mt-1 text-[11px] leading-relaxed text-foreground/75">{useCase.description}</p>
                 <p className="mt-2 rounded-md border border-primary/15 bg-primary/[0.04] px-2 py-1.5 text-[11px] leading-snug text-primary-strong">
                   <span className="font-semibold">When:</span> {useCase.when}
@@ -1475,7 +1475,7 @@ export function CTMModal({
                     <div className="flex items-center gap-2 mb-1">
                       <div className="w-7 h-7 rounded-md bg-chart-primary/10 flex items-center justify-center"><item.icon className="w-3.5 h-3.5 text-chart-primary" /></div>
                       <div>
-                        <h4 className="text-xs font-bold leading-tight text-foreground">{item.label}</h4>
+                        <h4 className="text-[11px] font-bold leading-tight text-foreground">{item.label}</h4>
                         <p className="text-[10px] font-medium leading-tight text-primary-strong">{item.sub}</p>
                       </div>
                     </div>

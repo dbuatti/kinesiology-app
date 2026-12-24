@@ -124,7 +124,7 @@ export function ClientHeatmapTool() {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {quadrants.map((q) => (
           <div key={q.title} className="rounded-xl border border-border bg-card p-4 shadow-xs">
-            <h3 className="text-xs font-semibold text-foreground">{q.title}</h3>
+            <h3 className="text-[13px] font-semibold text-foreground">{q.title}</h3>
             <div className="mt-1 text-[28px] font-semibold leading-none tabular-nums text-foreground">{q.group.length}</div>
             <p className="mt-2 text-[11px] text-muted-foreground">{q.action}</p>
             <p className="mt-2 truncate text-[11px] text-muted-foreground">
@@ -164,7 +164,7 @@ export function ClientHeatmapTool() {
             return (
               <div key={band.label}>
                 <div className="mb-2 flex items-baseline gap-2">
-                  <h3 className="text-xs font-semibold text-foreground">{band.label}</h3>
+                  <h3 className="text-[13px] font-semibold text-foreground">{band.label}</h3>
                   <span className="text-[11px] text-muted-foreground">{sorted.length} {sorted.length === 1 ? "client" : "clients"}</span>
                 </div>
                 {band.action && <p className="mb-2 text-[11px] text-muted-foreground">{band.action}</p>}

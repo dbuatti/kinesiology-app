@@ -224,7 +224,7 @@ const JointActionExplorer = () => {
                       {plane === 'Sagittal' ? <Zap size={16} className="text-primary" /> :
                        plane === 'Frontal' ? <Move size={16} className="text-primary-strong" /> :
                        <RefreshCw size={16} className="text-orange-500" />}
-                      <h4 className="text-xs font-medium text-muted-foreground">{plane} Plane Actions</h4>
+                      <h4 className="text-[11px] font-medium text-muted-foreground">{plane} Plane Actions</h4>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {actions.map((action, idx) => (
@@ -252,7 +252,7 @@ const JointActionExplorer = () => {
                   <Lightbulb size={24} />
                 </div>
                 <div className="space-y-1">
-                  <h5 className="font-semibold text-indigo-900 text-xs uppercase tracking-[0.14em]">Clinical Pearl</h5>
+                  <h5 className="font-semibold text-primary-strong text-[10px] uppercase tracking-[0.14em]">Clinical Pearl</h5>
                   <p className="text-sm text-indigo-700 font-medium leading-relaxed">
                     "{selectedJoint.pearl}"
                   </p>
@@ -347,7 +347,7 @@ const JointActionExplorer = () => {
 
                   {quizSubmitted && (
                     <div className="p-6 bg-muted/50 rounded-2xl border border-border/50 space-y-4 animate-in fade-in duration-500">
-                      <h4 className="font-medium text-xs text-muted-foreground">Correct Actions & Explanations:</h4>
+                      <h4 className="font-medium text-[11px] text-muted-foreground">Correct Actions & Explanations:</h4>
                       <div className="space-y-3">
                         {quizJoint.actions[quizPlane]
                           .filter(a => a.label !== '-')

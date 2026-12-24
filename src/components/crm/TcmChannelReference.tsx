@@ -125,7 +125,7 @@ const TcmChannelReference = () => {
                 </div>
 
                 <div className="space-y-4">
-                  <h4 className="text-xs font-medium text-muted-foreground flex items-center gap-2">
+                  <h4 className="text-[11px] font-medium text-muted-foreground flex items-center gap-2">
                     <Heart size={14} className="text-rose-500" /> Core Emotions
                   </h4>
                   <div className="flex flex-wrap gap-2">
@@ -141,7 +141,7 @@ const TcmChannelReference = () => {
                 </div>
 
                 <div className="space-y-4">
-                  <h4 className="text-xs font-medium text-muted-foreground flex items-center gap-2">
+                  <h4 className="text-[11px] font-medium text-muted-foreground flex items-center gap-2">
                     <Target size={14} className="text-primary-strong" /> Primary Acupoints
                   </h4>
                   <div className="flex flex-wrap gap-2">
@@ -158,7 +158,7 @@ const TcmChannelReference = () => {
 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-medium text-muted-foreground flex items-center gap-2">
+                    <h4 className="text-[11px] font-medium text-muted-foreground flex items-center gap-2">
                       <Dumbbell size={14} className="text-indigo-500" /> Associated Muscles
                     </h4>
                     <span className="text-xs font-medium text-muted-foreground/60 flex items-center gap-1">

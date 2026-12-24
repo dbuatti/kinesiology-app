@@ -300,7 +300,7 @@ const MechanoMasteryModule = () => {
                           <div className="w-10 h-10 rounded-xl bg-muted/50 border border-border flex items-center justify-center text-foreground/80">
                             <item.icon size={18} />
                           </div>
-                          <h4 className="font-bold text-foreground text-xs uppercase tracking-[0.14em]">{item.step}</h4>
+                          <h4 className="font-bold text-foreground text-[10px] uppercase tracking-[0.14em]">{item.step}</h4>
                           <p className="text-[11px] text-muted-foreground font-medium leading-relaxed">{item.desc}</p>
                         </div>
                       ))}

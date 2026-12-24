@@ -64,7 +64,7 @@ const ClientHistoryDropdown = ({ history, currentAppointmentId }: ClientHistoryD
                 <History size={18} />
               </div>
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground/80">Clinical History Overview</h3>
+                <h3 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground/80">Clinical History Overview</h3>
                 <p className="text-xs font-medium text-muted-foreground mt-0.5">
                   Quick glance across {pastSessions.length} past {pastSessions.length === 1 ? 'session' : 'sessions'}
                 </p>

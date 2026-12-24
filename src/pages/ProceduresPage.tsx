@@ -183,7 +183,7 @@ export function ProceduresTool() {
   };
 
   if (loading) return (
-    <div className="flex min-h-screen items-center justify-center">
+    <div className="flex items-center justify-center py-16">
       <Loader2 className="animate-spin text-muted-foreground" size={22} />
     </div>
   );
@@ -197,10 +197,10 @@ export function ProceduresTool() {
           icon={Trophy}
           actions={
             <>
-              <Button variant="outline" size="sm" onClick={() => navigate(-1)} className="h-9 rounded-lg text-[12px] gap-1.5">
+              <Button variant="outline" size="sm" onClick={() => navigate(-1)} className="h-9 rounded-lg text-[13px] gap-1.5">
                 <ArrowLeft size={14} /> Back
               </Button>
-              <Button size="sm" onClick={loadStats} variant="outline" className="h-9 rounded-lg px-3 text-[12px] font-medium">
+              <Button size="sm" onClick={loadStats} variant="outline" className="h-9 rounded-lg px-3 text-[13px] font-medium">
                 <RefreshCw size={14} className="mr-1.5" /> Refresh data
               </Button>
             </>
@@ -209,11 +209,11 @@ export function ProceduresTool() {
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <div className="flex justify-center mb-4">
-            <TabsList className="grid w-full sm:w-auto sm:inline-grid grid-cols-2 h-9 bg-muted/60 p-1 rounded-lg">
-              <TabsTrigger value="mastery" className="flex items-center gap-1.5 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs rounded-lg h-7 px-3 font-semibold text-[12px]">
+            <TabsList className="grid h-10 w-full grid-cols-2 rounded-xl bg-muted/60 p-1 sm:inline-grid sm:w-auto">
+              <TabsTrigger value="mastery" className="flex items-center gap-1.5 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs rounded-lg h-8 px-3 font-semibold text-[12px]">
                 <TrendingUp size={13} /> Clinical mastery
               </TabsTrigger>
-              <TabsTrigger value="reference" className="flex items-center gap-1.5 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs rounded-lg h-7 px-3 font-semibold text-[12px]">
+              <TabsTrigger value="reference" className="flex items-center gap-1.5 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs rounded-lg h-8 px-3 font-semibold text-[12px]">
                 <Zap size={13} /> Protocol reference
               </TabsTrigger>
             </TabsList>
@@ -230,9 +230,7 @@ export function ProceduresTool() {
                         <CardTitle className="text-[15px] font-semibold tracking-tight flex items-center gap-2 text-foreground">
                           <Lightbulb size={16} className="text-primary-strong" /> Focus on this week
                         </CardTitle>
-                        <Badge className="bg-primary/10 text-primary-strong border-none font-medium text-[11px] px-2 py-0.5 rounded-full shadow-none">
-                          Study priority
-                        </Badge>
+                        <Badge>Study priority</Badge>
                       </div>
                       <CardDescription className="text-muted-foreground text-[13px] mt-0.5">
                         Based on your clinical logs, these components require more practice or have high dysfunction rates.
@@ -242,7 +240,7 @@ export function ProceduresTool() {
                       size="sm"
                       onClick={handleCommitFocus}
                       disabled={committing}
-                      className="h-9 rounded-lg px-3.5 text-[12px] font-medium shrink-0"
+                      className="h-9 rounded-lg px-3.5 text-[13px] font-medium shrink-0"
                     >
                       {committing ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <CheckCircle2 size={15} className="mr-1.5" />}
                       Commit to this focus
@@ -255,7 +253,7 @@ export function ProceduresTool() {
                       <div
                         key={item.id}
                         {...clickableProps(() => handleItemClick(item))}
-                        className="flex items-center justify-between gap-2 rounded-lg bg-card px-3 py-2.5 transition-colors hover:bg-muted/60 cursor-pointer group"
+                        className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 transition-colors hover:bg-card/70 cursor-pointer group"
                       >
                         <div className="min-w-0">
                           <p className="text-[13px] font-semibold text-foreground break-words">{item.name}</p>
@@ -289,10 +287,10 @@ export function ProceduresTool() {
                   { label: "Clinical logs", value: summary.totalLogs, sub: "Cumulative experience", icon: Activity, tone: "text-foreground" },
                 ].map((t, i) => (
                   <div key={t.label} className={cn("spotlight flex flex-col gap-3 p-4 sm:p-5", i % 2 === 1 && "border-l border-border", i >= 2 && "border-t border-border lg:border-t-0", i === 2 && "lg:border-l")}>
-                    <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
+                    <div className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
                       
 
-                      <t.icon size={15} strokeWidth={1.85} className={cn(t.tone === "text-foreground" ? "text-muted-foreground/80" : t.tone)} /> {t.label}
+                      <t.icon size={15} strokeWidth={1.85} className={cn(t.tone === "text-foreground" ? "text-muted-foreground" : t.tone)} /> {t.label}
                     </div>
                     <div className={cn("text-[26px] font-semibold leading-none tracking-[-0.03em] tabular-nums", t.tone)}><CountUp value={t.value} /></div>
                     <div className="text-[11px] text-muted-foreground">{t.sub}</div>
@@ -322,14 +320,14 @@ export function ProceduresTool() {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={15} />
                   <Input 
                     placeholder="Search components…" 
-                    className="pl-9 bg-muted/50 border-border h-9 rounded-lg text-[13px]"
+                    className="h-9 rounded-lg border-border bg-muted/50 pl-9 text-[16px] md:text-[13px]"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                   />
                 </div>
                 
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex flex-wrap items-center gap-0.5 bg-muted/60 p-1 rounded-lg">
+                  <div className="flex flex-wrap items-center gap-0.5 rounded-xl bg-muted/60 p-1">
                     {['All', 'Muscles', 'Reflexes', 'Brain Zones', 'Techniques'].map((cat) => (
                       <Button 
                         key={cat}
@@ -337,21 +335,21 @@ export function ProceduresTool() {
                         size="sm" 
                         onClick={() => setActiveCategory(cat as any)}
                         className={cn(
-                          "rounded-md h-7 px-2.5 font-medium text-[12px] hover:bg-transparent", 
+                          "rounded-lg h-8 px-2.5 font-semibold text-[12px] hover:bg-transparent", 
                           activeCategory === cat ? "bg-card text-foreground shadow-xs hover:bg-card" : "text-muted-foreground hover:text-foreground"
                         )}
                       >
-                        {cat}
+                        {cat === "Brain Zones" ? "Brain zones" : cat}
                       </Button>
                     ))}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-0.5 bg-muted/60 p-1 rounded-lg">
+                  <div className="flex flex-wrap items-center gap-0.5 rounded-xl bg-muted/60 p-1">
                     <Button 
                       variant="ghost" 
                       size="sm" 
                       onClick={() => setSortBy('most')}
-                      className={cn("rounded-md h-7 px-2.5 font-medium text-[12px] hover:bg-transparent", sortBy === 'most' ? "bg-card text-foreground shadow-xs hover:bg-card" : "text-muted-foreground hover:text-foreground")}
+                      className={cn("rounded-lg h-8 px-2.5 font-semibold text-[12px] hover:bg-transparent", sortBy === 'most' ? "bg-card text-foreground shadow-xs hover:bg-card" : "text-muted-foreground hover:text-foreground")}
                     >
                       Most logged
                     </Button>
@@ -359,7 +357,7 @@ export function ProceduresTool() {
                       variant="ghost" 
                       size="sm" 
                       onClick={() => setSortBy('least')}
-                      className={cn("rounded-md h-7 px-2.5 font-medium text-[12px] hover:bg-transparent", sortBy === 'least' ? "bg-card text-foreground shadow-xs hover:bg-card" : "text-muted-foreground hover:text-foreground")}
+                      className={cn("rounded-lg h-8 px-2.5 font-semibold text-[12px] hover:bg-transparent", sortBy === 'least' ? "bg-card text-foreground shadow-xs hover:bg-card" : "text-muted-foreground hover:text-foreground")}
                     >
                       Least logged
                     </Button>
@@ -367,7 +365,7 @@ export function ProceduresTool() {
                       variant="ghost" 
                       size="sm" 
                       onClick={() => setSortBy('dysfunction')}
-                      className={cn("rounded-md h-7 px-2.5 font-medium text-[12px] hover:bg-transparent", sortBy === 'dysfunction' ? "bg-card text-foreground shadow-xs hover:bg-card" : "text-muted-foreground hover:text-foreground")}
+                      className={cn("rounded-lg h-8 px-2.5 font-semibold text-[12px] hover:bg-transparent", sortBy === 'dysfunction' ? "bg-card text-foreground shadow-xs hover:bg-card" : "text-muted-foreground hover:text-foreground")}
                     >
                       High dysfunction
                     </Button>
@@ -394,66 +392,64 @@ export function ProceduresTool() {
                   <h2 className="text-[15px] font-semibold text-foreground tracking-tight">Protocol practice</h2>
                   <p className="text-[13px] text-muted-foreground">Interactive reference for clinical assessments. Practice mode: no data is saved to a client.</p>
                 </div>
-                <Badge className="self-start md:self-auto bg-primary/10 text-primary-strong border-none font-medium text-[11px] px-2.5 py-0.5 rounded-full shadow-none">
-                  Reference only
-                </Badge>
+                <Badge className="self-start md:self-auto">Reference only</Badge>
               </div>
 
               <Tabs value={protocolTab} onValueChange={setProtocolTab} className="w-full">
                 <div className="mb-4 overflow-x-auto pb-1">
-                  <TabsList className="inline-flex h-9 items-center rounded-lg bg-muted/60 p-1 text-muted-foreground">
+                  <TabsList className="inline-flex h-10 items-center rounded-xl bg-muted/60 p-1 text-muted-foreground">
                     <TabsTrigger 
                       value="cranial-nerves" 
-                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-7 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-8 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
                     >
                       <Brain className="h-4 w-4 mr-1.5" />
                       Nerves
                     </TabsTrigger>
                     <TabsTrigger 
                       value="primitive-reflexes" 
-                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-7 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-8 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
                     >
                       <Zap className="h-4 w-4 mr-1.5" />
                       Reflexes
                     </TabsTrigger>
                     <TabsTrigger 
                       value="brain-zones" 
-                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-7 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-8 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
                     >
                       <Activity className="h-4 w-4 mr-1.5" />
-                      Brain Zones
+                      Brain zones
                     </TabsTrigger>
                     <TabsTrigger 
                       value="muscles" 
-                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-7 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-8 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
                     >
                       <Dumbbell className="h-4 w-4 mr-1.5" />
                       Muscles
                     </TabsTrigger>
                     <TabsTrigger 
                       value="mechanoreceptive" 
-                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-7 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-8 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
                     >
                       <Activity className="h-4 w-4 mr-1.5" />
                       Mechano
                     </TabsTrigger>
                     <TabsTrigger 
                       value="emotions" 
-                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-7 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-8 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
                     >
                       <Heart className="h-4 w-4 mr-1.5" />
                       Emotions
                     </TabsTrigger>
                     <TabsTrigger 
                       value="heart-wall" 
-                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-7 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-8 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
                     >
                       <Shield className="h-4 w-4 mr-1.5" />
                       Heart Wall
                     </TabsTrigger>
                     <TabsTrigger 
                       value="trauma-clearing" 
-                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-7 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-8 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
                     >
                       <Wind className="h-4 w-4 mr-1.5" />
                       Trauma

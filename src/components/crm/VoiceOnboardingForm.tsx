@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -24,6 +23,9 @@ interface VoiceOnboardingFormProps {
   /** Prefill (e.g. from a transcript profile). Read on mount — remount with a new `key` to apply new values. */
   initial?: VoiceOnboardingInitial;
 }
+
+const FIELD_CLASS =
+  "h-9 rounded-lg text-[16px] md:text-[13px]";
 
 const VoiceOnboardingForm = ({ onSuccess, initial }: VoiceOnboardingFormProps) => {
   const navigate = useNavigate();
@@ -69,27 +71,31 @@ const VoiceOnboardingForm = ({ onSuccess, initial }: VoiceOnboardingFormProps) =
 
   if (created) {
     return (
-      <div className="flex flex-col items-center text-center space-y-6 py-8">
-        <div className="w-20 h-20 rounded-3xl bg-rose-50 flex items-center justify-center">
-          <CheckCircle2 size={40} className="text-rose-500" />
+      <div className="flex flex-col items-center space-y-4 py-6 text-center">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary-strong">
+          <CheckCircle2 size={22} />
         </div>
-        <div className="space-y-2">
-          <h3 className="text-2xl font-bold text-foreground dark:text-foreground tracking-tight">
-            Student Onboarded!
+        <div className="space-y-1">
+          <h3 className="font-serif text-[22px] font-medium leading-tight tracking-[-0.01em] text-foreground">
+            Student onboarded
           </h3>
-          <p className="text-sm text-muted-foreground font-medium">
+          <p className="mx-auto max-w-md text-[13px] leading-relaxed text-muted-foreground">
             {name} has been added to Voice Studio in Notion
             {clientId ? " and to People." : email.trim() ? "." : ". Add an email to link them to People."}
           </p>
         </div>
-        <div className="flex flex-wrap justify-center gap-3">
+        <div className="flex flex-wrap justify-center gap-2">
           {clientId && (
-            <Button className="h-11 rounded-2xl" onClick={() => navigate(`/clients/${clientId}/hub`)}>
+            <Button
+              className="h-9 rounded-lg text-[13px] font-medium"
+              onClick={() => navigate(`/clients/${clientId}/hub`)}
+            >
               Open their profile
             </Button>
           )}
           <Button
-            className="bg-rose-500 hover:bg-rose-600 h-11 rounded-2xl font-semibold text-xs gap-2"
+            variant="outline"
+            className="h-9 rounded-lg text-[13px] font-medium"
             onClick={() => {
               setName("");
               setEmail("");
@@ -101,11 +107,11 @@ const VoiceOnboardingForm = ({ onSuccess, initial }: VoiceOnboardingFormProps) =
               setCreated(false);
             }}
           >
-            <UserPlus size={16} />
-            Add Another Student
+            <UserPlus size={15} />
+            Add another student
           </Button>
           {onSuccess && (
-            <Button variant="outline" className="h-11 rounded-2xl" onClick={onSuccess}>
+            <Button variant="ghost" className="h-9 rounded-lg text-[13px] font-medium" onClick={onSuccess}>
               Done
             </Button>
           )}
@@ -115,10 +121,10 @@ const VoiceOnboardingForm = ({ onSuccess, initial }: VoiceOnboardingFormProps) =
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="name" className="text-[13px] font-medium text-foreground/80">
-          Full Name <span className="text-rose-500">*</span>
+        <Label htmlFor="name" className="text-[11px] font-medium text-muted-foreground">
+          Full name <span className="text-destructive">*</span>
         </Label>
         <Input
           id="name"
@@ -126,12 +132,12 @@ const VoiceOnboardingForm = ({ onSuccess, initial }: VoiceOnboardingFormProps) =
           onChange={(e) => setName(e.target.value)}
           placeholder="e.g. Jane Smith"
           required
-          className="h-12 rounded-2xl border-border dark:border-border bg-card dark:bg-card text-sm font-medium focus:ring-2 focus:ring-primary/30 focus:border-primary focus:outline-none transition-colors"
+          className={FIELD_CLASS}
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="email" className="text-[13px] font-medium text-foreground/80">
+        <Label htmlFor="email" className="text-[11px] font-medium text-muted-foreground">
           Email
         </Label>
         <Input
@@ -140,13 +146,13 @@ const VoiceOnboardingForm = ({ onSuccess, initial }: VoiceOnboardingFormProps) =
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="jane@example.com"
-          className="h-12 rounded-2xl border-border dark:border-border bg-card dark:bg-card text-sm font-medium focus:ring-2 focus:ring-primary/30 focus:border-primary focus:outline-none transition-colors"
+          className={FIELD_CLASS}
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="phone" className="text-[13px] font-medium text-foreground/80">
-          Phone Number
+        <Label htmlFor="phone" className="text-[11px] font-medium text-muted-foreground">
+          Phone number
         </Label>
         <Input
           id="phone"
@@ -154,12 +160,12 @@ const VoiceOnboardingForm = ({ onSuccess, initial }: VoiceOnboardingFormProps) =
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           placeholder="+61 4XX XXX XXX"
-          className="h-12 rounded-2xl border-border dark:border-border bg-card dark:bg-card text-sm font-medium focus:ring-2 focus:ring-primary/30 focus:border-primary focus:outline-none transition-colors"
+          className={FIELD_CLASS}
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="suburb" className="text-[13px] font-medium text-foreground/80">
+        <Label htmlFor="suburb" className="text-[11px] font-medium text-muted-foreground">
           Suburb
         </Label>
         <Input
@@ -167,55 +173,64 @@ const VoiceOnboardingForm = ({ onSuccess, initial }: VoiceOnboardingFormProps) =
           value={suburb}
           onChange={(e) => setSuburb(e.target.value)}
           placeholder="e.g. Toorak"
-          className="h-12 rounded-2xl border-border dark:border-border bg-card dark:bg-card text-sm font-medium focus:ring-2 focus:ring-primary/30 focus:border-primary focus:outline-none transition-colors"
+          className={FIELD_CLASS}
         />
       </div>
 
       <div className="space-y-2">
-        <Label className="text-[13px] font-medium text-foreground/80">Lessons in</Label>
-        <div className="flex gap-2">
-          {(["voice", "piano"] as const).map((p) => (
-            <Button
-              key={p}
-              type="button"
-              variant={practice === p ? "default" : "outline"}
-              size="sm"
-              onClick={() => setPractice(p)}
-              className="capitalize"
-            >
-              {p}
-            </Button>
-          ))}
+        <Label className="text-[11px] font-medium text-muted-foreground">Lessons in</Label>
+        <div
+          role="group"
+          aria-label="Lesson type"
+          className="inline-flex rounded-xl bg-muted/60 p-1"
+        >
+          {(["voice", "piano"] as const).map((p) => {
+            const active = practice === p;
+            return (
+              <button
+                key={p}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setPractice(p)}
+                className={cn(
+                  "h-8 rounded-lg px-3.5 text-[12px] font-semibold capitalize transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
+                  active
+                    ? "bg-card text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {p}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="notes" className="text-[13px] font-medium text-foreground/80">
-          Onboarding Notes <span className="text-muted-foreground font-normal normal-case tracking-normal">(optional)</span>
+        <Label htmlFor="notes" className="text-[11px] font-medium text-muted-foreground">
+          Onboarding notes{" "}
+          <span className="font-normal text-muted-foreground">(optional)</span>
         </Label>
         <Textarea
           id="notes"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Any additional context about the student..."
-          className="min-h-[100px] max-h-[480px] rounded-2xl border-border dark:border-border bg-card dark:bg-card text-sm font-medium resize-y focus:ring-2 focus:ring-primary/30 focus:border-primary focus:outline-none transition-colors"
+          className="min-h-[96px] max-h-[480px] resize-y rounded-lg text-[16px] md:text-[13px]"
         />
       </div>
 
       <Button
         type="submit"
         disabled={submitting || !name.trim()}
-        className={cn(
-          "w-full h-12 rounded-2xl font-semibold text-xs gap-2 transition-all",
-          "bg-rose-500 hover:bg-rose-600 text-primary-foreground shadow-lg shadow-rose-500/20"
-        )}
+        className="h-9 w-full rounded-lg text-[13px] font-medium"
       >
         {submitting ? (
-          <Loader2 size={16} className="animate-spin" />
+          <Loader2 size={15} className="animate-spin" />
         ) : (
-          <Mic size={16} />
+          <Mic size={15} />
         )}
-        {submitting ? "Onboarding..." : "Onboard to Voice Studio"}
+        {submitting ? "Onboarding…" : "Onboard to Voice Studio"}
       </Button>
     </form>
   );

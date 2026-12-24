@@ -143,7 +143,7 @@ const MergeConflictDialog = ({
 
             {/* Custom Edit Area for Merged Fields */}
             <div className="space-y-4 p-5 bg-muted/40 rounded-2xl border border-border">
-              <h4 className="text-xs font-medium text-muted-foreground flex items-center gap-2">
+              <h4 className="text-[11px] font-medium text-muted-foreground flex items-center gap-2">
                 <Edit3 size={14} /> Edit Merged Values
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

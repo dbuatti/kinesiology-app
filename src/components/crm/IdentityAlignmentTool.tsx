@@ -383,7 +383,7 @@ const IdentityAlignmentTool = ({ singlePage = false, clientId, appointmentId }: 
             <div className="w-7 h-7 rounded-lg bg-primary text-primary-foreground flex items-center justify-center">
               <History size={12} />
             </div>
-            <h4 className="text-xs font-semibold text-foreground dark:text-primary-strong ">Source context</h4>
+            <h4 className="text-[11px] font-semibold text-foreground dark:text-primary-strong ">Source context</h4>
           </div>
           <div className="space-y-3 relative z-10">
             {backlogItem.practitioner_reflections?.content && (

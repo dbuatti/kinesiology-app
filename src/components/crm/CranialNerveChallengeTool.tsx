@@ -98,7 +98,7 @@ function StatusChip({ label, value }: { label: string; value: CnStatus }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold",
+        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold",
         value === "I"
           ? "border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-300"
           : value === "C"
@@ -171,11 +171,11 @@ function StatusRow({
     <div className="flex items-center justify-between gap-4 border-b border-border/60 py-1.5 last:border-b-0">
       <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
         {eyebrow && (
-          <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+          <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             {eyebrow}
           </span>
         )}
-        <span className="min-w-0 text-[12px] font-medium text-foreground">{label}</span>
+        <span className="min-w-0 text-[13px] font-medium text-foreground">{label}</span>
       </span>
       <StatusControl label={label} value={value} onChange={onChange} />
     </div>
@@ -199,7 +199,7 @@ function ReportStatus({ status, cleared = false }: { status: CnStatus; cleared?:
         {cranialStatusText(status)}
       </span>
       {cleared && (
-        <span className="rounded-full border border-cleared/25 bg-cleared/10 px-1.5 py-0.5 text-[10px] font-semibold text-cleared">
+        <span className="rounded-full border border-cleared/25 bg-cleared/10 px-1.5 py-0.5 text-[11px] font-semibold text-cleared">
           cleared
         </span>
       )}
@@ -210,7 +210,7 @@ function ReportStatus({ status, cleared = false }: { status: CnStatus; cleared?:
 function ReportRow({ label, status, cleared }: { label: string; status: CnStatus; cleared?: boolean }) {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-border/50 py-1.5 last:border-b-0">
-      <span className="text-[12px] text-foreground">{label}</span>
+      <span className="text-[13px] text-foreground">{label}</span>
       <ReportStatus status={status} cleared={cleared} />
     </div>
   );
@@ -458,8 +458,8 @@ export function CranialNerveChallengeTool() {
   if (loadError) {
     return (
       <div className="mx-auto max-w-xl p-6 text-center">
-        <p className="text-[14px] font-semibold text-foreground">Couldn't open the challenge</p>
-        <p className="mt-1 text-[12px] text-muted-foreground">{loadError}</p>
+        <p className="text-[15px] font-semibold text-foreground">Couldn't open the challenge</p>
+        <p className="mt-1 text-[13px] text-muted-foreground">{loadError}</p>
       </div>
     );
   }
@@ -478,14 +478,14 @@ export function CranialNerveChallengeTool() {
         title="CN I–III 21-Day Challenge"
         subtitle="Daily self-practice screen for cranial nerves I–III, saved to your account."
         actions={
-          <span className="inline-flex h-8 items-center rounded-full border border-border bg-card px-3 text-[12px] font-semibold tabular-nums text-foreground shadow-xs">
+          <span className="inline-flex h-8 items-center rounded-full border border-border bg-card px-3 text-[13px] font-semibold tabular-nums text-foreground shadow-xs">
             {logs.length} / 21 days
           </span>
         }
       />
 
       <div className="space-y-1.5 border-y border-border py-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
           <p className="font-medium text-foreground">21-day progress</p>
           <p className="text-muted-foreground">
             {logs.length >= 21 ? "Challenge complete — review your patterns." : `${Math.max(0, 21 - logs.length)} days to go`}
@@ -529,10 +529,10 @@ export function CranialNerveChallengeTool() {
                   type="date"
                   value={form.log_date}
                   onChange={(event) => selectDate(event.target.value)}
-                  className="h-9 w-[170px]"
+                  className="h-9 w-[170px] text-[16px] md:text-[13px]"
                 />
               </div>
-              <Button variant="outline" size="sm" onClick={() => selectDate(todayISO())}>
+              <Button variant="outline" onClick={() => selectDate(todayISO())} className="h-9 rounded-lg text-[13px]">
                 Today
               </Button>
               <div className="pb-1.5 text-[11px] text-muted-foreground">
@@ -544,7 +544,7 @@ export function CranialNerveChallengeTool() {
               <span className="text-[11px] text-muted-foreground">
                 {savedAt ? `Saved ${format(new Date(savedAt), "h:mm a")}` : dirty ? "Unsaved changes" : "Ready"}
               </span>
-              <Button onClick={handleSave} disabled={saving || !userId} className="shrink-0">
+              <Button onClick={handleSave} disabled={saving || !userId} className="h-9 shrink-0 rounded-lg text-[13px]">
                 {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
                 {saving ? "Saving…" : "Save daily log"}
               </Button>
@@ -561,7 +561,7 @@ export function CranialNerveChallengeTool() {
               onClick={() => updateForm({ baseline_im: !form.baseline_im })}
               aria-pressed={form.baseline_im}
               className={cn(
-                "inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-[12px] font-medium transition-colors",
+                "inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-[13px] font-medium transition-colors",
                 form.baseline_im
                   ? "border-primary/30 bg-primary/10 text-primary-strong"
                   : "border-border bg-card text-muted-foreground hover:bg-muted",
@@ -600,7 +600,7 @@ export function CranialNerveChallengeTool() {
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border/60 py-1.5">
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
                 <h2 className="shrink-0 font-serif text-[18px] font-medium leading-tight tracking-[-0.015em] text-primary-strong">CN I — Olfactory</h2>
-                <span className="text-[12px] font-medium text-foreground">Reflex point (single, midline) — Yintang</span>
+                <span className="text-[13px] font-medium text-foreground">Reflex point (single, midline) — Yintang</span>
               </div>
               <StatusControl
                 label="Reflex point (single, midline) — Yintang"
@@ -615,7 +615,7 @@ export function CranialNerveChallengeTool() {
               {form.cn1_point === "I" && (
                 <>
                   <div className="space-y-1">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Left</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Left</p>
                     <StatusRow
                       label="Smell stim — left nostril"
                       value={form.cn1_smell_l}
@@ -623,7 +623,7 @@ export function CranialNerveChallengeTool() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Right</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Right</p>
                     <StatusRow
                       label="Smell stim — right nostril"
                       value={form.cn1_smell_r}
@@ -648,7 +648,7 @@ export function CranialNerveChallengeTool() {
                   />
                   {form[side === "l" ? "cn2_point_l" : "cn2_point_r"] === "I" && (
                     <div className="pt-1">
-                      <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground/70">
+                      <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                         Light stims
                       </p>
                       <div className="space-y-0">
@@ -686,7 +686,7 @@ export function CranialNerveChallengeTool() {
                     />
                     {form[side === "l" ? "cn3_lid_l" : "cn3_lid_r"] === "I" && (
                       <div className="pt-1">
-                        <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground/70">
+                        <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                           Isolate CN III
                         </p>
                         <div className="space-y-0">
@@ -733,7 +733,7 @@ export function CranialNerveChallengeTool() {
                   value={form.sleep_hours ?? ""}
                   onChange={(event) => setNumberField("sleep_hours", event.target.value)}
                   placeholder="e.g. 7.5"
-                  className="h-9 w-[100px]"
+                  className="h-9 w-[100px] text-[16px] md:text-[13px]"
                 />
               </div>
               <div className="space-y-1">
@@ -746,7 +746,7 @@ export function CranialNerveChallengeTool() {
                   value={form.screen_hours ?? ""}
                   onChange={(event) => setNumberField("screen_hours", event.target.value)}
                   placeholder="e.g. 6"
-                  className="h-9 w-[100px]"
+                  className="h-9 w-[100px] text-[16px] md:text-[13px]"
                 />
               </div>
               <div className="space-y-1">
@@ -759,7 +759,7 @@ export function CranialNerveChallengeTool() {
                   value={form.stress ?? ""}
                   onChange={(event) => setNumberField("stress", event.target.value)}
                   placeholder="0–5"
-                  className="h-9 w-[90px]"
+                  className="h-9 w-[90px] text-[16px] md:text-[13px]"
                 />
               </div>
             </div>
@@ -795,7 +795,7 @@ export function CranialNerveChallengeTool() {
                 onChange={(event) => updateForm({ notes: event.target.value })}
                 placeholder="What showed up, what you noticed, and what you'll check or do next…"
                 rows={3}
-                className="min-h-[82px]"
+                className="min-h-[84px] text-[16px] md:text-[13px]"
               />
             </div>
           </section>
@@ -805,7 +805,7 @@ export function CranialNerveChallengeTool() {
       {activeTab === "history" && (
         <div className="space-y-5">
           {!activeReportLog ? (
-            <p className="py-6 text-center text-[12px] text-muted-foreground">
+            <p className="py-6 text-center text-[13px] text-muted-foreground">
               No daily logs yet. Fill in today's screen and press <b className="text-foreground">Save daily log</b>.
             </p>
           ) : (
@@ -818,7 +818,7 @@ export function CranialNerveChallengeTool() {
                   <h2 className="mt-1 font-serif text-[24px] font-medium leading-tight tracking-[-0.02em] text-foreground">
                     {formatLogDate(activeReportLog.log_date)}
                   </h2>
-                  <p className="mt-1 text-[12px] text-muted-foreground">
+                  <p className="mt-1 text-[13px] text-muted-foreground">
                     Day {activeReportDay} of 21
                     {activeReportLog.updated_at ? ` · saved ${format(new Date(activeReportLog.updated_at), "h:mm a")}` : ""}
                     {` · ${logs.length} of 21 days logged`}
@@ -827,7 +827,6 @@ export function CranialNerveChallengeTool() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
                     variant="outline"
-                    size="sm"
                     onClick={() =>
                       copyToClipboard(
                         "report",
@@ -839,6 +838,7 @@ export function CranialNerveChallengeTool() {
                         "Results copied to clipboard.",
                       )
                     }
+                    className="h-9 rounded-lg text-[13px]"
                   >
                     {copiedKey === "report" ? <Check size={14} /> : <Clipboard size={14} />}
                     Copy results
@@ -846,7 +846,6 @@ export function CranialNerveChallengeTool() {
                   {logs.length > 1 && (
                     <Button
                       variant="outline"
-                      size="sm"
                       onClick={() =>
                         copyToClipboard(
                           "all",
@@ -854,12 +853,13 @@ export function CranialNerveChallengeTool() {
                           "All results copied to clipboard.",
                         )
                       }
+                      className="h-9 rounded-lg text-[13px]"
                     >
                       {copiedKey === "all" ? <Check size={14} /> : <Clipboard size={14} />}
                       Copy all days
                     </Button>
                   )}
-                  <Button variant="outline" size="sm" onClick={() => selectDate(activeReportLog.log_date, true)}>
+                  <Button variant="outline" onClick={() => selectDate(activeReportLog.log_date, true)} className="h-9 rounded-lg text-[13px]">
                     Edit log
                   </Button>
                   <Button
@@ -867,7 +867,7 @@ export function CranialNerveChallengeTool() {
                     size="icon"
                     aria-label={`Delete log for ${formatLogDate(activeReportLog.log_date)}`}
                     onClick={() => setDeleteTarget(activeReportLog)}
-                    className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                    className="h-9 w-9 text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 size={14} />
                   </Button>
@@ -906,25 +906,25 @@ export function CranialNerveChallengeTool() {
                     <div className="grid grid-cols-2 gap-3 border-b border-border pb-3 sm:grid-cols-4">
                       <div>
                         <FieldLabel>Baseline IM</FieldLabel>
-                        <p className="text-[12px] font-medium text-foreground">
+                        <p className="text-[13px] font-medium text-foreground">
                           {reportForm.baseline_im ? "Strong" : "Not recorded"}
                         </p>
                       </div>
                       <div>
                         <FieldLabel>Sleep</FieldLabel>
-                        <p className="text-[12px] font-medium text-foreground">
+                        <p className="text-[13px] font-medium text-foreground">
                           {reportForm.sleep_hours ?? "—"} h
                         </p>
                       </div>
                       <div>
                         <FieldLabel>Screen</FieldLabel>
-                        <p className="text-[12px] font-medium text-foreground">
+                        <p className="text-[13px] font-medium text-foreground">
                           {reportForm.screen_hours ?? "—"} h
                         </p>
                       </div>
                       <div>
                         <FieldLabel>Stress</FieldLabel>
-                        <p className="text-[12px] font-medium text-foreground">
+                        <p className="text-[13px] font-medium text-foreground">
                           {reportForm.stress ?? "—"} / 5
                         </p>
                       </div>
@@ -943,11 +943,11 @@ export function CranialNerveChallengeTool() {
                       </div>
                       <div className="grid gap-x-8 md:grid-cols-2">
                         <div className="space-y-1">
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Left</p>
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Left</p>
                           <ReportRow label="Smell stim — left nostril" status={reportForm.cn1_smell_l} cleared={isCleared("cn1_smell_l")} />
                         </div>
                         <div className="space-y-1">
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Right</p>
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Right</p>
                           <ReportRow label="Smell stim — right nostril" status={reportForm.cn1_smell_r} cleared={isCleared("cn1_smell_r")} />
                         </div>
                       </div>
@@ -958,7 +958,7 @@ export function CranialNerveChallengeTool() {
                       <div className="grid gap-x-8 gap-y-5 md:grid-cols-2">
                         {(["l", "r"] as const).map((side) => (
                           <div key={side} className={cn("space-y-1", side === "r" && "md:border-l md:border-border md:pl-6")}>
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                               {side === "l" ? "Left eye" : "Right eye"}
                             </p>
                             <ReportRow
@@ -967,7 +967,7 @@ export function CranialNerveChallengeTool() {
                               cleared={isCleared(side === "l" ? "cn2_point_l" : "cn2_point_r")}
                             />
                             <div className="pt-1">
-                              <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground/70">
+                              <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                                 Light stims
                               </p>
                               {LIGHT_DIRECTIONS.map((direction) => {
@@ -994,7 +994,7 @@ export function CranialNerveChallengeTool() {
                           const diagonalFields = cn3DiagonalFields(side);
                           return (
                             <div key={side} className={cn("space-y-1", side === "r" && "md:border-l md:border-border md:pl-6")}>
-                              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                                 {side === "l" ? "Left eye" : "Right eye"}
                               </p>
                               <ReportRow
@@ -1003,7 +1003,7 @@ export function CranialNerveChallengeTool() {
                                 cleared={isCleared(side === "l" ? "cn3_lid_l" : "cn3_lid_r")}
                               />
                               <div className="pt-1">
-                                <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground/70">
+                                <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                                   Isolate CN III
                                 </p>
                                 {CN3_CORE_DIRECTIONS.map((direction) => {
@@ -1048,10 +1048,10 @@ export function CranialNerveChallengeTool() {
                             </span>
                           ))
                         ) : (
-                          <span className="text-[12px] text-muted-foreground">No symptoms recorded.</span>
+                          <span className="text-[13px] text-muted-foreground">No symptoms recorded.</span>
                         )}
                       </div>
-                      <p className="whitespace-pre-wrap text-[12px] leading-relaxed text-muted-foreground">
+                      <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-muted-foreground">
                         {reportForm.notes?.trim() || "No notes recorded."}
                       </p>
                     </section>
@@ -1067,7 +1067,7 @@ export function CranialNerveChallengeTool() {
                         <section className="space-y-2 border-t border-border pt-4">
                           <SectionHeader title="Corrections" />
                           {priorityKeys.length > 0 && (
-                            <div className="space-y-1 text-[12px] text-muted-foreground">
+                            <div className="space-y-1 text-[13px] text-muted-foreground">
                               {priorityKeys.map((key) => (
                                 <p key={key}>
                                   {reportPriorities[key] === "primary" ? "Primary priority:" : "Priority:"}{" "}
@@ -1091,7 +1091,7 @@ export function CranialNerveChallengeTool() {
                                 } as any);
                                 return (
                                   <div key={saved.id} className="py-2">
-                                    <p className={cn("flex flex-wrap items-center gap-1.5 text-[12px] font-medium", direction.strong)}>
+                                    <p className={cn("flex flex-wrap items-center gap-1.5 text-[13px] font-medium", direction.strong)}>
                                       <Icon size={12} />
                                       {saved.pathway_name}
                                       <span className="font-normal text-muted-foreground">
@@ -1132,20 +1132,27 @@ export function CranialNerveChallengeTool() {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-1.5">
-              {[1, 2, 3].map((week) => (
-                <Button
-                  key={week}
-                  type="button"
-                  size="sm"
-                  variant={reviewWeek === week ? "default" : "outline"}
-                  onClick={() => {
-                    setReviewWeek(week);
-                    setReviewDirty(false);
-                  }}
-                >
-                  Week {week}
-                </Button>
-              ))}
+              {[1, 2, 3].map((week) => {
+                const active = reviewWeek === week;
+                return (
+                  <Button
+                    key={week}
+                    type="button"
+                    variant="outline"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setReviewWeek(week);
+                      setReviewDirty(false);
+                    }}
+                    className={cn(
+                      "h-9 rounded-lg text-[13px]",
+                      active && "border-primary/30 bg-primary/10 text-primary-strong",
+                    )}
+                  >
+                    Week {week}
+                  </Button>
+                );
+              })}
             </div>
             <span className="text-[11px] text-muted-foreground">
               {reviewDirty ? "Unsaved changes" : "Saved"}
@@ -1158,6 +1165,7 @@ export function CranialNerveChallengeTool() {
                 value={review.most_frequent_flag}
                 onChange={(event) => updateReview({ most_frequent_flag: event.target.value })}
                 placeholder="e.g. CN II left — light above"
+                className="text-[16px] md:text-[13px]"
               />
             </div>
             <div className="space-y-1.5">
@@ -1166,6 +1174,7 @@ export function CranialNerveChallengeTool() {
                 value={review.cn3_direction_pattern}
                 onChange={(event) => updateReview({ cn3_direction_pattern: event.target.value })}
                 placeholder="e.g. Right eye medial"
+                className="text-[16px] md:text-[13px]"
               />
             </div>
             <div className="space-y-1.5">
@@ -1174,6 +1183,7 @@ export function CranialNerveChallengeTool() {
                 value={review.context_link}
                 onChange={(event) => updateReview({ context_link: event.target.value })}
                 placeholder="What tracked with the flags?"
+                className="text-[16px] md:text-[13px]"
               />
             </div>
             <div className="space-y-1.5">
@@ -1187,7 +1197,7 @@ export function CranialNerveChallengeTool() {
                     aria-pressed={review.confidence === value}
                     onClick={() => updateReview({ confidence: review.confidence === value ? null : value })}
                     className={cn(
-                      "flex h-8 w-8 items-center justify-center rounded-lg border text-[12px] font-semibold transition-colors",
+                      "flex h-9 w-9 items-center justify-center rounded-lg border text-[13px] font-semibold transition-colors",
                       review.confidence === value
                         ? "border-primary/30 bg-primary/10 text-primary-strong"
                         : "border-border bg-card text-muted-foreground hover:bg-muted",
@@ -1207,6 +1217,7 @@ export function CranialNerveChallengeTool() {
                 onChange={(event) => updateReview({ what_noticed: event.target.value })}
                 rows={3}
                 placeholder="Patterns, surprises, what you want to review…"
+                className="text-[16px] md:text-[13px]"
               />
             </div>
             <div className="space-y-1.5">
@@ -1216,11 +1227,12 @@ export function CranialNerveChallengeTool() {
                 onChange={(event) => updateReview({ correction_notes: event.target.value })}
                 rows={3}
                 placeholder="Correction, retest result and next step…"
+                className="text-[16px] md:text-[13px]"
               />
             </div>
           </div>
           <div className="flex items-center justify-end gap-2">
-            <Button onClick={handleSaveReview} disabled={savingReview || !userId}>
+            <Button onClick={handleSaveReview} disabled={savingReview || !userId} className="h-9 rounded-lg text-[13px]">
               {savingReview ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
               {savingReview ? "Saving…" : `Save week ${reviewWeek} review`}
             </Button>

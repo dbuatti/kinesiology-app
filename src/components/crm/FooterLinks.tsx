@@ -43,7 +43,7 @@ const FooterLinks = () => {
         <div className="grid grid-cols-2 gap-6 md:grid-cols-5">
           {groups.map((group) => (
             <div key={group.title}>
-              <h4 className="mb-3 text-xs font-medium text-foreground/80">{group.title}</h4>
+              <h4 className="mb-3 text-[11px] font-medium text-foreground/80">{group.title}</h4>
               <ul className="space-y-2">
                 {group.links.map((link) => (
                   <li key={link.to}>
@@ -56,7 +56,7 @@ const FooterLinks = () => {
             </div>
           ))}
           <div>
-            <h4 className="mb-3 text-xs font-medium text-foreground/80">Reference</h4>
+            <h4 className="mb-3 text-[11px] font-medium text-foreground/80">Reference</h4>
             <ul className="space-y-2">
               <li>
                 <a href="https://fnhrefapp-ggs6ojfk.manus.space/brain-zones" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[13px] text-muted-foreground transition-colors hover:text-foreground">

@@ -560,7 +560,7 @@ export function PrimitiveReflexAssessment({
                   <div className="w-6 h-6 rounded-md bg-muted flex items-center justify-center text-[10px] font-semibold text-muted-foreground">
                     —
                   </div>
-                  <h3 className="text-xs font-medium text-muted-foreground">Other</h3>
+                  <h3 className="text-[13px] font-semibold text-muted-foreground">Other</h3>
                   <div className="flex-1 h-px bg-border" />
                 </div>
                 {noTrack.map(reflex => {

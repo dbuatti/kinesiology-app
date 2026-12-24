@@ -388,7 +388,7 @@ const PreliminarySection = ({ appointment, saveField }: PreliminarySectionProps)
             <div className="flex items-center justify-between border-b border-border/50 pb-2">
               <div className="flex items-center gap-2">
                 <Footprints size={16} className="text-primary-strong" />
-                <h4 className="text-xs font-semibold uppercase tracking-[0.14em]">Fukuda Step Test</h4>
+                <h4 className="text-[10px] font-semibold uppercase tracking-[0.14em]">Fukuda Step Test</h4>
               </div>
               <DocToggle 
                 options={[
@@ -461,7 +461,7 @@ const PreliminarySection = ({ appointment, saveField }: PreliminarySectionProps)
             <div className="flex items-center justify-between border-b border-border/50 pb-2">
               <div className="flex items-center gap-2">
                 <Activity size={16} className="text-purple-600" />
-                <h4 className="text-xs font-semibold uppercase tracking-[0.14em]">Sharpened Romberg's</h4>
+                <h4 className="text-[10px] font-semibold uppercase tracking-[0.14em]">Sharpened Romberg's</h4>
               </div>
               <DocToggle 
                 options={[
@@ -534,7 +534,7 @@ const PreliminarySection = ({ appointment, saveField }: PreliminarySectionProps)
             <div className="flex items-center justify-between border-b border-border/50 pb-2">
               <div className="flex items-center gap-2">
                 <Hand size={16} className="text-chart-primary" />
-                <h4 className="text-xs font-semibold uppercase tracking-[0.14em]">Frontal Lobe</h4>
+                <h4 className="text-[10px] font-semibold uppercase tracking-[0.14em]">Frontal Lobe</h4>
               </div>
               <DocToggle 
                 options={[
@@ -607,7 +607,7 @@ const PreliminarySection = ({ appointment, saveField }: PreliminarySectionProps)
             <div className="flex items-center justify-between border-b border-border/50 pb-2">
               <div className="flex items-center gap-2">
                 <RefreshCw size={16} className="text-primary" />
-                <h4 className="text-xs font-semibold uppercase tracking-[0.14em]">Righting Reflexes</h4>
+                <h4 className="text-[10px] font-semibold uppercase tracking-[0.14em]">Righting Reflexes</h4>
               </div>
               <DocToggle 
                 options={[

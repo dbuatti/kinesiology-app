@@ -73,7 +73,7 @@ const FnTheory = () => {
 
           <Card className="lg:col-span-2 border border-border shadow-sm rounded-2xl bg-card overflow-hidden">
             <CardHeader className="bg-muted/50 p-8">
-              <h4 className="font-semibold text-foreground uppercase tracking-[0.14em] text-xs">Clinical Significance</h4>
+              <h4 className="font-semibold text-foreground uppercase tracking-[0.14em] text-[10px]">Clinical Significance</h4>
             </CardHeader>
             <CardContent className="p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">

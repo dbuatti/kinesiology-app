@@ -310,7 +310,7 @@ const PrimitiveReflexReference = () => {
               </div>
               <div className="space-y-4">
                 <div className="p-5 bg-primary/20 rounded-xl border border-chart-primary/30">
-                  <h4 className="font-medium text-chart-primary text-xs uppercase tracking-[0.14em] mb-2 flex items-center gap-2">
+                  <h4 className="font-medium text-chart-primary text-[10px] uppercase tracking-[0.14em] mb-2 flex items-center gap-2">
                     <Zap size={14} /> Fractal Logic
                   </h4>
                   <p className="text-xs text-chart-primary leading-relaxed">
@@ -343,7 +343,7 @@ const PrimitiveReflexReference = () => {
                 <div key={item.step} className="flex gap-4 items-start">
                   <span className="w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-medium text-[10px] shrink-0 mt-0.5">{item.step}</span>
                   <div>
-                    <h5 className="font-medium text-foreground text-xs uppercase tracking-tight">{item.title}</h5>
+                    <h5 className="font-medium text-foreground text-[10px] uppercase tracking-[0.14em]">{item.title}</h5>
                     <p className="text-[10px] text-muted-foreground font-medium leading-tight">{item.desc}</p>
                   </div>
                 </div>

@@ -117,7 +117,7 @@ const MechanoTheoryDrills = () => {
           <Lightbulb size={24} />
         </div>
         <div className="space-y-1">
-          <h5 className="font-semibold text-amber-900 text-xs uppercase tracking-[0.14em]">Study Tip</h5>
+          <h5 className="font-semibold text-warning-strong text-[10px] uppercase tracking-[0.14em]">Study Tip</h5>
           <p className="text-sm text-amber-800 font-medium leading-relaxed">
             "Mastering the theory is the first step to clinical intuition. Try to explain these concepts to a peer to solidify your understanding."
           </p>

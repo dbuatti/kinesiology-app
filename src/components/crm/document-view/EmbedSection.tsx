@@ -300,7 +300,7 @@ const EmbedSection = ({
       {/* 1. Clinical Verification */}
       <div className="space-y-4">
         <div className="flex items-center justify-between border-l-4 border-border pl-3">
-          <h3 className="text-xs font-medium text-muted-foreground">
+          <h3 className="text-[13px] font-semibold text-muted-foreground">
             Clinical Verification
           </h3>
           {totalCount > 0 && (
@@ -396,7 +396,7 @@ const EmbedSection = ({
       {/* 2. Pathway Findings Review */}
       {allFindings.length > 0 && (
         <div className="space-y-4">
-          <h3 className="text-xs font-medium text-muted-foreground border-l-4 border-border pl-3">
+          <h3 className="text-[13px] font-semibold text-muted-foreground border-l-4 border-border pl-3">
             Pathway Findings
           </h3>
           <p className="text-xs text-muted-foreground font-medium leading-relaxed">
@@ -429,7 +429,7 @@ const EmbedSection = ({
 
       {/* 3. Corrections & Logic */}
       <div className="space-y-4">
-        <h3 className="text-xs font-medium text-muted-foreground border-l-4 border-border pl-3">
+        <h3 className="text-[13px] font-semibold text-muted-foreground border-l-4 border-border pl-3">
           Corrections & Logic
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

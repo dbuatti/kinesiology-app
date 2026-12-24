@@ -337,7 +337,7 @@ const WeekByWeekOverview = ({
     <div className="space-y-4">
       <div className="rounded-xl border border-border bg-card shadow-xs p-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Button variant="outline" size="sm" onClick={onToday} className="rounded-lg h-8 text-xs font-medium">
+          <Button variant="outline" size="sm" onClick={onToday} className="rounded-lg h-8 text-[12px] font-medium">
             Today
           </Button>
           <div className="flex items-center gap-1">
@@ -348,7 +348,7 @@ const WeekByWeekOverview = ({
               <ChevronRight size={18} />
             </Button>
           </div>
-          <h3 className="font-semibold text-sm">
+          <h3 className="font-semibold text-[13px] tracking-tight tabular-nums">
             {format(weekStart, "MMM d")} – {format(addWeeks(weekStart, numWeeks - 1), "MMM d, yyyy")}
           </h3>
         </div>
@@ -368,7 +368,7 @@ const WeekByWeekOverview = ({
       {slotsLoading ? (
         <div className="py-24 flex flex-col items-center justify-center gap-3 bg-card rounded-xl border border-border">
           <Loader2 className="animate-spin text-primary" size={32} />
-          <p className="text-muted-foreground font-medium text-xs">
+          <p className="text-muted-foreground font-medium text-[11px]">
             Loading availability…
           </p>
         </div>
@@ -385,9 +385,9 @@ const WeekByWeekOverview = ({
             const isCurrentWeek = week.some((d) => isToday(d));
             const overworkColor =
               wkSummary.totalHours >= 25
-                ? "text-destructive"
+                ? "text-destructive-strong"
                 : wkSummary.totalHours >= 20
-                ? "text-amber-500"
+                ? "text-warning-strong"
                 : "text-primary-strong";
 
             return (
@@ -403,7 +403,7 @@ const WeekByWeekOverview = ({
                     {isCurrentWeek && (
                       <span className="w-2 h-2 rounded-full bg-primary" />
                     )}
-                    <h3 className="font-semibold text-sm">
+                    <h3 className="font-semibold text-[13px] tracking-tight">
                       Week of {format(week[0], "MMM d")}
                     </h3>
                   </div>
@@ -435,8 +435,8 @@ const WeekByWeekOverview = ({
                 </div>
                 <div className="px-4 py-2 border-b border-border/50 bg-muted/5">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-medium text-muted-foreground">Workload</span>
-                    <span className={cn("text-[11px] font-bold", overworkColor)}>
+                    <span className="text-[11px] font-medium text-muted-foreground">Workload</span>
+                    <span className={cn("text-[11px] font-semibold tabular-nums", overworkColor)}>
                       {fmtHours(wkSummary.totalHours)} / 25h max
                     </span>
                   </div>
@@ -453,12 +453,12 @@ const WeekByWeekOverview = ({
                         title={`Buffer ${fmtHours(wkSummary.bufferHours)}`}
                       />
                     </div>
-                    <div className="absolute inset-y-0 w-px bg-amber-500/60" style={{ left: `${(20 / 25) * 100}%` }} title="20h high load" />
+                    <div className="absolute inset-y-0 w-px bg-warning/60" style={{ left: `${(20 / 25) * 100}%` }} title="20h high load" />
                   </div>
                   <div className="flex items-center gap-3 mt-1 text-[11px] text-muted-foreground">
                     <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-chart-primary/60" /> Appts</span>
                     <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-chart-primary/25" /> Buffer</span>
-                    <span className="flex items-center gap-1"><span className="w-px h-2 bg-amber-500/60" /> 20h</span>
+                    <span className="flex items-center gap-1"><span className="w-px h-2 bg-warning/60" /> 20h</span>
                   </div>
                 </div>
 
@@ -482,12 +482,12 @@ const WeekByWeekOverview = ({
                             todayFlag && "bg-primary/[0.06]"
                           )}
                         >
-                          <div className="text-xs font-medium text-muted-foreground">
+                          <div className="text-[11px] font-medium text-muted-foreground">
                             {format(day, "EEE")}
                           </div>
                           <div
                             className={cn(
-                              "text-sm font-semibold",
+                              "text-[15px] font-semibold tabular-nums leading-tight",
                               todayFlag && "text-primary-strong"
                             )}
                           >
@@ -540,8 +540,8 @@ const WeekByWeekOverview = ({
                                     >
                                       <Icon size={12} className="shrink-0 opacity-60" />
                                       <div className="flex-1 min-w-0">
-                                        <div className="truncate font-semibold">
-                                          {slot.clientName || (isVoice ? "Voice Lesson" : "FNH Session")}
+                                        <div className="min-w-0 break-words text-[13px] font-semibold leading-snug">
+                                          {slot.clientName || (isVoice ? "Voice lesson" : "FNH session")}
                                         </div>
                                         <div className="flex items-center gap-1 text-[11px] opacity-70">
                                           <Clock size={10} />
@@ -561,8 +561,8 @@ const WeekByWeekOverview = ({
                                     className="rounded-xl p-3 shadow-sm border-none w-52 bg-popover"
                                   >
                                     <div className="space-y-1.5">
-                                      <p className="font-semibold text-foreground text-xs">
-                                        {slot.clientName || (isVoice ? "Voice Lesson" : "FNH Session")}
+                                      <p className="font-semibold text-foreground text-[13px]">
+                                        {slot.clientName || (isVoice ? "Voice lesson" : "FNH session")}
                                       </p>
                                       <p className="text-[11px] text-muted-foreground">
                                         {format(day, "EEE, MMM d")} · {slot.timeLabel}
@@ -607,12 +607,12 @@ const WeekByWeekOverview = ({
         <DialogContent className="sm:max-w-[480px] rounded-2xl p-0 mx-4 w-[calc(100%-2rem)] flex flex-col bg-background">
           <DialogHeader className="px-6 pt-6 pb-4 border-b border-border">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-sm">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary-strong flex items-center justify-center">
                 <CalendarIcon size={20} />
               </div>
               <div>
                 <DialogTitle className="text-lg font-semibold">Book FNH session</DialogTitle>
-                <DialogDescription className="text-muted-foreground text-xs">
+                <DialogDescription className="text-muted-foreground text-[11px] tabular-nums">
                   {bookingSlot && `${format(bookingSlot.date, "EEE, MMM d")} at ${bookingSlot.timeLabel}`}
                 </DialogDescription>
               </div>
@@ -621,29 +621,31 @@ const WeekByWeekOverview = ({
 
           <div className="px-6 py-5 space-y-4">
             <div>
-              <p className="text-xs font-medium text-muted-foreground mb-2">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70 mb-2">
                 Select client
               </p>
               <div className="max-h-64 overflow-y-auto space-y-1.5">
                 {(clients || []).map((c: any) => (
                   <button
                     key={c.id}
+                    type="button"
                     onClick={() => setSelectedClient(c.id)}
+                    aria-pressed={selectedClient === c.id}
                     className={cn(
-                      "w-full flex items-center gap-3 p-2.5 rounded-lg border transition-all text-left",
+                      "w-full flex items-center gap-3 p-2.5 rounded-lg border transition-colors text-left",
                       selectedClient === c.id
-                        ? "border-primary bg-primary/5"
-                        : "border-border hover:border-primary/30"
+                        ? "border-primary/40 bg-primary/10"
+                        : "border-border hover:border-primary/30 hover:bg-muted/40"
                     )}
                   >
-                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                      <User size={14} className="text-primary" />
+                    <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                      <User size={14} className="text-primary-strong" />
                     </div>
-                    <span className="text-sm font-medium truncate">{c.name}</span>
+                    <span className="text-[13px] font-medium break-words">{c.name}</span>
                   </button>
                 ))}
                 {(clients || []).length === 0 && (
-                  <p className="text-xs text-muted-foreground text-center py-4">No clients found</p>
+                  <p className="text-[11px] text-muted-foreground text-center py-4">No clients found</p>
                 )}
               </div>
             </div>
@@ -653,7 +655,7 @@ const WeekByWeekOverview = ({
             <Button
               onClick={handleBook}
               disabled={!selectedClient || bookMutation.isPending}
-              className="w-full h-10 rounded-xl font-semibold text-[13px]"
+              className="w-full h-9 rounded-lg font-medium text-[13px]"
             >
               {bookMutation.isPending ? (
                 <>
@@ -661,7 +663,7 @@ const WeekByWeekOverview = ({
                 </>
               ) : (
                 <>
-                  <Plus size={16} className="mr-2" /> Book Session
+                  <Plus size={16} className="mr-2" /> Book session
                 </>
               )}
             </Button>

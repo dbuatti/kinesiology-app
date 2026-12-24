@@ -99,7 +99,7 @@ const CorrectSectionProtocolBlock = ({ title, icon: Icon, color, steps, desc, ch
       <div className={cn("w-7 h-7 rounded-lg flex items-center justify-center text-primary-foreground", color)}>
         <Icon size={14} />
       </div>
-      <h5 className="text-xs font-semibold uppercase tracking-tight">{title}</h5>
+      <h5 className="text-[10px] font-semibold uppercase tracking-[0.14em]">{title}</h5>
     </div>
     {desc && <p className="text-[11px] text-muted-foreground italic leading-relaxed">"{desc}"</p>}
     <div className="space-y-1.5">

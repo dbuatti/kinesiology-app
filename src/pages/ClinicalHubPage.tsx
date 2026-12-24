@@ -57,6 +57,7 @@ const ClinicalHubPage = () => {
   const [quickSessionOpen, setQuickSessionOpen] = useState(false);
   const [recentSessions, setRecentSessions] = useState<RecentSession[]>([]);
   const [upNext, setUpNext] = useState<RecentSession[]>([]);
+  const [upNextLoading, setUpNextLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [selectedSession, setSelectedSession] = useState<RecentSession | null>(null);
 
@@ -91,6 +92,7 @@ const ClinicalHubPage = () => {
         if (!error && data) {
           setUpNext(data.map(toRecentSession));
         }
+        setUpNextLoading(false);
       });
   }, [session?.user.id]);
 
@@ -187,7 +189,11 @@ const ClinicalHubPage = () => {
               </span>
             )}
           </div>
-          {upNext.length === 0 ? (
+          {upNextLoading ? (
+            <div className="flex justify-center py-6" role="status" aria-live="polite">
+              <Loader2 className="animate-spin text-muted-foreground" size={16} />
+            </div>
+          ) : upNext.length === 0 ? (
             <EmptyState
               icon={Calendar}
               title="Nothing scheduled from today onward"

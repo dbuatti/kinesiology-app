@@ -94,7 +94,7 @@ const BreathingRecoveryProtocol = ({ currentScore, className }: BreathingRecover
                       <div className="h-full w-0.5 bg-current/10 rounded-full" />
                     </div>
                     <div className="space-y-1">
-                      <h4 className="font-semibold uppercase tracking-[0.14em] text-xs opacity-70">{item.title}</h4>
+                      <h4 className="font-semibold uppercase tracking-[0.14em] text-[10px] opacity-70">{item.title}</h4>
                       <p className="text-lg font-bold leading-tight">{item.text}</p>
                     </div>
                   </div>

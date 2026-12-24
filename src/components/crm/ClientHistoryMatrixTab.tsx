@@ -62,7 +62,7 @@ const StatusCell = ({ status, priority }: { status?: string; priority?: boolean 
   const tone = toneOf(status);
   if (!tone) {
     return (
-      <span className="text-muted-foreground/50 text-xs" title="Not recorded in this session">
+      <span className="text-[13px] text-muted-foreground" title="Not recorded in this session">
         —
       </span>
     );
@@ -79,14 +79,14 @@ const StatusCell = ({ status, priority }: { status?: string; priority?: boolean 
       )}
     >
       {tone === "inhibited" ? "I" : tone === "clear" ? "C" : status?.charAt(0).toUpperCase()}
-      {priority && <Star size={10} className="absolute -top-1.5 -right-1.5 text-primary fill-primary" />}
+      {priority && <Star size={11} className="absolute -top-1.5 -right-1.5 text-primary fill-primary" />}
     </span>
   );
 };
 
 const NoteCell = ({ value }: { value?: string | null }) => (
-  <td className="px-4 py-2 align-top text-[13px] leading-relaxed text-foreground/80 whitespace-pre-line min-w-[220px]">
-    {value ? value : <span className="text-muted-foreground/50">—</span>}
+  <td className="min-w-[220px] whitespace-pre-line px-4 py-2 align-top text-[13px] leading-relaxed text-foreground/80">
+    {value ? value : <span className="text-muted-foreground">—</span>}
   </td>
 );
 
@@ -217,106 +217,104 @@ const ClientHistoryMatrixTab = ({ clientName, appointments }: ClientHistoryMatri
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto">
-              <Table className="min-w-[640px]">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="sticky left-0 z-20 bg-muted/60 backdrop-blur min-w-[220px]">
-                      <span className="text-xs font-medium text-muted-foreground">Finding</span>
+            <Table className="min-w-[420px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="sticky left-0 z-20 min-w-[148px] bg-muted/60 backdrop-blur text-[11px] font-semibold normal-case tracking-normal text-muted-foreground sm:min-w-[220px]">
+                    Finding
+                  </TableHead>
+                  {sessions.map((s) => (
+                    <TableHead key={s.app.id} className="px-1 py-2 text-center align-bottom normal-case tracking-normal">
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/appointments/${s.app.id}`)}
+                        className="inline-flex flex-col items-center gap-0.5 rounded-lg px-1 py-1 transition-colors hover:bg-muted cursor-pointer focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
+                        title={`${format(s.date, "EEEE, MMMM d, yyyy")} — open session`}
+                      >
+                        <span className="text-[11px] font-semibold leading-none text-foreground tabular-nums">
+                          {format(s.date, "d MMM")}
+                        </span>
+                        <span className="text-[11px] font-medium leading-none text-muted-foreground tabular-nums">
+                          {format(s.date, "yyyy")}
+                        </span>
+                      </button>
                     </TableHead>
-                    {sessions.map((s) => (
-                      <TableHead key={s.app.id} className="px-1 py-2 text-center align-bottom">
-                        <button
-                          type="button"
-                          onClick={() => navigate(`/appointments/${s.app.id}`)}
-                          className="inline-flex flex-col items-center gap-0.5 px-1 py-1 rounded-lg hover:bg-muted transition-colors cursor-pointer"
-                          title={`${format(s.date, "EEEE, MMMM d, yyyy")} — open session`}
-                        >
-                          <span className="text-[11px] font-semibold text-foreground tabular-nums leading-none">
-                            {format(s.date, "d MMM")}
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {CATEGORIES.map((cat) => {
+                  const catRows = rows.filter((r) => r.catKey === cat.key);
+                  if (catRows.length === 0) return null;
+                  return (
+                    <TableRow key={cat.key} className="bg-muted/30 hover:bg-muted/30">
+                      <TableCell
+                        colSpan={sessions.length + 1}
+                        className="px-3 py-2 sm:px-4"
+                      >
+                        <div className="flex items-center gap-2">
+                          <cat.Icon size={13} className="text-muted-foreground" />
+                          <span className="text-[11px] font-semibold text-muted-foreground">
+                            {cat.label}
                           </span>
-                          <span className="text-[10px] font-medium text-muted-foreground tabular-nums leading-none">
-                            {format(s.date, "yyyy")}
-                          </span>
-                        </button>
-                      </TableHead>
-                    ))}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {CATEGORIES.map((cat) => {
-                    const catRows = rows.filter((r) => r.catKey === cat.key);
-                    if (catRows.length === 0) return null;
-                    return (
-                      <TableRow key={cat.key} className="bg-muted/30 hover:bg-muted/30">
-                        <TableCell
-                          colSpan={sessions.length + 1}
-                          className="px-4 py-2"
-                        >
-                          <div className="flex items-center gap-2">
-                            <cat.Icon size={13} className="text-muted-foreground" />
-                            <span className="text-xs font-medium text-muted-foreground">
-                              {cat.label}
-                            </span>
-                            <span className={cn("h-1.5 w-1.5 rounded-full", cat.dot)} />
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                  {rows.map((row) => {
-                    const cat = CATEGORIES.find((c) => c.key === row.catKey);
-                    return (
-                      <TableRow key={row.key}>
-                        <TableCell className="sticky left-0 z-10 bg-card px-4 py-1.5">
-                          <div className="flex items-center gap-2.5">
-                            <span className={cn("h-1.5 w-1.5 rounded-full shrink-0", cat?.dot)} />
-                            <span className="text-xs font-medium text-foreground whitespace-nowrap">
-                              {row.displayName}
-                            </span>
-                          </div>
-                        </TableCell>
-                        {sessions.map((s) => (
-                          <TableCell key={s.app.id} className="px-1 py-1.5 text-center">
-                            <StatusCell
-                              status={s.statuses.get(row.key)}
-                              priority={!!s.priorities.get(row.key)}
-                            />
-                          </TableCell>
-                        ))}
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-                <TableFooter>
-                  <TableRow>
-                    <TableCell className="sticky left-0 z-10 bg-muted/60 px-4 py-2 text-xs font-medium text-muted-foreground">
-                      Inhibited
-                    </TableCell>
-                    {sessions.map((s) => (
-                      <TableCell key={s.app.id} className="px-1 py-2 text-center text-xs font-semibold text-chart-destructive tabular-nums">
-                        {sessionInhibitedCount(s)}
+                          <span className={cn("h-1.5 w-1.5 rounded-full", cat.dot)} />
+                        </div>
                       </TableCell>
-                    ))}
-                  </TableRow>
-                </TableFooter>
-              </Table>
-            </div>
+                    </TableRow>
+                  );
+                })}
+                {rows.map((row) => {
+                  const cat = CATEGORIES.find((c) => c.key === row.catKey);
+                  return (
+                    <TableRow key={row.key}>
+                      <TableCell className="sticky left-0 z-10 bg-card px-3 py-1.5 sm:px-4">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", cat?.dot)} />
+                          <span className="break-words text-[13px] font-medium leading-snug text-foreground sm:whitespace-nowrap">
+                            {row.displayName}
+                          </span>
+                        </div>
+                      </TableCell>
+                      {sessions.map((s) => (
+                        <TableCell key={s.app.id} className="px-1 py-1.5 text-center">
+                          <StatusCell
+                            status={s.statuses.get(row.key)}
+                            priority={!!s.priorities.get(row.key)}
+                          />
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+              <TableFooter>
+                <TableRow>
+                  <TableCell className="sticky left-0 z-10 bg-muted/60 px-3 py-2 text-[11px] font-semibold text-muted-foreground sm:px-4">
+                    Inhibited
+                  </TableCell>
+                  {sessions.map((s) => (
+                    <TableCell key={s.app.id} className="px-1 py-2 text-center text-[13px] font-semibold tabular-nums text-chart-destructive">
+                      {sessionInhibitedCount(s)}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              </TableFooter>
+            </Table>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-5 py-2.5 bg-muted/30 border-t border-border/50 text-[11px] font-medium text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border/50 bg-muted/30 px-5 py-2.5 text-[11px] font-medium text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-chart-destructive/40 bg-chart-destructive/15 text-chart-destructive text-[10px] font-semibold">I</span>
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-chart-destructive/40 bg-chart-destructive/15 text-[11px] font-semibold text-chart-destructive">I</span>
                 Inhibited / active
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-primary/40 bg-primary/15 text-primary-strong text-[10px] font-semibold">C</span>
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-primary/40 bg-primary/15 text-[11px] font-semibold text-primary-strong">C</span>
                 Cleared
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Star size={12} className="text-primary fill-primary" /> Priority
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="text-muted-foreground/50">—</span> Not recorded
+                <span className="text-muted-foreground">—</span> Not recorded
               </span>
             </div>
           </>
@@ -336,48 +334,46 @@ const ClientHistoryMatrixTab = ({ clientName, appointments }: ClientHistoryMatri
             <p className="text-[13px] font-medium text-muted-foreground">No session notes recorded for {clientName} yet.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-36 min-w-[120px]">Date</TableHead>
-                  <TableHead>Notes</TableHead>
-                  <TableHead>Goal</TableHead>
-                  <TableHead>North Star</TableHead>
-                  <TableHead className="w-72 min-w-[240px]">Next Session Note</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {sessions
-                  .slice()
-                  .reverse()
-                  .map((s) => (
-                    <TableRow key={s.app.id}>
-                      <td className="px-4 py-2 align-top">
-                        <div className="flex flex-col items-start gap-1">
-                          <button
-                            type="button"
-                            onClick={() => navigate(`/appointments/${s.app.id}`)}
-                            className="text-[13px] font-semibold text-primary hover:underline cursor-pointer tabular-nums"
-                          >
-                            {format(s.date, "MMM d, yyyy")}
-                          </button>
-                          {s.app.bolt_score != null && (
-                            <Badge variant="outline" className="border-primary/30 text-primary-strong font-medium text-[11px] px-1.5 py-0 rounded-full tabular-nums">
-                              BOLT {s.app.bolt_score}
-                            </Badge>
-                          )}
-                        </div>
-                      </td>
-                      <NoteCell value={s.app.notes} />
-                      <NoteCell value={s.app.goal} />
-                      <NoteCell value={s.app.session_north_star} />
-                      <NoteCell value={s.app.next_session_note} />
-                    </TableRow>
-                  ))}
-              </TableBody>
-            </Table>
-          </div>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-36 min-w-[120px] font-semibold normal-case tracking-normal text-muted-foreground">Date</TableHead>
+                <TableHead className="font-semibold normal-case tracking-normal text-muted-foreground">Notes</TableHead>
+                <TableHead className="font-semibold normal-case tracking-normal text-muted-foreground">Goal</TableHead>
+                <TableHead className="font-semibold normal-case tracking-normal text-muted-foreground">North star</TableHead>
+                <TableHead className="w-72 min-w-[240px] font-semibold normal-case tracking-normal text-muted-foreground">Next session note</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {sessions
+                .slice()
+                .reverse()
+                .map((s) => (
+                  <TableRow key={s.app.id}>
+                    <td className="px-4 py-2 align-top">
+                      <div className="flex flex-col items-start gap-1">
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/appointments/${s.app.id}`)}
+                          className="text-[13px] font-semibold text-primary hover:underline cursor-pointer tabular-nums"
+                        >
+                          {format(s.date, "MMM d, yyyy")}
+                        </button>
+                        {s.app.bolt_score != null && (
+                          <Badge variant="outline" className="border-primary/30 text-primary-strong font-medium text-[11px] px-1.5 py-0 rounded-full tabular-nums">
+                            BOLT {s.app.bolt_score}
+                          </Badge>
+                        )}
+                      </div>
+                    </td>
+                    <NoteCell value={s.app.notes} />
+                    <NoteCell value={s.app.goal} />
+                    <NoteCell value={s.app.session_north_star} />
+                    <NoteCell value={s.app.next_session_note} />
+                  </TableRow>
+                ))}
+            </TableBody>
+          </Table>
         )}
       </div>
     </div>

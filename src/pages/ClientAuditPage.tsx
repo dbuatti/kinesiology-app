@@ -7,7 +7,7 @@ import { showSuccess, showError } from "@/utils/toast";
 import AppLayout from "@/components/crm/AppLayout";
 import PageHeader from "@/components/shared/PageHeader";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
-import { Card, CardContent } from "@/components/ui/card";
+import { LoadingState } from "@/components/shared/PageState";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -1141,10 +1141,7 @@ export function ClientAuditTool({
         />
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20 space-y-4">
-            <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-            <p className="text-sm text-muted-foreground">Loading client rates…</p>
-          </div>
+          <LoadingState label="Loading client rates…" />
         ) : (
           <div className="space-y-8">
           {/* ── Persistent summary strip ── */}
@@ -1392,8 +1389,8 @@ export function ClientAuditTool({
               {/* Grouped Collapsible Sections */}
               <div className="space-y-4">
                 {/* Section 1: Last Month */}
-                <Card className="border border-border shadow-sm rounded-xl overflow-hidden bg-card">
-                  <div className="flex w-full flex-col justify-between gap-3 bg-muted/20 p-4 text-left sm:flex-row sm:items-center sm:px-5">
+                <section className="border-t border-border">
+                  <div className="flex w-full flex-col justify-between gap-3 py-3 text-left sm:flex-row sm:items-center">
                     <button
                       onClick={() => toggleSection("lastMonth")}
                       aria-expanded={!collapsedSections.lastMonth}
@@ -1429,7 +1426,7 @@ export function ClientAuditTool({
                   </div>
 
                   {!collapsedSections.lastMonth && (
-                    <CardContent className="p-0 border-t border-border/40">
+                    <div className="border-t border-border/60">
                       {groups.lastMonth.length === 0 ? (
                         <div className="p-8 text-center text-[13px] font-medium text-muted-foreground">
                           No active clients right now.
@@ -1477,13 +1474,13 @@ export function ClientAuditTool({
                           </div>
                         </>
                       )}
-                    </CardContent>
+                    </div>
                   )}
-                </Card>
+                </section>
 
                 {/* Section 2: 1-3 Months */}
-                <Card className="border border-border shadow-sm rounded-xl overflow-hidden bg-card">
-                  <div className="flex w-full flex-col justify-between gap-3 bg-muted/20 p-4 text-left sm:flex-row sm:items-center sm:px-5">
+                <section className="border-t border-border">
+                  <div className="flex w-full flex-col justify-between gap-3 py-3 text-left sm:flex-row sm:items-center">
                     <button
                       onClick={() => toggleSection("oneToThreeMonths")}
                       aria-expanded={!collapsedSections.oneToThreeMonths}
@@ -1519,7 +1516,7 @@ export function ClientAuditTool({
                   </div>
 
                   {!collapsedSections.oneToThreeMonths && (
-                    <CardContent className="p-0 border-t border-border/40">
+                    <div className="border-t border-border/60">
                       {groups.oneToThreeMonths.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-12 text-center space-y-3">
                           <div className="w-12 h-12 rounded-full bg-muted/50 flex items-center justify-center">
@@ -1570,13 +1567,13 @@ export function ClientAuditTool({
                           </div>
                         </>
                       )}
-                    </CardContent>
+                    </div>
                   )}
-                </Card>
+                </section>
 
                 {/* Section 3: 3+ Months (Lapsed Clients with Re-engagement priority) */}
-                <Card className="border border-border shadow-sm rounded-xl overflow-hidden bg-card">
-                  <div className="flex w-full flex-col justify-between gap-3 bg-muted/20 p-4 text-left sm:flex-row sm:items-center sm:px-5">
+                <section className="border-t border-border">
+                  <div className="flex w-full flex-col justify-between gap-3 py-3 text-left sm:flex-row sm:items-center">
                     <button
                       onClick={() => toggleSection("threePlusMonths")}
                       aria-expanded={!collapsedSections.threePlusMonths}
@@ -1612,7 +1609,7 @@ export function ClientAuditTool({
                   </div>
 
                   {!collapsedSections.threePlusMonths && (
-                    <CardContent className="p-0 border-t border-border/40">
+                    <div className="border-t border-border/60">
                       {groups.threePlusMonths.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-12 text-center space-y-3">
                           <div className="w-12 h-12 rounded-full bg-muted/50 flex items-center justify-center">
@@ -1663,9 +1660,9 @@ export function ClientAuditTool({
                           </div>
                         </>
                       )}
-                    </CardContent>
+                    </div>
                   )}
-                </Card>
+                </section>
               </div>
             </TabsContent>
 
@@ -1815,7 +1812,7 @@ export function ClientAuditTool({
                   {/* Global preview controls */}
                   {isSandboxActive && (
                     <div className="space-y-5 rounded-xl bg-muted/50 p-4 animate-in fade-in slide-in-from-top-2 duration-300">
-                      <h3 className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                      <h3 className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                         <Sparkles size={14} className="text-primary-strong" /> Global preview controls
                       </h3>
 

@@ -12,7 +12,7 @@ const SessionWorksheetTemplate = ({ clientName, date }: SessionWorksheetTemplate
     <div className="border-2 border-border rounded-2xl overflow-hidden mb-6 break-inside-avoid">
       <div className="bg-muted/50 px-4 py-2 border-b-2 border-border flex items-center gap-2">
         <Icon size={16} className="text-muted-foreground" />
-        <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
+        <h3 className="text-[13px] font-semibold text-muted-foreground">{title}</h3>
       </div>
       <div style={{ height }} className="p-4" />
     </div>

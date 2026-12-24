@@ -286,7 +286,7 @@ const DebugAppointmentPage = () => {
  {debugClient && (
  <div className="p-6 bg-primary-foreground/5 rounded-xl border border-primary-foreground/10 space-y-4 animate-in fade-in zoom-in-95">
  <div className="flex items-center justify-between">
- <h4 className="font-semibold text-xs uppercase tracking-[0.14em] text-primary/50">Active Test Environment</h4>
+ <h4 className="font-semibold text-[10px] uppercase tracking-[0.14em] text-primary/50">Active Test Environment</h4>
  <Button variant="ghost" size="sm" onClick={cleanupTestData} className="h-7 text-[10px] text-destructive/70 hover:text-rose-300 hover:bg-muted0/10">
  <Trash2 size={12} className="mr-1" /> Purge Test Data
  </Button>

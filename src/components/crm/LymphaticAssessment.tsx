@@ -449,7 +449,7 @@ const LymphaticAssessment = ({
 
                 {showGuide && (
                   <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-500 p-2">
-                    <h4 className="text-xs font-medium text-muted-foreground">Step-by-Step</h4>
+                    <h4 className="text-[11px] font-medium text-muted-foreground">Step-by-Step</h4>
                     <div className="space-y-3">
                       {[
                         "Palpate temporal-parietal suture — glide test",

@@ -1272,10 +1272,10 @@ const TimetablePage = () => {
         )}
         style={{ height: pullDist > 0 ? pullDist : 0 }}
       >
-        <span className={cn("flex items-center gap-1.5 text-xs font-semibold text-muted-foreground")}>
+        <span className={cn("flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground")}>
           <RefreshCw
             size={14}
-            className={cn(pullDist >= PULL_THRESHOLD && "text-chart-primary", loading && "animate-spin")}
+            className={cn(pullDist >= PULL_THRESHOLD && "text-primary-strong", loading && "animate-spin")}
           />
           {pullDist >= PULL_THRESHOLD ? "Release to refresh" : loading ? "Refreshing…" : "Pull to refresh"}
         </span>
@@ -1287,10 +1287,10 @@ const TimetablePage = () => {
         subtitle="Plan the fortnight, pencil in proposals, then confirm bookings."
         actions={
           <>
-            <Badge className="bg-chart-primary/10 text-chart-primary border-none" variant="outline">
+            <Badge className="bg-primary/10 text-primary-strong border-none" variant="outline">
               {summary.openSlots} open
             </Badge>
-            <Badge className="bg-rose-500/10 text-rose-700 dark:text-rose-300 border-none" variant="outline">
+            <Badge className="bg-destructive/10 text-destructive-strong border-none" variant="outline">
               {summary.booked} booked
             </Badge>
             <Badge className="bg-muted text-muted-foreground border-none" variant="outline">
@@ -1378,7 +1378,7 @@ const TimetablePage = () => {
             {suggestions.length > 0 && (
               <TabsTrigger value="suggestions" className="gap-2">
                 <Sparkles size={14} /> Suggestions
-                <span className="ml-1 h-5 w-5 rounded-full bg-chart-primary text-[11px] font-semibold text-primary-foreground flex items-center justify-center leading-none">
+                <span className="ml-1 h-5 w-5 rounded-full bg-primary text-[11px] font-semibold tabular-nums text-primary-foreground flex items-center justify-center leading-none">
                   {suggestions.length}
                 </span>
               </TabsTrigger>
@@ -1550,7 +1550,7 @@ const TimetablePage = () => {
                 <Button
                   key={i}
                   variant="outline"
-                  className="justify-start font-medium"
+                  className="justify-start h-9 rounded-lg text-[13px] font-medium"
                   disabled={working}
                   onClick={() => {
                     const startIso = new Date(s.start).toISOString();
@@ -1560,12 +1560,12 @@ const TimetablePage = () => {
                     handleCreateProposal(startIso, endIso);
                   }}
                 >
-                  <PenLine size={14} className="mr-2 text-chart-primary" />
+                  <PenLine size={14} className="mr-2 text-primary-strong" />
                   {practiceFormat(new Date(s.start), "h:mm a")} — {minutesForEventType(eventTypeId, kind)} min
                 </Button>
               ))}
               {!slotListForDay(pickingDay).length && (
-                <p className="text-sm text-muted-foreground">No times on this day.</p>
+                <p className="text-[13px] text-muted-foreground">No times on this day.</p>
               )}
             </div>
           )}
@@ -1591,8 +1591,8 @@ const TimetablePage = () => {
           {proposalFor && (
             <div className="space-y-3">
               <div className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2">
-                <span className="text-xs font-semibold text-muted-foreground">Who</span>
-                <span className="text-sm font-bold text-foreground">
+                <span className="text-[11px] font-medium text-muted-foreground">Who</span>
+                <span className="text-[13px] font-semibold text-foreground">
                   {proposalFor.kind === "fnh"
                     ? fnhClients.find((c) => c.id === proposalFor.client_id)?.name ||
                       "FNH client"
@@ -1600,13 +1600,13 @@ const TimetablePage = () => {
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2">
-                <span className="text-xs font-semibold text-muted-foreground">Type</span>
+                <span className="text-[11px] font-medium text-muted-foreground">Type</span>
                 <Badge variant="outline" className="capitalize">
                   {proposalFor.kind}
                 </Badge>
               </div>
               <div className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2">
-                <span className="text-xs font-semibold text-muted-foreground">Status</span>
+                <span className="text-[11px] font-medium text-muted-foreground">Status</span>
                 <StatusBadge status={proposalFor.status} />
               </div>
             </div>
@@ -1614,7 +1614,7 @@ const TimetablePage = () => {
           <DialogFooter className="flex sm:justify-between">
             <Button
               variant="outline"
-              className="gap-1.5"
+              className="gap-1.5 rounded-lg"
               onClick={handleDrop}
               disabled={working || proposalFor?.status === "confirmed"}
             >
@@ -1625,7 +1625,7 @@ const TimetablePage = () => {
                 Close
               </Button>
               <Button
-                className="gap-1.5"
+                className="gap-1.5 rounded-lg"
                 onClick={handleConfirm}
                 disabled={working || proposalFor?.status === "confirmed"}
               >
@@ -1661,8 +1661,8 @@ const TimetablePage = () => {
                 <div className="space-y-2.5">
                   <div className="flex gap-2.5">
                     <div className="flex-1 rounded-lg bg-muted/40 px-3 py-2.5">
-                      <div className="text-xs font-medium text-muted-foreground">Date</div>
-                      <div className="mt-0.5 text-sm font-semibold text-foreground">
+                      <div className="text-[11px] font-medium text-muted-foreground">Date</div>
+                      <div className="mt-0.5 text-[13px] font-semibold text-foreground">
                         {start ? practiceFormat(start, "EEE d MMM yyyy") : "—"}
                         {start && end && eventFor.allDay && !practiceSameDay(start, practiceAddDays(end, -1)) && end > start
                           ? ` – ${practiceFormat(practiceAddDays(end, -1), "EEE d MMM")}`
@@ -1670,8 +1670,8 @@ const TimetablePage = () => {
                       </div>
                     </div>
                     <div className="flex-1 rounded-lg bg-muted/40 px-3 py-2.5">
-                      <div className="text-xs font-medium text-muted-foreground">Time</div>
-                      <div className="mt-0.5 text-sm font-semibold text-foreground">
+                      <div className="text-[11px] font-medium text-muted-foreground">Time</div>
+                      <div className="mt-0.5 text-[13px] font-semibold text-foreground">
                         {eventFor.allDay
                           ? "All day"
                           : start
@@ -1679,7 +1679,7 @@ const TimetablePage = () => {
                             : "—"}
                       </div>
                       {!eventFor.allDay && minutes !== null && minutes > 0 && (
-                        <div className="text-xs text-muted-foreground">
+                        <div className="text-[11px] text-muted-foreground">
                           {minutes >= 60 ? `${Math.floor(minutes / 60)}h${minutes % 60 ? ` ${minutes % 60}m` : ""}` : `${minutes} min`}
                         </div>
                       )}
@@ -1687,15 +1687,15 @@ const TimetablePage = () => {
                   </div>
                   {eventFor.location && (
                     <div className="rounded-lg bg-muted/40 px-3 py-2.5">
-                      <div className="text-xs font-medium text-muted-foreground">Location</div>
-                      <div className="mt-0.5 text-sm font-medium text-foreground break-words">{eventFor.location}</div>
+                      <div className="text-[11px] font-medium text-muted-foreground">Location</div>
+                      <div className="mt-0.5 text-[13px] font-medium text-foreground break-words">{eventFor.location}</div>
                     </div>
                   )}
                   {person && (
                     <div className="rounded-lg bg-muted/40 px-3 py-2.5">
-                      <div className="text-xs font-medium text-muted-foreground">{isFnh ? "Client" : "Student"}</div>
-                      <div className="mt-0.5 text-[15px] font-bold text-foreground">{person.name}</div>
-                      {person.email && <div className="text-sm text-muted-foreground">{person.email}</div>}
+                      <div className="text-[11px] font-medium text-muted-foreground">{isFnh ? "Client" : "Student"}</div>
+                      <div className="mt-0.5 text-[15px] font-semibold text-foreground">{person.name}</div>
+                      {person.email && <div className="text-[13px] text-muted-foreground">{person.email}</div>}
                     </div>
                   )}
                   {person && isFnh && (
@@ -1706,7 +1706,7 @@ const TimetablePage = () => {
                       Open client record
                     </a>
                   )}
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[11px] text-muted-foreground">
                     This isn't a Cal.com booking the timetable manages — change or cancel it in your calendar.
                   </p>
                 </div>
@@ -1728,14 +1728,7 @@ const TimetablePage = () => {
             <>
               <DialogHeader>
                 <div className="flex items-center gap-3">
-                  <div
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base font-semibold text-white"
-                    style={{
-                      background: appointmentFor.source === "voice"
-                        ? "hsl(var(--chart-primary))"
-                        : "hsl(var(--chart-primary))",
-                    }}
-                  >
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-[15px] font-semibold text-primary-strong">
                     {(appointmentFor.attendeeName || appointmentFor.title || "?").charAt(0).toUpperCase()}
                   </div>
                   <div className="min-w-0">
@@ -1755,31 +1748,31 @@ const TimetablePage = () => {
               </DialogHeader>
               <div className="space-y-2.5">
                 <div className="rounded-lg bg-muted/40 px-3 py-2.5">
-                  <div className="text-xs font-medium text-muted-foreground">
+                  <div className="text-[11px] font-medium text-muted-foreground">
                     {appointmentFor.source === "voice" ? "Student" : "Client"}
                   </div>
-                  <div className="mt-0.5 text-[15px] font-bold text-foreground">
+                  <div className="mt-0.5 text-[15px] font-semibold text-foreground">
                     {appointmentFor.attendeeName || appointmentFor.title || "—"}
                   </div>
                 </div>
                 {appointmentFor.attendeeEmail && (
                   <div className="rounded-lg bg-muted/40 px-3 py-2.5">
-                    <div className="text-xs font-medium text-muted-foreground">Email</div>
-                    <div className="mt-0.5 text-sm font-medium text-foreground">{appointmentFor.attendeeEmail}</div>
+                    <div className="text-[11px] font-medium text-muted-foreground">Email</div>
+                    <div className="mt-0.5 text-[13px] font-medium text-foreground break-words">{appointmentFor.attendeeEmail}</div>
                   </div>
                 )}
                 <div className="flex gap-2.5">
                   <div className="flex-1 rounded-lg bg-muted/40 px-3 py-2.5">
-                    <div className="text-xs font-medium text-muted-foreground">Date</div>
-                    <div className="mt-0.5 text-sm font-semibold text-foreground">
+                    <div className="text-[11px] font-medium text-muted-foreground">Date</div>
+                    <div className="mt-0.5 text-[13px] font-semibold text-foreground">
                       {appointmentFor.start
                         ? practiceFormat(new Date(appointmentFor.start), "EEE d MMM yyyy")
                         : "—"}
                     </div>
                   </div>
                   <div className="flex-1 rounded-lg bg-muted/40 px-3 py-2.5">
-                    <div className="text-xs font-medium text-muted-foreground">Time</div>
-                    <div className="mt-0.5 text-sm font-semibold text-foreground">
+                    <div className="text-[11px] font-medium text-muted-foreground">Time</div>
+                    <div className="mt-0.5 text-[13px] font-semibold text-foreground tabular-nums">
                       {appointmentFor.start
                         ? practiceFormat(new Date(appointmentFor.start), "h:mm a")
                         : "—"}
@@ -1788,8 +1781,8 @@ const TimetablePage = () => {
                 </div>
                 {appointmentFor.title && appointmentFor.title !== appointmentFor.attendeeName && (
                   <div className="rounded-lg bg-muted/40 px-3 py-2.5">
-                    <div className="text-xs font-medium text-muted-foreground">Title</div>
-                    <div className="mt-0.5 text-sm font-medium text-foreground">{appointmentFor.title}</div>
+                    <div className="text-[11px] font-medium text-muted-foreground">Title</div>
+                    <div className="mt-0.5 text-[13px] font-medium text-foreground break-words">{appointmentFor.title}</div>
                   </div>
                 )}
                 {appointmentFor.source === "fnh" && appointmentFor.appointmentId && (
@@ -1805,8 +1798,8 @@ const TimetablePage = () => {
           )}
           <DialogFooter className="flex sm:justify-between pt-1">
             <Button
-              variant="destructive"
-              className="gap-1.5"
+              variant="outline"
+              className="gap-1.5 rounded-lg border-destructive/30 text-destructive-strong hover:bg-destructive/10 hover:text-destructive-strong"
               onClick={openCancelConfirm}
               disabled={cancellingAppt}
             >
@@ -1834,7 +1827,7 @@ const TimetablePage = () => {
 
           {appointmentFor?.attendeeEmail && (
             <div className="space-y-2">
-              <label className="flex items-center gap-2 text-sm font-medium cursor-pointer select-none">
+              <label className="flex items-center gap-2 text-[13px] font-medium cursor-pointer select-none">
                 <input type="checkbox" checked={emailOnCancel} onChange={(e) => setEmailOnCancel(e.target.checked)} />
                 Email {appointmentFor.attendeeName?.split(" ")[0] || "the client"} a cancellation note
               </label>
@@ -1843,19 +1836,19 @@ const TimetablePage = () => {
                   value={cancelMessage}
                   onChange={(e) => setCancelMessage(e.target.value)}
                   rows={6}
-                  className="w-full text-sm rounded-xl border border-border bg-background px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full text-[16px] md:text-[13px] rounded-lg border border-border bg-background px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-ring"
                 />
               )}
             </div>
           )}
 
           <DialogFooter className="flex sm:justify-between">
-            <Button variant="outline" onClick={() => setConfirmCancelOpen(false)} disabled={cancellingAppt}>
+            <Button variant="outline" className="rounded-lg" onClick={() => setConfirmCancelOpen(false)} disabled={cancellingAppt}>
               Keep booking
             </Button>
             <Button
               variant="destructive"
-              className="gap-1.5"
+              className="gap-1.5 rounded-lg"
               onClick={handleCancelAppointment}
               disabled={cancellingAppt}
             >
@@ -1891,9 +1884,9 @@ const TimetablePage = () => {
                   {steps.map((label, i) => (
                     <div key={label} className="flex items-center gap-1.5 flex-1">
                       <div className={cn(
-                        "flex-1 rounded-full text-center text-[11px] font-bold py-1.5 border",
+                        "flex-1 rounded-lg text-center text-[11px] font-semibold py-1.5 border transition-colors",
                         i < stage && "bg-primary/10 text-primary-strong border-primary/25",
-                        i === stage && "bg-primary text-primary-foreground border-primary",
+                        i === stage && "bg-primary/15 text-primary-strong border-primary/40",
                         i > stage && "text-muted-foreground border-border",
                       )}>
                         {label}
@@ -1905,15 +1898,15 @@ const TimetablePage = () => {
                 {/* Email panel */}
                 {workflowEmailOpen && email && (
                   <div className="space-y-2 rounded-xl border border-border/60 bg-muted/20 p-3">
-                    <div className="text-xs text-muted-foreground">To {email}</div>
+                    <div className="text-[11px] text-muted-foreground">To {email}</div>
                     <textarea
                       value={workflowMsg}
                       onChange={(e) => setWorkflowMsg(e.target.value)}
                       rows={7}
-                      className="w-full text-sm rounded-lg border border-border bg-background px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+                      className="w-full text-[16px] md:text-[13px] rounded-lg border border-border bg-background px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-ring"
                     />
                     <div className="flex justify-end gap-2">
-                      <Button variant="ghost" size="sm" onClick={() => setWorkflowEmailOpen(false)}>Cancel</Button>
+                      <Button variant="ghost" size="sm" className="rounded-lg" onClick={() => setWorkflowEmailOpen(false)}>Cancel</Button>
                       <Button
                         size="sm"
                         disabled={workflowBusy}
@@ -1946,7 +1939,7 @@ const TimetablePage = () => {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="gap-1.5"
+                        className="gap-1.5 rounded-lg"
                         onClick={() => {
                           const first = (p.student_name || "there").split(" ")[0];
                           setWorkflowMsg(`Hi ${first},\n\nI've got a time in mind for you — ${practiceFormat(new Date(p.slot_start), "EEEE d MMMM 'at' h:mm a")}. What do you think? If it works I'll lock it in; if not, tell me what suits.\n\nAll the best,\nDaniele`);
@@ -1960,7 +1953,7 @@ const TimetablePage = () => {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-destructive"
+                        className="text-destructive-strong hover:bg-destructive/10 hover:text-destructive-strong rounded-lg"
                         disabled={workflowBusy}
                         onClick={async () => {
                           setWorkflowBusy(true);
@@ -1978,7 +1971,7 @@ const TimetablePage = () => {
                       <Button
                         size="sm"
                         disabled={workflowBusy || !isDraft}
-                        className="gap-1.5"
+                        className="gap-1.5 rounded-lg"
                         onClick={async () => {
                           setWorkflowBusy(true);
                           const created = await pencilInDraft(p);
@@ -1993,7 +1986,7 @@ const TimetablePage = () => {
                       <Button
                         size="sm"
                         disabled={workflowBusy}
-                        className="gap-1.5"
+                        className="gap-1.5 rounded-lg"
                         onClick={async () => {
                           setWorkflowBusy(true);
                           try { await confirmProposal(p); showSuccess("Locked in to Cal.com."); setWorkflowFor({ ...p, status: "confirmed" }); fetchData(); }
@@ -2005,7 +1998,7 @@ const TimetablePage = () => {
                       </Button>
                     )}
                     {stage === 2 && (
-                      <span className="text-sm font-semibold text-chart-primary flex items-center gap-1.5"><Check size={16} /> Locked in</span>
+                      <span className="text-[13px] font-semibold text-primary-strong flex items-center gap-1.5"><Check size={16} /> Locked in</span>
                     )}
                   </div>
                 </DialogFooter>
@@ -2020,7 +2013,7 @@ const TimetablePage = () => {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Plane size={18} className="text-chart-primary" /> Block out-of-office
+              <Plane size={18} className="text-primary-strong" /> Block out-of-office
             </DialogTitle>
             <DialogDescription>
               Hold a block of time as busy on Cal.com so no one can book it. This is a hard
@@ -2030,7 +2023,7 @@ const TimetablePage = () => {
           <div className="grid gap-4">
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">
+                <Label className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">
                   Start
                 </Label>
                 <Input
@@ -2040,7 +2033,7 @@ const TimetablePage = () => {
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">
+                <Label className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">
                   End
                 </Label>
                 <Input
@@ -2051,7 +2044,7 @@ const TimetablePage = () => {
               </div>
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label className="text-xs font-medium text-muted-foreground">
+              <Label className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">
                 Reason (optional)
               </Label>
               <Input
@@ -2062,10 +2055,10 @@ const TimetablePage = () => {
             </div>
           </div>
           <DialogFooter className="flex sm:justify-between">
-            <Button variant="ghost" onClick={() => setOooOpen(false)} disabled={settingOoo}>
+            <Button variant="ghost" className="rounded-lg" onClick={() => setOooOpen(false)} disabled={settingOoo}>
               Close
             </Button>
-            <Button className="gap-1.5" onClick={handleSetOutOfOffice} disabled={settingOoo}>
+            <Button className="gap-1.5 rounded-lg" onClick={handleSetOutOfOffice} disabled={settingOoo}>
               {settingOoo ? <Loader2 className="animate-spin" size={14} /> : <Plane size={14} />}
               Set out-of-office
             </Button>
@@ -2093,9 +2086,9 @@ function GcalStatusRow({
         {loading ? (
           <Loader2 size={14} className="text-muted-foreground animate-spin" />
         ) : (
-          <CalendarDays size={14} className="text-chart-primary" />
+          <CalendarDays size={14} className="text-primary-strong" />
         )}
-        <span className="text-xs font-medium text-muted-foreground">
+        <span className="text-[11px] font-medium text-muted-foreground">
           Calendar
         </span>
       </div>
@@ -2143,7 +2136,7 @@ function PlannerBar({
   return (
     <div className="rounded-xl border border-border bg-card p-3 flex flex-col lg:flex-row gap-3 lg:items-end">
       <div className="flex flex-col gap-1.5 flex-1 min-w-0">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">
           Session type
         </label>
         <Select value={kind} onValueChange={(v) => onKindChange(v as SessionKind)}>
@@ -2162,7 +2155,7 @@ function PlannerBar({
       </div>
 
       <div className="flex flex-col gap-1.5 flex-1 min-w-0">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">
           {kind === "fnh" ? "Event type" : "Lesson length"}
         </label>
         <Select
@@ -2189,7 +2182,7 @@ function PlannerBar({
       </div>
 
       <div className="flex flex-col gap-1.5 flex-[1.5] min-w-0">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">
           {kind === "fnh" ? "Client" : "Student"}
         </label>
         {kind === "fnh" ? (
@@ -2220,18 +2213,18 @@ function PlannerBar({
                           </span>
                           <span className="flex items-center gap-1 shrink-0 ml-2">
                             {c.last_session_at === null && (
-                              <span className="rounded bg-muted px-1 py-[1px] text-[11px] font-semibold text-muted-foreground leading-none">
+                              <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground leading-none">
                                 Never seen
                               </span>
                             )}
                             {c.last_session_at && (
-                              <span className="rounded bg-muted px-1 py-[1px] text-[11px] font-semibold text-muted-foreground leading-none">
+                              <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground leading-none">
                                 Last {practiceFormat(new Date(c.last_session_at), "d MMM")}
                                 <span className="opacity-70">·&nbsp;{fmtSpan(differenceInDays(new Date(), new Date(c.last_session_at)))} ago</span>
                               </span>
                             )}
                             {c.next_session_at ? (
-                              <span className="rounded bg-chart-primary/10 px-1 py-[1px] text-[11px] font-bold text-chart-primary leading-none">
+                              <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-primary-strong leading-none">
                                 Next {practiceFormat(new Date(c.next_session_at), "d MMM")}
                                 {c.last_session_at && (
                                   <span className="opacity-70">
@@ -2241,7 +2234,7 @@ function PlannerBar({
                                 )}
                               </span>
                             ) : (
-                              <span className="rounded bg-amber-500/10 px-1 py-[1px] text-[11px] font-bold text-amber-600 leading-none">
+                              <span className="rounded-md bg-warning/10 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-warning-strong leading-none">
                                 No next
                               </span>
                             )}
@@ -2293,18 +2286,18 @@ function PlannerBar({
                         </span>
                         <span className="flex items-center gap-1 shrink-0 ml-2">
                           {s.last_session_at === null && (
-                            <span className="rounded bg-muted px-1 py-[1px] text-[11px] font-semibold text-muted-foreground leading-none">
+                            <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground leading-none">
                               Never seen
                             </span>
                           )}
                           {s.last_session_at && (
-                            <span className="rounded bg-muted px-1 py-[1px] text-[11px] font-semibold text-muted-foreground leading-none">
+                            <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground leading-none">
                               Last {practiceFormat(new Date(s.last_session_at), "d MMM")}
                               <span className="opacity-70">·&nbsp;{fmtSpan(differenceInDays(new Date(), new Date(s.last_session_at)))} ago</span>
                             </span>
                           )}
                           {s.next_session_at ? (
-                            <span className="rounded bg-chart-primary/10 px-1 py-[1px] text-[11px] font-bold text-chart-primary leading-none">
+                            <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-primary-strong leading-none">
                               Next {practiceFormat(new Date(s.next_session_at), "d MMM")}
                               {s.last_session_at && (
                                 <span className="opacity-70">
@@ -2314,7 +2307,7 @@ function PlannerBar({
                               )}
                             </span>
                           ) : (
-                            <span className="rounded bg-amber-500/10 px-1 py-[1px] text-[11px] font-bold text-amber-600 leading-none">
+                            <span className="rounded-md bg-warning/10 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-warning-strong leading-none">
                               No next
                             </span>
                           )}
@@ -2335,18 +2328,18 @@ function PlannerBar({
 function StatusBadge({ status }: { status: BookingProposal["status"] }) {
   if (status === "confirmed")
     return (
-      <Badge className="bg-primary/10 text-primary-strong border-none" variant="outline">
+      <Badge className="border-primary/25 bg-primary/10 text-primary-strong" variant="outline">
         Confirmed
       </Badge>
     );
   if (status === "suggested")
     return (
-      <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary-strong">
+      <Badge variant="outline" className="border-dashed border-primary/30 bg-primary/[0.06] text-primary-strong">
         Suggested
       </Badge>
     );
   return (
-    <Badge variant="warning" className="border-none">
+    <Badge variant="outline" className="border-warning/25 bg-warning/10 text-warning-strong">
       Proposed
     </Badge>
   );
@@ -2399,7 +2392,7 @@ function FortnightMockup({
 }) {
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-24 text-muted-foreground">
+      <div className="flex items-center justify-center py-24 text-[13px] text-muted-foreground">
         <Loader2 className="animate-spin mr-2" size={18} /> Loading timetable…
       </div>
     );
@@ -2407,7 +2400,7 @@ function FortnightMockup({
 
   if (error) {
     return (
-      <div className="flex items-start gap-3 p-4 bg-rose-50 border border-rose-100 rounded-xl text-rose-700 text-sm">
+      <div className="flex items-start gap-3 p-4 bg-destructive/10 border border-destructive/20 rounded-xl text-destructive-strong text-[13px]">
         <AlertTriangle size={16} className="shrink-0 mt-0.5" /> {error}
       </div>
     );
@@ -2422,7 +2415,7 @@ function FortnightMockup({
     <div className="space-y-5">
       {hideNav ? (
         title ? (
-          <p className="text-xs font-medium text-muted-foreground">{title}</p>
+          <p className="text-[11px] font-medium text-muted-foreground">{title}</p>
         ) : null
       ) : (
         <div className="flex items-center justify-between gap-3">
@@ -2431,11 +2424,11 @@ function FortnightMockup({
             size="sm"
             onClick={onPrev}
             disabled={fortnightIndex <= 0}
-            className="gap-1.5"
+            className="gap-1.5 rounded-lg"
           >
             <ChevronLeft size={14} /> Previous
           </Button>
-          <p className="text-xs font-medium text-muted-foreground">
+          <p className="text-[11px] font-medium text-muted-foreground tabular-nums">
             Fortnight {fortnightIndex + 1} of {totalFortnights}
           </p>
           <Button
@@ -2443,7 +2436,7 @@ function FortnightMockup({
             size="sm"
             onClick={onNext}
             disabled={fortnightIndex >= totalFortnights - 1}
-            className="gap-1.5"
+            className="gap-1.5 rounded-lg"
           >
             Next <ChevronRight size={14} />
           </Button>
@@ -2455,13 +2448,14 @@ function FortnightMockup({
         return (
         <div key={wi} className="space-y-2">
           <div className="flex items-center justify-between px-1">
-            <p className="text-xs font-medium text-muted-foreground/70">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">
               Week {wi + 1} — {practiceFormat(week[0], "d MMM")} to {practiceFormat(week[6], "d MMM yyyy")}
             </p>
             {onToggleWeek && (
               <button
                 onClick={() => onToggleWeek(weekKey)}
-                className="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground/70 hover:text-foreground"
+                aria-expanded={!isHidden}
+                className="flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-[11px] font-semibold text-muted-foreground/70 transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
               >
                 {isHidden ? <><Eye size={11} /> Show</> : <><EyeOff size={11} /> Hide</>}
               </button>
@@ -2550,8 +2544,8 @@ function DayCell({
   const isPast = differenceInMinutes(date, new Date()) < -1;
   const isOpen = state === DayState.OPEN;
 
-  // Auto-draft preview merges live proposals (amber) with unsaved draft chips
-  // (sky). If a real proposal already exists at the same slot for the same
+  // Auto-draft preview merges live proposals (warning) with unsaved draft chips
+  // (dashed primary). If a real proposal already exists at the same slot for the same
   // person, the mirrored draft chip is redundant — the Simulator used to show
   // "Nicole Rotenstein 2:30pm" twice (draft + proposal). Drop the draft echo.
   // Draft preview rows carry the embedded client key in their id (draft:<key>);
@@ -2576,32 +2570,32 @@ function DayCell({
       className={cn(
         "rounded-xl border p-2.5 min-h-[140px] flex flex-col transition-all",
         state === DayState.BLOCKED && "bg-muted/40 border-border/60 opacity-70 cursor-default",
-        state === DayState.OPEN && "bg-card border-border hover:border-chart-primary/50 cursor-pointer",
-        state === DayState.BOOKED && "bg-rose-500/[0.05] border-rose-500/20 cursor-default",
+        state === DayState.OPEN && "bg-card border-border hover:border-primary/40 cursor-pointer",
+        state === DayState.BOOKED && "bg-destructive/5 border-destructive/20 cursor-default",
         state === DayState.EMPTY && "bg-muted/20 border-border/40 cursor-default",
         isPast && "opacity-45"
       )}
     >
-      <div className="flex items-center justify-between mb-1.5">
+      <div className="flex items-center justify-between mb-2">
         <div>
-          <p className="text-xs font-medium text-muted-foreground">
+          <p className="text-[11px] font-medium text-muted-foreground">
             {weekdayLabel(date)}
           </p>
-          <p className="text-sm font-bold text-foreground leading-tight">{practiceFormat(date, "d")}</p>
+          <p className="text-[15px] font-semibold tabular-nums text-foreground leading-tight">{practiceFormat(date, "d")}</p>
         </div>
         <StateDot state={state} />
       </div>
 
-      <div className="flex-1 space-y-1">
+      <div className="flex-1 space-y-1.5">
         {blocked && (
-          <div className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
-            <Ban size={9} /> Blocked
+          <div className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+            <Ban size={11} /> Blocked
           </div>
         )}
 
         {(() => {
-          const fmtT = (iso: string | undefined | null) =>
-            iso ? practiceFormat(new Date(iso), "h:mma").toLowerCase() + " · " : "";
+          const fmtTime = (iso: string | undefined | null) =>
+            iso ? practiceFormat(new Date(iso), "h:mma").toLowerCase() : "";
           const items = [
             ...bookings.map((b, i) => ({
               t: b.start ? new Date(b.start).getTime() : 0,
@@ -2610,29 +2604,56 @@ function DayCell({
                   key={`b-${b.uid || b.id || i}`}
                   onClick={(e) => { e.stopPropagation(); onOpenBooking(b); }}
                   title={b.title || b.attendeeName || "Appointment"}
-                  className="w-full text-left text-[11px] font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20 rounded-md px-1.5 py-0.5 truncate hover:bg-rose-500/15 transition-colors cursor-pointer"
+                  className="block w-full rounded-lg border border-destructive/20 bg-destructive/10 px-2 py-1.5 text-left text-destructive-strong transition-colors hover:bg-destructive/15 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 cursor-pointer"
                 >
-                  {fmtT(b.start)}{b.attendeeName || b.title || "Booked"}
+                  <span className="flex items-center gap-1 text-[11px] font-medium tabular-nums opacity-80">
+                    {b.source === "voice" ? <Music size={11} className="shrink-0" /> : <User size={11} className="shrink-0" />}
+                    {fmtTime(b.start)}
+                  </span>
+                  <span className="mt-0.5 block break-words text-[13px] font-semibold leading-snug">
+                    {b.attendeeName || b.title || "Booked"}
+                  </span>
                 </button>
               ),
             })),
-            ...visibleProposals.map((p) => ({
-              t: new Date(p.slot_start).getTime(),
-              node: (
-                <button
-                  key={`p-${p.id}`}
-                  onClick={(e) => { e.stopPropagation(); onOpenProposal(p); }}
-                  className={cn(
-                    "w-full text-left text-[11px] font-semibold rounded-md px-1.5 py-0.5 truncate border",
-                    p.status === "confirmed" && "bg-primary/10 text-primary-strong border-primary/30",
-                    p.status === "suggested" && "bg-primary/10 text-primary-strong border-primary/30",
-                    p.status === "proposed" && "bg-chart-amber/15 text-warning-strong border-chart-amber/30",
-                  )}
-                >
-                  {fmtT(p.slot_start)}{p.student_name || (p.kind === "fnh" ? "FNH" : "student")}
-                </button>
-              ),
-            })),
+            ...visibleProposals.map((p) => {
+              const isDraft = String(p.id).startsWith("draft:");
+              return {
+                t: new Date(p.slot_start).getTime(),
+                node: (
+                  <button
+                    key={`p-${p.id}`}
+                    onClick={(e) => { e.stopPropagation(); onOpenProposal(p); }}
+                    className={cn(
+                      "block w-full rounded-lg border px-2 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
+                      p.status === "confirmed" && "border-primary/30 bg-primary/10 text-primary-strong hover:bg-primary/15",
+                      p.status === "suggested" &&
+                        (isDraft
+                          ? "border-dashed border-primary/30 bg-primary/[0.06] text-primary-strong hover:bg-primary/10"
+                          : "border-primary/25 bg-primary/10 text-primary-strong hover:bg-primary/15"),
+                      p.status === "proposed" && "border-warning/25 bg-warning/10 text-warning-strong hover:bg-warning/15",
+                    )}
+                  >
+                    <span className="flex items-center gap-1 text-[11px] font-medium tabular-nums opacity-80">
+                      {p.status === "proposed" ? (
+                        <PenLine size={11} className="shrink-0" />
+                      ) : isDraft ? (
+                        <Sparkles size={11} className="shrink-0" />
+                      ) : (
+                        <Check size={11} className="shrink-0" />
+                      )}
+                      {fmtTime(p.slot_start)}
+                    </span>
+                    <span className="mt-0.5 block break-words text-[13px] font-semibold leading-snug">
+                      {p.student_name || (p.kind === "fnh" ? "FNH" : "student")}
+                    </span>
+                    {isDraft && (
+                      <span className="mt-0.5 block text-[11px] font-medium opacity-80">Draft</span>
+                    )}
+                  </button>
+                ),
+              };
+            }),
           ].sort((a, b) => a.t - b.t);
           return <>{items.map((x) => x.node)}</>;
         })()}
@@ -2643,24 +2664,34 @@ function DayCell({
             type="button"
             onClick={(e) => { e.stopPropagation(); onOpenEvent(ev); }}
             title={ev.summary || "Busy"}
-            className="block w-full cursor-pointer truncate rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-left text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted"
+            className="block w-full cursor-pointer rounded-lg border border-border bg-card/60 px-2 py-1.5 text-left text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
           >
-            {!ev.allDay && ev.start ? practiceFormat(new Date(ev.start), "h:mma").toLowerCase() + " · " : ""}
-            {ev.summary || "Busy"}
+            <span className="flex items-center gap-1 text-[11px] font-medium tabular-nums">
+              <CalendarDays size={11} className="shrink-0" />
+              {ev.allDay
+                ? "All day"
+                : ev.start
+                  ? practiceFormat(new Date(ev.start), "h:mma").toLowerCase()
+                  : ""}
+            </span>
+            <span className="mt-0.5 block break-words text-[13px] font-medium leading-snug text-foreground/90">
+              {ev.summary || "Busy"}
+            </span>
           </button>
         ))}
         {icloudEvents.length > 2 && (
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); setShowAllEvents((v) => !v); }}
-            className="pl-0.5 text-[11px] font-semibold text-primary hover:underline"
+            aria-expanded={showAllEvents}
+            className="rounded-lg px-1 py-0.5 text-[11px] font-semibold text-primary transition-colors hover:bg-primary/10 hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
           >
             {showAllEvents ? "Show less" : `+${icloudEvents.length - 2} more`}
           </button>
         )}
 
         {!blocked && isOpen && (
-          <div className="text-[11px] font-semibold text-chart-primary">
+          <div className="text-[11px] font-medium tabular-nums text-primary-strong">
             {(() => {
               const used = new Set([
                 ...bookings.map((b) => (b.start ? new Date(b.start).getTime() : 0)),
@@ -2682,8 +2713,8 @@ function DayCell({
 function StateDot({ state }: { state: DayState }) {
   if (state === DayState.BLOCKED)
     return <Ban size={11} className="text-muted-foreground" />;
-  if (state === DayState.BOOKED) return <CheckCircle2 size={12} className="text-chart-destructive" />;
-  if (state === DayState.OPEN) return <Circle size={11} className="text-chart-primary" />;
+  if (state === DayState.BOOKED) return <CheckCircle2 size={12} className="text-destructive-strong" />;
+  if (state === DayState.OPEN) return <Circle size={11} className="text-primary-strong" />;
   return <div className="w-2 h-2 rounded-full bg-muted-foreground/30" />;
 }
 
@@ -2700,7 +2731,7 @@ function ForecastPlot({
 }) {
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-24 text-muted-foreground">
+      <div className="flex items-center justify-center py-24 text-[13px] text-muted-foreground">
         <Loader2 className="animate-spin mr-2" size={18} /> Building forecast…
       </div>
     );
@@ -2708,7 +2739,7 @@ function ForecastPlot({
 
   if (error) {
     return (
-      <div className="flex items-start gap-3 p-4 bg-rose-50 border border-rose-100 rounded-xl text-rose-700 text-sm">
+      <div className="flex items-start gap-3 p-4 bg-destructive/10 border border-destructive/20 rounded-xl text-destructive-strong text-[13px]">
         <AlertTriangle size={16} className="shrink-0 mt-0.5" /> {error}
       </div>
     );
@@ -2720,7 +2751,7 @@ function ForecastPlot({
     <div className="space-y-6">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-          <p className="text-sm font-semibold text-foreground">Potential load over the next {data.length} weeks</p>
+          <p className="text-[13px] font-semibold tracking-tight text-foreground">Potential load over the next {data.length} weeks</p>
           <Badge className="bg-warning/10 text-warning-strong border-none" variant="outline">
             {proposed} proposed
           </Badge>
@@ -2749,8 +2780,8 @@ function ForecastPlot({
                 contentStyle={{
                   background: "hsl(var(--card))",
                   border: "1px solid hsl(var(--border))",
-                  borderRadius: 12,
-                  fontSize: 12,
+                  borderRadius: 8,
+                  fontSize: 11,
                 }}
               />
               <Bar dataKey="open" name="Open" stackId="a" fill="hsl(var(--chart-primary))" radius={[0, 0, 0, 0]} />
@@ -2762,12 +2793,12 @@ function ForecastPlot({
       </div>
 
       <div>
-        <p className="text-sm font-semibold text-foreground mb-3">Weekly breakdown</p>
+        <p className="text-[13px] font-semibold tracking-tight text-foreground mb-3">Weekly breakdown</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
           {data.map((w) => (
             <div key={w.label} className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2">
-              <span className="text-xs font-medium text-muted-foreground">{w.label}</span>
-              <span className="text-[11px] font-semibold text-chart-primary">{w.open} open</span>
+              <span className="text-[11px] font-medium text-muted-foreground tabular-nums">{w.label}</span>
+              <span className="text-[11px] font-semibold tabular-nums text-primary-strong">{w.open} open</span>
             </div>
           ))}
         </div>
@@ -2778,12 +2809,12 @@ function ForecastPlot({
 
 function LegendRow() {
   return (
-    <div className="flex flex-wrap items-center gap-4 px-1 text-[11px] font-semibold text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-4 px-1 text-[11px] font-medium text-muted-foreground">
       <span className="flex items-center gap-1.5">
-        <Circle size={11} className="text-chart-primary" /> Open
+        <Circle size={11} className="text-primary-strong" /> Open
       </span>
       <span className="flex items-center gap-1.5">
-        <CheckCircle2 size={11} className="text-chart-destructive" /> Booked
+        <CheckCircle2 size={11} className="text-destructive-strong" /> Booked
       </span>
       <span className="flex items-center gap-1.5">
         <Ban size={11} className="text-muted-foreground" /> Blocked
@@ -2792,7 +2823,10 @@ function LegendRow() {
         <div className="w-2 h-2 rounded-full bg-muted-foreground/30" /> No availability
       </span>
       <span className="flex items-center gap-1.5">
-        <div className="w-2.5 h-2.5 rounded-sm bg-chart-amber/70" /> Proposed
+        <div className="w-2.5 h-2.5 rounded-sm bg-warning/70" /> Proposed
+      </span>
+      <span className="flex items-center gap-1.5">
+        <div className="w-2.5 h-2.5 rounded-sm border border-dashed border-primary/50 bg-primary/[0.06]" /> Draft
       </span>
       <span className="flex items-center gap-1.5">
         <div className="w-2.5 h-2.5 rounded-sm bg-primary" /> Confirmed
@@ -2814,8 +2848,8 @@ function SuggestionsPanel({
     return (
       <div className="text-center py-16 text-muted-foreground">
         <Sparkles size={32} className="mx-auto mb-3 opacity-40" />
-        <p className="text-sm font-semibold">No suggestions yet</p>
-        <p className="text-xs mt-1 max-w-sm mx-auto leading-relaxed">
+        <p className="text-[13px] font-semibold tracking-tight">No suggestions yet</p>
+        <p className="text-[11px] mt-1 max-w-sm mx-auto leading-relaxed">
           Suggestions appear when: a client has 2+ past sessions with a detectable rhythm,
           a client is overdue past their usual interval, or they have availability notes with matching open slots.
         </p>
@@ -2825,14 +2859,14 @@ function SuggestionsPanel({
 
   const sourceBadge = (source: Suggestion["source"]) => {
     if (source === "pattern")
-      return <Badge className="bg-chart-primary/10 text-chart-primary border-none text-[11px]" variant="outline">FNH pattern</Badge>;
+      return <Badge className="border-primary/25 bg-primary/10 text-primary-strong text-[11px]" variant="outline">FNH pattern</Badge>;
     if (source === "voice-pattern")
-      return <Badge className="bg-primary/10 text-primary-strong border-none text-[11px]" variant="outline">Voice pattern</Badge>;
+      return <Badge className="border-primary/25 bg-primary/10 text-primary-strong text-[11px]" variant="outline">Voice pattern</Badge>;
     if (source === "overdue")
-      return <Badge className="bg-rose-500/10 text-rose-700 dark:text-rose-300 border-none text-[11px]" variant="outline">FNH overdue</Badge>;
+      return <Badge className="border-destructive/25 bg-destructive/10 text-destructive-strong text-[11px]" variant="outline">FNH overdue</Badge>;
     if (source === "voice-overdue")
-      return <Badge className="bg-rose-500/10 text-rose-700 dark:text-rose-300 border-none text-[11px]" variant="outline">Voice overdue</Badge>;
-    return <Badge className="bg-warning/10 text-warning-strong border-none text-[11px]" variant="outline">Availability</Badge>;
+      return <Badge className="border-destructive/25 bg-destructive/10 text-destructive-strong text-[11px]" variant="outline">Voice overdue</Badge>;
+    return <Badge className="border-warning/25 bg-warning/10 text-warning-strong text-[11px]" variant="outline">Availability</Badge>;
   };
 
   return (
@@ -2848,15 +2882,15 @@ function SuggestionsPanel({
         >
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <p className="min-w-0 break-words text-sm font-semibold text-foreground">{s.clientName}</p>
+              <p className="min-w-0 break-words text-[13px] font-semibold text-foreground">{s.clientName}</p>
               {sourceBadge(s.source)}
             </div>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-[11px] text-muted-foreground mt-0.5">
               {s.reason} · {practiceFormat(s.predictedDate, "EEE d MMM yyyy")}
             </p>
-            <div className="flex items-center gap-1.5 mt-1.5">
+            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
               {s.availableSlots.slice(0, 4).map((sl, j) => (
-                <span key={j} className="rounded bg-chart-primary/10 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-chart-primary">
+                <span key={j} className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-primary-strong">
                   {sl.time}
                 </span>
               ))}
@@ -2868,7 +2902,7 @@ function SuggestionsPanel({
           <Button
             size="sm"
             variant="outline"
-            className="shrink-0 gap-1.5 rounded-xl"
+            className="shrink-0 gap-1.5 h-8 rounded-lg text-[12px]"
             onClick={() => onAccept(s)}
             disabled={working}
           >

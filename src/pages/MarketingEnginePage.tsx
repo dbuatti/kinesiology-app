@@ -4,7 +4,7 @@ import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Mic,
   Target,
@@ -295,19 +295,23 @@ Please provide the final output ready to be reviewed.`;
  <SelectContent>
  <SelectItem value="custom" className="text-[13px] font-medium">From scratch / custom story</SelectItem>
 
- <div className="px-2 py-1.5 text-[11px] font-medium text-muted-foreground">Testimonials (nice words)</div>
+ <SelectGroup>
+ <SelectLabel className="px-2 py-1.5 text-[11px] font-medium normal-case tracking-normal text-muted-foreground">Testimonials (nice words)</SelectLabel>
  {vaultWins.map(win => (
  <SelectItem key={win.id} value={`vault-${win.id}`}>
  {win.client_name}: {win.content.substring(0,30)}...
  </SelectItem>
  ))}
- 
- <div className="px-2 py-1.5 text-[11px] font-medium text-muted-foreground">Clinical wins (cases)</div>
+ </SelectGroup>
+
+ <SelectGroup>
+ <SelectLabel className="px-2 py-1.5 text-[11px] font-medium normal-case tracking-normal text-muted-foreground">Clinical wins (cases)</SelectLabel>
  {recentWins.map(win => (
  <SelectItem key={win.id} value={win.id}>
  {win.clients?.name} - {win.issue?.substring(0,30)}...
  </SelectItem>
  ))}
+ </SelectGroup>
  </SelectContent>
  </Select>
  </div>

@@ -63,7 +63,7 @@ const WORKSHEETS: WorksheetItem[] = [
     id: "north-star",
     label: "Setting Your North Star",
     icon: Target,
-    group: "Personal Growth",
+    group: "Personal growth",
     description: "Clarify your yearly intention and the keystone practices that keep you on track.",
     render: (onBack) => <InteractiveIntentionWorksheet onBack={onBack} />,
   },
@@ -71,7 +71,7 @@ const WORKSHEETS: WorksheetItem[] = [
     id: "where-your-value-begins",
     label: "Where Your Value Begins",
     icon: Lightbulb,
-    group: "Personal Growth",
+    group: "Personal growth",
     description: "Uncover how you've been giving your value away before it's received.",
     render: (onBack) => <WhereYourValueBeginsWorksheet submissionId={null} onComplete={() => {}} onBack={onBack} />,
   },
@@ -79,7 +79,7 @@ const WORKSHEETS: WorksheetItem[] = [
     id: "fear-creativity",
     label: "Fear & Creativity",
     icon: Zap,
-    group: "Personal Growth",
+    group: "Personal growth",
     description: "See how the fear-brain collapses your creative range, and expand it.",
     render: (onBack) => <FearCreativityWorksheet submissionId={null} onComplete={() => {}} onBack={onBack} />,
   },
@@ -87,7 +87,7 @@ const WORKSHEETS: WorksheetItem[] = [
     id: "inner-awareness",
     label: "Inner Awareness",
     icon: Brain,
-    group: "Personal Growth",
+    group: "Personal growth",
     description: "Track presence, triggers and choice across a real week.",
     render: (onBack) => <InnerAwarenessWorksheet submissionId={null} onComplete={() => {}} onBack={onBack} />,
   },
@@ -95,7 +95,7 @@ const WORKSHEETS: WorksheetItem[] = [
     id: "anger-flow",
     label: "Anger & Flow",
     icon: Activity,
-    group: "Personal Growth",
+    group: "Personal growth",
     description: "Locate your anger, what it protects, and the flow beneath it.",
     render: (onBack) => <AngerFlowWorksheet submissionId={null} onComplete={() => {}} onBack={onBack} />,
   },
@@ -111,7 +111,7 @@ const WORKSHEETS: WorksheetItem[] = [
 
 const WORKSHEETS_BY_ID = new Map(WORKSHEETS.map((w) => [w.id, w]));
 
-const GROUP_ORDER = ["Business", "Personal Growth", "Course"];
+const GROUP_ORDER = ["Business", "Personal growth", "Course"];
 
 const WorksheetsPage = () => {
   const navigate = useNavigate();
@@ -144,7 +144,7 @@ const WorksheetsPage = () => {
   return (
     <AppLayout>
       <div className="w-full">
-        <div className="mb-7">
+        <div className="mb-6">
           <PageHeader
             icon={BookOpen}
             title="Worksheets"
@@ -154,7 +154,7 @@ const WorksheetsPage = () => {
 
         {groups.map(({ group, items }) => (
           <section key={group} className="mb-8">
-            <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">
+            <h2 className="mb-3 text-[12px] font-semibold text-muted-foreground">
               {group}
             </h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -162,13 +162,13 @@ const WorksheetsPage = () => {
                 <button
                   key={w.id}
                   onClick={() => navigate(`/worksheets?w=${w.id}`)}
-                  className="group rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-primary/40"
+                  className="group rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
                 >
                   <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary-strong">
-                    <w.icon size={18} />
+                    <w.icon size={16} />
                   </span>
-                  <h3 className="mb-1 text-[13px] font-semibold tracking-tight text-foreground">{w.label}</h3>
-                  <p className="text-[13px] leading-relaxed text-muted-foreground">{w.description}</p>
+                  <h3 className="mb-1 break-words text-[13px] font-semibold tracking-tight text-foreground">{w.label}</h3>
+                  <p className="break-words text-[13px] leading-relaxed text-muted-foreground">{w.description}</p>
                 </button>
               ))}
             </div>

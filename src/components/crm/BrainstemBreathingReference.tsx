@@ -148,11 +148,11 @@ const BrainstemBreathingReference = () => {
           <CardContent className="p-8 pt-0 space-y-6">
             <div className="grid grid-cols-1 gap-4">
               <div className="p-4 bg-card/5 rounded-2xl border border-primary-foreground/10">
-                <h5 className="font-semibold text-primary text-xs uppercase tracking-[0.14em] mb-2">Flexor Dominance?</h5>
+                <h5 className="font-semibold text-primary text-[10px] uppercase tracking-[0.14em] mb-2">Flexor Dominance?</h5>
                 <p className="text-sm text-muted-foreground/60">If client is slumped or "curled in," prioritize <strong>Pons (Extensor)</strong> breathing like Biots or Deep Inhalation.</p>
               </div>
               <div className="p-4 bg-card/5 rounded-2xl border border-primary-foreground/10">
-                <h5 className="font-semibold text-rose-400 text-xs uppercase tracking-[0.14em] mb-2">Extensor Dominance?</h5>
+                <h5 className="font-semibold text-destructive-strong text-[10px] uppercase tracking-[0.14em] mb-2">Extensor Dominance?</h5>
                 <p className="text-sm text-muted-foreground/60">If client is rigid or "arched back," prioritize <strong>Medulla/Midbrain (Flexor)</strong> breathing like Forced Exhalation or Breath Holds.</p>
               </div>
             </div>

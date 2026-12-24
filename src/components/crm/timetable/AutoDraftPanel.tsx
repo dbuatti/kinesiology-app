@@ -2,7 +2,8 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, Wand2, CalendarClock, AlertTriangle, Check, X, Plane, Search, Clock, Mail, BookmarkPlus, Copy, PenLine } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Loader2, Wand2, CalendarClock, AlertTriangle, Check, X, Plane, Search, Clock, Mail, BookmarkPlus, Copy, PenLine, SlidersHorizontal, ChevronDown } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { format } from "date-fns";
 import {
@@ -123,14 +124,15 @@ function medianGapDays(dates: Date[]): number | null {
 }
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-// Distinct, calm colours per weekday so the list is scannable by day.
+// Weekdays on primary tint, weekends muted — scannable by day without
+// borrowing clinical status hues (warning/rose) for decoration.
 const WEEKDAY_CHIP = [
   "bg-muted text-muted-foreground",
   "bg-primary/10 text-primary-strong",
   "bg-primary/10 text-primary-strong",
-  "bg-warning/10 text-warning-strong",
-  "bg-muted text-foreground",
-  "bg-rose-500/10 text-rose-700 dark:text-rose-300",
+  "bg-primary/10 text-primary-strong",
+  "bg-primary/10 text-primary-strong",
+  "bg-primary/10 text-primary-strong",
   "bg-muted text-muted-foreground",
 ];
 
@@ -224,13 +226,15 @@ function AvailabilityEditor({
     <div className="mt-2 rounded-xl border border-border/60 bg-muted/20 p-2.5 space-y-2.5" onClick={(e) => e.stopPropagation()}>
       {/* Cadence */}
       <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="text-xs font-medium text-muted-foreground/70 mr-0.5">Sees me</span>
+        <span className="text-[11px] font-medium text-muted-foreground/70 mr-0.5">Sees me</span>
         {CADENCE_OPTIONS.map((opt) => (
           <button
             key={opt.label}
+            type="button"
             onClick={() => onSave({ cadenceDays: opt.days })}
+            aria-pressed={(cadenceDays ?? null) === opt.days}
             className={cn(
-              "text-[11px] font-semibold rounded-md px-1.5 py-0.5 border",
+              "text-[11px] font-semibold rounded-lg px-2 py-0.5 border transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
               (cadenceDays ?? null) === opt.days
                 ? "bg-primary/10 text-primary-strong border-primary/30"
                 : "border-border text-muted-foreground hover:text-foreground",
@@ -243,13 +247,15 @@ function AvailabilityEditor({
 
       {/* Session length */}
       <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="text-xs font-medium text-muted-foreground/70 mr-0.5">Length</span>
+        <span className="text-[11px] font-medium text-muted-foreground/70 mr-0.5">Length</span>
         {[{ l: "Auto", v: null }, { l: "30m", v: 30 }, { l: "45m", v: 45 }, { l: "60m", v: 60 }].map((o) => (
           <button
             key={o.l}
+            type="button"
             onClick={() => onSave({ sessionLengthMin: o.v })}
+            aria-pressed={(sessionLengthMin ?? null) === o.v}
             className={cn(
-              "text-[11px] font-semibold rounded-md px-1.5 py-0.5 border",
+              "text-[11px] font-semibold rounded-lg px-2 py-0.5 border transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
               (sessionLengthMin ?? null) === o.v
                 ? "bg-primary/10 text-primary-strong border-primary/30"
                 : "border-border text-muted-foreground hover:text-foreground",
@@ -262,11 +268,13 @@ function AvailabilityEditor({
 
       {/* Service / rate — the Cal.com event type booked at confirm time */}
       <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="text-xs font-medium text-muted-foreground/70 mr-0.5">Books as</span>
+        <span className="text-[11px] font-medium text-muted-foreground/70 mr-0.5">Books as</span>
         <button
+          type="button"
           onClick={() => onSave({ eventTypeId: null })}
+          aria-pressed={!eventTypeId}
           className={cn(
-            "text-[11px] font-semibold rounded-md px-1.5 py-0.5 border",
+            "text-[11px] font-semibold rounded-lg px-2 py-0.5 border transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
             !eventTypeId ? "bg-primary/10 text-primary-strong border-primary/30" : "border-border text-muted-foreground hover:text-foreground",
           )}
         >
@@ -275,9 +283,11 @@ function AvailabilityEditor({
         {DRAFT_SERVICES.filter((s) => s.kind === kind).map((s) => (
           <button
             key={s.id}
+            type="button"
             onClick={() => onSave({ eventTypeId: s.id })}
+            aria-pressed={eventTypeId === s.id}
             className={cn(
-              "text-[11px] font-semibold rounded-md px-1.5 py-0.5 border",
+              "text-[11px] font-semibold rounded-lg px-2 py-0.5 border transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
               eventTypeId === s.id ? "bg-primary/10 text-primary-strong border-primary/30" : "border-border text-muted-foreground hover:text-foreground",
             )}
           >
@@ -288,13 +298,15 @@ function AvailabilityEditor({
 
       {/* Buffer before (online prep etc.) */}
       <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="text-xs font-medium text-muted-foreground/70 mr-0.5">Gap before</span>
+        <span className="text-[11px] font-medium text-muted-foreground/70 mr-0.5">Gap before</span>
         {[0, 15, 30].map((m) => (
           <button
             key={m}
+            type="button"
             onClick={() => onSave({ bufferBeforeMin: m === 0 ? null : m })}
+            aria-pressed={(bufferBeforeMin ?? 0) === m}
             className={cn(
-              "text-[11px] font-semibold rounded-md px-1.5 py-0.5 border",
+              "text-[11px] font-semibold rounded-lg px-2 py-0.5 border transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
               (bufferBeforeMin ?? 0) === m
                 ? "bg-primary/10 text-primary-strong border-primary/30"
                 : "border-border text-muted-foreground hover:text-foreground",
@@ -308,9 +320,15 @@ function AvailabilityEditor({
       {windows.length > 0 && (
         <div className="flex flex-wrap gap-1">
           {windows.map((w, i) => (
-            <span key={i} className="flex items-center gap-1 rounded-full bg-primary/10 text-primary-strong text-[11px] font-semibold pl-2 pr-1 py-0.5">
+            <span key={i} className="flex items-center gap-1 rounded-lg bg-primary/10 text-primary-strong text-[11px] font-semibold pl-2 pr-1 py-0.5">
               {windowLabel(w)}
-              <button onClick={() => onSave({ windows: windows.filter((_, j) => j !== i) })} className="hover:text-destructive">
+              <button
+                type="button"
+                onClick={() => onSave({ windows: windows.filter((_, j) => j !== i) })}
+                aria-label={`Remove window ${windowLabel(w)}`}
+                title="Remove window"
+                className="rounded-md p-0.5 hover:bg-destructive/10 hover:text-destructive-strong focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
+              >
                 <X size={10} />
               </button>
             </span>
@@ -325,25 +343,29 @@ function AvailabilityEditor({
           onChange={(e) => setText(e.target.value)}
           rows={2}
           placeholder={'Type it: "Wed anytime, Tue until 2pm, Fri anytime" or "any day from 5:30pm"'}
-          className="w-full text-xs rounded-lg border border-border bg-background px-2 py-1.5 resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+          className="w-full text-[16px] md:text-[13px] rounded-lg border border-border bg-background px-2 py-1.5 resize-none focus:outline-none focus:ring-2 focus:ring-ring"
         />
         <button
+          type="button"
           onClick={parseText}
           disabled={!text.trim()}
-          className="text-[11px] font-medium text-primary-strong rounded-full border border-primary/30 bg-primary/10 px-3 py-1 disabled:opacity-40"
+          className="text-[11px] font-medium text-primary-strong rounded-lg border border-primary/30 bg-primary/10 px-2.5 py-1 transition-colors hover:bg-primary/15 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
         >
           Read from text
         </button>
       </div>
 
-      <div className="text-xs font-medium text-muted-foreground/70">or set manually</div>
+      <div className="text-[11px] font-medium text-muted-foreground/70">Or set manually</div>
       <div className="flex flex-wrap gap-1">
         {DAY_TOGGLES.map(({ d, l }) => (
           <button
             key={d}
+            type="button"
             onClick={() => toggleDay(d)}
+            aria-pressed={days.includes(d)}
+            aria-label={`Available ${l}`}
             className={cn(
-              "text-[11px] font-semibold rounded-md px-1.5 py-0.5 border",
+              "text-[11px] font-semibold rounded-lg px-2 py-0.5 border transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
               days.includes(d) ? "bg-primary/10 text-primary-strong border-primary/30" : "border-border text-muted-foreground hover:text-foreground",
             )}
           >
@@ -354,13 +376,14 @@ function AvailabilityEditor({
       </div>
       <div className="flex items-center gap-1.5 flex-wrap">
         <span className="text-[11px] text-muted-foreground">from</span>
-        <input type="time" value={from} onChange={(e) => setFrom(e.target.value)} className="text-xs rounded-md border border-border bg-background px-1.5 py-0.5" />
+        <input type="time" value={from} onChange={(e) => setFrom(e.target.value)} className="text-[16px] md:text-[13px] rounded-lg border border-border bg-background px-1.5 py-0.5" />
         <span className="text-[11px] text-muted-foreground">to</span>
-        <input type="time" value={to} onChange={(e) => setTo(e.target.value)} className="text-xs rounded-md border border-border bg-background px-1.5 py-0.5" />
+        <input type="time" value={to} onChange={(e) => setTo(e.target.value)} className="text-[16px] md:text-[13px] rounded-lg border border-border bg-background px-1.5 py-0.5" />
         <button
+          type="button"
           onClick={add}
           disabled={!from && !to && days.length === 0}
-          className="text-[11px] font-medium text-primary-strong rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 disabled:opacity-40"
+          className="text-[11px] font-medium text-primary-strong rounded-lg border border-primary/30 bg-primary/10 px-2.5 py-0.5 transition-colors hover:bg-primary/15 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
         >
           Add window
         </button>
@@ -580,6 +603,7 @@ export default function AutoDraftPanel({
   };
   const [search, setSearch] = useState("");
   const [showNoHistory, setShowNoHistory] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [groupByKind, setGroupByKind] = useState(true);
   const [preferFortnightly, setPreferFortnightly] = useState(true);
   const [horizonWeeks, setHorizonWeeks] = useState(12);
@@ -869,6 +893,12 @@ export default function AutoDraftPanel({
   };
 
   const pendingCount = result ? result.assignments.filter((a) => !acceptedKeys.has(a.clientId)).length : 0;
+  const preferDaysLabel =
+    preferDays.length === 0
+      ? "All days"
+      : DAY_TOGGLES.filter(({ d }) => preferDays.includes(d))
+          .map(({ l }) => l)
+          .join(", ");
 
   return (
     <div className="space-y-4">
@@ -879,7 +909,7 @@ export default function AutoDraftPanel({
             <Lightbulb size={13} /> Where to open up
           </div>
           {insights.map((ins) => (
-            <p key={ins.weekday} className="text-sm text-foreground leading-relaxed">
+            <p key={ins.weekday} className="text-[13px] text-foreground leading-relaxed">
               {ins.message}
             </p>
           ))}
@@ -890,15 +920,15 @@ export default function AutoDraftPanel({
       <div className="rounded-2xl border border-border/60 overflow-hidden">
         <div className="px-4 py-2.5 bg-muted/40 border-b border-border/50 space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-muted-foreground">
+            <span className="text-[11px] font-medium tabular-nums text-muted-foreground">
               {selected.size} selected{awayCount > 0 && ` · ${awayCount} away`}
             </span>
             <div className="flex items-center gap-3">
-              <button onClick={selectAllShown} className="text-[11px] font-semibold text-primary-strong hover:text-primary">
+              <button type="button" onClick={selectAllShown} className="rounded-lg px-1 py-0.5 text-[11px] font-semibold text-primary-strong transition-colors hover:bg-primary/10">
                 Select shown
               </button>
               {selected.size > 0 && (
-                <button onClick={() => setSelected(new Set())} className="text-[11px] font-semibold text-muted-foreground hover:text-foreground">
+                <button type="button" onClick={() => setSelected(new Set())} className="rounded-lg px-1 py-0.5 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
                   Clear
                 </button>
               )}
@@ -910,7 +940,7 @@ export default function AutoDraftPanel({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search clients…"
-              className="w-full text-sm rounded-lg border border-border bg-background pl-8 pr-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-full text-[16px] md:text-[13px] rounded-lg border border-border bg-background pl-8 pr-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
 
@@ -921,25 +951,28 @@ export default function AutoDraftPanel({
               <span className="text-[11px] text-muted-foreground">No saved sets yet</span>
             )}
             {savedSets.map((set) => (
-              <span key={set.name} className="group flex items-center rounded-full bg-muted/70 text-[11px] font-medium overflow-hidden">
+              <span key={set.name} className="group flex items-center rounded-lg bg-muted/70 text-[11px] font-medium overflow-hidden">
                 <button
+                  type="button"
                   onClick={() => setSelected(new Set(set.keys))}
                   title={`Load ${set.keys.length} clients`}
                   className="pl-2.5 pr-1.5 py-0.5 hover:bg-primary/10 hover:text-primary-strong"
                 >
-                  {set.name} <span className="text-muted-foreground">({set.keys.length})</span>
+                  {set.name} <span className="text-muted-foreground tabular-nums">({set.keys.length})</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => persistSets(savedSets.filter((s) => s.name !== set.name))}
                   title="Delete set"
-                  className="px-1.5 py-0.5 text-muted-foreground hover:text-destructive hover:bg-rose-500/[0.08]"
+                  aria-label={`Delete set ${set.name}`}
+                  className="px-1.5 py-0.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive-strong"
                 >
                   <X size={10} />
                 </button>
               </span>
             ))}
             {selected.size > 0 && (
-              <button onClick={saveCurrentSet} className="text-[11px] font-semibold text-primary-strong hover:text-primary rounded-full border border-primary/30 px-2 py-0.5">
+              <button type="button" onClick={saveCurrentSet} className="text-[11px] font-semibold text-primary-strong hover:text-primary rounded-lg border border-primary/30 px-2 py-0.5 transition-colors hover:bg-primary/10">
                 Save current
               </button>
             )}
@@ -983,7 +1016,7 @@ export default function AutoDraftPanel({
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <span className="min-w-0 break-words text-sm font-semibold leading-tight text-foreground">{c.name}</span>
+                      <span className="min-w-0 break-words text-[13px] font-semibold leading-snug text-foreground">{c.name}</span>
                       <span
                         className={cn(
                           "text-[11px] font-semibold px-1.5 py-0.5 rounded-full shrink-0",
@@ -995,21 +1028,21 @@ export default function AutoDraftPanel({
                     </div>
                     <div className="flex items-center gap-1.5 mt-1">
                       {away ? (
-                        <span className="text-xs text-destructive font-medium">
+                        <span className="text-[11px] text-destructive-strong font-medium">
                           {away.until >= "2900-01-01"
                             ? "Off the books (indefinite)"
                             : `Away until ${practiceFormat(practiceWallToUtc(Number(away.until.slice(0, 4)), Number(away.until.slice(5, 7)), Number(away.until.slice(8, 10)), 0, 0), "d MMM")}`}
                         </span>
                       ) : noHistory ? (
-                        <span className="text-xs text-warning-strong">No history yet</span>
+                        <span className="text-[11px] text-warning-strong font-medium">No history yet</span>
                       ) : (
                         <>
                           {p && (
-                            <span className={cn("text-[11px] font-bold rounded px-1.5 py-0.5", WEEKDAY_CHIP[p.weekday])}>
+                            <span className={cn("text-[11px] font-semibold rounded-md px-1.5 py-0.5", WEEKDAY_CHIP[p.weekday])}>
                               {WEEKDAYS[p.weekday]}
                             </span>
                           )}
-                          <span className="text-xs text-muted-foreground">
+                          <span className="text-[11px] text-muted-foreground tabular-nums">
                             {timeText}
                             {c.pastSessions.length > 0 && ` · ${c.pastSessions.length}×`}
                             {(c.upcomingSessions?.length ?? 0) > 0 && (
@@ -1024,10 +1057,13 @@ export default function AutoDraftPanel({
                   {/* Availability + away controls */}
                   {!away && (
                     <button
+                      type="button"
                       onClick={(e) => { e.stopPropagation(); setAvailEditKey(availEditKey === c.key ? null : c.key); }}
                       title="Set availability (when they can come)"
+                      aria-label={`Set availability for ${c.name}`}
+                      aria-expanded={availEditKey === c.key}
                       className={cn(
-                        "shrink-0 p-1 rounded-lg hover:bg-primary/10 hover:text-primary-strong",
+                        "shrink-0 p-1 rounded-lg transition-colors hover:bg-primary/10 hover:text-primary-strong focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
                         (availabilityByKey[c.key]?.windows?.length || availEditKey === c.key) ? "text-primary-strong bg-primary/10" : "text-muted-foreground",
                       )}
                     >
@@ -1036,17 +1072,21 @@ export default function AutoDraftPanel({
                   )}
                   {away ? (
                     <button
+                      type="button"
                       onClick={(e) => { e.stopPropagation(); onSetAway?.(c.key, null); }}
                       title="Mark as back / available"
-                      className="text-[11px] font-semibold text-destructive hover:opacity-80 shrink-0"
+                      className="text-[11px] font-semibold text-destructive-strong hover:opacity-80 shrink-0"
                     >
                       Back
                     </button>
                   ) : (
                     <button
+                      type="button"
                       onClick={(e) => { e.stopPropagation(); setAwayDraft(""); setAwayEditKey(editingAway ? null : c.key); }}
                       title="Mark away / off the books"
-                      className={cn("shrink-0 p-1 rounded-lg text-muted-foreground hover:text-destructive hover:bg-rose-500/[0.08]", editingAway && "text-rose-500 bg-rose-500/10")}
+                      aria-label={`Mark ${c.name} away or off the books`}
+                      aria-expanded={editingAway}
+                      className={cn("shrink-0 p-1 rounded-lg transition-colors hover:text-destructive-strong hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25", editingAway && "text-destructive-strong bg-destructive/10")}
                     >
                       <Plane size={14} />
                     </button>
@@ -1058,12 +1098,12 @@ export default function AutoDraftPanel({
                   ((availabilityByKey[c.key]?.windows?.length ?? 0) > 0 || availabilityByKey[c.key]?.cadenceDays != null) && (
                     <div className="flex flex-wrap gap-1 mt-1.5">
                       {availabilityByKey[c.key]?.cadenceDays != null && (
-                        <span className="rounded-full bg-muted text-muted-foreground text-[11px] font-semibold px-2 py-0.5">
+                        <span className="rounded-md bg-muted text-muted-foreground text-[11px] font-semibold px-2 py-0.5">
                           {cadenceLabel(availabilityByKey[c.key]!.cadenceDays!)}
                         </span>
                       )}
                       {(availabilityByKey[c.key]?.windows ?? []).map((w, i) => (
-                        <span key={i} className="rounded-full bg-primary/10 text-primary-strong text-[11px] font-semibold px-2 py-0.5">
+                        <span key={i} className="rounded-md bg-primary/10 text-primary-strong text-[11px] font-semibold px-2 py-0.5">
                           {windowLabel(w)}
                         </span>
                       ))}
@@ -1089,29 +1129,31 @@ export default function AutoDraftPanel({
                     <input
                       type="date"
                       value={awayDraft}
-                      className="text-base md:text-sm rounded-lg border border-border bg-background px-2 py-1"
+                      className="text-[16px] md:text-[13px] rounded-lg border border-border bg-background px-2 py-1"
                       min={practiceDateKey(new Date())}
                       onChange={(e) => setAwayDraft(e.target.value)}
                     />
                     <button
+                      type="button"
                       disabled={!awayDraft || awayDraft < practiceDateKey(new Date())}
                       onClick={() => {
                         onSetAway?.(c.key, awayDraft);
                         setAwayEditKey(null);
                         setAwayDraft("");
                       }}
-                      className="text-[11px] font-semibold text-primary-strong hover:text-primary-strong rounded-full border border-primary/50 px-2 py-0.5 disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="text-[11px] font-semibold text-primary-strong hover:text-primary-strong rounded-lg border border-primary/40 px-2 py-0.5 transition-colors hover:bg-primary/10 disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       Set
                     </button>
                     <span className="text-[11px] text-muted-foreground">or</span>
                     <button
+                      type="button"
                       onClick={() => {
                         onSetAway?.(c.key, "2999-01-01");
                         setAwayEditKey(null);
                         setAwayDraft("");
                       }}
-                      className="text-[11px] font-semibold text-destructive hover:opacity-80 rounded-full border border-destructive/30 px-2 py-0.5"
+                      className="text-[11px] font-semibold text-destructive-strong hover:opacity-80 rounded-lg border border-destructive/30 px-2 py-0.5 transition-colors hover:bg-destructive/10"
                     >
                       Off the books indefinitely
                     </button>
@@ -1121,14 +1163,16 @@ export default function AutoDraftPanel({
             );
           })}
           {visibleClients.length === 0 && (
-            <div className="px-4 py-8 text-center text-sm text-muted-foreground">
+            <div className="px-4 py-8 text-center text-[13px] text-muted-foreground">
               {search ? "No clients match your search." : "No clients with history yet."}
             </div>
           )}
         </div>
         {!search && noHistoryCount > 0 && (
           <button
+            type="button"
             onClick={() => setShowNoHistory((v) => !v)}
+            aria-expanded={showNoHistory}
             className="w-full px-4 py-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground bg-muted/30 border-t border-border/40"
           >
             {showNoHistory ? "Hide" : "Show"} {noHistoryCount} client{noHistoryCount === 1 ? "" : "s"} with no history yet
@@ -1144,8 +1188,9 @@ export default function AutoDraftPanel({
             .map((c) => (
               <button
                 key={c.key}
+                type="button"
                 onClick={() => toggle(c.key)}
-                className="group flex items-center gap-1 rounded-full bg-muted/60 hover:bg-rose-500/[0.08] pl-2.5 pr-1.5 py-0.5 text-xs font-medium text-foreground transition-colors"
+                className="group flex items-center gap-1 rounded-lg bg-muted/60 hover:bg-destructive/10 pl-2.5 pr-1.5 py-0.5 text-[13px] font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
                 title="Remove from draft"
               >
                 {c.name}
@@ -1155,80 +1200,105 @@ export default function AutoDraftPanel({
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none">
-          <Checkbox checked={groupByKind} onCheckedChange={(v) => setGroupByKind(!!v)} />
-          Batch same type together
-        </label>
-        <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none">
-          <Checkbox checked={preferFortnightly} onCheckedChange={(v) => setPreferFortnightly(!!v)} />
-          <span title="Only stretches inferred-weekly clients to fortnightly when a week is over-full; explicit Weekly is never stretched.">
-            Fortnightly if full
-          </span>
-        </label>
-        <div className="flex items-center gap-1.5">
-          <span className="text-xs text-muted-foreground">Draft</span>
-          {[2, 4, 8, 12].map((w) => (
-            <button
-              key={w}
-              onClick={() => setHorizonWeeks(w)}
-              aria-pressed={horizonWeeks === w}
-              aria-label={`Draft ${w} weeks ahead`}
-              className={cn(
-                "text-[11px] font-semibold rounded-md px-1.5 py-0.5 border",
-                horizonWeeks === w ? "bg-primary/10 text-primary-strong border-primary/30" : "border-border text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {w}w
-            </button>
-          ))}
-          <span className="text-xs text-muted-foreground">ahead</span>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="text-xs text-muted-foreground mr-0.5">Prioritise days</span>
-        {DAY_TOGGLES.map(({ d, l }) => (
+      {/* Secondary draft settings collapse behind a disclosure so the client
+          picker and primary Generate action stay the focus. */}
+      <Collapsible open={settingsOpen} onOpenChange={setSettingsOpen}>
+        <CollapsibleTrigger asChild>
           <button
-            key={d}
-            onClick={() => togglePreferDay(d)}
-            aria-pressed={preferDays.includes(d)}
-            aria-label={`Prioritise ${l}`}
-            className={cn(
-              "text-[11px] font-semibold rounded-md px-1.5 py-0.5 border",
-              preferDays.includes(d) ? "bg-primary/10 text-primary-strong border-primary/30" : "border-border text-muted-foreground hover:text-foreground",
-            )}
+            type="button"
+            aria-expanded={settingsOpen}
+            className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground shadow-xs transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
           >
-            {l}
+            <SlidersHorizontal size={13} className="shrink-0" />
+            Draft settings
+            <span className="hidden sm:inline truncate font-normal text-muted-foreground/70">
+              · {groupByKind ? "Batch by type" : "Mixed types"} · {horizonWeeks} weeks · {preferDaysLabel}
+            </span>
+            <ChevronDown
+              size={13}
+              className={cn("shrink-0 transition-transform", settingsOpen && "rotate-180")}
+            />
           </button>
-        ))}
-        {preferDays.length === 0 && <span className="text-[11px] text-muted-foreground">= all days</span>}
-      </div>
+        </CollapsibleTrigger>
+        <CollapsibleContent className="pt-3 space-y-3">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <label className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground cursor-pointer select-none">
+              <Checkbox checked={groupByKind} onCheckedChange={(v) => setGroupByKind(!!v)} />
+              Batch same type together
+            </label>
+            <label className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground cursor-pointer select-none">
+              <Checkbox checked={preferFortnightly} onCheckedChange={(v) => setPreferFortnightly(!!v)} />
+              <span title="Only stretches inferred-weekly clients to fortnightly when a week is over-full; explicit Weekly is never stretched.">
+                Fortnightly if full
+              </span>
+            </label>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] font-medium text-muted-foreground">Draft</span>
+              {[2, 4, 8, 12].map((w) => (
+                <button
+                  key={w}
+                  type="button"
+                  onClick={() => setHorizonWeeks(w)}
+                  aria-pressed={horizonWeeks === w}
+                  aria-label={`Draft ${w} weeks ahead`}
+                  className={cn(
+                    "text-[11px] font-semibold rounded-lg px-2 py-0.5 border transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
+                    horizonWeeks === w ? "bg-primary/10 text-primary-strong border-primary/30" : "border-border text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {w}w
+                </button>
+              ))}
+              <span className="text-[11px] font-medium text-muted-foreground">ahead</span>
+            </div>
+          </div>
 
-      {/* Open-slot supply per week — a week showing 0 means Cal.com returned no
-          bookable slots then (extend availability), not a scheduler bug. */}
-      <div className="flex items-center gap-1 flex-wrap">
-        <span className="text-xs text-muted-foreground mr-0.5">Open slots</span>
-        {supplyByWeek.slice(0, horizonWeeks).map((n, i) => (
-          <span
-            key={i}
-            title={`Week ${i + 1} from today: ${n} open slot${n === 1 ? "" : "s"} returned by Cal.com`}
-            className={cn(
-              "text-[11px] font-semibold rounded-md px-1.5 py-0.5 border",
-              n === 0
-                ? "border-destructive/30 text-destructive bg-destructive/10"
-                : "border-primary/40 text-primary-strong bg-primary/10",
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-[11px] font-medium text-muted-foreground mr-0.5">Prioritise days</span>
+            {DAY_TOGGLES.map(({ d, l }) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => togglePreferDay(d)}
+                aria-pressed={preferDays.includes(d)}
+                aria-label={`Prioritise ${l}`}
+                className={cn(
+                  "text-[11px] font-semibold rounded-lg px-2 py-0.5 border transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
+                  preferDays.includes(d) ? "bg-primary/10 text-primary-strong border-primary/30" : "border-border text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {l}
+              </button>
+            ))}
+            {preferDays.length === 0 && <span className="text-[11px] text-muted-foreground">= all days</span>}
+          </div>
+
+          {/* Open-slot supply per week — a week showing 0 means Cal.com returned no
+              bookable slots then (extend availability), not a scheduler bug. */}
+          <div className="flex items-center gap-1 flex-wrap">
+            <span className="text-[11px] font-medium text-muted-foreground mr-0.5">Open slots</span>
+            {supplyByWeek.slice(0, horizonWeeks).map((n, i) => (
+              <span
+                key={i}
+                title={`Week ${i + 1} from today: ${n} open slot${n === 1 ? "" : "s"} returned by Cal.com`}
+                className={cn(
+                  "text-[11px] font-semibold tabular-nums rounded-md px-2 py-0.5 border",
+                  n === 0
+                    ? "border-destructive/30 text-destructive-strong bg-destructive/10"
+                    : "border-primary/30 text-primary-strong bg-primary/10",
+                )}
+              >
+                W{i + 1}:{n}
+              </span>
+            ))}
+            {supplyByWeek.slice(0, horizonWeeks).some((n) => n === 0) && (
+              <span className="text-[11px] text-destructive-strong">
+                Weeks at 0 = no Cal.com availability that week
+              </span>
             )}
-          >
-            W{i + 1}:{n}
-          </span>
-        ))}
-        {supplyByWeek.slice(0, horizonWeeks).some((n) => n === 0) && (
-          <span className="text-[11px] text-destructive">
-            weeks at 0 = no Cal.com availability that week
-          </span>
-        )}
-      </div>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
 
       {/* Sticky so it's always reachable without scrolling to the end of the
           client list. */}
@@ -1251,7 +1321,7 @@ export default function AutoDraftPanel({
         <div className="space-y-3 pt-2">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div>
-              <p className="text-sm font-semibold text-foreground">
+              <p className="text-[13px] font-semibold tracking-tight text-foreground">
                 {result.assignments.length > 0
                   ? `Here's what I came up with — ${result.assignments.length} placed`
                   : "I couldn't place anyone with the current openings"}
@@ -1265,16 +1335,17 @@ export default function AutoDraftPanel({
                 size="sm"
                 variant="outline"
                 onClick={copyDraft}
-                className="rounded-full h-8 text-xs"
+                className="h-8 rounded-lg text-[12px]"
               >
                 <Copy className="h-3.5 w-3.5 mr-1.5" /> Copy
               </Button>
               {pendingCount > 0 && (
                 <Button
                   size="sm"
+                  variant="outline"
                   onClick={acceptAll}
                   disabled={accepting}
-                  className="rounded-full h-8 text-xs"
+                  className="h-8 rounded-lg border-primary/40 text-[12px] text-primary-strong hover:bg-primary/10 hover:text-primary-strong"
                 >
                   {accepting ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Check className="h-3.5 w-3.5 mr-1.5" />}
                   Pencil in all ({pendingCount})
@@ -1294,17 +1365,17 @@ export default function AutoDraftPanel({
                   accepted ? "border-primary/30 bg-primary/5" : "border-border/60 bg-card",
                 )}
               >
-                <CalendarClock size={16} className={cn("shrink-0", a.lowConfidence ? "text-warning" : "text-primary-strong")} />
+                <CalendarClock size={16} className={cn("shrink-0", a.lowConfidence ? "text-warning-strong" : "text-primary-strong")} />
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="min-w-0 break-words text-sm font-semibold text-foreground">{a.name}</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="min-w-0 break-words text-[13px] font-semibold text-foreground">{a.name}</span>
                     {a.lowConfidence && (
                       <Badge className="text-[11px] font-semibold border-none px-1.5 py-0 rounded-full bg-warning/10 text-warning-strong">
                         Guess
                       </Badge>
                     )}
                   </div>
-                  <div className="text-xs text-muted-foreground mt-0.5">
+                  <div className="text-[11px] text-muted-foreground mt-0.5 tabular-nums">
                     {practiceFormat(a.slotStart, "EEE d MMM · h:mm a")} — {a.reason}
                   </div>
                   {editTimeKey === a.clientId && !accepted && (
@@ -1313,18 +1384,20 @@ export default function AutoDraftPanel({
                         type="datetime-local"
                         value={timeDraft}
                         onChange={(e) => setTimeDraft(e.target.value)}
-                        className="text-base md:text-sm rounded-lg border border-border bg-background px-2 py-1"
+                        className="text-[16px] md:text-[13px] rounded-lg border border-border bg-background px-2 py-1"
                       />
                       <button
+                        type="button"
                         onClick={() => applyTimeOverride(a)}
                         disabled={!timeDraft}
-                        className="text-[11px] font-semibold text-primary-strong hover:text-primary-strong rounded-full border border-primary/50 px-2 py-0.5 disabled:opacity-40"
+                        className="text-[11px] font-semibold text-primary-strong hover:text-primary-strong rounded-lg border border-primary/40 px-2 py-0.5 transition-colors hover:bg-primary/10 disabled:opacity-40"
                       >
                         Save time
                       </button>
                       <button
+                        type="button"
                         onClick={() => { setEditTimeKey(null); setTimeDraft(""); }}
-                        className="text-[11px] font-semibold text-muted-foreground hover:text-foreground rounded-full border border-border px-2 py-0.5"
+                        className="text-[11px] font-semibold text-muted-foreground hover:text-foreground rounded-lg border border-border px-2 py-0.5 transition-colors hover:bg-muted"
                       >
                         Cancel
                       </button>
@@ -1334,16 +1407,18 @@ export default function AutoDraftPanel({
                 <div className="flex items-center gap-1.5 shrink-0">
                   {!accepted && (
                     <button
+                      type="button"
                       onClick={() => {
                         setEditTimeKey(editTimeKey === a.clientId ? null : a.clientId);
                         setTimeDraft(practiceDatetimeLocal(a.slotStart));
                       }}
                       title="Change this time"
+                      aria-expanded={editTimeKey === a.clientId}
                       className={cn(
-                        "flex items-center gap-1 text-[11px] font-semibold rounded-full border px-2 py-0.5",
+                        "flex items-center gap-1 text-[11px] font-semibold rounded-lg border px-2 py-0.5 transition-colors",
                         editTimeKey === a.clientId
                           ? "text-foreground bg-muted border-border"
-                          : "text-muted-foreground hover:text-foreground border-border",
+                          : "text-muted-foreground hover:text-foreground border-border hover:bg-muted/60",
                       )}
                     >
                       <Clock size={11} /> Time
@@ -1355,10 +1430,11 @@ export default function AutoDraftPanel({
                     </span>
                   ) : (
                     <button
+                      type="button"
                       onClick={() => pencilOne(a)}
                       disabled={pencilingKey === a.clientId}
                       title="Pencil this session in"
-                      className="flex items-center gap-1 text-[11px] font-semibold text-primary-strong hover:text-primary-strong rounded-full border border-primary/30 px-2 py-0.5 disabled:opacity-50"
+                      className="flex items-center gap-1 text-[11px] font-semibold text-primary-strong hover:text-primary-strong rounded-lg border border-primary/30 px-2 py-0.5 transition-colors hover:bg-primary/10 disabled:opacity-50"
                     >
                       {pencilingKey === a.clientId ? <Loader2 size={11} className="animate-spin" /> : <PenLine size={11} />}
                       Pencil in
@@ -1371,9 +1447,10 @@ export default function AutoDraftPanel({
                       </span>
                     ) : (
                       <button
+                        type="button"
                         onClick={() => setEmailModal({ a, message: defaultProposalMessage(a) })}
                         title="Email this client their proposed time"
-                        className="flex items-center gap-1 text-[11px] font-semibold text-primary-strong hover:text-primary rounded-full border border-primary/30 px-2 py-0.5"
+                        className="flex items-center gap-1 text-[11px] font-semibold text-primary-strong hover:text-primary rounded-lg border border-primary/30 px-2 py-0.5 transition-colors hover:bg-primary/10"
                       >
                         <Mail size={11} /> Email
                       </button>
@@ -1398,8 +1475,8 @@ export default function AutoDraftPanel({
                   return acc;
                 }, {}),
               ).map((g) => (
-                <div key={g.name} className="flex items-start gap-2 text-xs text-muted-foreground">
-                  <X size={12} className="mt-0.5 shrink-0 text-warning" />
+                <div key={g.name} className="flex items-start gap-2 text-[11px] text-muted-foreground">
+                  <X size={12} className="mt-0.5 shrink-0 text-warning-strong" />
                   <span>
                     <span className="font-semibold text-foreground">{g.name}</span>
                     {g.count > 1 ? ` — ${g.count} sessions` : ""} — {g.reason}
@@ -1418,7 +1495,7 @@ export default function AutoDraftPanel({
           how often, and catch anyone you're about to miss. */}
       {selected.size > 0 && (
         <div className="rounded-xl border border-border bg-card p-3 space-y-3">
-          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">
             <CalendarClock size={13} /> Client cadence check
           </div>
           <div className="flex flex-col sm:flex-row gap-3">
@@ -1427,14 +1504,16 @@ export default function AutoDraftPanel({
               {clients.filter((c) => selected.has(c.key)).map((c) => (
                 <button
                   key={c.key}
+                  type="button"
                   onClick={() => setVisualKey(c.key)}
+                  aria-pressed={visualKey === c.key}
                   className={cn(
-                    "w-full text-left text-xs font-medium rounded-lg px-2 py-1.5 border transition-colors truncate",
+                    "w-full text-left text-[13px] font-medium rounded-lg px-2 py-1.5 border transition-colors break-words",
                     visualKey === c.key ? "bg-primary/10 text-primary-strong border-primary/30" : "border-border/60 hover:bg-muted",
                   )}
                 >
                   {c.name}
-                  <span className={cn("ml-1 text-[11px]", visualKey === c.key ? "text-background/70" : "text-muted-foreground")}>
+                  <span className={cn("ml-1 text-[11px]", visualKey === c.key ? "text-primary-strong opacity-70" : "text-muted-foreground")}>
                     {c.kind === "voice" ? "Voice" : "FNH"}
                   </span>
                 </button>
@@ -1443,7 +1522,7 @@ export default function AutoDraftPanel({
             {/* Right: the picked client's timeline */}
             <div className="min-w-0 flex-1">
               {(() => {
-                if (!visualKey) return <div className="text-xs text-muted-foreground py-8 text-center">Pick a client to see their schedule.</div>;
+                if (!visualKey) return <div className="text-[11px] text-muted-foreground py-8 text-center">Pick a client to see their schedule.</div>;
                 const c = clients.find((x) => x.key === visualKey);
                 if (!c) return null;
                 const svc = serviceFor(availabilityByKey[c.key]?.eventTypeId) ?? serviceFor(defaultServiceId(c.kind, availabilityByKey[c.key]?.sessionLengthMin ?? null));
@@ -1460,7 +1539,7 @@ export default function AutoDraftPanel({
                   evs.push({ t: a.slotStart.getTime(), status: "draft" });
                 }
                 evs.sort((x, y) => x.t - y.t);
-                if (evs.length === 0) return <div className="text-xs text-muted-foreground py-8 text-center">No drafted, pencilled or confirmed sessions yet.</div>;
+                if (evs.length === 0) return <div className="text-[11px] text-muted-foreground py-8 text-center">No drafted, pencilled or confirmed sessions yet.</div>;
 
                 const DAY = 86_400_000;
                 const gaps = evs.slice(1).map((e, i) => Math.round((e.t - evs[i].t) / DAY));
@@ -1478,12 +1557,12 @@ export default function AutoDraftPanel({
                 return (
                   <div className="space-y-2">
                     {/* Summary */}
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-2 text-[13px]">
                       <span className="font-semibold text-foreground">{c.name}</span>
-                      <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold">{c.kind === "voice" ? "Voice" : "FNH"}</span>
-                      {svc && <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold">{svc.label.replace(/^(FNH|Voice) · /, "")} · ${svc.price}</span>}
-                      <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold">{cadenceLbl}</span>
-                      <span className="text-[11px] text-muted-foreground">{evs.length} session{evs.length === 1 ? "" : "s"}</span>
+                      <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-semibold">{c.kind === "voice" ? "Voice" : "FNH"}</span>
+                      {svc && <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-semibold">{svc.label.replace(/^(FNH|Voice) · /, "")} · ${svc.price}</span>}
+                      <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-semibold">{cadenceLbl}</span>
+                      <span className="text-[11px] text-muted-foreground tabular-nums">{evs.length} session{evs.length === 1 ? "" : "s"}</span>
                     </div>
                     {/* Timeline, week-separated, empty weeks skipped */}
                     <div className="space-y-0.5">
@@ -1495,13 +1574,13 @@ export default function AutoDraftPanel({
                             {newWeek && (
                               <div className="flex items-center gap-2 my-1">
                                 <div className="h-px flex-1 bg-border" />
-                                <span className="text-xs text-muted-foreground">{gap}d gap</span>
+                                <span className="text-[11px] text-muted-foreground tabular-nums">{gap}d gap</span>
                                 <div className="h-px flex-1 bg-border" />
                               </div>
                             )}
-                            <div className={cn("flex items-center justify-between rounded-md px-2 py-1", statusStyle[e.status])}>
-                              <span className="text-xs text-foreground">{practiceFormat(new Date(e.t), "EEE d MMM · h:mm a")}</span>
-                              <span className="text-xs font-medium text-muted-foreground">{e.status}</span>
+                            <div className={cn("flex items-center justify-between rounded-lg px-2 py-1", statusStyle[e.status])}>
+                              <span className="text-[11px] text-foreground tabular-nums">{practiceFormat(new Date(e.t), "EEE d MMM · h:mm a")}</span>
+                              <span className="text-[11px] font-medium text-muted-foreground capitalize">{e.status}</span>
                             </div>
                           </div>
                         );
@@ -1523,7 +1602,7 @@ export default function AutoDraftPanel({
           </DialogHeader>
           {emailModal && (
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
+              <div className="flex items-center gap-2 text-[11px] text-muted-foreground flex-wrap">
                 <span>To {emailModal.a.email}</span>
                 <span>·</span>
                 <input
@@ -1552,14 +1631,14 @@ export default function AutoDraftPanel({
                       return { ...prev, assignments };
                     });
                   }}
-                  className="text-base md:text-sm rounded-lg border border-border bg-background px-2 py-1"
+                  className="text-[16px] md:text-[13px] rounded-lg border border-border bg-background px-2 py-1"
                 />
               </div>
               <textarea
                 value={emailModal.message}
                 onChange={(e) => setEmailModal((m) => (m ? { ...m, message: e.target.value } : m))}
                 rows={9}
-                className="w-full text-sm rounded-xl border border-border bg-background px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+                className="w-full text-[16px] md:text-[13px] rounded-lg border border-border bg-background px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
           )}

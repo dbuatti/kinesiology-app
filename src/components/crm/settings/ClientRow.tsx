@@ -514,8 +514,8 @@ function AvailabilityPopover({
  </Button>
  )}
  </div>
- <div className="max-h-32 overflow-y-auto rounded-xl bg-muted/50 p-2.5">
- <p className="whitespace-pre-wrap text-[11px] font-medium leading-relaxed text-muted-foreground">
+ <div className="rounded-xl bg-muted/50 p-2.5">
+ <p className="whitespace-pre-wrap text-[11px] font-medium leading-relaxed text-muted-foreground line-clamp-6">
  {emailBody}
  </p>
  </div>

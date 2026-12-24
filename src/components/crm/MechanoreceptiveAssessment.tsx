@@ -198,7 +198,7 @@ const MechanoreceptiveAssessment = ({ appointmentId: _appointmentId, onSave }: M
           <div className="p-8 border-2 border-foreground/20 space-y-6 bg-muted/50">
             <div className="flex items-center gap-3">
               <ShieldAlert size={20} className="text-foreground" />
-              <h4 className="font-semibold text-xs uppercase tracking-[0.14em]">Practitioner Note</h4>
+              <h4 className="font-semibold text-[10px] uppercase tracking-[0.14em]">Practitioner Note</h4>
             </div>
             <p className="text-xs font-medium leading-relaxed italic text-muted-foreground">
               "Always re-test the original stimulus after each layer. If the IM remains inhibited, there is a deeper layer of compensation. Expect 5-15 layers in complex cases."

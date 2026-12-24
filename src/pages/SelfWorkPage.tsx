@@ -40,29 +40,26 @@ const SCRUB_IDS = ["home", "history", "reference"] as const;
 
 type FooterTarget = "home" | "history" | "reference" | "settings";
 
-// ——— Color system ———
-// Deep ink-teal base with sea-glass mint accents for mobile-first readability
+// ——— Token system ———
 const C = {
-  bg: "bg-[linear-gradient(180deg,#0A1411_0%,#0E1B16_50%,#0A1411_100%)]",
-  card: "bg-white/[0.03] backdrop-blur-md border-white/[0.03]",
-  border: "border-white/[0.04]",
-  accent: "bg-primary/15 border-primary/40 text-primary",
-  accentSolid: "bg-primary text-[#07120D]",
-  accentHover: "hover:bg-primary/20",
-  muted: "bg-white/[0.04] border-white/[0.06] text-white/60",
-  mutedHover: "hover:bg-white/10",
-  mint: "text-primary",
-  mintBright: "text-primary",
-  emerald: "text-primary",
-  text: "text-white",
-  textMuted: "text-white/55",
-  textDim: "text-white/30",
+  bg: "bg-background",
+  card: "bg-card border border-border",
+  border: "border-border",
+  accent: "bg-primary/10 border border-primary/25 text-primary-strong",
+  accentSolid: "bg-primary text-primary-foreground hover:bg-primary/90",
+  accentHover: "hover:bg-primary/15",
+  muted: "bg-muted/50 border border-border text-muted-foreground",
+  mutedHover: "hover:bg-muted hover:text-foreground",
+  mint: "text-primary-strong",
+  mintBright: "text-primary-strong",
+  text: "text-foreground",
+  textMuted: "text-muted-foreground",
+  textDim: "text-muted-foreground/70",
 };
 
 function Footer({ current, onNavigate, haptic, reducedMotion }: { current: Screen; onNavigate: (target: FooterTarget) => void; haptic: (type?: "light" | "medium" | "heavy") => void; reducedMotion: boolean }) {
   const iconRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const glareRef = useRef<HTMLDivElement | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
   const dragging = useRef(false);
   const suppressClick = useRef(false);
@@ -73,7 +70,6 @@ function Footer({ current, onNavigate, haptic, reducedMotion }: { current: Scree
     if (reducedMotion) {
       iconRefs.current.forEach((icon) => { if (icon) icon.style.transform = ""; });
       labelRefs.current.forEach((label) => { if (label) label.style.transform = ""; });
-      if (glareRef.current) { glareRef.current.style.opacity = "0"; glareRef.current.style.background = ""; }
       return;
     }
     iconRefs.current.forEach((icon, i) => {
@@ -91,15 +87,6 @@ function Footer({ current, onNavigate, haptic, reducedMotion }: { current: Scree
       icon.style.transform = p <= 0 ? "" : `translateY(${(-p * 8).toFixed(1)}px) scale(${(1 + p * 0.5).toFixed(3)})`;
       if (label) label.style.transform = p <= 0 ? "" : `translateY(${(-p * 2).toFixed(1)}px) scale(${(1 + p * 0.12).toFixed(3)})`;
     });
-    if (glareRef.current && navRef.current && x != null) {
-      const navR = navRef.current.getBoundingClientRect();
-      const pct = Math.max(5, Math.min(95, ((x - navR.left) / navR.width) * 100));
-      glareRef.current.style.opacity = "1";
-      glareRef.current.style.background = `radial-gradient(circle at ${pct.toFixed(1)}% 30%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 18%, transparent 38%)`;
-    } else if (glareRef.current) {
-      glareRef.current.style.opacity = "0";
-      glareRef.current.style.background = "";
-    }
   };
 
   const scheduleMag = (x: number | null) => {
@@ -149,26 +136,9 @@ function Footer({ current, onNavigate, haptic, reducedMotion }: { current: Scree
         onPointerUp={() => { dragging.current = false; scheduleMag(null); }}
         onPointerCancel={() => { dragging.current = false; scheduleMag(null); }}
         onPointerLeave={(e) => { if (e.pointerType === "mouse") { dragging.current = false; scheduleMag(null); } }}
-        className="relative grid grid-cols-4 rounded-[26px] border border-white/15 overflow-hidden touch-manipulation select-none"
-        style={{
-          background: "linear-gradient(135deg, rgba(30,35,50,0.72), rgba(12,14,22,0.78))",
-          boxShadow: "inset 0 1px 1px rgba(255,255,255,0.18), inset 0 -1px 1px rgba(0,0,0,0.35), 0 8px 32px rgba(0,0,0,0.5)",
-          backdropFilter: "blur(22px) saturate(1.5)",
-          WebkitBackdropFilter: "blur(22px) saturate(1.5)",
-          touchAction: "pan-y",
-        }}
+        className="relative grid grid-cols-4 rounded-2xl border border-border bg-card/95 overflow-hidden touch-manipulation select-none shadow-lg"
+        style={{ touchAction: "pan-y" }}
       >
-        {/* specular sweep across the dock */}
-        <div
-          className="pointer-events-none absolute inset-0 rounded-[26px]"
-          style={{ background: "linear-gradient(115deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 28%, transparent 45%)" }}
-        />
-        {/* dynamic Liquid Glass highlight that follows the scrub finger */}
-        <div
-          ref={glareRef}
-          className="pointer-events-none absolute inset-0 rounded-[26px] opacity-0 transition-opacity duration-200"
-          style={{ mixBlendMode: "overlay" }}
-        />
         {footerItems.map((item, i) => {
           const isActive =
             (item.id === "home" && current === "home") ||
@@ -184,26 +154,20 @@ function Footer({ current, onNavigate, haptic, reducedMotion }: { current: Scree
                 if ("href" in item && item.href) { window.location.href = item.href; return; }
                 onNavigate(item.id as FooterTarget);
               }}
-              className={cn("relative flex flex-col items-center gap-1 py-3 px-2 transition-colors duration-200 min-h-[60px] active:scale-95 touch-manipulation select-none [-webkit-tap-highlight-color:transparent]", isActive ? "text-primary" : "text-white/40 hover:text-white/60")}
+              className={cn("relative flex flex-col items-center gap-1 py-3 px-2 transition-colors duration-200 min-h-[60px] active:scale-95 touch-manipulation select-none [-webkit-tap-highlight-color:transparent]", isActive ? "text-primary" : "text-muted-foreground hover:text-foreground")}
               aria-label={item.label}
             >
               {isActive && (
                 <motion.span
                   layoutId="selfwork-dock-glass"
-                  className="absolute inset-x-2 inset-y-1.5 rounded-[18px] border border-white/20"
-                  style={{
-                    background: "linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.04) 60%)",
-                    boxShadow: "inset 0 1px 1px rgba(255,255,255,0.35), inset 0 -1px 1px rgba(0,0,0,0.25), 0 4px 16px rgba(0,0,0,0.35)",
-                    backdropFilter: "blur(12px)",
-                    WebkitBackdropFilter: "blur(12px)",
-                  }}
+                  className="absolute inset-x-2 inset-y-1.5 rounded-xl border border-primary/20 bg-primary/10"
                   transition={{ type: "spring", stiffness: 420, damping: 32 }}
                 />
               )}
               <span ref={(el) => { iconRefs.current[i] = el; }} className="relative block will-change-transform">
                 <Icon size={20} />
               </span>
-              <span ref={(el) => { labelRefs.current[i] = el; }} className="relative block will-change-transform text-[10px] font-medium tracking-wide">{item.label}</span>
+              <span ref={(el) => { labelRefs.current[i] = el; }} className="relative block will-change-transform text-[11px] font-medium">{item.label}</span>
             </button>
           );
         })}
@@ -214,9 +178,9 @@ function Footer({ current, onNavigate, haptic, reducedMotion }: { current: Scree
 
 function ScreenTitle({ eyebrow, title, action }: { eyebrow: string; title: string; action?: React.ReactNode }) {
   return (
-    <div className="relative mb-6 text-center">
-      <p className="text-[11px] font-medium uppercase tracking-widest text-primary/70">{eyebrow}</p>
-      <h1 className="text-2xl font-sans font-bold tracking-wide text-primary">{title}</h1>
+    <div className="relative mb-5 text-center">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">{eyebrow}</p>
+      <h1 className="font-serif text-[22px] font-medium tracking-[-0.01em] text-foreground">{title}</h1>
       {action && <div className="absolute right-0 top-1/2 -translate-y-1/2">{action}</div>}
     </div>
   );
@@ -224,10 +188,10 @@ function ScreenTitle({ eyebrow, title, action }: { eyebrow: string; title: strin
 
 function StepCard({ title, subtitle, children, className = "" }: { title: string; subtitle: string; children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("rounded-2xl p-4 border border-white/[0.04] backdrop-blur-sm transition-all duration-250", className)}>
+    <div className={cn("rounded-2xl p-4 border border-border bg-card", className)}>
       <div className="mb-4">
-        <h2 className="text-xl font-sans font-bold mb-1 text-primary">{title}</h2>
-        <p className="text-[11px] text-primary/80">{subtitle}</p>
+        <h2 className="text-[17px] font-semibold tracking-tight text-foreground mb-1">{title}</h2>
+        <p className="text-[12px] text-muted-foreground">{subtitle}</p>
       </div>
       {children}
     </div>
@@ -235,7 +199,7 @@ function StepCard({ title, subtitle, children, className = "" }: { title: string
 }
 
 const SMALL_BTN =
-  "rounded-xl py-3 px-4 text-sm font-medium uppercase tracking-[0.14em] transition-all min-h-[48px] touch-manipulation select-none [-webkit-tap-highlight-color:transparent]";
+  "rounded-lg py-2.5 px-4 text-[13px] font-medium transition-all min-h-[44px] touch-manipulation select-none [-webkit-tap-highlight-color:transparent]";
 
 function newId() {
   try {
@@ -315,7 +279,7 @@ function SwipeableScreen({
 
   return (
     <motion.div
-      className="absolute inset-0 z-10 bg-[#0A1411]"
+      className="absolute inset-0 z-10 bg-background"
       style={{ x }}
     >
       {children}
@@ -349,11 +313,11 @@ function HomeContent({
 }) {
   return (
     <>
-      <div className="mb-6 text-center">
-        <h1 className="text-2xl font-sans font-bold tracking-wide text-primary">Self Work</h1>
-        <p className="text-sm font-medium uppercase tracking-widest text-primary/70">Emotional Integration Toolkit</p>
+      <div className="mb-5 text-center">
+        <h1 className="font-serif text-[22px] font-medium tracking-[-0.01em] text-foreground">Self Work</h1>
+        <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">Emotional integration toolkit</p>
         {history.length > 0 && (
-          <p className="mt-2 text-[11px]" style={{ color: "rgba(255,255,255,0.45)" }}>
+          <p className="mt-2 text-[11px] text-muted-foreground">
             {history.length} session{history.length === 1 ? "" : "s"} · {weekCount} this week · last {relativeDay(history[0].timestamp)}
           </p>
         )}
@@ -362,27 +326,27 @@ function HomeContent({
       <div className="mb-3">
         <button
           onClick={startIntegration}
-          className="w-full rounded-2xl py-5 px-6 text-[17px] font-semibold transition-all min-h-[56px] flex items-center justify-center gap-3 active:scale-[0.99] touch-manipulation select-none [-webkit-tap-highlight-color:transparent] bg-primary text-[#07120D] hover:bg-primary/20 active:bg-primary/20"
+          className="w-full rounded-xl py-4 px-5 text-[15px] font-semibold transition-all min-h-[52px] flex items-center justify-center gap-2.5 active:scale-[0.99] touch-manipulation select-none [-webkit-tap-highlight-color:transparent] bg-primary text-primary-foreground hover:bg-primary/90"
         >
-          <Heart size={24} className="shrink-0" />
-          <span>Start Emotional Integration</span>
+          <Heart size={20} className="shrink-0" />
+          <span>Start emotional integration</span>
         </button>
       </div>
 
       <div className="mb-3 grid grid-cols-2 gap-3">
         <button
           onClick={() => { haptic(); goTo("breath", 1); }}
-          className={cn("rounded-2xl p-4 text-left transition-all min-h-[88px] flex flex-col justify-between gap-2 bg-white/5 border border-white/10 hover:bg-white/10 active:bg-white/15 active:scale-[0.99]")}
+          className={cn("rounded-xl p-4 text-left transition-colors min-h-[88px] flex flex-col justify-between gap-2 bg-card border border-border hover:border-primary/30")}
         >
-          <Wind size={22} className="text-primary" />
-          <span><span className="block font-semibold text-sm">Breath Recovery</span><span className="block text-[10px]" style={{ color: "rgba(255,255,255,0.5)" }}>~5–10 min · BOLT</span></span>
+          <Wind size={20} className="text-primary-strong" />
+          <span><span className="block font-semibold text-[13px] text-foreground">Breath recovery</span><span className="block text-[11px] text-muted-foreground">~5–10 min · BOLT</span></span>
         </button>
         <button
           onClick={() => { haptic(); goTo("beliefs", 1); }}
-          className={cn("rounded-2xl p-4 text-left transition-all min-h-[88px] flex flex-col justify-between gap-2 bg-white/5 border border-white/10 hover:bg-white/10 active:bg-white/15 active:scale-[0.99]")}
+          className={cn("rounded-xl p-4 text-left transition-colors min-h-[88px] flex flex-col justify-between gap-2 bg-card border border-border hover:border-primary/30")}
         >
-          <Brain size={22} className="text-primary" />
-          <span><span className="block font-semibold text-sm">Limiting Beliefs</span><span className="block text-[10px]" style={{ color: "rgba(255,255,255,0.5)" }}>Shift the story</span></span>
+          <Brain size={20} className="text-primary-strong" />
+          <span><span className="block font-semibold text-[13px] text-foreground">Limiting beliefs</span><span className="block text-[11px] text-muted-foreground">Shift the story</span></span>
         </button>
       </div>
 
@@ -391,7 +355,7 @@ function HomeContent({
           <button
             key={t}
             onClick={() => { haptic(); setRefTab(t); goTo("reference", 1); }}
-            className={cn("rounded-xl py-3 px-2 text-[11px] font-medium uppercase tracking-[0.14em] transition-all min-h-[48px]", C.muted, C.mutedHover, "active:scale-[0.98]")}
+            className={cn("rounded-lg py-2.5 px-2 text-[12px] font-medium transition-all min-h-[44px]", C.muted, C.mutedHover, "active:scale-[0.98]")}
           >
             {t === "esr" ? "ESR" : t === "organs" ? "Organs" : "Eyes"}
           </button>
@@ -401,13 +365,13 @@ function HomeContent({
       <div className="grid grid-cols-2 gap-2">
         <button
           onClick={() => { haptic(); goTo("history", 1); }}
-          className={cn("rounded-xl py-3 px-3 text-sm font-medium uppercase tracking-[0.14em] transition-all min-h-[48px] flex items-center justify-center gap-2", C.muted, C.mutedHover, "active:scale-[0.98]")}
+          className={cn("rounded-lg py-2.5 px-3 text-[12px] font-medium transition-all min-h-[44px] flex items-center justify-center gap-2", C.muted, C.mutedHover, "active:scale-[0.98]")}
         >
           <History size={14} /> History{history.length > 0 ? ` · ${history.length}` : ""}
         </button>
         <button
           onClick={() => { haptic(); onShowExport(); }}
-          className={cn("rounded-xl py-3 px-3 text-sm font-medium uppercase tracking-[0.14em] transition-all min-h-[48px] flex items-center justify-center gap-2", C.muted, C.mutedHover, "active:scale-[0.98]")}
+          className={cn("rounded-lg py-2.5 px-3 text-[12px] font-medium transition-all min-h-[44px] flex items-center justify-center gap-2", C.muted, C.mutedHover, "active:scale-[0.98]")}
         >
           <Download size={14} /> Export
         </button>
@@ -441,14 +405,8 @@ export default function SelfWorkPage() {
     } catch { /* corrupted cache — start fresh */ }
     const handleBeforeInstall = () => setShowInstallPrompt(true);
     window.addEventListener("beforeinstallprompt", handleBeforeInstall as EventListener);
-    // Match the browser chrome / overscroll colour to this screen so the
-    // status bar area doesn't flash a different dark tone.
-    const meta = document.querySelector('meta[name="theme-color"]');
-    const prev = meta?.getAttribute("content") ?? null;
-    if (meta) meta.setAttribute("content", "#0A1411");
     return () => {
       window.removeEventListener("beforeinstallprompt", handleBeforeInstall as EventListener);
-      if (meta && prev) meta.setAttribute("content", prev);
     };
   }, []);
 
@@ -518,34 +476,34 @@ export default function SelfWorkPage() {
 
   // ── Reference content ──
   const esrContent = (
-    <div className="space-y-4">
-      <h3 className="text-lg font-sans font-semibold flex items-center gap-2"><Heart size={20} className={C.mintBright} /> ESR Indicator Check</h3>
-      <div className={cn("rounded-xl p-4", C.card, C.border)}>
-        <p className="text-[13px] leading-relaxed" style={{ color: "rgba(255,255,255,0.85)" }}>Hold <strong>GB14 (forehead)</strong> ESR points bilaterally.</p>
-        <div className="mt-3 grid grid-cols-2 gap-3 text-[12px]">
-          <div className={cn("rounded-lg p-3", C.card, C.border)}><span className={C.mintBright}>Inhibits</span> → Indicator muscle goes weak</div>
-          <div className={cn("rounded-lg p-3", C.card, C.border)}><span className={C.emerald}>Locks</span> → Weak muscle becomes strong</div>
+    <div className="space-y-3">
+      <h3 className="text-[15px] font-semibold tracking-tight flex items-center gap-2 text-foreground"><Heart size={17} className={C.mintBright} /> ESR indicator check</h3>
+      <div className={cn("rounded-xl p-4", C.card)}>
+        <p className="text-[13px] leading-relaxed text-foreground">Hold <strong className="font-semibold">GB14 (forehead)</strong> ESR points bilaterally.</p>
+        <div className="mt-3 grid grid-cols-1 gap-2 text-[13px] sm:grid-cols-2">
+          <div className={cn("rounded-lg p-3 bg-muted/50 border border-border")}><span className="font-medium text-muted-foreground">Inhibits</span> → indicator muscle goes weak</div>
+          <div className={cn("rounded-lg p-3 bg-muted/50 border border-border")}><span className="font-medium text-primary-strong">Locks</span> → weak muscle becomes strong</div>
         </div>
-        <p className="mt-3 text-[12px]" style={{ color: "rgba(255,255,255,0.6)" }}>Either response = emotional integration indicated.</p>
+        <p className="mt-3 text-[12px] text-muted-foreground">Either response = emotional integration indicated.</p>
       </div>
     </div>
   );
 
   const organContent = (
-    <div className="space-y-4">
-      <h3 className="text-lg font-sans font-semibold flex items-center gap-2"><Sparkles size={20} className={C.mintBright} /> Emotion → Organ → Muscle Map</h3>
-      <div className={cn("rounded-xl p-4", C.card, C.border)}>
-        <div className="space-y-3">
+    <div className="space-y-3">
+      <h3 className="text-[15px] font-semibold tracking-tight flex items-center gap-2 text-foreground"><Sparkles size={17} className={C.mintBright} /> Emotion → organ → muscle map</h3>
+      <div className={cn("rounded-xl p-4", C.card)}>
+        <div className="space-y-2">
           {PRIMARY_EMOTIONS.map((e) => (
-            <div key={e.id} className="rounded-lg p-3" style={{ background: "rgba(255,255,255,0.03)" }}>
-              <div className="flex items-center gap-2 mb-2">
-                <div className={cn("w-7 h-7 rounded-lg flex items-center justify-center text-white", e.color)}><Heart size={12} className="fill-current" /></div>
-                <span className="font-medium">{e.label}</span>
-                <span className="text-[10px]" style={{ color: "rgba(110,231,183,0.8)" }}>{e.element} Element</span>
+            <div key={e.id} className="rounded-lg p-3 bg-muted/40">
+              <div className="flex items-center gap-2 mb-1.5">
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-primary/10 text-primary-strong"><Heart size={12} className="fill-current" /></div>
+                <span className="text-[13px] font-medium text-foreground">{e.label}</span>
+                <span className="text-[11px] text-muted-foreground">{e.element} element</span>
               </div>
-              <div className="ml-9 text-[11px] space-y-1" style={{ color: "rgba(255,255,255,0.7)" }}>
+              <div className="ml-9 text-[12px] space-y-1 text-muted-foreground">
                 {e.organs?.map((org: string) => (
-                  <div key={org} className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full" style={{ background: "rgba(110,231,183,0.5)" }} /><span>{org}</span></div>
+                  <div key={org} className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-primary/50" /><span>{org}</span></div>
                 ))}
               </div>
             </div>
@@ -556,22 +514,22 @@ export default function SelfWorkPage() {
   );
 
   const eyesContent = (
-    <div className="space-y-4">
-      <h3 className="text-lg font-sans font-semibold flex items-center gap-2"><Eye size={20} className={C.mintBright} /> NLP Eye Accessing Cues</h3>
-      <div className={cn("rounded-2xl overflow-hidden", C.card, C.border)}>
-        <div className="aspect-video flex items-center justify-center p-4" style={{ background: "rgba(255,255,255,0.02)" }}>
-          <img loading="lazy" decoding="async" src="/images/eye-modes.png" alt="NLP Eye Accessing Cues Reference" className="max-w-full h-auto opacity-90 rounded-xl" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+    <div className="space-y-3">
+      <h3 className="text-[15px] font-semibold tracking-tight flex items-center gap-2 text-foreground"><Eye size={17} className={C.mintBright} /> NLP eye accessing cues</h3>
+      <div className={cn("rounded-xl overflow-hidden", C.card)}>
+        <div className="aspect-video flex items-center justify-center p-4 bg-muted/30">
+          <img loading="lazy" decoding="async" src="/images/eye-modes.png" alt="NLP Eye Accessing Cues Reference" className="max-w-full h-auto opacity-90 rounded-lg" onError={(e) => { e.currentTarget.style.display = "none"; }} />
         </div>
       </div>
-      <div className={cn("rounded-xl p-4", C.card, C.border)}>
-        <p className="text-[12px] mb-3" style={{ color: "rgba(255,255,255,0.7)" }}>Eye positions access different neurological pathways:</p>
+      <div className={cn("rounded-xl p-4", C.card)}>
+        <p className="text-[13px] mb-3 text-muted-foreground">Eye positions access different neurological pathways:</p>
         <div className="space-y-2">
           {EYE_POSITIONS.map((ep) => (
-            <div key={ep.id} className="flex items-center gap-3 p-3 rounded-lg" style={{ background: "rgba(255,255,255,0.03)" }}>
-              <span className="w-9 h-9 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0" style={{ background: "rgba(110,231,183,0.15)", color: "rgba(110,231,183,1)" }}>{ep.pos}</span>
+            <div key={ep.id} className="flex items-center gap-3 p-3 rounded-lg bg-muted/40">
+              <span className="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0 bg-primary/10 text-primary-strong">{ep.pos}</span>
               <div className="flex-1 min-w-0">
-                <span className="font-medium text-sm block">{ep.label}</span>
-                <span className="text-[11px] block" style={{ color: "rgba(255,255,255,0.5)" }}>{ep.sub}</span>
+                <span className="font-medium text-[13px] block text-foreground">{ep.label}</span>
+                <span className="text-[12px] block text-muted-foreground">{ep.sub}</span>
               </div>
             </div>
           ))}
@@ -624,57 +582,57 @@ export default function SelfWorkPage() {
                 <div className="flex flex-col items-center gap-0.5">
                   <div className={cn(
                     "w-2.5 h-2.5 rounded-full transition-all duration-300",
-                    isActive ? "bg-primary/20 scale-125 ring-2 ring-primary/25" : isPast ? "bg-primary/10" : "bg-white/10"
+                    isActive ? "bg-primary scale-125 ring-2 ring-primary/25" : isPast ? "bg-primary/40" : "bg-muted"
                   )} />
-                  <span className={cn("text-[10px] font-medium tracking-wider", isActive ? "text-primary" : isPast ? "text-primary/70" : "text-white/20")}>{s.label}</span>
+                  <span className={cn("text-[11px] font-medium", isActive ? "text-foreground" : isPast ? "text-muted-foreground" : "text-muted-foreground/50")}>{s.label}</span>
                 </div>
-                {i < flowSteps.length - 1 && <div className={cn("w-5 h-[1px] -mt-3", isPast ? "bg-primary/20" : "bg-white/10")} />}
+                {i < flowSteps.length - 1 && <div className={cn("w-5 h-[1px] -mt-3.5", isPast ? "bg-primary/30" : "bg-border")} />}
               </div>
             );
           })}
         </div>
 
         {phase === "timeline" && (
-          <StepCard title="Identify Timeline" subtitle="Is this emotional stress current or historic?">
-            <div className="grid grid-cols-1 gap-3">
+          <StepCard title="Identify timeline" subtitle="Is this emotional stress current or historic?">
+            <div className="grid grid-cols-1 gap-2">
               <button onClick={() => { haptic(); setTimeline("Current"); setPhase("emotion"); }} className={cn("rounded-xl p-4 text-left transition-all min-h-[56px] active:scale-[0.99]", C.accent, C.accentHover)}>
-                <div className="font-medium">Current</div>
-                <div className="text-[11px] mt-0.5" style={{ color: "rgba(110,231,183,0.9)" }}>Known stress or pattern</div>
+                <div className="text-[13px] font-medium">Current</div>
+                <div className="text-[12px] mt-0.5 text-muted-foreground">Known stress or pattern</div>
               </button>
               <button onClick={() => { haptic(); setTimeline("Historic"); setPhase("age"); }} className={cn("rounded-xl p-4 text-left transition-all min-h-[56px] active:scale-[0.99]", C.muted, C.mutedHover)}>
-                <div className="font-medium">Historic</div>
-                <div className="text-[11px] mt-0.5" style={{ color: "rgba(255,255,255,0.6)" }}>Past event or trauma — age regression</div>
+                <div className="text-[13px] font-medium">Historic</div>
+                <div className="text-[12px] mt-0.5 text-muted-foreground">Past event or trauma — age regression</div>
               </button>
             </div>
           </StepCard>
         )}
 
         {phase === "age" && (
-          <StepCard title="Timeline Regression" subtitle="Challenge the system for the specific age of origin.">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <label className="text-xs" style={{ color: "rgba(255,255,255,0.6)" }}>Age</label>
-                <input type="number" inputMode="numeric" placeholder="e.g. 5" className="w-full h-12 rounded-lg text-base font-medium text-center bg-white/5 border border-white/10 text-white" value={age} onChange={(e) => setAge(e.target.value)} />
+          <StepCard title="Timeline regression" subtitle="Challenge the system for the specific age of origin.">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-medium text-muted-foreground">Age</label>
+                <input type="number" inputMode="numeric" placeholder="e.g. 5" className="w-full h-11 rounded-lg text-[16px] font-medium text-center bg-background border border-border text-foreground" value={age} onChange={(e) => setAge(e.target.value)} />
               </div>
-              <div className="space-y-2">
-                <label className="text-xs" style={{ color: "rgba(255,255,255,0.6)" }}>Months (optional)</label>
-                <input type="number" inputMode="numeric" placeholder="e.g. 4" className="w-full h-12 rounded-lg text-base font-medium text-center bg-white/5 border border-white/10 text-white" value={months} onChange={(e) => setMonths(e.target.value)} />
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-medium text-muted-foreground">Months (optional)</label>
+                <input type="number" inputMode="numeric" placeholder="e.g. 4" className="w-full h-11 rounded-lg text-[16px] font-medium text-center bg-background border border-border text-foreground" value={months} onChange={(e) => setMonths(e.target.value)} />
               </div>
             </div>
-            <p className="mt-3 text-[11px]" style={{ color: "rgba(255,255,255,0.5)" }}>Tip: challenge in blocks (1–10, 10–20) then narrow down.</p>
+            <p className="mt-3 text-[12px] text-muted-foreground">Tip: challenge in blocks (1–10, 10–20) then narrow down.</p>
             <div className="mt-4">
-              <button disabled={!age} onClick={() => { haptic(); setPhase("emotion"); }} className={cn(SMALL_BTN, "w-full", C.accentSolid, C.accentHover, !age && "opacity-50")}>Choose emotion</button>
+              <button disabled={!age} onClick={() => { haptic(); setPhase("emotion"); }} className={cn(SMALL_BTN, "w-full", C.accentSolid, !age && "opacity-50")}>Choose emotion</button>
             </div>
           </StepCard>
         )}
 
         {phase === "emotion" && (
-          <StepCard title="Primary Emotion" subtitle="Challenge for the priority emotion.">
+          <StepCard title="Primary emotion" subtitle="Challenge for the priority emotion.">
             <div className="grid grid-cols-1 gap-2">
               {PRIMARY_EMOTIONS.map((e) => (
-                <button key={e.id} onClick={() => { haptic(); setEmotion(e); setOrgan(""); setPhase("organ"); }} className={cn("rounded-xl p-3 flex items-center gap-3 text-left transition-all min-h-[56px] border active:scale-[0.99]", emotion?.id === e.id ? "bg-primary/15 border-primary/40 text-primary" : "bg-white/5 border-white/10 text-white/70")}>
-                  <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center text-white shrink-0", e.color)}><Heart size={16} className="fill-current" /></div>
-                  <div className="flex-1 min-w-0"><span className="font-medium text-sm">{e.label}</span><span className="text-[10px] block mt-0.5 text-primary/80">{e.element} Element</span></div>
+                <button key={e.id} onClick={() => { haptic(); setEmotion(e); setOrgan(""); setPhase("organ"); }} className={cn("rounded-xl p-3 flex items-center gap-3 text-left transition-all min-h-[56px] border active:scale-[0.99]", emotion?.id === e.id ? "bg-primary/10 border-primary/30 text-foreground" : "bg-card border-border text-foreground hover:border-primary/25")}>
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-primary/10 text-primary-strong shrink-0"><Heart size={15} className="fill-current" /></div>
+                  <div className="flex-1 min-w-0"><span className="font-medium text-[13px]">{e.label}</span><span className="text-[11px] block mt-0.5 text-muted-foreground">{e.element} element</span></div>
                 </button>
               ))}
             </div>
@@ -685,10 +643,10 @@ export default function SelfWorkPage() {
           <StepCard title={`Emotion: ${emotion.label}`} subtitle="Select the priority organ holding this emotion:">
             <div className="grid grid-cols-2 gap-2">
               {emotion.organs?.map((o: string) => (
-                <button key={o} onClick={() => { haptic(); setOrgan(o); setPhase("eyes"); }} className="rounded-xl py-3 px-3 text-sm font-medium uppercase tracking-[0.14em] transition-all min-h-[52px] bg-primary/15 border border-primary/40 text-primary hover:bg-primary/30 active:bg-primary/40 active:scale-[0.98]">{o}</button>
+                <button key={o} onClick={() => { haptic(); setOrgan(o); setPhase("eyes"); }} className="rounded-lg py-2.5 px-3 text-[13px] font-medium transition-all min-h-[48px] bg-primary/10 border border-primary/25 text-primary-strong hover:bg-primary/15 active:scale-[0.98]">{o}</button>
               ))}
             </div>
-            <p className="mt-3 text-[11px] text-center" style={{ color: "rgba(110,231,183,0.5)" }}><em>Tap an organ to continue</em></p>
+            <p className="mt-3 text-[12px] text-center text-muted-foreground"><em>Tap an organ to continue</em></p>
           </StepCard>
         )}
 
@@ -696,9 +654,9 @@ export default function SelfWorkPage() {
           <StepCard title={`Organ: ${organ}`} subtitle={`Emotion: ${emotion.label} — choose eye position:`}>
             <div className="grid grid-cols-1 gap-2">
               {EYE_POSITIONS.map((ep) => (
-                <button key={ep.id} onClick={() => { haptic(); setEyePos(ep.label); setPhase("result"); }} className="rounded-xl p-3 flex items-center gap-3 text-left transition-all min-h-[56px] bg-primary/15 border border-primary/40 text-primary hover:bg-primary/30 active:bg-primary/40 active:scale-[0.99]">
-                  <span className="w-9 h-9 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0" style={{ background: "rgba(110,231,183,0.15)", color: "rgba(110,231,183,1)" }}>{ep.pos}</span>
-                  <span className="flex-1 min-w-0"><span className="font-medium text-sm block">{ep.label}</span><span className="text-[10px] block" style={{ color: "rgba(110,231,183,0.7)" }}>{ep.sub}</span></span>
+                <button key={ep.id} onClick={() => { haptic(); setEyePos(ep.label); setPhase("result"); }} className="rounded-xl p-3 flex items-center gap-3 text-left transition-all min-h-[56px] bg-primary/10 border border-primary/25 text-foreground hover:bg-primary/15 active:scale-[0.99]">
+                  <span className="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0 bg-primary/10 text-primary-strong">{ep.pos}</span>
+                  <span className="flex-1 min-w-0"><span className="font-medium text-[13px] block">{ep.label}</span><span className="text-[11px] block text-muted-foreground">{ep.sub}</span></span>
                 </button>
               ))}
             </div>
@@ -706,22 +664,22 @@ export default function SelfWorkPage() {
         )}
 
         {phase === "result" && emotion && organ && (
-          <StepCard title="Integration Complete" subtitle="Note shifts in awareness, emotion, or physical sensation." className="text-center">
-            <div className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center" style={{ background: "linear-gradient(135deg, rgba(110,231,183,0.2), rgba(110,231,183,0.05))", boxShadow: "0 0 40px rgba(110,231,183,0.15)" }}><Heart size={36} className={C.mintBright} /></div>
-            <div className="space-y-3 mb-6 text-left">
+          <StepCard title="Integration complete" subtitle="Note shifts in awareness, emotion, or physical sensation." className="text-center">
+            <div className="w-14 h-14 rounded-full mx-auto mb-5 flex items-center justify-center bg-primary/10 text-primary-strong"><Heart size={26} /></div>
+            <div className="space-y-2 mb-5 text-left">
               {[
                 ["Emotion", emotion.label],
                 ["Organ", organ],
-                ["Eye Position", eyePos],
+                ["Eye position", eyePos],
                 ...(timeline ? [["Timeline", `${timeline}${age ? ` — age ${age}` : ""}`]] : []),
               ].map(([k, v]) => (
-                <div key={k} className="flex items-center justify-between px-4 py-3 rounded-xl" style={{ background: "rgba(255,255,255,0.03)" }}>
-                  <span className="text-[11px] uppercase tracking-[0.14em]" style={{ color: "rgba(255,255,255,0.5)" }}>{k}</span>
-                  <span className="font-medium">{v}</span>
+                <div key={k} className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg bg-muted/40">
+                  <span className="text-[11px] font-medium text-muted-foreground">{k}</span>
+                  <span className="text-[13px] font-medium text-foreground">{v}</span>
                 </div>
               ))}
             </div>
-            <button onClick={() => { haptic("medium"); saveLog({ emotion: emotion.label, organ, eyePos, timeline: timeline || undefined, age: age || undefined }); setSavedKind("integration"); goTo("saved", 1); }} className={cn(SMALL_BTN, "w-full", C.accentSolid, C.accentHover)}>Save to Session Log</button>
+            <button onClick={() => { haptic("medium"); saveLog({ emotion: emotion.label, organ, eyePos, timeline: timeline || undefined, age: age || undefined }); setSavedKind("integration"); goTo("saved", 1); }} className={cn(SMALL_BTN, "w-full", C.accentSolid)}>Save to session log</button>
           </StepCard>
         )}
       </>
@@ -756,15 +714,15 @@ export default function SelfWorkPage() {
     const isIntegration = savedKind === "integration";
     content = (
       <StepCard title="Saved" subtitle="Your session has been logged to history." className="text-center">
-        <div className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center" style={{ background: "linear-gradient(135deg, rgba(16,185,129,0.2), rgba(16,185,129,0.05))", boxShadow: "0 0 40px rgba(16,185,129,0.15)" }}>
-          <CheckCircle2 size={36} className="text-primary" />
+        <div className="w-14 h-14 rounded-full mx-auto mb-5 flex items-center justify-center bg-primary/10 text-primary-strong">
+          <CheckCircle2 size={26} />
         </div>
-        <p className="text-[13px] mb-1" style={{ color: "rgba(255,255,255,0.6)" }}>
+        <p className="text-[13px] mb-1 text-muted-foreground">
           {isIntegration ? "Emotional integration complete. ESR re-checked." : "Belief shifted. Notice what feels lighter."}
         </p>
-        <p className="text-[11px] mb-6" style={{ color: "rgba(255,255,255,0.4)" }}>Note any shifts in awareness, emotion, or physical sensation.</p>
-        <button onClick={() => { haptic(); if (isIntegration) startIntegration(); else goTo("beliefs", 1); }} className={cn(SMALL_BTN, "w-full", C.accentSolid, C.accentHover)}>Another Session</button>
-        <button onClick={() => { haptic(); goTo("history", 1); }} className="mt-3 w-full rounded-xl py-3 px-4 text-sm font-medium uppercase tracking-[0.14em] transition-all min-h-[48px] bg-white/10 border border-white/20 hover:bg-white/15 active:bg-white/20">View History</button>
+        <p className="text-[12px] mb-5 text-muted-foreground/80">Note any shifts in awareness, emotion, or physical sensation.</p>
+        <button onClick={() => { haptic(); if (isIntegration) startIntegration(); else goTo("beliefs", 1); }} className={cn(SMALL_BTN, "w-full", C.accentSolid)}>Another session</button>
+        <button onClick={() => { haptic(); goTo("history", 1); }} className="mt-2.5 w-full rounded-lg py-2.5 px-4 text-[13px] font-medium transition-all min-h-[44px] bg-card border border-border text-foreground hover:bg-muted">View history</button>
       </StepCard>
     );
   }
@@ -789,44 +747,44 @@ export default function SelfWorkPage() {
                 onBlur={() => setArmedClear(false)}
                 aria-label="Clear all history"
                 className={cn(
-                  "w-10 h-10 flex items-center justify-center rounded-full transition-all",
-                  armedClear ? "bg-red-500/20 text-red-300" : "text-white/40 active:text-white active:bg-white/10"
+                  "w-9 h-9 flex items-center justify-center rounded-full transition-all",
+                  armedClear ? "bg-destructive/15 text-destructive" : "text-muted-foreground hover:text-foreground hover:bg-muted"
                 )}
               >
-                <Trash2 size={18} />
+                <Trash2 size={16} />
               </button>
             ) : undefined
           }
         />
         {history.length === 0 ? (
-          <div className="rounded-2xl p-10 text-center bg-white/[0.02] border border-white/[0.04]">
-            <History size={48} className="mx-auto mb-4" style={{ color: "rgba(255,255,255,0.25)" }} />
-            <p className="text-[15px] font-medium text-white/80">No sessions yet</p>
-            <p className="text-[13px] mt-1 mb-5" style={{ color: "rgba(255,255,255,0.5)" }}>Start your first emotional integration.</p>
+          <div className="rounded-xl p-8 text-center bg-card border border-border">
+            <History size={32} className="mx-auto mb-3 text-muted-foreground/40" />
+            <p className="text-[15px] font-medium text-foreground">No sessions yet</p>
+            <p className="text-[13px] mt-1 mb-5 text-muted-foreground">Start your first emotional integration.</p>
             <button
               onClick={startIntegration}
-              className="rounded-xl py-3 px-6 text-[15px] font-semibold transition-all min-h-[48px] touch-manipulation select-none [-webkit-tap-highlight-color:transparent] bg-primary text-[#07120D] hover:bg-primary/20 active:bg-primary/20 active:scale-[0.99]"
+              className="rounded-lg py-2.5 px-5 text-[13px] font-medium transition-all min-h-[44px] touch-manipulation select-none [-webkit-tap-highlight-color:transparent] bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.99]"
             >
-              Begin Integration
+              Begin integration
             </button>
           </div>
         ) : (
-          <div className="rounded-2xl overflow-hidden border border-white/[0.04] bg-white/[0.02]">
+          <div className="rounded-xl overflow-hidden border border-border bg-card">
             {history.map((log) => {
               const armed = armedDelete === log.id;
               return (
-                <article key={log.id} className="flex items-center gap-3 px-4 py-3.5 border-b border-white/[0.04] last:border-b-0">
+                <article key={log.id} className="flex items-center gap-3 px-4 py-3 border-b border-border last:border-b-0">
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-[15px] truncate">{log.emotion}</p>
-                    <p className="text-[12px] mt-0.5" style={{ color: "rgba(255,255,255,0.5)" }}>{log.organ} · {log.eyePos} · {relativeDay(log.timestamp)}</p>
+                    <p className="font-medium text-[13px] truncate text-foreground">{log.emotion}</p>
+                    <p className="text-[12px] mt-0.5 text-muted-foreground">{log.organ} · {log.eyePos} · {relativeDay(log.timestamp)}</p>
                   </div>
                   <div className="flex items-center gap-0.5 shrink-0">
                     <button
                       onClick={() => shareSession(log)}
                       aria-label="Share session"
-                      className="w-10 h-10 flex items-center justify-center rounded-full text-white/40 active:text-white active:bg-white/10 transition-all"
+                      className="w-9 h-9 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
                     >
-                      <Share2 size={18} />
+                      <Share2 size={16} />
                     </button>
                     <button
                       onClick={() => {
@@ -838,11 +796,11 @@ export default function SelfWorkPage() {
                       onBlur={() => armed && setArmedDelete(null)}
                       aria-label="Delete session"
                       className={cn(
-                        "w-10 h-10 flex items-center justify-center rounded-full transition-all",
-                        armed ? "bg-red-500/20 text-red-300" : "text-white/40 active:text-white active:bg-white/10"
+                        "w-9 h-9 flex items-center justify-center rounded-full transition-all",
+                        armed ? "bg-destructive/15 text-destructive" : "text-muted-foreground hover:text-foreground hover:bg-muted"
                       )}
                     >
-                      <Trash2 size={18} />
+                      <Trash2 size={16} />
                     </button>
                   </div>
                 </article>
@@ -859,25 +817,19 @@ export default function SelfWorkPage() {
     content = (
       <>
         <ScreenTitle eyebrow="In-session reference" title="Reference" />
-        <div className="relative grid grid-cols-3 gap-1 p-1 mb-4 rounded-2xl border border-white/10 bg-white/[0.03]">
+        <div className="relative grid grid-cols-3 gap-1 p-1 mb-3 rounded-xl border border-border bg-muted/50">
           {refTabs.map((t) => {
             const active = refTab === t.id;
             return (
               <button
                 key={t.id}
                 onClick={() => { haptic("light"); setRefTab(t.id); }}
-                className={cn("relative rounded-xl py-3 text-[12px] font-semibold uppercase tracking-[0.14em] transition-all min-h-[48px] active:scale-[0.98]", active ? "text-primary" : "text-white/50")}
+                className={cn("relative rounded-lg py-2 text-[12px] font-semibold transition-all min-h-[44px] active:scale-[0.98]", active ? "text-foreground" : "text-muted-foreground")}
               >
                 {active && (
                   <motion.span
                     layoutId="selfwork-ref-glass"
-                    className="absolute inset-0 rounded-xl border border-white/15"
-                    style={{
-                      background: "linear-gradient(135deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03) 60%)",
-                      boxShadow: "inset 0 1px 1px rgba(255,255,255,0.22), 0 4px 16px rgba(0,0,0,0.3)",
-                      backdropFilter: "blur(12px)",
-                      WebkitBackdropFilter: "blur(12px)",
-                    }}
+                    className="absolute inset-0 rounded-lg border border-border bg-card shadow-xs"
                     transition={{ type: "spring", stiffness: 500, damping: 38 }}
                   />
                 )}
@@ -891,7 +843,7 @@ export default function SelfWorkPage() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22 }}
-          className={cn("rounded-2xl p-5", C.card, C.border)}
+          className="rounded-xl"
         >
           {refTab === "esr" && esrContent}
           {refTab === "organs" && organContent}
@@ -907,13 +859,12 @@ export default function SelfWorkPage() {
   // pull-to-refresh are suppressed, giving a native-app feel.
   return (
     <section
-      className={cn("h-dvh text-white overflow-y-auto overflow-x-hidden overscroll-y-none no-scrollbar", C.bg)}
+      className="h-dvh bg-background text-foreground overflow-y-auto overflow-x-hidden overscroll-y-none no-scrollbar"
       style={{
         paddingBottom: "calc(7rem + env(safe-area-inset-bottom))",
         WebkitOverflowScrolling: "auto",
         WebkitTapHighlightColor: "transparent",
         WebkitTouchCallout: "none",
-        fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
       }}
     >
       <main className="relative min-h-dvh pt-[max(1.5rem,env(safe-area-inset-top))] px-4 sm:px-6 max-w-2xl mx-auto">
@@ -973,7 +924,7 @@ export default function SelfWorkPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: reducedMotion ? 0 : 0.18 }}
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-50 bg-foreground/30 backdrop-blur-sm"
             onClick={() => setShowExport(false)}
           >
             <motion.div
@@ -981,19 +932,19 @@ export default function SelfWorkPage() {
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", stiffness: 350, damping: 32 }}
-              className="absolute bottom-0 inset-x-0 rounded-t-3xl border-t border-white/10 bg-[#121C17]"
+              className="absolute bottom-0 inset-x-0 rounded-t-3xl border-t border-border bg-card"
               style={{ paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom))" }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mt-3 mb-5" />
-              <div className="px-5 pb-6 space-y-5">
+              <div className="w-10 h-1 rounded-full bg-border mx-auto mt-3 mb-5" />
+              <div className="px-5 pb-6 space-y-4">
                 <div>
-                  <h2 className="text-lg font-sans font-semibold mb-1">Export Session History</h2>
-                  <p className="text-[13px]" style={{ color: "rgba(255,255,255,0.55)" }}>Download your session history as JSON for backup or analysis.</p>
+                  <h2 className="text-[15px] font-semibold tracking-tight text-foreground mb-1">Export session history</h2>
+                  <p className="text-[13px] text-muted-foreground">Download your session history as JSON for backup or analysis.</p>
                 </div>
                 <div className="space-y-2">
-                  <button onClick={() => { exportHistory(); setShowExport(false); }} className={cn("w-full rounded-xl py-3.5 text-[17px] font-semibold transition-all min-h-[52px] flex items-center justify-center gap-2 touch-manipulation select-none [-webkit-tap-highlight-color:transparent]", C.accentSolid, C.accentHover)}><Download size={18} /> Export JSON</button>
-                  <button onClick={() => setShowExport(false)} className="w-full rounded-xl py-3.5 text-[17px] font-medium transition-all min-h-[52px] touch-manipulation select-none [-webkit-tap-highlight-color:transparent] bg-white/10 text-white/90 hover:bg-white/15 active:bg-white/20">Cancel</button>
+                  <button onClick={() => { exportHistory(); setShowExport(false); }} className={cn("w-full rounded-lg py-3 text-[13px] font-medium transition-all min-h-[48px] flex items-center justify-center gap-2 touch-manipulation select-none [-webkit-tap-highlight-color:transparent]", C.accentSolid)}><Download size={16} /> Export JSON</button>
+                  <button onClick={() => setShowExport(false)} className="w-full rounded-lg py-3 text-[13px] font-medium transition-all min-h-[48px] touch-manipulation select-none [-webkit-tap-highlight-color:transparent] bg-muted text-foreground hover:bg-muted/70">Cancel</button>
                 </div>
               </div>
             </motion.div>
@@ -1003,10 +954,10 @@ export default function SelfWorkPage() {
 
       {showInstallPrompt && (
         <div className="fixed bottom-24 left-4 right-4 max-w-xl mx-auto z-50">
-          <div className={cn("rounded-2xl p-4", C.accentSolid, "shadow-xl")}>
-            <div className="flex items-center justify-between">
-              <div><p className="font-semibold">Install Self Work</p><p className="text-[12px] opacity-90">Add to home screen for offline access</p></div>
-              <button onClick={() => setShowInstallPrompt(false)} aria-label="Dismiss" className="w-11 h-11 flex items-center justify-center rounded-lg opacity-70"><X size={16} /></button>
+          <div className="rounded-xl border border-primary/20 bg-primary/10 p-4 backdrop-blur-md">
+            <div className="flex items-center justify-between text-foreground">
+              <div><p className="text-[13px] font-semibold">Install Self Work</p><p className="text-[12px] text-muted-foreground">Add to home screen for offline access</p></div>
+              <button onClick={() => setShowInstallPrompt(false)} aria-label="Dismiss" className="w-10 h-10 flex items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"><X size={16} /></button>
             </div>
           </div>
         </div>

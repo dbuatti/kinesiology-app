@@ -125,12 +125,12 @@ function Tile({ icon: Icon, label, children, onClick }: { icon: any; label: stri
     <Comp
       onClick={onClick}
       className={cn(
-        "flex flex-col gap-1 rounded-xl border border-border bg-card p-3 text-left",
-        onClick && "hover:border-primary/40 transition-colors cursor-pointer"
+        "flex min-w-0 flex-col gap-1 bg-card p-3.5 text-left sm:p-4",
+        onClick && "transition-colors hover:bg-muted/40 cursor-pointer"
       )}
     >
-      <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-        <Icon className="h-3 w-3" /> {label}
+      <div className="flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground">
+        <Icon className="h-3.5 w-3.5" /> {label}
       </div>
       {children}
     </Comp>
@@ -152,7 +152,7 @@ export default function KeyMetricsBar({ onOpenFollowUp }: Props) {
 
   if (!metrics) {
     return (
-      <div className="flex items-center gap-2 text-xs text-muted-foreground py-2 mb-4">
+      <div className="mb-4 flex items-center gap-2 py-2 text-[13px] text-muted-foreground">
         <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading metrics…
       </div>
     );
@@ -162,14 +162,14 @@ export default function KeyMetricsBar({ onOpenFollowUp }: Props) {
   const bookingDelta = metrics.booking.thisWeek - metrics.booking.lastWeek;
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+    <div className="mb-4 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-border bg-border/70 sm:grid-cols-2 lg:grid-cols-4">
       <Tile icon={DollarSign} label="Revenue this month">
-        <div className="text-xl font-semibold text-foreground">{formatCurrency(metrics.revenue.thisMonth)}</div>
-        <div className={cn("flex items-center gap-1 text-[11px]", revenueDelta >= 0 ? "text-primary-strong" : "text-chart-destructive")}>
+        <div className="text-[18px] font-semibold tracking-tight tabular-nums text-foreground">{formatCurrency(metrics.revenue.thisMonth)}</div>
+        <div className={cn("flex items-center gap-1 text-[11px] tabular-nums", revenueDelta >= 0 ? "text-primary-strong" : "text-chart-destructive")}>
           {revenueDelta >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
           {formatCurrency(Math.abs(revenueDelta))} vs last month
         </div>
-        {metrics.revenue.outstanding > 0 && <div className="text-[11px] text-amber-600">{formatCurrency(metrics.revenue.outstanding)} outstanding</div>}
+        {metrics.revenue.outstanding > 0 && <div className="text-[11px] tabular-nums text-warning-strong">{formatCurrency(metrics.revenue.outstanding)} outstanding</div>}
       </Tile>
 
       <Tile icon={Users} label="Pipeline">
@@ -178,10 +178,10 @@ export default function KeyMetricsBar({ onOpenFollowUp }: Props) {
             <button
               key={s}
               onClick={(e) => { e.stopPropagation(); navigate(`/clients?status=${s}`); }}
-              className="flex flex-col items-center hover:opacity-70 transition-opacity"
-              title={s === "at_risk" ? "At Risk" : s.charAt(0).toUpperCase() + s.slice(1)}
+              className="flex flex-col items-center transition-opacity hover:opacity-70"
+              title={s === "at_risk" ? "At risk" : s.charAt(0).toUpperCase() + s.slice(1)}
             >
-              <span className="text-lg font-semibold tabular-nums text-foreground">{metrics.pipeline[s]}</span>
+              <span className="text-[18px] font-semibold tabular-nums text-foreground">{metrics.pipeline[s]}</span>
               <span className="text-[11px] font-medium text-muted-foreground">{s === "at_risk" ? "At risk" : s.charAt(0).toUpperCase() + s.slice(1)}</span>
             </button>
           ))}
@@ -189,16 +189,16 @@ export default function KeyMetricsBar({ onOpenFollowUp }: Props) {
       </Tile>
 
       <Tile icon={CalendarDays} label="Booking load this week">
-        <div className="text-xl font-semibold text-foreground">{metrics.booking.thisWeek} sessions</div>
-        <div className={cn("flex items-center gap-1 text-[11px]", bookingDelta >= 0 ? "text-primary-strong" : "text-muted-foreground")}>
+        <div className="text-[18px] font-semibold tracking-tight tabular-nums text-foreground">{metrics.booking.thisWeek} sessions</div>
+        <div className={cn("flex items-center gap-1 text-[11px] tabular-nums", bookingDelta >= 0 ? "text-primary-strong" : "text-muted-foreground")}>
           {bookingDelta >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
           {Math.abs(bookingDelta)} vs last week ({metrics.booking.lastWeek})
         </div>
       </Tile>
 
       <Tile icon={AlertCircle} label="Follow-up urgency" onClick={onOpenFollowUp}>
-        <div className="text-xl font-semibold text-foreground">{metrics.urgency.atRisk}</div>
-        <div className="text-[11px] text-muted-foreground">at risk · {metrics.urgency.lapsed} lapsed</div>
+        <div className="text-[18px] font-semibold tabular-nums text-foreground">{metrics.urgency.atRisk}</div>
+        <div className="text-[11px] text-muted-foreground">at risk · <span className="tabular-nums">{metrics.urgency.lapsed}</span> lapsed</div>
       </Tile>
     </div>
   );

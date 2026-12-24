@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   ChevronRight,
   ClipboardCopy,
+  Clock,
   ClipboardPaste,
   ExternalLink,
   FileText,
@@ -609,7 +610,7 @@ const AppointmentV3Page = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
+      <div role="status" aria-label="Loading session" className="flex min-h-screen items-center justify-center bg-background">
         <Loader2 className="animate-spin text-muted-foreground" size={32} />
       </div>
     );
@@ -863,7 +864,7 @@ const AppointmentV3Page = () => {
             className="flex h-9 flex-col items-center justify-center gap-0.5 rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
           >
             <StickyNote size={14} />
-            <span className="text-[10px] font-medium leading-none">Notes</span>
+            <span className="text-[11px] font-medium leading-none">Notes</span>
           </button>
           <button
             type="button"
@@ -873,7 +874,7 @@ const AppointmentV3Page = () => {
             className="flex h-9 flex-col items-center justify-center gap-0.5 rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
           >
             <FileText size={14} />
-            <span className="text-[10px] font-medium leading-none">Report</span>
+            <span className="text-[11px] font-medium leading-none">Report</span>
           </button>
           <button
             type="button"
@@ -883,7 +884,7 @@ const AppointmentV3Page = () => {
             className="flex h-9 flex-col items-center justify-center gap-0.5 rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
           >
             <ImageIcon size={14} />
-            <span className="text-[10px] font-medium leading-none">Images</span>
+            <span className="text-[11px] font-medium leading-none">Images</span>
           </button>
           <button
             type="button"
@@ -893,7 +894,7 @@ const AppointmentV3Page = () => {
             className="flex h-9 flex-col items-center justify-center gap-0.5 rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
           >
             <Sparkles size={14} />
-            <span className="text-[10px] font-medium leading-none">CTM</span>
+            <span className="text-[11px] font-medium leading-none">CTM</span>
           </button>
           <button
             type="button"
@@ -903,7 +904,7 @@ const AppointmentV3Page = () => {
             className="flex h-9 flex-col items-center justify-center gap-0.5 rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
           >
             <Brain size={14} />
-            <span className="text-[10px] font-medium leading-none">Belief</span>
+            <span className="text-[11px] font-medium leading-none">Belief</span>
           </button>
         </div>
 
@@ -1026,7 +1027,7 @@ const AppointmentV3Page = () => {
                     onClick={() => setClientSheetOpen(true)}
                     aria-label="Client overview"
                     title={`${clientName} — client overview`}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary-strong ring-1 ring-primary/20 transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 lg:hidden"
+                    className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary-strong ring-1 ring-primary/20 transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 sm:flex lg:hidden"
                   >
                     {initialsOf(clientName)}
                   </button>
@@ -1055,7 +1056,7 @@ const AppointmentV3Page = () => {
                           className={cn(
                             "inline-flex h-7 items-center justify-center rounded-full border px-2.5 text-[11px] font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
                             active
-                              ? "min-w-[52px] border-amber-500 bg-amber-500 font-bold text-white shadow-xs"
+                              ? "min-w-[52px] border-primary/30 bg-primary/10 font-semibold text-primary-strong"
                               : "border-border bg-muted/40 text-muted-foreground hover:text-foreground",
                           )}
                         >
@@ -1064,6 +1065,35 @@ const AppointmentV3Page = () => {
                       );
                     })}
                   </div>
+
+                  {/* Compact timer for tablets and phones where the 3/6/9 pills are hidden */}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label="Session timer"
+                        title="Session timer"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-muted/30 px-2 text-[11px] font-medium tabular-nums text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 xl:hidden"
+                      >
+                        <Clock size={13} />
+                        {timerDuration ? (
+                          <span className="tabular-nums">{formatTimer(timerRemaining)}</span>
+                        ) : timerDone ? (
+                          <span>Done</span>
+                        ) : (
+                          <span className="hidden sm:inline">Timer</span>
+                        )}
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="rounded-xl">
+                      {[3, 6, 9].map((min) => (
+                        <DropdownMenuItem key={min} onClick={() => startTimer(min)}>
+                          Start {min} min timer
+                        </DropdownMenuItem>
+                      ))}
+                      {timerDuration && <DropdownMenuItem onClick={stopTimer}>Stop timer</DropdownMenuItem>}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
 
                   {viewMode === "onepager" && (
                     <span
@@ -1075,7 +1105,7 @@ const AppointmentV3Page = () => {
                       )}
                       title="High-priority corrections — the 'Less is More' target is 3–6"
                     >
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.12em]">Corr</span>
+                      <span className="font-medium text-muted-foreground">Corr</span>
                       <span className={cn("font-semibold tabular-nums", correctionCount > 6 ? "text-destructive" : "text-foreground")}>
                         {correctionCount}
                       </span>
@@ -1149,14 +1179,14 @@ const AppointmentV3Page = () => {
                       <Button
                         onClick={() => jumpToPhase(activePhase + 1)}
                         title="Next phase"
-                        className="h-9 shrink-0 rounded-xl bg-primary px-3.5 text-[12px] font-medium shadow-sm hover:bg-primary/90 sm:px-4"
+                        className="h-9 shrink-0 rounded-xl bg-primary px-3 text-[12px] font-medium shadow-sm hover:bg-primary/90 sm:px-4"
                       >
                         Next <ChevronRight size={14} className="ml-1" />
                       </Button>
                     ) : (
                       <Button
                         onClick={handleFinalise}
-                        className="h-9 shrink-0 rounded-xl bg-primary px-3.5 text-[12px] font-medium text-primary-foreground shadow-sm hover:bg-primary/90 sm:px-4"
+                        className="h-9 shrink-0 rounded-xl bg-primary px-3 text-[12px] font-medium text-primary-foreground shadow-sm hover:bg-primary/90 sm:px-4"
                       >
                         <CheckCircle2 size={14} className="sm:mr-1.5" />
                         <span className="hidden sm:inline">Finalise</span>
@@ -1263,8 +1293,9 @@ const AppointmentV3Page = () => {
                     </p>
                   </div>
                   <Button
+                    variant="outline"
                     onClick={handleFinalise}
-                    className="h-9 shrink-0 rounded-xl bg-primary px-4 text-[12px] font-medium shadow-sm hover:bg-primary/90"
+                    className="h-9 shrink-0 rounded-xl px-4 text-[12px] font-medium"
                   >
                     <CheckCircle2 size={14} className="mr-1.5" /> Finalise session
                   </Button>

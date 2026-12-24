@@ -81,7 +81,7 @@ export function TodayTimeline({ entries }: { entries: TimelineEntry[] }) {
         {/* sessions */}
         {blocks.map((b) => {
           const className = cn(
-              "group absolute top-1/2 flex h-8 -translate-y-1/2 items-center overflow-hidden rounded-md px-2 text-[11.5px] font-medium ring-1 transition-[transform,box-shadow] duration-200 hover:z-10 hover:-translate-y-[calc(50%+1px)] hover:shadow-md",
+              "group absolute top-1/2 flex h-8 -translate-y-1/2 items-center overflow-hidden rounded-md px-2 text-[11px] font-medium ring-1 transition-[transform,box-shadow] duration-200 hover:z-10 hover:-translate-y-[calc(50%+1px)] hover:shadow-md",
               b.state === "past" && "bg-muted text-muted-foreground ring-border",
               b.state === "live" && "bg-primary text-primary-foreground shadow-button ring-primary",
               b.state === "next" && NEXT_TONE[b.practice]

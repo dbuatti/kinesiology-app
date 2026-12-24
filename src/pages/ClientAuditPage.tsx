@@ -7,7 +7,7 @@ import { showSuccess, showError } from "@/utils/toast";
 import AppLayout from "@/components/crm/AppLayout";
 import PageHeader from "@/components/shared/PageHeader";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,6 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Progress } from "@/components/ui/progress";
 import { Label } from "@/components/ui/label";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import {
   Select,
@@ -1130,10 +1129,9 @@ export function ClientAuditTool({
 
   return (
       <>
-      {/* pt-6 matches the top spacing the other Business Hub tools get for
-          free from their own p-6 root — this one only had pb-20, leaving no
-          gap between the tab bar's bottom border and this header. */}
-      <div className="space-y-8 animate-in fade-in duration-700 pt-6 pb-20">
+      {/* Page padding comes from the host: AppLayout on the standalone page,
+          BusinessPage on /audit. Keep this root padding-free. */}
+      <div className="space-y-8 animate-in fade-in duration-500">
         {/* No "Back" button — this is a tab within the Business Hub, reached
             via the sidebar nav, not a standalone route. */}
         <PageHeader
@@ -1150,24 +1148,23 @@ export function ClientAuditTool({
         ) : (
           <div className="space-y-8">
           {/* ── Persistent summary strip ── */}
-          {showSummary && <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {showSummary && <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-border bg-card shadow-xs sm:grid-cols-4">
             {[
-              { label: "Active Clients", value: totalActiveClients.toString(), sub: "seen last 90 days", colour: "text-chart-primary", icon: Users, gradient: "from-chart-primary/5 to-transparent" },
-              { label: "Avg Session Rate", value: `$${averageSessionRate.toFixed(0)}`, sub: `target $150`, colour: "text-foreground", icon: DollarSign, gradient: "from-muted to-transparent" },
-              { label: "This Week", value: `$${thisWeekRevenue.toLocaleString()}`, sub: `${thisWeekSessions} sessions`, colour: "text-foreground", icon: Calendar, gradient: "from-chart-primary/5 to-transparent" },
-              { label: "Proj. Monthly", value: `$${Math.round(projectedMonthlyRevenue).toLocaleString()}`, sub: "FNH only · current rates", colour: "text-primary", icon: TrendingUp, gradient: "from-primary/5 to-transparent" },
-            ].map(({ label, value, sub, colour, gradient, icon: Icon }) => (
-              <div key={label} className={`relative bg-card rounded-xl border border-border px-5 py-4 space-y-1.5 overflow-hidden bg-gradient-to-br ${gradient} transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 group`}>
-                <div className="absolute inset-0 bg-grid-white/[0.02] pointer-events-none" />
-                <div className="flex items-center justify-between relative z-10">
-                  <p className="text-xs font-medium text-muted-foreground">{label}</p>
-                  <Icon size={18} className="text-muted-foreground/20 group-hover:text-muted-foreground/40 transition-colors" />
+              { label: "Active clients", value: totalActiveClients.toString(), sub: "seen last 90 days", colour: "text-foreground", icon: Users },
+              { label: "Avg session rate", value: `$${averageSessionRate.toFixed(0)}`, sub: "target $150", colour: "text-foreground", icon: DollarSign },
+              { label: "This week", value: `$${thisWeekRevenue.toLocaleString()}`, sub: `${thisWeekSessions} sessions`, colour: "text-foreground", icon: Calendar },
+              { label: "Projected monthly", value: `$${Math.round(projectedMonthlyRevenue).toLocaleString()}`, sub: "FNH only · current rates", colour: "text-foreground", icon: TrendingUp },
+            ].map(({ label, value, sub, colour, icon: Icon }, i) => (
+              <div key={label} className={cn("flex flex-col gap-2 p-4 sm:p-5", i % 2 === 1 && "border-l border-border", i >= 2 && "border-t border-border sm:border-t-0", i === 2 && "sm:border-l")}>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[13px] leading-tight text-muted-foreground">{label}</p>
+                  <Icon size={15} className="shrink-0 text-muted-foreground/40" />
                 </div>
-                <p className={`text-2xl font-bold relative z-10 ${colour}`}>{value}</p>
-                <p className="text-[11px] text-muted-foreground font-medium relative z-10">{sub}</p>
-                {(label === "Avg Session Rate") && (
-                  <div className="mt-1.5 h-1 rounded-full bg-muted overflow-hidden relative z-10">
-                    <div className="h-full rounded-full bg-chart-primary transition-all duration-500" style={{ width: `${Math.min(100, (averageSessionRate / 150) * 100)}%` }} />
+                <p className={cn("text-2xl font-semibold leading-none tracking-[-0.02em] tabular-nums", colour)}>{value}</p>
+                <p className="text-xs text-muted-foreground">{sub}</p>
+                {label === "Avg session rate" && (
+                  <div className="mt-0.5 h-1 overflow-hidden rounded-full bg-muted">
+                    <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${Math.min(100, (averageSessionRate / 150) * 100)}%` }} />
                   </div>
                 )}
               </div>
@@ -1178,14 +1175,16 @@ export function ClientAuditTool({
             {/* Plain underline tabs, not the filled-pill grid — same "tacky"
                 pattern already fixed on the Business Hub's own tab row. */}
             {visibleTabs.length > 1 && <div className="w-full max-w-3xl border-b border-border">
-              <div className="flex gap-6">
+              <div className="flex gap-6 overflow-x-auto no-scrollbar" role="tablist" aria-label="Rates and audit tools">
                 {visibleTabs.map((t) => (
                   <button
                     key={t.id}
                     type="button"
+                    role="tab"
+                    aria-selected={auditTab === t.id}
                     onClick={() => setAuditTab(t.id)}
                     className={cn(
-                      "py-3 text-xs font-medium border-b-2 -mb-px transition-colors",
+                      "-mb-px shrink-0 border-b-2 py-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
                       auditTab === t.id ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
                     )}
                   >
@@ -1200,258 +1199,212 @@ export function ClientAuditTool({
               <p className="text-xs leading-relaxed text-muted-foreground">
                 Current rate is each client&apos;s standing rate today. Historical session amounts can be lower, higher, or free — those remain the amounts charged for those sessions and appear separately in Money → Income.
               </p>
-              {/* WEEKLY BOOKING SIMULATOR CARD */}
-              <Card className="border border-border shadow-sm rounded-xl bg-card border border-border text-foreground overflow-hidden relative group">
-                <div className="absolute inset-0 bg-grid-white/[0.02] pointer-events-none" />
-                <CardContent className="p-8 space-y-6 relative z-10">
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div className="space-y-1">
-                      <Badge className="bg-primary/20 text-chart-primary border-primary/30 font-semibold text-[10px] uppercase tracking-[0.14em] px-3 py-0.5">
-                        Interactive Tool
-                      </Badge>
-                      <h3 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
-                        <CalendarCheck className="text-chart-primary" size={24} />
-                        Weekly Booking Simulator
-                      </h3>
-                      <p className="text-xs text-muted-foreground/60 font-medium">
-                        Select clients from the lists below to simulate this week's bookings and see the direct impact of your rate ladder.
-                      </p>
+              {/* Weekly booking simulator */}
+              <section className="space-y-5">
+                <div className="flex flex-col gap-3 border-b border-border pb-2 md:flex-row md:items-end md:justify-between">
+                  <div className="space-y-0.5">
+                    <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                      <CalendarCheck size={15} className="text-primary" /> Weekly booking simulator
+                    </h2>
+                    <p className="text-xs text-muted-foreground">
+                      Select clients from the lists below to simulate this week's bookings and see the impact of your rate ladder.
+                    </p>
+                  </div>
+                  {weeklySimulatorMetrics.count > 0 && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleClearWeeklyClients}
+                      className="h-8 shrink-0 gap-1.5 self-start rounded-lg px-2 text-xs text-muted-foreground md:self-auto"
+                    >
+                      <Trash2 size={14} /> Clear simulator
+                    </Button>
+                  )}
+                </div>
+
+                {/* Quick select */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-medium text-muted-foreground">Quick select</span>
+                  <Button variant="outline" size="sm" onClick={handleSelectAllActive} className="h-8 rounded-lg text-xs">Active (last 30 days)</Button>
+                  <Button variant="outline" size="sm" onClick={handleSelectAllOneToThreeMonths} className="h-8 rounded-lg text-xs">1–3 months ago</Button>
+                  <Button variant="outline" size="sm" onClick={handleSelectAllNeedsFollowUp} className="h-8 rounded-lg text-xs">Needs follow-up</Button>
+                </div>
+
+                {weeklySimulatorMetrics.count === 0 ? (
+                  <div className="space-y-1 rounded-xl bg-muted/50 px-6 py-5 text-center">
+                    <p className="text-[13px] font-medium text-foreground">No clients selected for this week.</p>
+                    <p className="text-xs text-muted-foreground">
+                      Check the box next to any client's name in the lists below to add them to this week's schedule.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+                    <div className="space-y-2 lg:col-span-6">
+                      <span className="block text-[11px] font-medium text-muted-foreground">
+                        This week's schedule ({weeklySimulatorMetrics.count})
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {weeklySimulatorMetrics.details.map(c => (
+                          <span
+                            key={c.id}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 py-1 pl-3 pr-1.5 text-xs font-medium text-foreground"
+                          >
+                            {c.name}
+                            <span className="font-semibold tabular-nums text-primary-strong">${c.currentRate}</span>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleWeeklyClient(c.id)}
+                              aria-label={`Remove ${c.name} from this week`}
+                              className="flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-background hover:text-destructive"
+                            >
+                              <X size={11} />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                      {weeklySimulatorMetrics.count > 0 && (
+
+                    <div className="grid grid-cols-1 gap-4 rounded-xl bg-muted/50 p-4 sm:grid-cols-3 lg:col-span-6">
+                      <div className="space-y-1">
+                        <span className="block text-[11px] font-medium text-muted-foreground">Current earnings</span>
+                        <p className="text-2xl font-semibold tabular-nums text-foreground">${weeklySimulatorMetrics.currentTotal}</p>
+                        <span className="block text-[11px] text-muted-foreground">at current rates</span>
+                      </div>
+                      <div className="space-y-1 border-t border-border pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                        <span className="block text-[11px] font-medium text-primary-strong">Target earnings</span>
+                        <p className="text-2xl font-semibold tabular-nums text-primary-strong">${weeklySimulatorMetrics.targetTotal}</p>
+                        <span className="block text-[11px] text-muted-foreground">at target rates</span>
+                      </div>
+                      <div className="space-y-1 border-t border-border pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                        <span className="block text-[11px] font-medium text-primary-strong">Weekly increase</span>
+                        <p className="text-2xl font-semibold tabular-nums text-primary-strong">+${weeklySimulatorMetrics.increase}</p>
+                        <span className="block text-[11px] text-muted-foreground">+${weeklySimulatorMetrics.annualizedImpact.toLocaleString()}/yr</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </section>
+
+              {/* Search, filters and sorting — sticky under the top bar */}
+              <div className="sticky top-0 z-20 -mx-4 border-y border-border bg-background/90 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+                <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                  <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center md:max-w-xs">
+                    <div className="relative w-full">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={15} />
+                      <Input
+                        placeholder="Search clients"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="h-9 rounded-lg border-border bg-card pl-9"
+                      />
+                    </div>
+                    {isFilterActive && (
+                      <div className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                        <span className="whitespace-nowrap">Showing {filteredClients.length} of {clients.length}</span>
                         <Button
                           variant="ghost"
-                          onClick={handleClearWeeklyClients}
-                          className="text-muted-foreground/60 hover:text-foreground hover:bg-muted rounded-xl text-xs font-medium"
+                          size="sm"
+                          onClick={handleResetFilters}
+                          className="h-8 rounded-lg px-2 text-xs font-medium text-primary-strong"
                         >
-                          <Trash2 size={14} className="mr-2" /> Clear Simulator
+                          Reset
                         </Button>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </div>
 
-                  {/* Quick Select Buttons */}
-                  <div className="flex flex-wrap gap-2 p-3 bg-muted rounded-xl border border-border">
-                    <span className="text-xs font-medium text-muted-foreground/60 self-center px-2">
-                      Quick Select:
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleSelectAllActive}
-                      className="bg-muted border-border text-muted-foreground/60 hover:text-foreground hover:bg-muted rounded-xl text-xs font-medium h-8"
-                    >
-                      Active (Last 30 Days)
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleSelectAllOneToThreeMonths}
-                      className="bg-muted border-border text-muted-foreground/60 hover:text-foreground hover:bg-muted rounded-xl text-xs font-medium h-8"
-                    >
-                      1-3 Months Ago
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleSelectAllNeedsFollowUp}
-                      className="bg-muted border-border text-muted-foreground/60 hover:text-foreground hover:bg-muted rounded-xl text-xs font-medium h-8"
-                    >
-                      Needs Follow-up
-                    </Button>
-                  </div>
-
-                  {weeklySimulatorMetrics.count === 0 ? (
-                    <div className="p-6 rounded-xl border border-dashed border-border bg-muted text-center space-y-2">
-                      <p className="text-sm font-medium text-muted-foreground/60">No clients selected for this week.</p>
-                      <p className="text-xs text-muted-foreground">
-                        Check the box next to any client's name in the lists below to add them to this week's schedule.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                      {/* Selected Badges */}
-                      <div className="lg:col-span-6 space-y-3">
-                        <span className="text-xs font-medium text-muted-foreground/60 block">
-                          This Week's Schedule ({weeklySimulatorMetrics.count})
-                        </span>
-                        <ScrollArea className="h-[100px] pr-2">
-                          <div className="flex flex-wrap gap-2">
-                            {weeklySimulatorMetrics.details.map(c => (
-                              <Badge
-                                key={c.id}
-                                className="bg-muted hover:bg-muted text-muted-foreground/60 border-border pl-3 pr-1.5 py-1 rounded-xl flex items-center gap-1.5 text-xs font-medium"
-                              >
-                                {c.name}
-                                <span className="text-chart-primary font-semibold">${c.currentRate}</span>
-                                <button
-                                  onClick={() => handleToggleWeeklyClient(c.id)}
-                                  className="w-4 h-4 rounded-full bg-muted hover:bg-muted/20 hover:text-chart-destructive flex items-center justify-center transition-colors"
-                                >
-                                  <X size={10} />
-                                </button>
-                              </Badge>
-                            ))}
-                          </div>
-                        </ScrollArea>
-                      </div>
-
-                      {/* Projections */}
-                      <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-4 bg-muted p-5 rounded-xl border border-border">
-                        <div className="space-y-1">
-                          <span className="text-xs font-medium text-muted-foreground/60 block">Current Earnings</span>
-                          <h4 className="text-2xl font-semibold text-foreground">${weeklySimulatorMetrics.currentTotal}</h4>
-                          <span className="text-[10px] text-muted-foreground font-medium block">at current rates</span>
-                        </div>
-                        <div className="space-y-1 border-t sm:border-t-0 sm:border-l border-border pt-3 sm:pt-0 sm:pl-4">
-                          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-chart-primary block">Target Earnings</span>
-                          <h4 className="text-2xl font-semibold text-chart-primary">${weeklySimulatorMetrics.targetTotal}</h4>
-                          <span className="text-[10px] text-muted-foreground font-medium block">at target rates</span>
-                        </div>
-                        <div className="space-y-1 border-t sm:border-t-0 sm:border-l border-border pt-3 sm:pt-0 sm:pl-4">
-                          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-primary-strong block">Weekly Increase</span>
-                          <h4 className="text-2xl font-semibold text-primary-strong">
-                            +${weeklySimulatorMetrics.increase}
-                          </h4>
-                          <span className="text-[10px] text-muted-foreground font-medium block">
-                            +${weeklySimulatorMetrics.annualizedImpact.toLocaleString()}/yr
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Controls Card — Sticky */}
-              <Card className="shadow-sm rounded-xl bg-card/80 backdrop-blur-md sticky top-0 z-20 border-b border-primary/10">
-                <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent pointer-events-none" />
-                <CardContent className="p-6">
-                  <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-                    {/* Search & Filter Indicator */}
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full md:max-w-md">
-                      <div className="relative w-full">
-                        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                        <Input
-                          placeholder="Search clients..."
-                          value={searchQuery}
-                          onChange={(e) => setSearchQuery(e.target.value)}
-                          className="pl-10 rounded-xl border-border/60 bg-muted/30 focus-visible:ring-primary"
-                        />
-                      </div>
-                      {isFilterActive && (
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-medium shrink-0">
-                          <span>Showing {filteredClients.length} of {clients.length}</span>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={handleResetFilters}
-                            className="h-7 px-2 text-chart-primary hover:bg-muted rounded-lg text-[11px] font-semibold"
-                          >
-                            Reset
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Filters & Sorting */}
-                    <div className="flex flex-wrap gap-3 w-full md:w-auto justify-end">
-                      {/* Rate Filter */}
-                      <div className="flex items-center gap-2">
-                        <Filter size={14} className="text-muted-foreground" />
-                        <Select value={filterRate} onValueChange={setFilterRate}>
-                          <SelectTrigger className="w-[130px] rounded-xl border-border/60 bg-muted/30">
-                            <SelectValue placeholder="Rate Tier" />
-                          </SelectTrigger>
-                          <SelectContent className="rounded-xl shadow-sm">
-                            <SelectItem value="all">All Rates</SelectItem>
-                            <SelectItem value="free">Free</SelectItem>
-                            <SelectItem value="30">$30</SelectItem>
-                            <SelectItem value="50">$50</SelectItem>
-                            <SelectItem value="70">$70</SelectItem>
-                            <SelectItem value="80">$80</SelectItem>
-                            <SelectItem value="90">$90</SelectItem>
-                            <SelectItem value="100">$100</SelectItem>
-                            <SelectItem value="120">$120</SelectItem>
-                            <SelectItem value="150">$150</SelectItem>
-                            <SelectItem value="custom">Custom</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      {/* Follow-up Filter */}
-                      <Select value={filterFollowUp} onValueChange={setFilterFollowUp}>
-                        <SelectTrigger className="w-[150px] rounded-xl border-border/60 bg-muted/30">
-                          <SelectValue placeholder="Follow-up" />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center gap-2">
+                      <Filter size={14} className="text-muted-foreground" />
+                      <Select value={filterRate} onValueChange={setFilterRate}>
+                        <SelectTrigger className="h-9 w-[136px] rounded-lg border-border bg-card text-[13px]">
+                          <SelectValue placeholder="Rate tier" />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl shadow-sm">
-                          <SelectItem value="all">All Statuses</SelectItem>
-                          <SelectItem value="Booked">Booked</SelectItem>
-                          <SelectItem value="Needs Follow-up">Needs Follow-up</SelectItem>
-                          <SelectItem value="No Future Bookings">No Future Bookings</SelectItem>
+                          <SelectItem value="all">All rates</SelectItem>
+                          <SelectItem value="free">Free</SelectItem>
+                          <SelectItem value="30">$30</SelectItem>
+                          <SelectItem value="50">$50</SelectItem>
+                          <SelectItem value="70">$70</SelectItem>
+                          <SelectItem value="80">$80</SelectItem>
+                          <SelectItem value="90">$90</SelectItem>
+                          <SelectItem value="100">$100</SelectItem>
+                          <SelectItem value="120">$120</SelectItem>
+                          <SelectItem value="150">$150</SelectItem>
+                          <SelectItem value="custom">Custom</SelectItem>
                         </SelectContent>
                       </Select>
-
-                      {/* Sort By */}
-                      <Select value={sortBy} onValueChange={(value: string) => setSortBy(value as "name" | "lastSeen" | "rate" | "age")}>
-                        <SelectTrigger className="w-[130px] rounded-xl border-border/60 bg-muted/30">
-                          <SelectValue placeholder="Sort By" />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-xl shadow-sm">
-                          <SelectItem value="name">Name</SelectItem>
-                          <SelectItem value="lastSeen">Last seen</SelectItem>
-                          <SelectItem value="rate">Current rate</SelectItem>
-                          <SelectItem value="age">Age</SelectItem>
-                        </SelectContent>
-                      </Select>
-
-                      {/* Sort Order */}
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() => setSortOrder(prev => prev === "asc" ? "desc" : "asc")}
-                        aria-label={sortOrder === "asc" ? "Sort descending" : "Sort ascending"}
-                        title={sortOrder === "asc" ? "Sort descending" : "Sort ascending"}
-                        className="rounded-xl border-border/60 bg-muted/30 hover:bg-muted/50"
-                      >
-                        <ArrowUpDown size={16} />
-                      </Button>
-
-                      {/* Compact Toggle */}
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() => setCompactRows(prev => !prev)}
-                        aria-label={compactRows ? "Use normal row height" : "Use compact row height"}
-                        aria-pressed={compactRows}
-                        className={cn(
-                          "rounded-xl border-border/60 bg-muted/30 hover:bg-muted/50",
-                          compactRows && "bg-primary/10 border-primary/30 text-primary-strong"
-                        )}
-                        title={compactRows ? "Compact view" : "Normal view"}
-                      >
-                        <Columns size={16} />
-                      </Button>
                     </div>
+
+                    <Select value={filterFollowUp} onValueChange={setFilterFollowUp}>
+                      <SelectTrigger className="h-9 w-[150px] rounded-lg border-border bg-card text-[13px]">
+                        <SelectValue placeholder="Follow-up" />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-xl shadow-sm">
+                        <SelectItem value="all">All statuses</SelectItem>
+                        <SelectItem value="Booked">Booked</SelectItem>
+                        <SelectItem value="Needs Follow-up">Needs follow-up</SelectItem>
+                        <SelectItem value="No Future Bookings">No future bookings</SelectItem>
+                      </SelectContent>
+                    </Select>
+
+                    <Select value={sortBy} onValueChange={(value: string) => setSortBy(value as "name" | "lastSeen" | "rate" | "age")}>
+                      <SelectTrigger className="h-9 w-[130px] rounded-lg border-border bg-card text-[13px]">
+                        <SelectValue placeholder="Sort by" />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-xl shadow-sm">
+                        <SelectItem value="name">Name</SelectItem>
+                        <SelectItem value="lastSeen">Last seen</SelectItem>
+                        <SelectItem value="rate">Current rate</SelectItem>
+                        <SelectItem value="age">Age</SelectItem>
+                      </SelectContent>
+                    </Select>
+
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setSortOrder(prev => prev === "asc" ? "desc" : "asc")}
+                      aria-label={sortOrder === "asc" ? "Sort descending" : "Sort ascending"}
+                      title={sortOrder === "asc" ? "Sort descending" : "Sort ascending"}
+                      className="h-9 w-9 rounded-lg border-border bg-card"
+                    >
+                      <ArrowUpDown size={15} />
+                    </Button>
+
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setCompactRows(prev => !prev)}
+                      aria-label={compactRows ? "Use normal row height" : "Use compact row height"}
+                      aria-pressed={compactRows}
+                      className={cn(
+                        "h-9 w-9 rounded-lg border-border bg-card",
+                        compactRows && "border-primary/30 bg-primary/10 text-primary-strong"
+                      )}
+                      title={compactRows ? "Compact view" : "Normal view"}
+                    >
+                      <Columns size={15} />
+                    </Button>
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
 
               {/* Grouped Collapsible Sections */}
               <div className="space-y-4">
                 {/* Section 1: Last Month */}
                 <Card className="border border-border shadow-sm rounded-xl overflow-hidden bg-card">
-                  <div className="w-full p-6 flex flex-col sm:flex-row sm:items-center justify-between bg-muted/20 hover:bg-muted/30 transition-colors text-left gap-4">
+                  <div className="flex w-full flex-col justify-between gap-3 bg-muted/20 p-4 text-left sm:flex-row sm:items-center sm:px-5">
                     <button
                       onClick={() => toggleSection("lastMonth")}
-                      className="flex items-center gap-3 flex-1"
+                      aria-expanded={!collapsedSections.lastMonth}
+                      className="flex flex-1 items-center gap-3 text-left"
                     >
                       <div className="w-8 h-8 rounded-lg bg-muted text-primary-strong flex items-center justify-center">
                         <CheckCircle2 size={18} />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-foreground text-base">Active & Upcoming</h3>
-                        <p className="text-xs text-muted-foreground font-medium">Seen in the last 30 days OR booked in the future</p>
+                        <h3 className="text-sm font-semibold text-foreground">Active & upcoming</h3>
+                        <p className="text-xs text-muted-foreground">Seen in the last 30 days, or booked in the future</p>
                       </div>
                       <Badge variant="secondary" className="ml-2 bg-primary/10 text-primary-strong border-none font-medium">
                         {groups.lastMonth.length} {groups.lastMonth.length === 1 ? "client" : "clients"}
@@ -1464,13 +1417,13 @@ export function ClientAuditTool({
                           variant="outline"
                           size="sm"
                           onClick={handleToggleAllLastMonth}
-                          className="h-8 rounded-xl text-xs font-medium border-border/60 bg-background hover:bg-muted"
+                          className="h-8 rounded-lg text-xs font-medium"
                         >
-                          {isAllLastMonthSelected ? "Deselect All" : "Select All for Sim"}
+                          {isAllLastMonthSelected ? "Deselect all" : "Select all for sim"}
                         </Button>
                       )}
-                      <button onClick={() => toggleSection("lastMonth")} className="p-1">
-                        {collapsedSections.lastMonth ? <ChevronDown size={20} /> : <ChevronUp size={20} />}
+                      <button type="button" onClick={() => toggleSection("lastMonth")} aria-label={`${collapsedSections.lastMonth ? "Expand" : "Collapse"} ${"active and upcoming clients"}`} className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground">
+                        {collapsedSections.lastMonth ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
                       </button>
                     </div>
                   </div>
@@ -1478,8 +1431,8 @@ export function ClientAuditTool({
                   {!collapsedSections.lastMonth && (
                     <CardContent className="p-0 border-t border-border/40">
                       {groups.lastMonth.length === 0 ? (
-                        <div className="p-8 text-center text-muted-foreground text-sm font-medium">
-                          No clients in this section.
+                        <div className="p-8 text-center text-[13px] font-medium text-muted-foreground">
+                          No active clients right now.
                         </div>
                       ) : (
                         <>
@@ -1490,13 +1443,13 @@ export function ClientAuditTool({
                           <table className="w-full text-left border-collapse">
                             <thead>
                               <tr className="border-b border-border/40 bg-muted/10 text-xs font-medium text-muted-foreground">
-                                <th className="p-4 pl-6 w-12">Sim</th>
-                                <th className="p-4">Client</th>
-                                <th className="p-4">Last seen / next booked</th>
-                                <th className="p-4">Current rate → target rate</th>
-                                <th className="p-4">Preferred Time</th>
-                                <th className="p-4">Follow-up status</th>
-                                <th className="p-4 pr-6 text-right">Actions</th>
+                                <th className="w-12 py-2.5 pl-4 pr-3 text-[11px] font-medium">Sim</th>
+                                <th className="px-3 py-2.5 text-[11px] font-medium">Client</th>
+                                <th className="px-3 py-2.5 text-[11px] font-medium">Last seen / next booked</th>
+                                <th className="px-3 py-2.5 text-[11px] font-medium">Current rate → target rate</th>
+                                <th className="px-3 py-2.5 text-[11px] font-medium">Preferred time</th>
+                                <th className="px-3 py-2.5 text-[11px] font-medium">Follow-up status</th>
+                                <th className="py-2.5 pl-3 pr-4 text-right text-[11px] font-medium">Actions</th>
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-border/40">
@@ -1530,17 +1483,18 @@ export function ClientAuditTool({
 
                 {/* Section 2: 1-3 Months */}
                 <Card className="border border-border shadow-sm rounded-xl overflow-hidden bg-card">
-                  <div className="w-full p-6 flex flex-col sm:flex-row sm:items-center justify-between bg-muted/20 hover:bg-muted/30 transition-colors text-left gap-4">
+                  <div className="flex w-full flex-col justify-between gap-3 bg-muted/20 p-4 text-left sm:flex-row sm:items-center sm:px-5">
                     <button
                       onClick={() => toggleSection("oneToThreeMonths")}
-                      className="flex items-center gap-3 flex-1"
+                      aria-expanded={!collapsedSections.oneToThreeMonths}
+                      className="flex flex-1 items-center gap-3 text-left"
                     >
                       <div className="w-8 h-8 rounded-lg bg-muted text-muted-foreground flex items-center justify-center">
                         <Clock size={18} />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-foreground text-base">1-3 Months</h3>
-                        <p className="text-xs text-muted-foreground font-medium">Seen 30 to 90 days ago</p>
+                        <h3 className="text-sm font-semibold text-foreground">1–3 months</h3>
+                        <p className="text-xs text-muted-foreground">Seen 30 to 90 days ago</p>
                       </div>
                       <Badge variant="secondary" className="ml-2 bg-muted text-muted-foreground border-none font-medium">
                         {groups.oneToThreeMonths.length} {groups.oneToThreeMonths.length === 1 ? "client" : "clients"}
@@ -1553,13 +1507,13 @@ export function ClientAuditTool({
                           variant="outline"
                           size="sm"
                           onClick={handleToggleAllOneToThreeMonths}
-                          className="h-8 rounded-xl text-xs font-medium border-border/60 bg-background hover:bg-muted"
+                          className="h-8 rounded-lg text-xs font-medium"
                         >
-                          {isAllOneToThreeMonthsSelected ? "Deselect All" : "Select All for Sim"}
+                          {isAllOneToThreeMonthsSelected ? "Deselect all" : "Select all for sim"}
                         </Button>
                       )}
-                      <button onClick={() => toggleSection("oneToThreeMonths")} className="p-1">
-                        {collapsedSections.oneToThreeMonths ? <ChevronDown size={20} /> : <ChevronUp size={20} />}
+                      <button type="button" onClick={() => toggleSection("oneToThreeMonths")} aria-label={`${collapsedSections.oneToThreeMonths ? "Expand" : "Collapse"} ${"1 to 3 months clients"}`} className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground">
+                        {collapsedSections.oneToThreeMonths ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
                       </button>
                     </div>
                   </div>
@@ -1571,7 +1525,7 @@ export function ClientAuditTool({
                           <div className="w-12 h-12 rounded-full bg-muted/50 flex items-center justify-center">
                             <Inbox size={20} className="text-muted-foreground/40" />
                           </div>
-                          <p className="text-sm font-medium text-muted-foreground">All clients are staying active — great retention!</p>
+                          <p className="text-[13px] font-medium text-muted-foreground">No clients in this range right now.</p>
                         </div>
                       ) : (
                         <>
@@ -1582,13 +1536,13 @@ export function ClientAuditTool({
                           <table className="w-full text-left border-collapse">
                             <thead>
                               <tr className="border-b border-border/40 bg-muted/10 text-xs font-medium text-muted-foreground">
-                                <th className="p-4 pl-6 w-12">Sim</th>
-                                <th className="p-4">Client</th>
-                                <th className="p-4">Last seen / next booked</th>
-                                <th className="p-4">Current rate → target rate</th>
-                                <th className="p-4">Preferred Time</th>
-                                <th className="p-4">Follow-up status</th>
-                                <th className="p-4 pr-6 text-right">Actions</th>
+                                <th className="w-12 py-2.5 pl-4 pr-3 text-[11px] font-medium">Sim</th>
+                                <th className="px-3 py-2.5 text-[11px] font-medium">Client</th>
+                                <th className="px-3 py-2.5 text-[11px] font-medium">Last seen / next booked</th>
+                                <th className="px-3 py-2.5 text-[11px] font-medium">Current rate → target rate</th>
+                                <th className="px-3 py-2.5 text-[11px] font-medium">Preferred time</th>
+                                <th className="px-3 py-2.5 text-[11px] font-medium">Follow-up status</th>
+                                <th className="py-2.5 pl-3 pr-4 text-right text-[11px] font-medium">Actions</th>
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-border/40">
@@ -1622,19 +1576,20 @@ export function ClientAuditTool({
 
                 {/* Section 3: 3+ Months (Lapsed Clients with Re-engagement priority) */}
                 <Card className="border border-border shadow-sm rounded-xl overflow-hidden bg-card">
-                  <div className="w-full p-6 flex flex-col sm:flex-row sm:items-center justify-between bg-muted/20 hover:bg-muted/30 transition-colors text-left gap-4">
+                  <div className="flex w-full flex-col justify-between gap-3 bg-muted/20 p-4 text-left sm:flex-row sm:items-center sm:px-5">
                     <button
                       onClick={() => toggleSection("threePlusMonths")}
-                      className="flex items-center gap-3 flex-1"
+                      aria-expanded={!collapsedSections.threePlusMonths}
+                      className="flex flex-1 items-center gap-3 text-left"
                     >
-                      <div className="w-8 h-8 rounded-lg bg-muted text-chart-destructive flex items-center justify-center">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-warning/10 text-warning-strong">
                         <AlertCircle size={18} />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-foreground text-base">3+ months</h3>
-                        <p className="text-xs text-muted-foreground font-medium">Seen more than 90 days ago, or never seen</p>
+                        <h3 className="text-sm font-semibold text-foreground">3+ months</h3>
+                        <p className="text-xs text-muted-foreground">Seen more than 90 days ago, or never seen</p>
                       </div>
-                      <Badge variant="secondary" className="ml-2 bg-chart-destructive/10 text-chart-destructive border-none font-medium">
+                      <Badge variant="secondary" className="ml-2 border-none bg-warning/10 font-medium text-warning-strong">
                         {groups.threePlusMonths.length} {groups.threePlusMonths.length === 1 ? "client" : "clients"}
                       </Badge>
                     </button>
@@ -1645,13 +1600,13 @@ export function ClientAuditTool({
                           variant="outline"
                           size="sm"
                           onClick={handleToggleAllThreePlusMonths}
-                          className="h-8 rounded-xl text-xs font-medium border-border/60 bg-background hover:bg-muted"
+                          className="h-8 rounded-lg text-xs font-medium"
                         >
-                          {isAllThreePlusMonthsSelected ? "Deselect All" : "Select All for Sim"}
+                          {isAllThreePlusMonthsSelected ? "Deselect all" : "Select all for sim"}
                         </Button>
                       )}
-                      <button onClick={() => toggleSection("threePlusMonths")} className="p-1">
-                        {collapsedSections.threePlusMonths ? <ChevronDown size={20} /> : <ChevronUp size={20} />}
+                      <button type="button" onClick={() => toggleSection("threePlusMonths")} aria-label={`${collapsedSections.threePlusMonths ? "Expand" : "Collapse"} ${"3 plus months clients"}`} className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground">
+                        {collapsedSections.threePlusMonths ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
                       </button>
                     </div>
                   </div>
@@ -1663,7 +1618,7 @@ export function ClientAuditTool({
                           <div className="w-12 h-12 rounded-full bg-muted/50 flex items-center justify-center">
                             <CheckCircle2 size={20} className="text-muted-foreground/40" />
                           </div>
-                          <p className="text-sm font-medium text-muted-foreground">Every client has visited in the last 90 days — well done!</p>
+                          <p className="text-[13px] font-medium text-muted-foreground">Every client has visited in the last 90 days.</p>
                         </div>
                       ) : (
                         <>
@@ -1674,13 +1629,13 @@ export function ClientAuditTool({
                           <table className="w-full text-left border-collapse">
                             <thead>
                               <tr className="border-b border-border/40 bg-muted/10 text-xs font-medium text-muted-foreground">
-                                <th className="p-4 pl-6 w-12">Sim</th>
-                                <th className="p-4">Client</th>
-                                <th className="p-4">Last seen</th>
-                                <th className="p-4">Current rate → target rate</th>
-                                <th className="p-4">Re-engagement priority</th>
-                                <th className="p-4">Follow-up status</th>
-                                <th className="p-4 pr-6 text-right">Actions</th>
+                                <th className="w-12 py-2.5 pl-4 pr-3 text-[11px] font-medium">Sim</th>
+                                <th className="px-3 py-2.5 text-[11px] font-medium">Client</th>
+                                <th className="px-3 py-2.5 text-[11px] font-medium">Last seen</th>
+                                <th className="px-3 py-2.5 text-[11px] font-medium">Current rate → target rate</th>
+                                <th className="px-3 py-2.5 text-[11px] font-medium">Re-engagement priority</th>
+                                <th className="px-3 py-2.5 text-[11px] font-medium">Follow-up status</th>
+                                <th className="py-2.5 pl-3 pr-4 text-right text-[11px] font-medium">Actions</th>
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-border/40">
@@ -1723,553 +1678,458 @@ export function ClientAuditTool({
             <TabsContent value="salary" className="space-y-8">
 
               {/* How-to guide */}
-              <Card className="border border-border shadow-sm rounded-xl bg-muted/30 border border-border">
-                <CardContent className="p-6">
-                  <div className="flex items-start gap-4">
-                    <div className="w-9 h-9 rounded-xl bg-muted text-chart-primary flex items-center justify-center shrink-0 mt-0.5">
-                      <Info size={18} />
-                    </div>
-                    <div className="space-y-3 min-w-0">
-                      <h4 className="font-semibold text-foreground text-sm">How to use the Salary Simulator</h4>
-                      <ol className="space-y-2 text-xs text-muted-foreground font-medium list-none">
-                        <li className="flex items-start gap-2.5">
-                          <span className="w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] font-semibold flex items-center justify-center shrink-0 mt-0.5">1</span>
-                          <span><strong className="text-foreground">Check your current baseline</strong> — the left column shows what you're earning now, based on clients seen in the last 30 days and their actual session frequencies.</span>
-                        </li>
-                        <li className="flex items-start gap-2.5">
-                          <span className="w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] font-semibold flex items-center justify-center shrink-0 mt-0.5">2</span>
-                          <span><strong className="text-foreground">Toggle Preview Mode on</strong> — use the global sliders or client-by-client controls on the right to test a new rate or frequency scenario. The right column instantly reflects the impact.</span>
-                        </li>
-                        <li className="flex items-start gap-2.5">
-                          <span className="w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] font-semibold flex items-center justify-center shrink-0 mt-0.5">3</span>
-                          <span><strong className="text-foreground">Try a Preset</strong> — Conservative (+10%), Moderate (+25%), or Target ($150) are quick-start scenarios. Hit Reset Preview any time to return to your actual numbers.</span>
-                        </li>
-                      </ol>
-                    </div>
+              <section className="flex items-start gap-3 rounded-xl bg-muted/50 p-4">
+                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-strong">
+                  <Info size={15} />
+                </div>
+                <div className="min-w-0 space-y-3">
+                  <h2 className="text-sm font-semibold text-foreground">How to use the salary simulator</h2>
+                  <ol className="space-y-2 text-xs leading-relaxed text-muted-foreground">
+                    <li className="flex items-start gap-2.5">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary-strong">1</span>
+                      <span><strong className="font-medium text-foreground">Check your current baseline</strong> — the left column shows what you're earning now, based on clients seen in the last 30 days and their actual session frequencies.</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary-strong">2</span>
+                      <span><strong className="font-medium text-foreground">Toggle Preview mode on</strong> — use the global sliders or client-by-client controls on the right to test a new rate or frequency scenario. The right column instantly reflects the impact.</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary-strong">3</span>
+                      <span><strong className="font-medium text-foreground">Try a preset</strong> — Conservative (+10%), Moderate (+25%), or Target ($150) are quick-start scenarios. Hit Reset preview any time to return to your actual numbers.</span>
+                    </li>
+                  </ol>
+                </div>
+              </section>
+
+              {/* Progress to $150/session & active client base */}
+              <div className="grid grid-cols-1 overflow-hidden rounded-xl border border-border bg-card shadow-xs sm:grid-cols-2">
+                <div className="space-y-3 p-4 sm:p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13px] text-muted-foreground">Progress to $150/session</span>
+                    <Target size={15} className="text-muted-foreground/40" />
                   </div>
-                </CardContent>
-              </Card>
+                  <div className="flex items-baseline gap-2">
+                    <h3 className="text-2xl font-semibold tabular-nums text-foreground">
+                      ${isSandboxActive ? salaryMetrics.simulated.avgRate.toFixed(0) : salaryMetrics.current.avgRate.toFixed(0)}
+                    </h3>
+                    <span className="text-[13px] text-muted-foreground">/ $150 target</span>
+                  </div>
+                  <Progress
+                    value={((isSandboxActive ? salaryMetrics.simulated.avgRate : salaryMetrics.current.avgRate) / 150) * 100}
+                    className="h-1.5 bg-muted [&>div]:bg-primary"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    {isSandboxActive ? "Preview" : "Current"} average rate of clients seen in the last 30 days.
+                  </p>
+                </div>
 
-              {/* Top Row: Progress to $150/session & Active Client Base */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Progress to $150/session */}
-                <Card className="border border-border shadow-sm rounded-xl bg-card overflow-hidden relative group">
-                  <CardContent className="p-8 space-y-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-muted-foreground">Progress to $150/Session</span>
-                      <div className="w-8 h-8 rounded-lg bg-muted text-chart-primary flex items-center justify-center">
-                        <Target size={16} />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex items-baseline gap-2">
-                        <h3 className="text-2xl font-semibold text-foreground">
-                          ${isSandboxActive ? salaryMetrics.simulated.avgRate.toFixed(0) : salaryMetrics.current.avgRate.toFixed(0)}
-                        </h3>
-                        <span className="text-muted-foreground text-sm font-medium">/ $150 target</span>
-                      </div>
-                      <Progress 
-                        value={((isSandboxActive ? salaryMetrics.simulated.avgRate : salaryMetrics.current.avgRate) / 150) * 100} 
-                        className="h-2 bg-muted [&>div]:bg-primary" 
-                      />
-                      <p className="text-xs text-muted-foreground font-medium">
-                        {isSandboxActive ? "Preview" : "Current"} average rate of clients seen in the last 30 days.
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Active Client Base */}
-                <Card className="border border-border shadow-sm rounded-xl bg-card overflow-hidden relative group">
-                  <CardContent className="p-8 space-y-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-muted-foreground">Active Client Base</span>
-                      <div className="w-8 h-8 rounded-lg bg-muted text-primary-strong flex items-center justify-center">
-                        <Users size={16} />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex items-baseline gap-2">
-                        <h3 className="text-2xl font-semibold text-foreground">{salaryMetrics.clientsCount}</h3>
-                        <span className="text-muted-foreground text-sm font-medium">clients seen in last 30 days</span>
-                      </div>
-                      <p className="text-xs text-muted-foreground font-medium leading-relaxed">
-                        These clients represent your active recurring practice.
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
+                <div className="space-y-3 border-t border-border p-4 sm:border-l sm:border-t-0 sm:p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13px] text-muted-foreground">Active client base</span>
+                    <Users size={15} className="text-muted-foreground/40" />
+                  </div>
+                  <h3 className="text-2xl font-semibold tabular-nums text-foreground">{salaryMetrics.clientsCount}</h3>
+                  <p className="text-xs text-muted-foreground">
+                    Clients seen in the last 30 days — your active recurring practice.
+                  </p>
+                </div>
               </div>
 
-              {/* Sandbox Presets Card */}
-              <Card className="border border-border shadow-sm rounded-xl bg-card overflow-hidden">
-                <CardContent className="p-6 space-y-4">
-                  <div className="flex items-center gap-2">
-                    <Sliders className="text-chart-primary" size={18} />
-                    <h4 className="text-sm font-semibold text-foreground">Preview presets</h4>
-                  </div>
-                  <p className="text-xs text-muted-foreground font-medium">
-                    Quickly apply pre-configured pricing scenarios to see their immediate impact on your practice financials.
-                  </p>
-                  <div className="flex flex-wrap gap-3">
-                    <Button
-                      variant="outline"
-                      onClick={() => handleApplyPreset('conservative')}
-                      className="rounded-xl text-xs font-medium border-border hover:bg-muted text-chart-primary"
-                    >
-                      Conservative (+10% Rate)
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => handleApplyPreset('moderate')}
-                      className="rounded-xl text-xs font-medium border-border hover:bg-muted text-primary-strong"
-                    >
-                      Moderate (+25% Rate)
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => handleApplyPreset('target')}
-                      className="rounded-xl text-xs font-medium border-border hover:bg-muted text-muted-foreground"
-                    >
-                      Target ($150 Standard Rate)
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      onClick={() => handleApplyPreset('reset')}
-                      className="rounded-xl text-xs font-medium text-chart-destructive hover:bg-muted"
-                    >
-                      <RotateCcw size={14} className="mr-1.5" /> Reset Preview
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Main Grid: Projections vs Client Sandbox */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                {/* Left Column: Projections */}
-                <div className="lg:col-span-7 space-y-6">
-                  <Card className="border border-border shadow-sm rounded-xl bg-card overflow-hidden">
-                    <CardHeader className="p-8 pb-4 border-b border-border bg-muted/30">
-                      <div className="flex items-center justify-between">
-                        <div className="space-y-1">
-                          <CardTitle className="text-xl font-semibold flex items-center gap-3">
-                            <TrendingUp size={22} className="text-chart-primary" /> Salary Projections
-                          </CardTitle>
-                          <CardDescription className="font-medium">Based on active clients seen in the last 30 days.</CardDescription>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Switch 
-                            id="sandbox-mode-toggle"
-                            checked={isSandboxActive}
-                            onCheckedChange={setIsSandboxActive}
-                            className="data-[state=checked]:bg-primary"
-                          />
-                          <Label htmlFor="sandbox-mode-toggle" className="text-xs font-medium text-muted-foreground cursor-pointer">
-                            Preview Mode
-                          </Label>
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="p-8 space-y-8">
-                      {/* Projections Table */}
-                      <div className="border border-border rounded-xl overflow-hidden">
-                        <div className="grid grid-cols-3 bg-muted/40 border-b border-border text-xs font-medium text-muted-foreground p-4">
-                          <div>Frequency</div>
-                          <div>Current</div>
-                          <div className="text-chart-primary">Preview</div>
-                        </div>
-                        <div className="divide-y divide-border">
-                          {[
-                            { label: "Weekly", current: salaryMetrics.current.weekly, sim: salaryMetrics.simulated.weekly },
-                            { label: "Fortnightly", current: salaryMetrics.current.fortnightly, sim: salaryMetrics.simulated.fortnightly },
-                            { label: "Monthly", current: salaryMetrics.current.monthly, sim: salaryMetrics.simulated.monthly },
-                            { label: "Annual (Salary)", current: salaryMetrics.current.annual, sim: salaryMetrics.simulated.annual, highlight: true },
-                          ].map((row) => (
-                            <div key={row.label} className={cn(
-                              "grid grid-cols-3 p-4 items-center text-sm",
-                              row.highlight ? "bg-muted font-medium" : ""
-                            )}>
-                              <div className="font-medium text-foreground">{row.label}</div>
-                              <div className="text-muted-foreground">${Math.round(row.current).toLocaleString()}</div>
-                              <div className={cn("font-semibold", isSandboxActive ? "text-chart-primary" : "text-muted-foreground/40")}>
-                                ${Math.round(row.sim).toLocaleString()}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Global Sandbox Controls */}
-                      {isSandboxActive && (
-                        <div className="space-y-6 p-6 bg-muted/30 rounded-xl border border-border animate-in slide-in-from-top-2 duration-300">
-                          <h4 className="text-xs font-medium text-muted-foreground flex items-center gap-2">
-                            <Sparkles size={14} className="text-chart-primary" /> Global Preview Controls
-                          </h4>
-
-                          {/* Global Rate Slider */}
-                          <div className="space-y-2">
-                            <div className="flex justify-between items-center">
-                              <label className="text-xs font-medium text-muted-foreground">
-                                Global Simulated Rate
-                              </label>
-                              <span className="text-sm font-semibold text-chart-primary">${globalSimRate}/session</span>
-                            </div>
-                            <Slider
-                              value={[globalSimRate]}
-                              onValueChange={(val) => setGlobalSimRate(val[0])}
-                              min={30}
-                              max={200}
-                              step={5}
-                            />
-                          </div>
-
-                          {/* Global Frequency Slider */}
-                          <div className="space-y-2">
-                            <div className="flex justify-between items-center">
-                              <label className="text-xs font-medium text-muted-foreground">
-                                Global Simulated Frequency
-                              </label>
-                              <span className="text-sm font-semibold text-chart-primary">{globalSimFrequency} sessions/mo</span>
-                            </div>
-                            <Slider
-                              value={[globalSimFrequency]}
-                              onValueChange={(val) => setGlobalSimFrequency(val[0])}
-                              min={0.5}
-                              max={4.0}
-                              step={0.1}
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
+              {/* Preview presets */}
+              <section className="space-y-3">
+                <div className="flex items-center gap-2 border-b border-border pb-2">
+                  <Sliders size={15} className="text-primary" />
+                  <h2 className="text-sm font-semibold text-foreground">Preview presets</h2>
                 </div>
+                <p className="text-xs text-muted-foreground">
+                  Quickly apply pre-configured pricing scenarios to see their immediate impact on your practice financials.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" size="sm" onClick={() => handleApplyPreset('conservative')} className="h-8 rounded-lg text-xs">
+                    Conservative (+10%)
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => handleApplyPreset('moderate')} className="h-8 rounded-lg text-xs">
+                    Moderate (+25%)
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => handleApplyPreset('target')} className="h-8 rounded-lg text-xs">
+                    Target ($150)
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={() => handleApplyPreset('reset')} className="h-8 rounded-lg text-xs text-destructive hover:bg-destructive/10 hover:text-destructive">
+                    <RotateCcw size={14} /> Reset preview
+                  </Button>
+                </div>
+              </section>
 
-                {/* Right Column: Client-by-Client Sandbox */}
-                <div className="lg:col-span-5 space-y-6">
-                  <Card className="border border-border shadow-sm rounded-xl bg-card overflow-hidden">
-                    <CardHeader className="p-8 pb-4 border-b border-border bg-muted/30">
-                      <CardTitle className="text-lg font-medium flex items-center gap-2">
-                        <Users size={20} className="text-chart-primary" /> Client Preview
-                      </CardTitle>
-                      <CardDescription>Customize individual client rates and frequencies.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="p-6">
-                      <ScrollArea className="h-[450px] pr-4">
-                        <div className="space-y-4">
-                          {salaryMetrics.clientDetails.map((client) => {
-                            const override = clientOverrides[client.id] || {};
-                            const isActive = override.active !== false;
-                            const rate = override.rate !== undefined ? override.rate : (isSandboxActive ? globalSimRate : client.currentRate);
-                            const freq = override.frequency !== undefined ? override.frequency : (isSandboxActive ? globalSimFrequency : client.currentFreq);
+              {/* Main grid: projections vs client preview */}
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                {/* Left column: projections */}
+                <section className="space-y-5 lg:col-span-7">
+                  <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-2">
+                    <div>
+                      <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                        <TrendingUp size={15} className="text-primary" /> Salary projections
+                      </h2>
+                      <p className="mt-0.5 text-xs text-muted-foreground">Based on active clients seen in the last 30 days.</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        id="sandbox-mode-toggle"
+                        checked={isSandboxActive}
+                        onCheckedChange={setIsSandboxActive}
+                        className="data-[state=checked]:bg-primary"
+                      />
+                      <Label htmlFor="sandbox-mode-toggle" className="cursor-pointer text-xs font-medium text-muted-foreground">
+                        Preview mode
+                      </Label>
+                    </div>
+                  </div>
 
-                            return (
-                              <div key={client.id} className={cn(
-                                "p-4 rounded-xl border transition-all space-y-3",
-                                isActive ? "bg-card border-border shadow-sm" : "bg-muted/20 border-border/40 opacity-50"
-                              )}>
-                                <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-2">
-                                    <Switch 
-                                      checked={isActive}
-                                      onCheckedChange={(checked) => handleClientOverrideChange(client.id, 'active', checked)}
-                                      className="data-[state=checked]:bg-primary scale-75"
-                                    />
-                                    <Link 
-                                      to={`/clients/${client.id}`}
-                                      className="font-medium text-sm text-foreground hover:underline hover:text-chart-primary transition-colors"
-                                    >
-                                      {client.name}
-                                    </Link>
-                                  </div>
-                                  <Badge variant="outline" className="text-[10px] font-semibold uppercase">
-                                    ${Math.round(client.currentWeeklyRev * 52).toLocaleString()}/yr
-                                  </Badge>
+                  {/* Projections */}
+                  <div>
+                    <div className="grid grid-cols-3 border-b border-border pb-2 text-[11px] font-medium text-muted-foreground">
+                      <div>Frequency</div>
+                      <div className="tabular-nums">Current</div>
+                      <div className="tabular-nums text-primary-strong">Preview</div>
+                    </div>
+                    <div className="divide-y divide-border/60">
+                      {[
+                        { label: "Weekly", current: salaryMetrics.current.weekly, sim: salaryMetrics.simulated.weekly },
+                        { label: "Fortnightly", current: salaryMetrics.current.fortnightly, sim: salaryMetrics.simulated.fortnightly },
+                        { label: "Monthly", current: salaryMetrics.current.monthly, sim: salaryMetrics.simulated.monthly },
+                        { label: "Annual (salary)", current: salaryMetrics.current.annual, sim: salaryMetrics.simulated.annual, highlight: true },
+                      ].map((row) => (
+                        <div key={row.label} className={cn(
+                          "grid grid-cols-3 items-center py-2.5 text-[13px]",
+                          row.highlight && "font-medium"
+                        )}>
+                          <div className="font-medium text-foreground">{row.label}</div>
+                          <div className="tabular-nums text-muted-foreground">${Math.round(row.current).toLocaleString()}</div>
+                          <div className={cn("font-semibold tabular-nums", isSandboxActive ? "text-primary-strong" : "text-muted-foreground/40")}>
+                            ${Math.round(row.sim).toLocaleString()}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Global preview controls */}
+                  {isSandboxActive && (
+                    <div className="space-y-5 rounded-xl bg-muted/50 p-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                      <h3 className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                        <Sparkles size={14} className="text-primary-strong" /> Global preview controls
+                      </h3>
+
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-3">
+                          <label className="text-xs font-medium text-muted-foreground">Global simulated rate</label>
+                          <span className="text-[13px] font-semibold tabular-nums text-primary-strong">${globalSimRate}/session</span>
+                        </div>
+                        <Slider
+                          value={[globalSimRate]}
+                          onValueChange={(val) => setGlobalSimRate(val[0])}
+                          min={30}
+                          max={200}
+                          step={5}
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-3">
+                          <label className="text-xs font-medium text-muted-foreground">Global simulated frequency</label>
+                          <span className="text-[13px] font-semibold tabular-nums text-primary-strong">{globalSimFrequency} sessions/mo</span>
+                        </div>
+                        <Slider
+                          value={[globalSimFrequency]}
+                          onValueChange={(val) => setGlobalSimFrequency(val[0])}
+                          min={0.5}
+                          max={4.0}
+                          step={0.1}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </section>
+
+                {/* Right column: client-by-client preview */}
+                <section className="space-y-3 lg:col-span-5">
+                  <div className="border-b border-border pb-2">
+                    <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                      <Users size={15} className="text-primary" /> Client preview
+                    </h2>
+                    <p className="mt-0.5 text-xs text-muted-foreground">Customise individual client rates and frequencies.</p>
+                  </div>
+                  <div className="divide-y divide-border/60">
+                    {salaryMetrics.clientDetails.map((client) => {
+                      const override = clientOverrides[client.id] || {};
+                      const isActive = override.active !== false;
+                      const rate = override.rate !== undefined ? override.rate : (isSandboxActive ? globalSimRate : client.currentRate);
+                      const freq = override.frequency !== undefined ? override.frequency : (isSandboxActive ? globalSimFrequency : client.currentFreq);
+
+                      return (
+                        <div key={client.id} className={cn("space-y-3 py-3 transition-opacity", !isActive && "opacity-50")}>
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex min-w-0 items-center gap-2">
+                              <Switch
+                                checked={isActive}
+                                onCheckedChange={(checked) => handleClientOverrideChange(client.id, 'active', checked)}
+                                className="scale-75 data-[state=checked]:bg-primary"
+                              />
+                              <Link
+                                to={`/clients/${client.id}`}
+                                className="break-words text-[13px] font-medium text-foreground transition-colors hover:text-primary-strong hover:underline"
+                              >
+                                {client.name}
+                              </Link>
+                            </div>
+                            <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+                              ${Math.round(client.currentWeeklyRev * 52).toLocaleString()}/yr
+                            </span>
+                          </div>
+
+                          {isActive && isSandboxActive && (
+                            <div className="space-y-3 border-t border-border/60 pt-3 animate-in fade-in duration-300">
+                              <div className="space-y-1">
+                                <div className="flex justify-between text-[11px] font-medium text-muted-foreground">
+                                  <span>Simulated rate</span>
+                                  <span className="font-semibold tabular-nums text-primary-strong">${rate}</span>
                                 </div>
-
-                                {isActive && isSandboxActive && (
-                                  <div className="space-y-3 pt-2 border-t border-border/60 animate-in fade-in duration-300">
-                                    {/* Individual Rate Slider */}
-                                    <div className="space-y-1">
-                                      <div className="flex justify-between text-[10px] font-medium text-muted-foreground">
-                                        <span>Simulated Rate</span>
-                                        <span className="text-chart-primary font-semibold">${rate}</span>
-                                      </div>
-                                      <Slider
-                                        value={[rate]}
-                                        onValueChange={(val) => handleClientOverrideChange(client.id, 'rate', val[0])}
-                                        min={0}
-                                        max={200}
-                                        step={5}
-                                      />
-                                    </div>
-
-                                    {/* Individual Frequency Slider */}
-                                    <div className="space-y-1">
-                                      <div className="flex justify-between text-[10px] font-medium text-muted-foreground">
-                                        <span>Sessions/Mo</span>
-                                        <span className="text-chart-primary font-semibold">{freq.toFixed(1)}</span>
-                                      </div>
-                                      <Slider
-                                        value={[freq]}
-                                        onValueChange={(val) => handleClientOverrideChange(client.id, 'frequency', val[0])}
-                                        min={0.5}
-                                        max={4.0}
-                                        step={0.1}
-                                      />
-                                    </div>
-                                  </div>
-                                )}
+                                <Slider
+                                  value={[rate]}
+                                  onValueChange={(val) => handleClientOverrideChange(client.id, 'rate', val[0])}
+                                  min={0}
+                                  max={200}
+                                  step={5}
+                                />
                               </div>
-                            );
-                          })}
+
+                              <div className="space-y-1">
+                                <div className="flex justify-between text-[11px] font-medium text-muted-foreground">
+                                  <span>Sessions/mo</span>
+                                  <span className="font-semibold tabular-nums text-primary-strong">{freq.toFixed(1)}</span>
+                                </div>
+                                <Slider
+                                  value={[freq]}
+                                  onValueChange={(val) => handleClientOverrideChange(client.id, 'frequency', val[0])}
+                                  min={0.5}
+                                  max={4.0}
+                                  step={0.1}
+                                />
+                              </div>
+                            </div>
+                          )}
                         </div>
-                      </ScrollArea>
-                    </CardContent>
-                  </Card>
-                </div>
+                      );
+                    })}
+                  </div>
+                </section>
               </div>
             </TabsContent>
 
             {/* TAB 4: AI SUGGESTIONS */}
             <TabsContent value="suggestions" className="space-y-8">
-              {/* Goal Banner */}
-              <Card className="border border-border shadow-sm rounded-xl bg-card border border-border text-foreground">
-                <div className="absolute inset-0 bg-gradient-to-br from-muted/30 via-background to-muted/30" />
-                <CardContent className="p-8 md:p-10 relative z-10">
-                  <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
-                    <div className="space-y-3 max-w-2xl">
-                      <p className="text-xs font-medium text-muted-foreground">Rate Increase Roadmap</p>
-                      <h2 className="text-3xl font-semibold tracking-tight leading-tight text-foreground">
-                        $150/session by end of 2027
-                      </h2>
-                      <p className="text-sm text-muted-foreground/60 font-medium leading-relaxed">
-                        {aiSuggestions?.summary || "A four-phase plan to move every client to $150. Each phase targets a specific rate tier — use the Rates tab to action contact emails and confirm upgrades as you go."}
+              {/* Goal */}
+              <section className="space-y-3 border-b border-border pb-4">
+                <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
+                  <div className="max-w-2xl space-y-2">
+                    <p className="text-[11px] font-medium text-muted-foreground">Rate increase roadmap</p>
+                    <h2 className="font-serif text-[26px] font-medium leading-tight tracking-[-0.02em] text-foreground">
+                      $150/session by end of 2027
+                    </h2>
+                    <p className="text-[13px] leading-relaxed text-muted-foreground">
+                      {aiSuggestions?.summary || "A four-phase plan to move every client to $150. Each phase targets a specific rate tier — use the Rates tab to action contact emails and confirm upgrades as you go."}
+                    </p>
+                    {lastAnalyzed && (
+                      <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                        <Clock size={12} />
+                        AI analysis updated {formatDistanceToNow(new Date(lastAnalyzed), { addSuffix: true })}
                       </p>
-                      {lastAnalyzed && (
-                        <p className="text-[10px] text-muted-foreground font-medium flex items-center gap-1.5">
-                          <Clock size={12} />
-                          AI analysis updated {formatDistanceToNow(new Date(lastAnalyzed), { addSuffix: true })}
-                        </p>
-                      )}
-                    </div>
-                    <Button
-                      onClick={handleGenerateSuggestions}
-                      disabled={isAnalyzing}
-                      className="bg-card hover:bg-muted/80 text-foreground font-medium text-[13px] h-9 px-3.5 rounded-lg shadow-sm shrink-0 self-start"
-                    >
-                      {isAnalyzing ? (
-                        <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Analysing...</>
-                      ) : (
-                        <><Wand2 className="mr-2 h-4 w-4" />Refresh AI Analysis</>
-                      )}
-                    </Button>
+                    )}
                   </div>
-                </CardContent>
-              </Card>
+                  <Button
+                    onClick={handleGenerateSuggestions}
+                    disabled={isAnalyzing}
+                    variant="outline"
+                    size="sm"
+                    className="h-9 shrink-0 gap-1.5 self-start rounded-lg text-[13px]"
+                  >
+                    {isAnalyzing ? (
+                      <><Loader2 className="h-4 w-4 animate-spin" />Analysing…</>
+                    ) : (
+                      <><Wand2 size={14} />Refresh AI analysis</>
+                    )}
+                  </Button>
+                </div>
+              </section>
 
-              {/* Action Plan Tasks */}
+              {/* Action plan tasks */}
               <RoadmapTasks rateDistribution={rateDistribution} averageSessionRate={averageSessionRate} />
 
-              {/* Transition Roadmap & Value-Add Strategies */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {/* Transition Roadmap */}
-                <Card className="border border-border shadow-sm rounded-xl bg-card">
-                  <CardHeader className="p-8 pb-4">
-                    <CardTitle className="text-xl font-semibold text-foreground flex items-center gap-2">
-                      <TrendingUp className="text-chart-primary" size={22} />
-                      Transition Roadmap
-                    </CardTitle>
-                    <CardDescription className="text-sm text-muted-foreground font-medium">
+              {/* Transition roadmap & value-add strategies */}
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+                <section>
+                  <div className="mb-3 border-b border-border pb-2">
+                    <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                      <TrendingUp size={15} className="text-primary" /> Transition roadmap
+                    </h2>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
                       Step-by-step timeline to transition existing clients to higher rate tiers.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="p-8 pt-4 space-y-6">
-                    <div className="relative border-l-2 border-border pl-6 ml-4 space-y-8">
-                      {activeRoadmap.map((step, idx) => (
-                        <div key={idx} className="relative">
-                          <div className="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-primary border-4 border-background" />
-                          <div className="space-y-1">
-                            <div className="flex items-center gap-2">
-                              <Badge className="bg-chart-primary/10 text-chart-primary border-none font-medium text-[10px] uppercase tracking-[0.14em]">
-                                {step.phase}
-                              </Badge>
-                            </div>
-                            <h4 className="font-semibold text-foreground text-base">{step.title}</h4>
-                            <p className="text-sm text-muted-foreground font-medium leading-relaxed">
-                              {step.description}
-                            </p>
-                          </div>
+                    </p>
+                  </div>
+                  <div className="relative ml-1.5 space-y-6 border-l-2 border-border pl-5">
+                    {activeRoadmap.map((step, idx) => (
+                      <div key={idx} className="relative">
+                        <div className="absolute -left-[27px] top-1 h-3.5 w-3.5 rounded-full border-[3px] border-background bg-primary" />
+                        <div className="space-y-1">
+                          <span className="inline-block rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary-strong">
+                            {step.phase}
+                          </span>
+                          <h3 className="text-[13px] font-semibold text-foreground">{step.title}</h3>
+                          <p className="text-[13px] leading-relaxed text-muted-foreground">{step.description}</p>
                         </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
+                      </div>
+                    ))}
+                  </div>
+                </section>
 
-                {/* Value-Add Strategies */}
-                <Card className="border border-border shadow-sm rounded-xl bg-card">
-                  <CardHeader className="p-8 pb-4">
-                    <CardTitle className="text-xl font-semibold text-foreground flex items-center gap-2">
-                      <Sparkles className="text-muted-foreground" size={22} />
-                      Value-Add Strategies
-                    </CardTitle>
-                    <CardDescription className="text-sm text-muted-foreground font-medium">
-                      AI-generated advice on how to justify higher rates and elevate client experience.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="p-8 pt-4 space-y-6">
-                    <div className="grid grid-cols-1 gap-4">
-                      {activeStrategies.map((strategy, idx) => (
-                        <div key={idx} className="p-5 rounded-xl bg-muted/30 border border-border/40 space-y-2">
-                          <h4 className="font-semibold text-foreground text-sm flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-primary" />
-                            {strategy.title}
-                          </h4>
-                          <p className="text-xs text-muted-foreground font-medium leading-relaxed">
-                            {strategy.description}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
+                <section>
+                  <div className="mb-1 border-b border-border pb-2">
+                    <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                      <Sparkles size={15} className="text-muted-foreground" /> Value-add strategies
+                    </h2>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      Advice on how to justify higher rates and elevate the client experience.
+                    </p>
+                  </div>
+                  <ul className="divide-y divide-border/60">
+                    {activeStrategies.map((strategy, idx) => (
+                      <li key={idx} className="space-y-1 py-3">
+                        <h3 className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                          {strategy.title}
+                        </h3>
+                        <p className="pl-3.5 text-[13px] leading-relaxed text-muted-foreground">{strategy.description}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               </div>
 
-              {/* Revenue Projection Simulator */}
-              <Card className="border border-border shadow-sm rounded-xl bg-card">
-                <CardHeader className="p-8 pb-4">
-                  <CardTitle className="text-xl font-semibold text-foreground flex items-center gap-2">
-                    <TrendingUp className="text-primary-strong" size={22} />
-                    Revenue Projection Simulator
-                  </CardTitle>
-                  <CardDescription className="text-sm text-muted-foreground font-medium">
+              {/* Revenue projection simulator */}
+              <section className="space-y-5">
+                <div className="border-b border-border pb-2">
+                  <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                    <TrendingUp size={15} className="text-primary" /> Revenue projection simulator
+                  </h2>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     Adjust the sliders to see how your monthly revenue changes as you increase your average session rate toward $150.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="p-8 pt-4 space-y-8">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    {/* Sliders */}
-                    <div className="space-y-6">
-                      {/* Slider 1: Target Average Session Rate */}
-                      <div className="space-y-2">
-                        <div className="flex justify-between items-center">
-                          <label className="text-xs font-medium text-muted-foreground">
-                            Target Average Session Rate
-                          </label>
-                          <span className="text-sm font-semibold text-chart-primary">${targetRate}</span>
-                        </div>
-                        <Slider
-                          value={[targetRate]}
-                          onValueChange={(val) => setTargetRate(val[0])}
-                          min={30}
-                          max={150}
-                          step={5}
-                          className="py-4"
-                        />
-                        <div className="flex justify-between text-[10px] font-medium text-muted-foreground">
-                          <span>$30</span>
-                          <span>$90</span>
-                          <span>$150</span>
-                        </div>
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+                  {/* Sliders */}
+                  <div className="space-y-6">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-3">
+                        <label className="text-xs font-medium text-muted-foreground">Target average session rate</label>
+                        <span className="text-[13px] font-semibold tabular-nums text-primary-strong">${targetRate}</span>
                       </div>
-
-                      {/* Slider 2: Active Client Count */}
-                      <div className="space-y-2">
-                        <div className="flex justify-between items-center">
-                          <label className="text-xs font-medium text-muted-foreground">
-                            Active Client Count
-                          </label>
-                          <span className="text-sm font-semibold text-chart-primary">{simulatorClients} clients</span>
-                        </div>
-                        <Slider
-                          value={[simulatorClients]}
-                          onValueChange={(val) => setSimulatorClients(val[0])}
-                          min={5}
-                          max={100}
-                          step={1}
-                          className="py-4"
-                        />
-                        <div className="flex justify-between text-[10px] font-medium text-muted-foreground">
-                          <span>5 clients</span>
-                          <span>50 clients</span>
-                          <span>100 clients</span>
-                        </div>
-                      </div>
-
-                      {/* Slider 3: Average Sessions per Client per Month */}
-                      <div className="space-y-2">
-                        <div className="flex justify-between items-center">
-                          <label className="text-xs font-medium text-muted-foreground">
-                            Avg Sessions per Client / Month
-                          </label>
-                          <span className="text-sm font-semibold text-chart-primary">{simulatorFrequency} sessions</span>
-                        </div>
-                        <Slider
-                          value={[simulatorFrequency]}
-                          onValueChange={(val) => setSimulatorFrequency(val[0])}
-                          min={0.5}
-                          max={4.0}
-                          step={0.1}
-                          className="py-4"
-                        />
-                        <div className="flex justify-between text-[10px] font-medium text-muted-foreground">
-                          <span>0.5 sessions</span>
-                          <span>2.0 sessions</span>
-                          <span>4.0 sessions</span>
-                        </div>
+                      <Slider
+                        value={[targetRate]}
+                        onValueChange={(val) => setTargetRate(val[0])}
+                        min={30}
+                        max={150}
+                        step={5}
+                        className="py-3"
+                      />
+                      <div className="flex justify-between text-[11px] font-medium tabular-nums text-muted-foreground">
+                        <span>$30</span>
+                        <span>$90</span>
+                        <span>$150</span>
                       </div>
                     </div>
 
-                    {/* Results Card */}
-                    <div className="p-6 rounded-xl bg-muted/30 border border-border/40 flex flex-col justify-between space-y-6">
-                      <div className="space-y-4">
-                        <h4 className="font-semibold text-foreground text-sm">
-                          Projected revenue impact
-                        </h4>
-                        
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="space-y-1">
-                            <span className="text-[10px] font-medium text-muted-foreground block">Current Projected</span>
-                            <span className="text-xl font-semibold text-muted-foreground">
-                              ${Math.round(currentProjectedRevenue).toLocaleString()}/mo
-                            </span>
-                          </div>
-                          <div className="space-y-1">
-                            <span className="text-[10px] font-medium text-chart-primary block">Target Projected</span>
-                            <span className="text-xl font-semibold text-chart-primary">
-                              ${Math.round(targetProjectedRevenue).toLocaleString()}/mo
-                            </span>
-                          </div>
-                        </div>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-3">
+                        <label className="text-xs font-medium text-muted-foreground">Active client count</label>
+                        <span className="text-[13px] font-semibold tabular-nums text-primary-strong">{simulatorClients} clients</span>
                       </div>
-
-                      {/* Revenue Increase Callout */}
-                      <div className="p-4 rounded-xl bg-muted border border-border flex items-center justify-between">
-                        <div className="space-y-0.5">
-                          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-primary-strong">
-                            Monthly Revenue Increase
-                          </span>
-                          <h3 className="text-2xl font-semibold text-primary-strong">
-                            +${Math.round(revenueIncrease).toLocaleString()}
-                          </h3>
-                        </div>
-                        <Badge className="bg-primary/10 text-primary-strong border-none font-semibold text-xs px-3 py-1 rounded-full">
-                          +{percentageIncrease.toFixed(0)}%
-                        </Badge>
+                      <Slider
+                        value={[simulatorClients]}
+                        onValueChange={(val) => setSimulatorClients(val[0])}
+                        min={5}
+                        max={100}
+                        step={1}
+                        className="py-3"
+                      />
+                      <div className="flex justify-between text-[11px] font-medium tabular-nums text-muted-foreground">
+                        <span>5 clients</span>
+                        <span>50 clients</span>
+                        <span>100 clients</span>
                       </div>
+                    </div>
 
-                      {/* Annual Impact */}
-                      <div className="text-xs text-muted-foreground font-medium text-center">
-                        Annualized practice revenue increase of{" "}
-                        <strong className="text-foreground font-semibold">
-                          +${Math.round(revenueIncrease * 12).toLocaleString()}
-                        </strong>{" "}
-                        per year.
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-3">
+                        <label className="text-xs font-medium text-muted-foreground">Avg sessions per client / month</label>
+                        <span className="text-[13px] font-semibold tabular-nums text-primary-strong">{simulatorFrequency} sessions</span>
+                      </div>
+                      <Slider
+                        value={[simulatorFrequency]}
+                        onValueChange={(val) => setSimulatorFrequency(val[0])}
+                        min={0.5}
+                        max={4.0}
+                        step={0.1}
+                        className="py-3"
+                      />
+                      <div className="flex justify-between text-[11px] font-medium tabular-nums text-muted-foreground">
+                        <span>0.5 sessions</span>
+                        <span>2.0 sessions</span>
+                        <span>4.0 sessions</span>
                       </div>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
+
+                  {/* Results */}
+                  <div className="flex flex-col justify-between space-y-5 rounded-xl bg-muted/50 p-5">
+                    <div className="space-y-3">
+                      <h3 className="text-sm font-semibold text-foreground">Projected revenue impact</h3>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-1">
+                          <span className="block text-[11px] font-medium text-muted-foreground">Current projected</span>
+                          <span className="block text-xl font-semibold tabular-nums text-muted-foreground">
+                            ${Math.round(currentProjectedRevenue).toLocaleString()}/mo
+                          </span>
+                        </div>
+                        <div className="space-y-1">
+                          <span className="block text-[11px] font-medium text-primary-strong">Target projected</span>
+                          <span className="block text-xl font-semibold tabular-nums text-primary-strong">
+                            ${Math.round(targetProjectedRevenue).toLocaleString()}/mo
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
+                      <div className="space-y-0.5">
+                        <span className="block text-[11px] font-medium text-muted-foreground">Monthly revenue increase</span>
+                        <p className="text-2xl font-semibold tabular-nums text-primary-strong">
+                          +${Math.round(revenueIncrease).toLocaleString()}
+                        </p>
+                      </div>
+                      <Badge className="rounded-full border-none bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary-strong">
+                        +{percentageIncrease.toFixed(0)}%
+                      </Badge>
+                    </div>
+
+                    <p className="text-center text-[11px] text-muted-foreground">
+                      Annualized practice revenue increase of{" "}
+                      <strong className="font-semibold text-foreground">
+                        +${Math.round(revenueIncrease * 12).toLocaleString()}
+                      </strong>{" "}
+                      per year.
+                    </p>
+                  </div>
+                </div>
+              </section>
             </TabsContent>
           </Tabs>
           </div>
@@ -2278,35 +2138,34 @@ export function ClientAuditTool({
 
       {/* Preferred Time Override Modal */}
       <Dialog open={isOverrideModalOpen} onOpenChange={setIsOverrideModalOpen}>
-        <DialogContent className="rounded-xl max-w-md">
+        <DialogContent className="max-w-md rounded-xl">
           <DialogHeader>
-            <DialogTitle className="text-xl font-semibold text-foreground">Set Preferred Time Override</DialogTitle>
-            <DialogDescription className="text-sm text-muted-foreground font-medium">
+            <DialogTitle>Set preferred time override</DialogTitle>
+            <DialogDescription>
               Set a manual preferred appointment time for {selectedClient?.name}. This will override the auto-analyzed time.
             </DialogDescription>
           </DialogHeader>
-          <div className="py-4 space-y-4">
-            <div className="space-y-2">
-              <label className="text-xs font-semibold tracking-wider text-muted-foreground">
-                Preferred Appointment Time
+          <div className="space-y-4 py-2">
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-medium text-muted-foreground">
+                Preferred appointment time
               </label>
               <Input
                 placeholder="e.g., Tuesdays at 10:00 AM"
                 value={overrideTimeValue}
                 onChange={(e) => setOverrideTimeValue(e.target.value)}
-                className="rounded-xl border-border/60 focus-visible:ring-primary"
               />
-              <p className="text-[10px] text-muted-foreground font-medium">
-                Leave blank to clear override and use auto-analyzed time.
+              <p className="text-[11px] text-muted-foreground">
+                Leave blank to clear the override and use the auto-analyzed time.
               </p>
             </div>
           </div>
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setIsOverrideModalOpen(false)} className="rounded-xl">
+            <Button variant="outline" onClick={() => setIsOverrideModalOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={handleSaveOverride} className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground">
-              Save Override
+            <Button onClick={handleSaveOverride}>
+              Save override
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -2314,33 +2173,33 @@ export function ClientAuditTool({
 
       {/* Custom Rate Modal */}
       <Dialog open={isCustomRateModalOpen} onOpenChange={setIsCustomRateModalOpen}>
-        <DialogContent className="rounded-xl max-w-md">
+        <DialogContent className="max-w-md rounded-xl">
           <DialogHeader>
-            <DialogTitle className="text-xl font-semibold text-foreground">Set Custom Standard Rate</DialogTitle>
-            <DialogDescription className="text-sm text-muted-foreground font-medium">
+            <DialogTitle>Set custom standard rate</DialogTitle>
+            <DialogDescription>
               Enter a custom standard session rate ($) for {selectedClient?.name}.
             </DialogDescription>
           </DialogHeader>
-          <div className="py-4 space-y-4">
-            <div className="space-y-2">
-              <label className="text-xs font-semibold tracking-wider text-muted-foreground">
-                Standard Rate ($)
+          <div className="space-y-4 py-2">
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-medium text-muted-foreground">
+                Standard rate ($)
               </label>
               <Input
                 type="number"
                 placeholder="e.g., 75"
                 value={customRateValue}
                 onChange={(e) => setCustomRateValue(e.target.value)}
-                className="rounded-xl border-border/60 focus-visible:ring-primary"
+                className="tabular-nums"
               />
             </div>
           </div>
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setIsCustomRateModalOpen(false)} className="rounded-xl">
+            <Button variant="outline" onClick={() => setIsCustomRateModalOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={handleSaveCustomRate} className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground">
-              Save Rate
+            <Button onClick={handleSaveCustomRate}>
+              Save rate
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -2360,59 +2219,59 @@ export function ClientAuditTool({
       <ConfirmDialog
         open={showEmailConfirm}
         onOpenChange={setShowEmailConfirm}
-        title="Send Onboarding Emails"
+        title="Send onboarding emails"
         description={`Are you sure you want to send onboarding emails to ${emailConfirmCount} clients?`}
         onConfirm={executeSendEmails}
       />
 
-      {/* STICKY BULK ACTIONS BAR */}
+      {/* Sticky bulk actions bar */}
       {selectedWeeklyClients.length > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-full max-w-3xl px-4 animate-in slide-in-from-bottom-10 duration-500">
-          <div className="bg-card/95 text-foreground rounded-xl p-4 shadow-sm border border-border backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="fixed bottom-6 left-1/2 z-50 w-full max-w-3xl -translate-x-1/2 px-4 animate-in slide-in-from-bottom-4 duration-300">
+          <div className="flex flex-col items-center justify-between gap-3 rounded-xl border border-border bg-card/95 p-3 text-foreground shadow-md backdrop-blur-md sm:flex-row">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-semibold text-xs">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-xs font-semibold text-primary-strong">
                 {selectedWeeklyClients.length}
               </div>
               <div>
-                <p className="text-xs font-medium text-muted-foreground/60">Bulk Actions</p>
-                <p className="text-xs text-muted-foreground font-medium">Apply changes to selected clients</p>
+                <p className="text-[13px] font-medium text-foreground">Bulk actions</p>
+                <p className="text-[11px] text-muted-foreground">Apply changes to the selected clients</p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
-              {/* Bulk Target Rate */}
+            <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+              {/* Bulk target rate */}
               <Select onValueChange={(val) => handleBulkSetTargetRate(parseInt(val))} disabled={bulkActionLoading}>
-                <SelectTrigger className="w-[120px] h-9 rounded-xl bg-muted border-border text-[11px] font-semibold text-chart-primary">
-                  <SelectValue placeholder="Set Target" />
+                <SelectTrigger className="h-8 w-[120px] rounded-lg border-border bg-card text-xs font-medium">
+                  <SelectValue placeholder="Set target" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl bg-card text-foreground border-border">
+                <SelectContent className="rounded-xl border-border bg-card text-foreground">
                   {RATE_OPTIONS.filter(opt => opt.value !== -1).map(opt => (
-                    <SelectItem key={opt.value} value={opt.value.toString()} className="text-xs font-medium">
+                    <SelectItem key={opt.value} value={opt.value.toString()} className="text-[13px]">
                       {opt.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
 
-              {/* Bulk Re-engagement Tag */}
+              {/* Bulk follow-up state */}
               <Select onValueChange={(val) => handleBulkSetClosed(val === "closed")} disabled={bulkActionLoading}>
-                <SelectTrigger className="w-[130px] h-9 rounded-xl bg-muted border-border text-[11px] font-semibold">
+                <SelectTrigger className="h-8 w-[130px] rounded-lg border-border bg-card text-xs font-medium">
                   <SelectValue placeholder="Follow-up" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl bg-card text-foreground border-border">
-                  <SelectItem value="open" className="text-xs font-medium">Open</SelectItem>
-                  <SelectItem value="closed" className="text-xs font-medium text-muted-foreground">Closed — don't follow up</SelectItem>
+                <SelectContent className="rounded-xl border-border bg-card text-foreground">
+                  <SelectItem value="open" className="text-[13px]">Open</SelectItem>
+                  <SelectItem value="closed" className="text-[13px] text-muted-foreground">Closed — don't follow up</SelectItem>
                 </SelectContent>
               </Select>
 
-              {/* Bulk Onboarding */}
+              {/* Bulk onboarding */}
               <Button
                 size="sm"
                 onClick={handleBulkSendOnboardingClick}
                 disabled={bulkActionLoading}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl h-9 px-4 font-semibold text-[11px]"
+                className="h-8 gap-1.5 rounded-lg text-xs"
               >
-                {bulkActionLoading ? <Loader2 className="animate-spin" size={12} /> : <Send size={12} className="mr-1.5" />}
+                {bulkActionLoading ? <Loader2 className="animate-spin" size={12} /> : <Send size={12} />}
                 Onboard
               </Button>
 
@@ -2420,7 +2279,7 @@ export function ClientAuditTool({
                 variant="ghost"
                 size="sm"
                 onClick={handleClearWeeklyClients}
-                className="text-muted-foreground/60 hover:text-foreground rounded-xl h-9 px-3 font-semibold text-[11px]"
+                className="h-8 rounded-lg px-3 text-xs text-muted-foreground"
               >
                 Clear
               </Button>

@@ -383,12 +383,12 @@ const IdentityAlignmentTool = ({ singlePage = false, clientId, appointmentId }: 
             <div className="w-7 h-7 rounded-lg bg-primary text-primary-foreground flex items-center justify-center">
               <History size={12} />
             </div>
-            <h4 className="text-xs font-semibold text-foreground dark:text-primary-strong uppercase tracking-[0.14em]">Source Context</h4>
+            <h4 className="text-xs font-semibold text-foreground dark:text-primary-strong ">Source context</h4>
           </div>
           <div className="space-y-3 relative z-10">
             {backlogItem.practitioner_reflections?.content && (
               <div className="space-y-1">
-                <p className="text-[10px] font-semibold text-primary-strong uppercase tracking-[0.14em]">Original Journal Entry</p>
+                <p className="text-[11px] font-medium text-muted-foreground">Original journal entry</p>
                 <p className="text-sm font-medium text-muted-foreground dark:text-muted-foreground leading-relaxed line-clamp-4 italic">
                   "{backlogItem.practitioner_reflections.content}"
                 </p>
@@ -397,7 +397,7 @@ const IdentityAlignmentTool = ({ singlePage = false, clientId, appointmentId }: 
 
             {backlogItem.priority_reasoning && (
               <div className="space-y-1">
-                <p className="text-[10px] font-semibold text-primary-strong uppercase tracking-[0.14em]">AI Reasoning</p>
+                <p className="text-[11px] font-medium text-muted-foreground">AI reasoning</p>
                 <p className="text-sm font-medium text-foreground dark:text-primary leading-relaxed">
                   {backlogItem.priority_reasoning}
                 </p>
@@ -408,7 +408,7 @@ const IdentityAlignmentTool = ({ singlePage = false, clientId, appointmentId }: 
               <div className="flex items-start gap-2 p-3 bg-card/50 dark:bg-muted/50 rounded-xl border border-border dark:border-primary/40">
                 <ArrowRightLeft size={14} className="text-primary-strong shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-[10px] font-semibold text-primary-strong uppercase tracking-[0.14em] mb-0.5">Polarity Insight</p>
+                  <p className="text-[11px] font-medium text-muted-foreground mb-0.5">Polarity insight</p>
                   <p className="text-xs font-medium text-foreground dark:text-primary-strong">{backlogItem.polarity_insight}</p>
                 </div>
               </div>
@@ -432,7 +432,7 @@ const IdentityAlignmentTool = ({ singlePage = false, clientId, appointmentId }: 
             <Label className="text-xs font-medium text-muted-foreground">2. Target Identity</Label>
             <div className="flex items-center gap-2">
               <BacklogSelector type="alignment" onSelect={handleBacklogSelect} currentValue={formData.targetIdentity} />
-              <Button variant="ghost" size="sm" onClick={handleGenerateTargetIdentity} disabled={isGenerating || !formData.goal} className="h-8 text-chart-primary hover:bg-muted gap-1 font-semibold text-[11px] rounded-lg border border-border">
+              <Button variant="ghost" size="sm" onClick={handleGenerateTargetIdentity} disabled={isGenerating || !formData.goal} className="h-8 text-primary-strong hover:bg-muted gap-1 font-semibold text-[11px] rounded-lg border border-border">
                 {isGenerating ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
                 Suggest
               </Button>
@@ -447,7 +447,7 @@ const IdentityAlignmentTool = ({ singlePage = false, clientId, appointmentId }: 
           {suggestions.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mt-3">
               {suggestions.map((s, i) => (
-                <button key={i} onClick={() => setFormData({ ...formData, targetIdentity: s })} className="text-[10px] font-medium px-3 py-1.5 bg-muted text-chart-primary rounded-full border border-border hover:bg-muted transition-all">
+                <button key={i} onClick={() => setFormData({ ...formData, targetIdentity: s })} className="text-[11px] font-medium px-3 py-1.5 bg-muted text-primary-strong rounded-full border border-border hover:bg-muted transition-all">
                   {s}
                 </button>
               ))}
@@ -561,7 +561,7 @@ const IdentityAlignmentTool = ({ singlePage = false, clientId, appointmentId }: 
 
         <div className="flex gap-3 items-center">
           {!singlePage && (
-          <Button variant="ghost" onClick={() => loopStep > 1 ? setLoopStep((loopStep - 1) as any) : handleBack()} className="text-muted-foreground text-[11px] font-semibold hover:text-chart-primary hover:bg-transparent">
+          <Button variant="ghost" onClick={() => loopStep > 1 ? setLoopStep((loopStep - 1) as any) : handleBack()} className="text-muted-foreground text-[11px] font-semibold hover:text-primary-strong hover:bg-transparent">
             <ArrowLeft className="mr-1" size={12} /> Back
           </Button>
           )}
@@ -574,7 +574,7 @@ const IdentityAlignmentTool = ({ singlePage = false, clientId, appointmentId }: 
               {loopStep === 4 ? "Metabolize & Add" : "Continue"} <ArrowRight className="ml-1.5" size={14} />
             </Button>
             {!singlePage && formData.reconsolidationData.length > 0 && loopStep === 1 && (
-              <Button onClick={handleNext} variant="outline" className="rounded-full px-6 h-8 border-primary text-chart-primary font-semibold text-[11px]">
+              <Button onClick={handleNext} variant="outline" className="rounded-full px-6 h-8 border-primary text-primary-strong font-semibold text-[11px]">
                 Move to Testing
               </Button>
             )}
@@ -612,7 +612,7 @@ const IdentityAlignmentTool = ({ singlePage = false, clientId, appointmentId }: 
     return (
       <div className="space-y-3 animate-in fade-in slide-in-from-right-4 duration-500 py-1">
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-7 h-7 bg-muted rounded-lg text-chart-primary">
+          <div className="inline-flex items-center justify-center w-7 h-7 bg-muted rounded-lg text-primary-strong">
             <ShieldCheck size={14} />
           </div>
           <h3 className="text-base font-serif font-medium">Time-Space Testing</h3>
@@ -684,7 +684,7 @@ const IdentityAlignmentTool = ({ singlePage = false, clientId, appointmentId }: 
           onClick={handleDeepScan} 
           disabled={isAnalyzing || formData.goalInevitable !== true}
           variant="outline"
-          className="flex-1 h-8 rounded-lg border-border text-chart-primary font-semibold text-[11px] hover:bg-muted"
+          className="flex-1 h-8 rounded-lg border-border text-primary-strong font-semibold text-[11px] hover:bg-muted"
         >
           {isAnalyzing ? <Loader2 className="mr-1.5 animate-spin" size={12} /> : <Wand2 className="mr-1.5" size={12} />} Scan for Deeper Patterns
         </Button>
@@ -705,18 +705,18 @@ const IdentityAlignmentTool = ({ singlePage = false, clientId, appointmentId }: 
     return (
       <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-serif font-medium">Session History</h3>
+          <h3 className="text-sm font-serif font-medium">Session history</h3>
           <Button variant="ghost" size="sm" onClick={() => setShowHistory(false)} className="rounded-lg font-medium text-[11px]">Close</Button>
         </div>
         
         {activeDrafts.length > 0 && (
           <div className="space-y-3">
             <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-              <Clock size={12} /> Active Drafts
+              <Clock size={12} /> Active drafts
             </p>
             <div className="grid grid-cols-1 gap-3">
               {activeDrafts.map((session) => (
-                <div key={session.id} className="p-3 bg-card rounded-xl border border-amber-100 hover:border-amber-400 transition-all cursor-pointer group flex items-center justify-between" {...clickableProps(() => loadSession(session))}>
+                <div key={session.id} className="p-3 bg-card rounded-xl border border-border hover:border-primary/40 transition-all cursor-pointer group flex items-center justify-between" {...clickableProps(() => loadSession(session))}>
                   <div className="flex items-center gap-3 flex-1 min-w-0">
                     <div className="w-7 h-7 rounded-lg bg-muted flex items-center justify-center text-muted-foreground">
                       <Zap size={14} />
@@ -726,7 +726,7 @@ const IdentityAlignmentTool = ({ singlePage = false, clientId, appointmentId }: 
                       <p className="text-xs font-medium text-muted-foreground mt-0.5">Phase {session.current_phase} • {new Date(session.created_at).toLocaleDateString()}</p>
                     </div>
                   </div>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-muted-foreground hover:text-chart-destructive" onClick={(e) => { e.stopPropagation(); setDeleteTargetId(session.id); setShowDeleteConfirm(true); }} aria-label="Delete saved session" title="Delete saved session" ><Trash2 size={14} /></Button>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-muted-foreground hover:text-destructive" onClick={(e) => { e.stopPropagation(); setDeleteTargetId(session.id); setShowDeleteConfirm(true); }} aria-label="Delete saved session" title="Delete saved session" ><Trash2 size={14} /></Button>
                 </div>
               ))}
             </div>
@@ -734,7 +734,7 @@ const IdentityAlignmentTool = ({ singlePage = false, clientId, appointmentId }: 
         )}
 
         <div className="space-y-3">
-          <p className="text-xs font-medium text-muted-foreground">Completed Sessions</p>
+          <p className="text-xs font-medium text-muted-foreground">Completed sessions</p>
           {completedSessions.length === 0 ? (
             <div className="text-center py-10 text-muted-foreground bg-muted rounded-xl border border-dashed border-border">
               <History className="mx-auto mb-3 opacity-20" size={40} />
@@ -745,7 +745,7 @@ const IdentityAlignmentTool = ({ singlePage = false, clientId, appointmentId }: 
               {completedSessions.map((session) => (
                 <div key={session.id} className="p-3 bg-card rounded-xl border border-border hover:border-primary/40 transition-all cursor-pointer group flex items-center justify-between" {...clickableProps(() => setViewingReportId(session.id))}>
                   <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <div className="w-7 h-7 rounded-lg bg-muted flex items-center justify-center text-chart-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                    <div className="w-7 h-7 rounded-lg bg-muted flex items-center justify-center text-primary-strong group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
                       <FileText size={14} />
                     </div>
                     <div className="min-w-0">
@@ -757,7 +757,7 @@ const IdentityAlignmentTool = ({ singlePage = false, clientId, appointmentId }: 
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-muted-foreground hover:text-chart-destructive opacity-0 group-hover:opacity-100 transition-all" onClick={(e) => { e.stopPropagation(); setDeleteTargetId(session.id); setShowDeleteConfirm(true); }} aria-label="Delete saved session" title="Delete saved session" ><Trash2 size={14} /></Button>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-all" onClick={(e) => { e.stopPropagation(); setDeleteTargetId(session.id); setShowDeleteConfirm(true); }} aria-label="Delete saved session" title="Delete saved session" ><Trash2 size={14} /></Button>
                     <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center text-muted-foreground group-hover:bg-primary group-hover:text-primary-foreground transition-all"><ArrowRight size={14} /></div>
                   </div>
                 </div>
@@ -780,7 +780,7 @@ const IdentityAlignmentTool = ({ singlePage = false, clientId, appointmentId }: 
         <div className="mb-6 space-y-3">
           <div className="flex justify-between items-end">
             <div className="space-y-0.5">
-              <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-chart-primary">Phase {phase} of 5</h2>
+              <h2 className="text-[11px] font-medium text-muted-foreground">Phase {phase} of 5</h2>
               <p className="text-sm font-semibold text-foreground">
                 {phase === 1 && "Setup & Extraction"}
                 {phase === 2 && "Somatic Embodiment"}
@@ -798,7 +798,7 @@ const IdentityAlignmentTool = ({ singlePage = false, clientId, appointmentId }: 
                 <History size={12} /> {showHistory ? "Tool" : "History"}
               </Button>
               {formData.id && !showHistory && (
-                <Button variant="ghost" size="sm" onClick={() => saveProgress(false)} disabled={isSaving} className="rounded-lg h-8 px-3 text-[11px] font-semibold gap-1 text-chart-primary hover:bg-muted">
+                <Button variant="ghost" size="sm" onClick={() => saveProgress(false)} disabled={isSaving} className="rounded-lg h-8 px-3 text-[11px] font-semibold gap-1 text-primary-strong hover:bg-muted">
                   {isSaving ? <Loader2 size={12} className="animate-spin" /> : <Save size={12} />} Save
                 </Button>
               )}
@@ -814,36 +814,36 @@ const IdentityAlignmentTool = ({ singlePage = false, clientId, appointmentId }: 
             <div className="space-y-4">
               <section id="align-phase-1">
                 <div className="flex items-center gap-1.5 mb-1">
-                  <span className="w-3.5 h-3.5 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-[10px] font-semibold">1</span>
-                  <h3 className="text-[10px] font-semibold text-foreground uppercase tracking-[0.14em]">Setup &amp; Extraction</h3>
+                  <span className="w-3.5 h-3.5 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-[11px] font-semibold">1</span>
+                  <h3 className="text-[13px] font-semibold tracking-tight text-foreground">Setup &amp; extraction</h3>
                 </div>
                 {renderPhase1()}
               </section>
               <section id="align-phase-2">
                 <div className="flex items-center gap-1.5 mb-1">
-                  <span className="w-3.5 h-3.5 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-[10px] font-semibold">2</span>
-                  <h3 className="text-[10px] font-semibold text-foreground uppercase tracking-[0.14em]">Somatic Embodiment</h3>
+                  <span className="w-3.5 h-3.5 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-[11px] font-semibold">2</span>
+                  <h3 className="text-[13px] font-semibold tracking-tight text-foreground">Somatic embodiment</h3>
                 </div>
                 {renderPhase2()}
               </section>
               <section id="align-phase-3">
                 <div className="flex items-center gap-1.5 mb-1">
-                  <span className="w-3.5 h-3.5 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-[10px] font-semibold">3</span>
-                  <h3 className="text-[10px] font-semibold text-foreground uppercase tracking-[0.14em]">Reconsolidation Loop</h3>
+                  <span className="w-3.5 h-3.5 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-[11px] font-semibold">3</span>
+                  <h3 className="text-[13px] font-semibold tracking-tight text-foreground">Reconsolidation loop</h3>
                 </div>
                 {renderPhase3()}
               </section>
               <section id="align-phase-4">
                 <div className="flex items-center gap-1.5 mb-1">
-                  <span className="w-3.5 h-3.5 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-[10px] font-semibold">4</span>
-                  <h3 className="text-[10px] font-semibold text-foreground uppercase tracking-[0.14em]">Time-Space Testing</h3>
+                  <span className="w-3.5 h-3.5 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-[11px] font-semibold">4</span>
+                  <h3 className="text-[13px] font-semibold tracking-tight text-foreground">Time-space testing</h3>
                 </div>
                 {renderPhase4()}
               </section>
               <section id="align-phase-5">
                 <div className="flex items-center gap-1.5 mb-1">
-                  <span className="w-3.5 h-3.5 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-[10px] font-semibold">5</span>
-                  <h3 className="text-[10px] font-semibold text-foreground uppercase tracking-[0.14em]">Final Anchoring</h3>
+                  <span className="w-3.5 h-3.5 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-[11px] font-semibold">5</span>
+                  <h3 className="text-[13px] font-semibold tracking-tight text-foreground">Final anchoring</h3>
                 </div>
                 {renderPhase5()}
               </section>

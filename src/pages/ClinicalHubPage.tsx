@@ -24,6 +24,7 @@ import {
   User,
   Calendar,
   Tablet,
+  ChevronRight,
 } from "lucide-react";
 import { format, isToday, differenceInMinutes } from "date-fns";
 import { EmptyState } from "@/components/shared/PageState";
@@ -113,8 +114,7 @@ const ClinicalHubPage = () => {
       label: 'Practise a session',
       description: 'Walk the PEACE wizard — Preliminary → Ease → Align → Correct → Embed — with a practice client',
       icon: Activity,
-      color: 'border-l-primary hover:bg-primary/5',
-      accent: 'text-primary dark:text-primary',
+      accent: 'text-primary-strong dark:text-primary',
       iconBg: 'bg-primary/10',
       badge: 'Sandbox',
     },
@@ -123,7 +123,6 @@ const ClinicalHubPage = () => {
       label: 'Practise session notes',
       description: 'The printable notes view — findings, corrections, homework — on the practice client',
       icon: FileText,
-      color: 'border-l-primary/60 hover:bg-primary/10 dark:hover:bg-primary/15',
       accent: 'text-primary-strong dark:text-primary',
       iconBg: 'bg-primary/10',
       badge: 'Sandbox',
@@ -133,16 +132,15 @@ const ClinicalHubPage = () => {
       label: 'Corrections manual',
       description: 'Reference — afferent, efferent, heart wall & limiting beliefs protocols',
       icon: BookMarked,
-      color: 'border-l-warning hover:bg-warning/5',
-      accent: 'text-warning-strong',
-      iconBg: 'bg-warning/10',
+      accent: 'text-primary-strong dark:text-primary',
+      iconBg: 'bg-primary/10',
       badge: 'Reference',
     },
   ];
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="w-full px-4 md:px-8 py-6">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
         {/* Header */}
         <PageHeader
           className="mb-10"
@@ -179,12 +177,12 @@ const ClinicalHubPage = () => {
 
         {/* Up Next — Today & Upcoming */}
         <div className="mb-10">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xs font-medium text-muted-foreground">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/70">
               Up next — today & upcoming
             </h2>
             {upNext.length > 0 && (
-              <span className="text-[11px] font-medium text-muted-foreground">
+              <span className="text-[11px] font-medium tabular-nums text-muted-foreground">
                 {upNext.length} scheduled
               </span>
             )}
@@ -196,33 +194,35 @@ const ClinicalHubPage = () => {
               hint="When a session or lesson is booked it will appear here, ready to start."
               className="rounded-xl border border-dashed border-border bg-muted/20 py-12"
               action={
-                <Button variant="outline" className="h-10 rounded-lg px-4 text-sm font-medium" onClick={() => setQuickSessionOpen(true)}>
-                  <Plus size={16} className="mr-1.5" /> Start a session
+                <Button variant="outline" className="h-9 rounded-lg px-3.5 text-[13px] font-medium" onClick={() => setQuickSessionOpen(true)}>
+                  <Plus size={15} className="mr-1.5" /> Start a session
                 </Button>
               }
             />
           ) : (
-            <div className="space-y-1">
+            <div className="divide-y divide-border/50">
               {upNext.map((s) => (
                 <button
                   key={s.id}
                   onClick={() => setSelectedSession(s)}
-                  className="w-full flex items-center gap-4 px-4 py-3 rounded-xl border border-border/60 bg-card hover:bg-muted/50 hover:border-chart-destructive/30 transition-colors text-left group"
+                  className="w-full flex items-center gap-3 px-2 py-3 rounded-lg hover:bg-muted/50 transition-colors text-left group"
                 >
-                  <div className="w-8 h-8 rounded-full bg-chart-destructive/10 flex items-center justify-center shrink-0">
-                    <Calendar size={14} className="text-chart-destructive" />
+                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                    <Calendar size={14} className="text-primary-strong" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold truncate">{s.client_name}</p>
-                    <div className="flex items-center gap-2 text-[10px] text-muted-foreground font-medium">
-                      <Clock size={9} />
-                      <span>{nextTimeLabel(s.date)}</span>
+                    <p className="text-[13px] font-medium text-foreground break-words">{s.client_name}</p>
+                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                      <Clock size={11} className="shrink-0" />
+                      <span className="tabular-nums">{nextTimeLabel(s.date)}</span>
                       {s.tag && <span className="truncate">· {s.tag}</span>}
                     </div>
                   </div>
-                  <span className="text-[11px] font-medium text-muted-foreground group-hover:text-foreground transition-colors">
-                    Open →
-                  </span>
+                  <ChevronRight
+                    size={14}
+                    aria-hidden
+                    className="shrink-0 text-muted-foreground/60 group-hover:text-foreground transition-colors"
+                  />
                 </button>
               ))}
             </div>
@@ -231,36 +231,42 @@ const ClinicalHubPage = () => {
 
         {/* Recent Sessions */}
         <div>
-          <h2 className="text-xs font-medium text-muted-foreground mb-4">Recent sessions</h2>
+          <h2 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/70 mb-3">Recent sessions</h2>
           {loading ? (
             <div className="flex justify-center py-6"><Loader2 className="animate-spin text-muted-foreground" size={16} /></div>
           ) : recentSessions.length === 0 ? (
             <div className="text-center py-8 border border-dashed border-border rounded-xl">
-              <p className="text-xs text-muted-foreground font-medium">No sessions yet — start one above.</p>
+              <p className="text-[13px] text-muted-foreground font-medium">No sessions yet — start one above.</p>
             </div>
           ) : (
-            <div className="space-y-1">
+            <div className="divide-y divide-border/50">
               {recentSessions.map((s) => (
                 <button
                   key={s.id}
                   onClick={() => setSelectedSession(s)}
-                  className="w-full flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-muted/50 transition-colors text-left group"
+                  className="w-full flex items-center gap-3 px-2 py-3 rounded-lg hover:bg-muted/50 transition-colors text-left group"
                 >
                   <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0">
                     <User size={14} className="text-muted-foreground" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold truncate">{s.client_name}</p>
-                    <div className="flex items-center gap-2 text-[10px] text-muted-foreground font-medium">
-                      <Calendar size={9} />
-                      <span>{format(new Date(s.date), "MMM d, yyyy")}</span>
-                      <Clock size={9} />
-                      <span>{format(new Date(s.date), "h:mm a")}</span>
+                    <p className="text-[13px] font-medium text-foreground break-words">{s.client_name}</p>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
+                      <span className="inline-flex items-center gap-1 tabular-nums">
+                        <Calendar size={11} />
+                        {format(new Date(s.date), "MMM d, yyyy")}
+                      </span>
+                      <span className="inline-flex items-center gap-1 tabular-nums">
+                        <Clock size={11} />
+                        {format(new Date(s.date), "h:mm a")}
+                      </span>
                     </div>
                   </div>
-                  <span className="text-[11px] font-medium text-muted-foreground group-hover:text-foreground transition-colors">
-                    Open →
-                  </span>
+                  <ChevronRight
+                    size={14}
+                    aria-hidden
+                    className="shrink-0 text-muted-foreground/60 group-hover:text-foreground transition-colors"
+                  />
                 </button>
               ))}
             </div>
@@ -270,9 +276,9 @@ const ClinicalHubPage = () => {
         {/* Practice & reference — sandbox tools, kept below the real work so
             they're never mistaken for a client's session. */}
         <div className="mt-12">
-          <h2 className="text-xs font-medium text-muted-foreground mb-1">Practice & reference</h2>
-          <p className="text-[12px] text-muted-foreground/80 mb-4">The sandbox uses a practice client — nothing is saved to anyone's record.</p>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <h2 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/70 mb-1">Practice & reference</h2>
+          <p className="text-[13px] text-muted-foreground mb-4">The sandbox uses a practice client — nothing is saved to anyone's record.</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {MODES.map((mode) => {
             const Icon = mode.icon;
             return (
@@ -286,18 +292,18 @@ const ClinicalHubPage = () => {
                   }
                 }}
                 className={cn(
-                  "spotlight group text-left rounded-xl border border-border bg-card p-5 shadow-xs transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-px hover:border-foreground/15 hover:shadow-md"
+                  "group text-left rounded-xl border border-border/60 bg-card p-4 shadow-xs transition-colors duration-200 hover:border-foreground/15 hover:bg-muted/30"
                 )}
               >
                 <div className="flex items-center gap-3 mb-3">
                   <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center", mode.iconBg)}>
                     <Icon size={16} className={mode.accent} />
                   </div>
-                  <span className={cn("rounded-full bg-foreground/[0.05] px-2 py-0.5 text-[11px] font-medium", mode.accent)}>
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
                     {mode.badge}
                   </span>
                 </div>
-                <h3 className="mb-1 text-[15px] font-semibold tracking-tight">{mode.label}</h3>
+                <h3 className="mb-1 text-[13px] font-semibold tracking-tight text-foreground">{mode.label}</h3>
                 <p className="text-[13px] text-muted-foreground leading-relaxed">{mode.description}</p>
               </button>
             );
@@ -310,8 +316,8 @@ const ClinicalHubPage = () => {
       <Dialog open={!!selectedSession} onOpenChange={(open) => { if (!open) setSelectedSession(null); }}>
         <DialogContent className="sm:max-w-sm rounded-xl">
           <DialogHeader>
-            <DialogTitle className="text-base">{selectedSession?.client_name}</DialogTitle>
-            <DialogDescription className="text-xs">
+            <DialogTitle className="font-serif text-[18px] font-medium tracking-[-0.01em]">{selectedSession?.client_name}</DialogTitle>
+            <DialogDescription className="text-[12px] tabular-nums">
               {selectedSession && format(new Date(selectedSession.date), "EEEE, MMMM d, yyyy · h:mm a")}
               {selectedSession?.tag && (
                 <span className="ml-2 text-muted-foreground">— {selectedSession.tag}</span>
@@ -321,14 +327,14 @@ const ClinicalHubPage = () => {
           <div className="flex flex-col gap-2">
             <Button
               onClick={() => { setSelectedSession(null); navigate(`/appointments/${selectedSession?.id}`); }}
-              className="w-full rounded-xl h-11 gap-2"
+              className="w-full rounded-xl h-9 gap-2 text-[13px]"
             >
-              <Activity size={16} /> Run session (PEACE)
+              <Activity size={15} /> Run session (PEACE)
             </Button>
             <Button
               variant="outline"
               onClick={() => { setSelectedSession(null); navigate(`/appointments/${selectedSession?.id}?view=doc`); }}
-              className="w-full rounded-xl h-11 gap-2"
+              className="w-full rounded-xl h-9 gap-2 text-[13px]"
             >
               <FileText size={16} /> Session notes
             </Button>

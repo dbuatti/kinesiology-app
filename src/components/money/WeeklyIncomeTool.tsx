@@ -71,9 +71,15 @@ export function WeeklyIncomeTool() {
     <div className="space-y-8">
       <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-border bg-card shadow-xs lg:grid-cols-5">
         {tiles.map((t, i) => (
-          <div key={t.label} className={cn("flex flex-col gap-3 p-4 sm:p-5", i > 0 && "border-l border-border", i >= 2 && "border-t border-border lg:border-t-0")}>
-            <span className="truncate text-[13px] text-muted-foreground">{t.label}</span>
-            <span className="text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground">{t.value}</span>
+          <div key={t.label} className={cn(
+            "flex flex-col gap-3 p-4 sm:p-5",
+            i > 0 && "lg:border-l lg:border-border",
+            i % 2 === 1 && "border-l border-border",
+            i >= 2 && "border-t border-border lg:border-t-0",
+            i === 4 && "col-span-2 border-l-0 lg:col-span-1 lg:border-l",
+          )}>
+            <span className="text-[13px] leading-tight text-muted-foreground">{t.label}</span>
+            <span className="text-2xl font-semibold leading-none tracking-[-0.02em] tabular-nums text-foreground">{t.value}</span>
             <span className="text-xs text-muted-foreground">{t.sub}</span>
           </div>
         ))}
@@ -89,7 +95,7 @@ export function WeeklyIncomeTool() {
         </div>
         <div className="h-72">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data.weeks} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+            <LineChart data={data.weeks} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
               <CartesianGrid vertical={false} stroke="hsl(var(--border))" strokeDasharray="2 4" />
               <XAxis dataKey="label" interval={3} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
               <YAxis width={48} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} tickFormatter={(v) => (v >= 1000 ? `$${(v / 1000).toFixed(1)}k` : `$${v}`)} />
@@ -118,14 +124,19 @@ export function WeeklyIncomeTool() {
       <section>
         <div className="mb-1 flex flex-wrap items-baseline justify-between gap-3 border-b border-border pb-2">
           <h2 className="text-sm font-semibold text-foreground">Session ledger</h2>
-          <div className="flex flex-wrap gap-1" role="group" aria-label="Filter session ledger">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter session ledger">
             {FILTERS.map((f) => (
               <button
                 key={f.id}
                 type="button"
                 onClick={() => setFilter(f.id)}
                 aria-pressed={filter === f.id}
-                className={cn("rounded-md px-2 py-1 text-xs transition-colors", filter === f.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}
+                className={cn(
+                  "h-8 rounded-full border px-3 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
+                  filter === f.id
+                    ? "border-primary/30 bg-primary/10 text-primary-strong"
+                    : "border-border bg-muted/40 text-muted-foreground hover:text-foreground",
+                )}
               >
                 {f.label}
               </button>
@@ -141,9 +152,9 @@ export function WeeklyIncomeTool() {
           {ledger.map((r) => (
             <li key={r.id} className="rounded-lg border border-border bg-card px-3 py-2.5">
               <div className="flex items-center justify-between gap-3">
-                <span className="min-w-0 truncate text-[13px] font-medium text-foreground blur-sensitive">{r.name}</span>
+                <span className="min-w-0 break-words text-[13px] font-medium text-foreground blur-sensitive">{r.name}</span>
                 <span className="shrink-0 text-right">
-                  <span className="block text-[10px] text-muted-foreground">Session</span>
+                  <span className="block text-[11px] text-muted-foreground">Session</span>
                   <span className="tabular-nums text-[13px] font-medium text-foreground">{money(r.amount)}</span>
                 </span>
               </div>
@@ -163,7 +174,7 @@ export function WeeklyIncomeTool() {
         </ul>
         {/* Desktop: full table. */}
         <div className="hidden overflow-x-auto sm:block">
-          <table className="w-full text-sm">
+          <table className="w-full text-[13px]">
             <thead><tr className="text-left text-xs text-muted-foreground">
               <th className="py-2 pr-4 font-medium">Date</th>
               <th className="py-2 pr-4 font-medium">Client</th>

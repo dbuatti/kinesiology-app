@@ -79,12 +79,12 @@ export default function PendingBookingsPanel({ clientId, email, contained, class
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm"
+        className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-[13px]"
         aria-expanded={open}
       >
         <CalendarClock className="h-4 w-4 shrink-0 text-primary-strong" />
-        <span className="font-semibold text-primary-strong">Pending bookings · {bookings.length}</span>
-        <span className="min-w-0 flex-1 truncate text-muted-foreground">
+        <span className="text-[13px] font-semibold text-primary-strong">Pending bookings · {bookings.length}</span>
+        <span className="min-w-0 flex-1 truncate text-[12px] text-muted-foreground">
           to confirm — {names.slice(0, 4).join(", ")}{names.length > 4 ? ` +${names.length - 4}` : ""}
         </span>
         <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />

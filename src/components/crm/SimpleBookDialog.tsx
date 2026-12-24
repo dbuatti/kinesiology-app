@@ -347,18 +347,18 @@ const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefil
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[520px] rounded-2xl p-0 mx-4 w-[calc(100%-2rem)] flex flex-col max-h-[90vh] bg-background">
-        <div className="px-8 pt-8 pb-5 border-b border-border shrink-0">
+      <DialogContent className="sm:max-w-[520px] rounded-xl p-0 mx-4 w-[calc(100%-2rem)] flex flex-col max-h-[90vh] bg-background">
+        <div className="px-6 pt-6 pb-4 border-b border-border shrink-0">
           <DialogHeader>
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary-strong flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
-                <Music size={22} />
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 text-primary-strong flex items-center justify-center shrink-0">
+                <Music size={18} strokeWidth={1.85} />
               </div>
               <div>
                 <DialogTitle className="text-xl font-serif font-medium tracking-tight">
                   {step === "details" ? "Book a lesson" : "Confirm booking"}
                 </DialogTitle>
-                <DialogDescription className="text-muted-foreground text-sm font-medium">
+                <DialogDescription className="text-muted-foreground text-[13px]">
                   {step === "details" ? "Pick a student, date, and time" : "Review and confirm"}
                 </DialogDescription>
               </div>
@@ -366,37 +366,37 @@ const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefil
           </DialogHeader>
         </div>
 
-        <div className="overflow-y-auto flex-1 px-8 py-6 space-y-6">
+        <div className="overflow-y-auto flex-1 px-6 py-5 space-y-5">
           {/* Student */}
           <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">Student</p>
+            <p className="text-[11px] font-medium text-muted-foreground">Student</p>
             {selectedStudent ? (
               <div className="space-y-2">
-                <div className="flex items-center justify-between bg-muted/40 rounded-xl p-3">
-                  <div className="flex items-center gap-2">
-                    <div>
-                      <p className="font-bold text-sm">{selectedStudent.name || "Unnamed"}</p>
+                <div className="flex items-center justify-between bg-muted/50 rounded-lg p-3">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[13px] truncate">{selectedStudent.name || "Unnamed"}</p>
                       {selectedStudent.email && (
-                        <p className="text-xs text-muted-foreground">{selectedStudent.email}</p>
+                        <p className="text-[11px] text-muted-foreground truncate">{selectedStudent.email}</p>
                       )}
                     </div>
                     {selectedStudent._source === "kinesiology" && (
-                      <span className="text-xs font-medium px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0 self-start">FNH</span>
+                      <span className="text-[11px] font-medium px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground shrink-0 self-start">FNH</span>
                     )}
                   </div>
                   <button
                     onClick={() => { setSelectedStudent(null); }}
-                    className="text-xs font-bold text-rose-600 hover:underline"
+                    className="text-[11px] font-medium text-primary-strong hover:underline shrink-0"
                   >
                     Change
                   </button>
                 </div>
                 {!selectedStudent.email && (
                   <Input
-                    placeholder="Enter email address..."
+                    placeholder="Enter email address…"
                     value={manualEmail}
                     onChange={(e) => setManualEmail(e.target.value)}
-                    className="h-10 rounded-xl text-sm"
+                    className="h-9 rounded-lg text-[16px] sm:text-[13px]"
                     type="email"
                   />
                 )}
@@ -406,10 +406,10 @@ const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefil
                 <div className="relative">
                   <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                   <Input
-                    placeholder="Search students..."
+                    placeholder="Search students…"
                     value={studentSearch}
                     onChange={(e) => setStudentSearch(e.target.value)}
-                    className="pl-9 h-10 rounded-xl text-sm"
+                    className="pl-9 h-9 rounded-lg text-[16px] sm:text-[13px]"
                     autoFocus
                   />
                 </div>
@@ -418,34 +418,34 @@ const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefil
                     <button
                       key={s.id}
                       onClick={() => { setSelectedStudent(s); setStudentSearch(""); }}
-                      className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-muted transition-colors"
+                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-muted transition-colors"
                     >
                       <div className="flex items-center gap-2">
-                        <p className="font-semibold text-sm">{s.name || "Unnamed"}</p>
+                        <p className="font-medium text-[13px]">{s.name || "Unnamed"}</p>
                         {s._source === "kinesiology" && (
-                          <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-muted text-muted-foreground">FNH</span>
+                          <span className="text-[11px] font-medium px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground">FNH</span>
                         )}
                       </div>
-                      {s.email && <p className="text-xs text-muted-foreground">{s.email}</p>}
+                      {s.email && <p className="text-[11px] text-muted-foreground">{s.email}</p>}
                     </button>
                   ))}
                   {filteredStudents.length === 0 && (
                     studentSearch.trim() ? (
                       <div className="space-y-2 px-1">
-                        <p className="text-xs text-muted-foreground text-center py-1">No students found</p>
-                        <div className="bg-muted/50 rounded-xl p-3 space-y-2 border border-dashed border-border">
-                          <p className="text-xs font-semibold">
+                        <p className="text-[11px] text-muted-foreground text-center py-1">No students found</p>
+                        <div className="bg-muted/50 rounded-lg p-3 space-y-2 border border-dashed border-border">
+                          <p className="text-[11px] font-medium">
                             Create student: <span className="font-semibold">{studentSearch.trim()}</span>
                           </p>
                           <Input
                             placeholder="Email address (required)"
                             value={manualEmail}
                             onChange={(e) => setManualEmail(e.target.value)}
-                            className="h-8 rounded-lg text-xs"
+                            className="h-9 rounded-lg text-[16px] sm:text-[13px]"
                           />
                           <Button
                             size="sm"
-                            className="w-full h-8 rounded-lg font-semibold text-xs"
+                            className="w-full h-9 rounded-lg font-medium text-[13px]"
                             disabled={!manualEmail.trim() || savingNewStudent}
                             onClick={async () => {
                               if (!manualEmail.trim()) return;
@@ -476,12 +476,12 @@ const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefil
                             ) : (
                               <Plus size={12} className="mr-1" />
                             )}
-                            {savingNewStudent ? "Creating…" : "Create Student"}
+                            {savingNewStudent ? "Creating…" : "Create student"}
                           </Button>
                         </div>
                       </div>
                     ) : (
-                      <p className="text-xs text-muted-foreground text-center py-4">No students found</p>
+                      <p className="text-[11px] text-muted-foreground text-center py-4">No students found</p>
                     )
                   )}
                 </div>
@@ -491,11 +491,11 @@ const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefil
 
           {/* Discipline */}
           <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">Lesson Type</p>
+            <p className="text-[11px] font-medium text-muted-foreground">Lesson type</p>
             <select
               value={discipline}
               onChange={(e) => setDiscipline(e.target.value as "voice" | "piano")}
-              className="w-full h-12 px-4 rounded-xl border border-border bg-card text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-rose-500"
+              className="w-full h-9 px-3 rounded-lg border border-border bg-card text-[16px] sm:text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-primary/40"
             >
               <option value="voice">Voice</option>
               <option value="piano">Piano</option>
@@ -504,17 +504,17 @@ const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefil
 
           {/* Duration */}
           <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">Duration</p>
+            <p className="text-[11px] font-medium text-muted-foreground">Duration</p>
             <div className="flex gap-2">
               {EVENT_TYPES.map((et) => (
                 <button
                   key={et.key}
                   onClick={() => setDuration(et.key)}
                   className={cn(
-                    "flex-1 py-2.5 rounded-xl text-xs font-semibold transition-all border-2",
+                    "flex-1 h-9 rounded-lg text-[13px] font-medium tabular-nums transition-colors border",
                     duration === et.key
-                      ? "bg-rose-600 border-rose-600 text-primary-foreground shadow-lg"
-                      : "bg-card border-border text-foreground hover:border-rose-300 dark:hover:border-rose-700"
+                      ? "bg-primary border-primary text-primary-foreground"
+                      : "bg-card border-border text-foreground hover:border-primary/40"
                   )}
                 >
                   {et.label} · {priceFor(et.eventTypeId) != null ? `$${priceFor(et.eventTypeId)}` : et.price}
@@ -526,17 +526,17 @@ const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefil
           {/* Repeat */}
           {selectedStudent && (
             <div className="space-y-2">
-              <p className="text-xs font-medium text-muted-foreground">Repeat</p>
+              <p className="text-[11px] font-medium text-muted-foreground">Repeat</p>
               <div className="flex gap-2">
                 {(["none", "weekly", "fortnightly"] as const).map((r) => (
                   <button
                     key={r}
                     onClick={() => setRepeat(r)}
                     className={cn(
-                      "flex-1 py-2.5 rounded-xl text-xs font-semibold transition-all border-2",
+                      "flex-1 h-9 rounded-lg text-[13px] font-medium transition-colors border",
                       repeat === r
-                        ? "bg-rose-600 border-rose-600 text-primary-foreground shadow-lg"
-                        : "bg-card border-border text-foreground hover:border-rose-300 dark:hover:border-rose-700"
+                        ? "bg-primary border-primary text-primary-foreground"
+                        : "bg-card border-border text-foreground hover:border-primary/40"
                     )}
                   >
                     {r === "none" ? "No repeat" : r === "weekly" ? "Weekly" : "Fortnightly"}
@@ -545,11 +545,11 @@ const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefil
               </div>
               {repeat !== "none" && (
                 <div className="flex items-center gap-2 mt-2">
-                  <span className="text-xs font-semibold text-muted-foreground">For</span>
+                  <span className="text-[11px] font-medium text-muted-foreground">For</span>
                   <select
                     value={repeatCount}
                     onChange={(e) => setRepeatCount(Number(e.target.value))}
-                    className="h-8 px-2 rounded-lg border border-border bg-card text-xs font-bold focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    className="h-9 px-2 rounded-lg border border-border bg-card text-[16px] sm:text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-primary/40"
                   >
                     {Array.from({ length: 24 }, (_, i) => i + 2).map((n) => (
                       <option key={n} value={n}>
@@ -563,26 +563,26 @@ const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefil
           )}
 
           {/* Date & Time */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <p className="text-xs font-medium text-muted-foreground">Date</p>
+              <p className="text-[11px] font-medium text-muted-foreground">Date</p>
               <input
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 min={format(new Date(), "yyyy-MM-dd")}
-                className="w-full h-12 px-4 rounded-xl border border-border bg-card text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-rose-500"
+                className="w-full h-9 px-3 rounded-lg border border-border bg-card text-[16px] sm:text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-primary/40"
               />
             </div>
             <div className="space-y-2">
-              <p className="text-xs font-medium text-muted-foreground">Time</p>
+              <p className="text-[11px] font-medium text-muted-foreground">Time</p>
               {calSlots === undefined ? (
-                <div className="h-12 flex items-center justify-center rounded-xl border border-border bg-card">
+                <div className="h-9 flex items-center justify-center rounded-lg border border-border bg-card">
                   <Loader2 size={14} className="animate-spin text-muted-foreground" />
                 </div>
               ) : calSlots.length === 0 ? (
-                <div className="h-12 flex items-center justify-center rounded-xl border border-border bg-card">
-                  <p className="text-xs text-muted-foreground">No available slots</p>
+                <div className="h-9 flex items-center justify-center rounded-lg border border-border bg-card">
+                  <p className="text-[11px] text-muted-foreground">No available slots</p>
                 </div>
               ) : (
                 <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
@@ -591,10 +591,10 @@ const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefil
                       key={slotTime}
                       onClick={() => setTime(slotTime)}
                       className={cn(
-                        "px-3 py-1.5 rounded-lg text-xs font-bold border transition-all",
+                        "px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition-colors tabular-nums",
                         time === slotTime
-                          ? "bg-rose-600 border-rose-600 text-primary-foreground"
-                          : "bg-card border-border text-foreground hover:border-rose-300 dark:hover:border-rose-700"
+                          ? "bg-primary border-primary text-primary-foreground"
+                          : "bg-card border-border text-foreground hover:border-primary/40"
                       )}
                     >
                       {format(new Date(`2000-01-01T${slotTime}:00`), "h:mm a")}
@@ -607,26 +607,26 @@ const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefil
 
           {/* Confirm step extras */}
           {bookingDone && (
-            <div className="space-y-3">
-              <div className="flex items-center gap-3 bg-primary/10 dark:bg-primary/15 text-primary-strong dark:text-primary p-4 rounded-xl">
-                <Check size={18} />
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-3 bg-primary/10 border border-primary/20 text-primary-strong p-3 rounded-lg">
+                <Check size={16} className="shrink-0" />
                 <div>
-                  <p className="font-bold text-sm">Booked!</p>
-                  <p className="text-xs">Lesson created in Cal.com and Notion.</p>
+                  <p className="font-semibold text-[13px]">Booked</p>
+                  <p className="text-[11px]">Lesson created in Cal.com and Notion.</p>
                 </div>
               </div>
               {sendOnboarding && sendingEmail && (
-                <div className="flex items-center gap-3 bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 p-4 rounded-xl">
-                  <Loader2 size={16} className="animate-spin" />
-                  <p className="text-xs font-bold">Sending onboarding email...</p>
+                <div className="flex items-center gap-3 bg-warning/10 border border-warning/20 text-warning-strong p-3 rounded-lg">
+                  <Loader2 size={14} className="animate-spin shrink-0" />
+                  <p className="text-[11px] font-medium">Sending onboarding email…</p>
                 </div>
               )}
               {sendOnboarding && emailSent && (
-                <div className="flex items-center gap-3 bg-primary/10 dark:bg-primary/15 text-primary-strong dark:text-primary p-4 rounded-xl">
-                  <CheckCircle2 size={18} />
+                <div className="flex items-center gap-3 bg-primary/10 border border-primary/20 text-primary-strong p-3 rounded-lg">
+                  <CheckCircle2 size={16} className="shrink-0" />
                   <div>
-                    <p className="font-bold text-sm">Onboarding Email Sent</p>
-                    <p className="text-xs">Welcome message with booking details delivered.</p>
+                    <p className="font-semibold text-[13px]">Onboarding email sent</p>
+                    <p className="text-[11px]">Welcome message with booking details delivered.</p>
                   </div>
                 </div>
               )}
@@ -634,11 +634,11 @@ const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefil
           )}
 
           {createBooking.isError && !bookingDone && (
-            <div className="space-y-3">
-              <div className="bg-destructive/5 dark:bg-red-950/30 text-destructive-strong dark:text-red-400 p-4 rounded-xl text-xs font-bold">
+            <div className="space-y-2">
+              <div className="bg-destructive/10 border border-destructive/20 text-destructive-strong p-3 rounded-lg text-[13px] font-medium">
                 {(createBooking.error as any)?.message || "Booking failed. The slot may already be taken."}
               </div>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Cal.com is the source of truth for availability. If a time is not offered, review the availability schedule or pick a different slot.
               </p>
             </div>
@@ -649,20 +649,20 @@ const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefil
             <div
               {...clickableProps(() => setSendOnboarding(!sendOnboarding))}
               className={cn(
-                "flex items-center justify-between rounded-xl border-2 p-4 transition-all cursor-pointer",
-                sendOnboarding ? "bg-primary/10 dark:bg-primary/10 border-primary/30" : "bg-card border-border hover:border-primary/40"
+                "flex items-center justify-between gap-3 rounded-xl border p-4 transition-colors cursor-pointer",
+                sendOnboarding ? "bg-primary/10 border-primary/25" : "bg-card border-border hover:border-primary/40"
               )}
             >
               <div className="flex items-center gap-3">
-                <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center transition-colors", sendOnboarding ? "bg-primary text-primary-foreground" : "bg-muted text-primary-strong")}>
+                <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center transition-colors", sendOnboarding ? "bg-primary/15 text-primary-strong" : "bg-muted text-muted-foreground")}>
                   <Mail size={16} />
                 </div>
                 <div className="space-y-0.5">
-                  <p className="text-xs font-semibold text-foreground">Send Onboarding Email</p>
-                  <p className="text-xs text-muted-foreground font-medium">Booking confirmation + welcome email</p>
+                  <p className="text-[13px] font-semibold text-foreground">Send onboarding email</p>
+                  <p className="text-[11px] text-muted-foreground">Booking confirmation + welcome email</p>
                 </div>
               </div>
-              <div className={cn("w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all", sendOnboarding ? "bg-primary border-primary/40" : "border-muted-foreground/30")}>
+              <div className={cn("w-5 h-5 rounded-md border flex items-center justify-center transition-colors shrink-0", sendOnboarding ? "bg-primary border-primary" : "border-border")}>
                 {sendOnboarding && <Check size={12} className="text-primary-foreground" />}
               </div>
             </div>
@@ -670,36 +670,36 @@ const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefil
 
           {/* Confirmation summary */}
           {!bookingDone && selectedStudent && date && time && (
-            <div className="bg-muted/50 rounded-xl p-5 space-y-2">
-              <p className="text-xs font-medium text-muted-foreground">Summary</p>
-              <div className="flex items-center gap-2 text-sm font-bold">
-                <Calendar size={14} className="text-rose-500" />
+            <div className="bg-muted/50 rounded-lg p-4 space-y-1.5">
+              <p className="text-[11px] font-medium text-muted-foreground">Summary</p>
+              <div className="flex items-center gap-2 text-[13px] font-medium flex-wrap">
+                <Calendar size={14} className="text-primary-strong shrink-0" />
                 {format(new Date(date + "T" + time), "EEEE, MMMM d, yyyy")}
                 {repeat !== "none" && (
-                  <span className="text-xs font-semibold text-muted-foreground">
+                  <span className="text-[11px] font-medium text-muted-foreground">
                     + {repeatCount - 1} more {repeat === "weekly" ? "weekly" : "fortnightly"}
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-2 text-sm font-bold">
-                <Clock size={14} className="text-rose-500" />
+              <div className="flex items-center gap-2 text-[13px] font-medium tabular-nums">
+                <Clock size={14} className="text-primary-strong shrink-0" />
                 {format(new Date(date + "T" + time), "h:mm a")} · {eventType.label} · ${costVal}
               </div>
-              <div className="text-xs font-semibold text-muted-foreground capitalize">{discipline} lesson</div>
+              <div className="text-[11px] font-medium text-muted-foreground capitalize">{discipline} lesson</div>
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="px-8 py-4 border-t border-border shrink-0 flex justify-between items-center">
-          <p className="text-xs font-medium text-muted-foreground">{discipline === "piano" ? "Piano Studio" : "Voice Studio"}</p>
+        <div className="px-6 py-3 border-t border-border shrink-0 flex justify-between items-center gap-3">
+          <p className="text-[11px] font-medium text-muted-foreground">{discipline === "piano" ? "Piano studio" : "Voice studio"}</p>
           <div className="flex gap-2">
             {!bookingDone ? (
               <>
                 <Button
                   variant="ghost"
                   onClick={() => onOpenChange(false)}
-                  className="rounded-xl font-bold text-xs text-muted-foreground"
+                  className="h-9 px-3.5 rounded-lg font-medium text-[13px] text-muted-foreground"
                   disabled={bookingPending}
                 >
                   Cancel
@@ -707,21 +707,21 @@ const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefil
                 <Button
                   onClick={handleConfirm}
                   disabled={bookingPending || creatingNotion || !selectedStudent || !date || !time || (!studentEmail)}
-                  className="bg-primary hover:bg-primary/90 text-primary-foreground border-none rounded-xl font-bold text-xs gap-2"
+                  className="h-9 px-4 rounded-lg font-medium text-[13px] gap-2"
                 >
                   {bookingPending ? (
                     <Loader2 size={14} className="animate-spin" />
                   ) : (
                     <CalendarPlus size={14} />
                   )}
-                  {bookingPending ? "Booking..." : "Confirm & Book"}
+                  {bookingPending ? "Booking…" : "Confirm booking"}
                 </Button>
               </>
             ) : (
               <Button
-                variant="ghost"
+                variant="outline"
                 onClick={() => onOpenChange(false)}
-                className="rounded-xl font-bold text-xs"
+                className="h-9 px-4 rounded-lg font-medium text-[13px]"
               >
                 Done
               </Button>

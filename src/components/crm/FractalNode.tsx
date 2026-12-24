@@ -63,10 +63,10 @@ const FractalNode = ({
   
   const getTierInfo = () => {
     if (level === 0) {
-      return { label: hasChildren ? 'Grandparent' : 'Root', tier: 3, color: 'bg-foreground' };
+      return { label: hasChildren ? 'Grandparent' : 'Root', tier: 3, color: 'bg-primary/10 text-primary-strong' };
     }
     if (level === 1) {
-      return { label: 'Parent', tier: 2, color: 'bg-indigo-600' };
+      return { label: 'Parent', tier: 2, color: 'bg-primary/10 text-primary-strong' };
     }
     return { label: 'Child', tier: 1, color: 'bg-muted text-muted-foreground' };
   };
@@ -75,19 +75,19 @@ const FractalNode = ({
   const progress = Math.min(sessionCount * 20, 100);
 
   const getIcon = () => {
-    if (item.is_primary_primary) return <Crown size={18} className="text-amber-500" />;
+    if (item.is_primary_primary) return <Crown size={18} className="text-primary-strong" />;
     if (item.type === 'alignment') return <Target size={18} className="text-primary-strong" />;
-    if (item.type === 'belief') return <ShieldAlert size={18} className="text-rose-600" />;
-    return <Fingerprint size={18} className="text-indigo-600" />;
+    if (item.type === 'belief') return <ShieldAlert size={18} className="text-destructive" />;
+    return <Fingerprint size={18} className="text-primary-strong" />;
   };
 
   return (
     <div className="space-y-1">
       <div 
         className={cn(
-          "flex items-center gap-3 p-4 rounded-2xl border transition-all group",
-          level === 0 ? "bg-card border-indigo-100 shadow-md" : "bg-muted/30 border-transparent hover:border-border",
-          item.is_primary_primary && "ring-2 ring-amber-500/20 border-amber-200 bg-amber-50/5"
+          "flex items-center gap-3 p-3.5 rounded-xl border transition-colors group",
+          level === 0 ? "bg-card border-border shadow-xs" : "bg-muted/30 border-transparent hover:border-border",
+          item.is_primary_primary && "ring-2 ring-primary/15 border-primary/30 bg-primary/[0.03]"
         )}
         style={{ marginLeft: `${level * 32}px` }}
       >
@@ -103,10 +103,8 @@ const FractalNode = ({
             <div className="w-8" />
           )}
           <div className={cn(
-            "w-10 h-10 rounded-xl flex items-center justify-center shadow-inner transition-transform group-hover:scale-110",
-            item.is_primary_primary ? "bg-amber-100" : 
-            item.type === 'alignment' ? "bg-primary/10" : 
-            item.type === 'belief' ? "bg-rose-50" : "bg-indigo-50"
+            "w-9 h-9 rounded-lg flex items-center justify-center transition-colors",
+            item.type === 'belief' ? "bg-destructive/10" : "bg-primary/10"
           )}>
             {getIcon()}
           </div>
@@ -115,20 +113,19 @@ const FractalNode = ({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             {item.is_primary_primary && (
-              <Badge className="bg-amber-500 text-primary-foreground border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-2 py-0.5 rounded-md flex items-center gap-1">
-                <Star size={8} className="fill-current" /> Primary Root
+              <Badge className="bg-primary/10 text-primary-strong border-none font-medium text-[11px] px-2 py-0.5 rounded-md flex items-center gap-1 shadow-none">
+                <Star size={10} className="fill-current" /> Primary root
               </Badge>
             )}
             <Badge className={cn(
-              "border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-2 py-0.5 rounded-md",
+              "border-none font-medium text-[11px] px-2 py-0.5 rounded-md shadow-none",
               tierInfo.color,
               tierInfo.tier < 2 && "text-muted-foreground"
             )}>
               Tier {tierInfo.tier}: {tierInfo.label}
             </Badge>
             <p className={cn(
-              "font-bold text-sm truncate",
-              level === 0 ? "text-lg font-semibold" : "text-foreground"
+              "break-words text-[13px] font-semibold leading-snug text-foreground"
             )}>"{item.content}"</p>
           </div>
           
@@ -141,31 +138,31 @@ const FractalNode = ({
               />
             </div>
             <div className="flex-1 max-w-[100px] space-y-1">
-              <div className="flex justify-between text-[10px] font-semibold uppercase text-muted-foreground">
+              <div className="flex justify-between text-[11px] font-medium text-muted-foreground">
                 <span>Metabolized</span>
-                <span>{sessionCount} Sessions</span>
+                <span>{sessionCount} {sessionCount === 1 ? "session" : "sessions"}</span>
               </div>
-              <Progress value={progress} className="h-1 bg-muted [&>div]:bg-indigo-500" />
+              <Progress value={progress} className="h-1 bg-muted [&>div]:bg-primary" />
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="flex items-center gap-2 opacity-60 group-hover:opacity-100 transition-opacity">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-xl" aria-label="More actions" title="More actions" >
-                <MoreHorizontal size={18} />
+              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" aria-label="More actions" title="More actions" >
+                <MoreHorizontal size={16} />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 shadow-3xl border-none bg-card">
-              <DropdownMenuItem onClick={() => onProcess(item)} className="rounded-xl py-2.5 px-4 cursor-pointer flex items-center gap-3">
-                <Zap size={16} className="text-indigo-500" /> Process in Identity Map
+            <DropdownMenuContent align="end" className="w-56 rounded-xl border border-border p-1.5 shadow-lg bg-card">
+              <DropdownMenuItem onClick={() => onProcess(item)} className="rounded-lg py-2 px-2.5 cursor-pointer flex items-center gap-2.5 text-[13px]">
+                <Zap size={15} className="text-primary-strong" /> Process in identity map
               </DropdownMenuItem>
               
-              <div className="px-4 py-2 text-xs font-medium text-muted-foreground">Move Hierarchy</div>
+              <div className="px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground">Move hierarchy</div>
               {item.parent_id && (
-                <DropdownMenuItem onClick={() => onMove(item.id, null)} className="rounded-xl py-2.5 px-4 cursor-pointer flex items-center gap-3">
-                  <ArrowRight size={16} className="rotate-180" /> Move to Top Level
+                <DropdownMenuItem onClick={() => onMove(item.id, null)} className="rounded-lg py-2 px-2.5 cursor-pointer flex items-center gap-2.5 text-[13px]">
+                  <ArrowRight size={15} className="rotate-180" /> Move to top level
                 </DropdownMenuItem>
               )}
               {allPossibleParents
@@ -175,21 +172,21 @@ const FractalNode = ({
                   <DropdownMenuItem 
                     key={parent.id} 
                     onClick={() => onMove(item.id, parent.id)}
-                    className="rounded-xl py-2.5 px-4 cursor-pointer flex items-center gap-3 truncate"
+                    className="rounded-lg py-2 px-2.5 cursor-pointer flex items-center gap-2.5 truncate text-[13px]"
                   >
-                    <Plus size={16} /> Under: {parent.content}
+                    <Plus size={15} /> Under: {parent.content}
                   </DropdownMenuItem>
                 ))}
               
-              <DropdownMenuItem onClick={() => onDelete(item.id)} className="text-destructive focus:text-destructive rounded-xl py-2.5 px-4 cursor-pointer flex items-center gap-3">
-                <Trash2 size={16} /> Delete
+              <DropdownMenuItem onClick={() => onDelete(item.id)} className="rounded-lg py-2 px-2.5 cursor-pointer flex items-center gap-2.5 text-[13px] text-destructive focus:text-destructive">
+                <Trash2 size={15} /> Delete
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           
           <Button 
             size="sm" 
-            className="h-9 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-primary-foreground font-semibold text-[11px] shadow-lg"
+            className="h-8 px-3 rounded-lg text-[12px] font-medium"
             onClick={() => onProcess(item)}
           >
             Process <ChevronRight size={14} className="ml-1" />

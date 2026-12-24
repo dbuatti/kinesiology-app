@@ -1,9 +1,6 @@
-
 import { useState, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -18,11 +15,9 @@ import {
   Check,
   Trophy,
   ArrowRight,
-  Star,
   MessageSquare,
   Code,
   Heart,
-  Quote,
 } from "lucide-react";
 import AppLayout from "@/components/crm/AppLayout";
 
@@ -35,6 +30,12 @@ import PageHeader from "@/components/shared/PageHeader";
 const CLAUDE_MARKETING_CHAT = "https://claude.ai/chat/e4805343-71a0-48fc-a1e0-4d2dde541a88";
 const GEMINI_BUSINESS_CHAT = "https://gemini.google.com/app/5d5d4bcde141a99a";
 
+const MARKETING_TABS = [
+  { id: "guide", label: "The OS guide", icon: BookOpen },
+  { id: "studio", label: "Prompt studio", icon: Wand2 },
+  { id: "templates", label: "Template studio", icon: Code },
+] as const;
+
 export function MarketingEngineTool() {
  const { isPrivate } = usePrivacyMode();
  const [activeTab, setActiveTab] = useState("guide");
@@ -43,7 +44,7 @@ export function MarketingEngineTool() {
  const [selectedWin, setSelectedWin] = useState<string>("custom");
  const [outputFormat, setOutputFormat] = useState("kit_broadcast");
  const [cta, setCta] = useState("book_session");
- 
+
  const [customStory, setCustomStory] = useState("");
  const [customInsight, setCustomInsight] = useState("");
  const [copied, setCopied] = useState(false);
@@ -64,7 +65,7 @@ export function MarketingEngineTool() {
  .select('*')
  .order('created_at', { ascending: false })
  ]);
- 
+
  if (appsRes.data) setRecentWins(appsRes.data);
  if (winsRes.data) setVaultWins(winsRes.data);
  };
@@ -88,13 +89,13 @@ export function MarketingEngineTool() {
  }
  }
 
- const formatInstruction = 
+ const formatInstruction =
  outputFormat === "kit_broadcast" ? "Create a high-value Kit (ConvertKit) Broadcast email. Include 3 variations of a compelling subject line. Use a personal, one-to-one tone. Format with plenty of white space for readability in the Kit editor. Ensure the content fits perfectly into the 'Antigravity Clinical Standard' HTML template." :
  outputFormat === "3_emails" ? "Create a 3-part Kit sequence (Monday: Story/Hook, Wednesday: Value/Education, Friday: Offer/Call to Action). Include engaging subject lines and preview text for each." :
  outputFormat === "linkedin" ? "Create an engaging LinkedIn post formatted with short, punchy paragraphs. Start with a strong hook, deliver the value, and end with the call to action." :
  "Create a 5-slide Instagram carousel script. Slide 1: Hook, Slides 2-4: Value/Education, Slide 5: Call to Action.";
 
- const ctaInstruction = 
+ const ctaInstruction =
  cta === "book_session" ? "Encourage the reader to book an initial kinesiology assessment to identify their own nervous system blocks." :
  cta === "reply" ? "Ask the reader to reply to this email with their biggest current struggle related to this topic." :
  "Direct the reader to check out my latest resource or worksheet on this topic.";
@@ -140,162 +141,168 @@ Please provide the final output ready to be reviewed.`;
  };
 
  return (
- // pt-6 matches the top spacing the other three Business Hub tools get for
- // free from their own p-6 root — this one only had pb-20, so with no
- // padding left in the wrapper above it, the tab bar's bottom border ran
- // straight into the PageHeader's buttons ("not good UI", correctly).
- <div className="space-y-8 animate-in fade-in duration-700 pt-6 pb-20">
- <PageHeader 
- title="Marketing Engine"
- subtitle="Transform clinical wins and raw thoughts into distribution-ready assets for your Kit newsletter."
+ // Page padding comes from the host: BusinessPage on /marketing and
+ // AppLayout on the standalone wrapper. Keep this root padding-free.
+ <div className="space-y-8 animate-in fade-in duration-500">
+ <PageHeader
+ title="Marketing engine"
+ subtitle="Turn clinical wins and raw thoughts into distribution-ready assets for your Kit newsletter."
  icon={Mic}
-
  actions={
  // No "Back" button — this is a tab within the Business Hub, reached via
  // the sidebar nav, not a standalone route.
- <div className="flex flex-wrap gap-3 shrink-0">
- <Button asChild className="bg-card text-foreground hover:bg-muted h-9 px-3.5 rounded-lg font-medium text-[13px] shadow-md border border-border">
+ <div className="flex flex-wrap gap-2">
+ <Button asChild variant="outline" size="sm" className="h-9 rounded-xl px-3 text-[13px]">
  <a href={CLAUDE_MARKETING_CHAT} target="_blank" rel="noopener noreferrer">
- <MessageSquare size={18} className="mr-2 text-primary-strong" /> Claude
+ <MessageSquare size={14} className="text-primary-strong" /> Claude
  </a>
  </Button>
- <Button asChild className="bg-card text-foreground hover:bg-muted h-9 px-3.5 rounded-lg font-medium text-[13px] shadow-md border border-border">
+ <Button asChild variant="outline" size="sm" className="h-9 rounded-xl px-3 text-[13px]">
  <a href={GEMINI_BUSINESS_CHAT} target="_blank" rel="noopener noreferrer">
- <Sparkles size={18} className="mr-2 text-chart-primary" /> Gemini
+ <Sparkles size={14} className="text-primary-strong" /> Gemini
  </a>
  </Button>
  </div>
  }
  />
 
- <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
- <TabsList className="grid w-full sm:w-auto sm:inline-grid grid-cols-3 h-10 bg-muted p-1 rounded-xl mb-8">
- <TabsTrigger value="guide" className="flex items-center gap-2 rounded-lg h-8 font-medium text-[13px]">
- <BookOpen size={14} /> The OS Guide
- </TabsTrigger>
- <TabsTrigger value="studio" className="flex items-center gap-2 rounded-lg h-8 font-medium text-[13px]">
- <Wand2 size={14} /> Prompt Studio
- </TabsTrigger>
- <TabsTrigger value="templates" className="flex items-center gap-2 rounded-lg h-8 font-medium text-[13px]">
- <Code size={14} /> Template Studio
- </TabsTrigger>
- </TabsList>
+ <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-6">
+ {/* Plain underline tabs — same pattern as the Rates & audit tabs. */}
+ <div className="no-scrollbar flex gap-4 overflow-x-auto border-b border-border sm:gap-6" role="tablist" aria-label="Marketing tools">
+ {MARKETING_TABS.map((t) => (
+ <button
+ key={t.id}
+ type="button"
+ role="tab"
+ aria-selected={activeTab === t.id}
+ onClick={() => setActiveTab(t.id)}
+ className={cn(
+ "-mb-px flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 py-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
+ activeTab === t.id ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+ )}
+ >
+ <t.icon size={14} strokeWidth={1.9} className="hidden shrink-0 sm:block" /> {t.label}
+ </button>
+ ))}
+ </div>
 
-  <TabsContent value="guide" className="space-y-6 mt-0">
- <Card className="shadow-sm rounded-xl bg-muted border border-border overflow-hidden">
- <CardHeader className="p-8 pb-4">
- <CardTitle className="text-2xl font-semibold flex items-center gap-3 text-foreground">
- <Mic size={28} className="text-primary-strong" /> The Thought Catcher
- </CardTitle>
- <CardDescription className="text-primary-strong font-medium text-lg">
- Capture raw insights or voice-to-text ideas for future content.
- </CardDescription>
- </CardHeader>
- <CardContent className="p-8 pt-0 space-y-6">
- <Textarea 
+ <TabsContent value="guide" className="mt-0 space-y-8">
+ <section className="space-y-3">
+ <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-2">
+ <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+ <Mic size={15} className="text-primary" /> Capture a thought
+ </h2>
+ <span className="text-xs text-muted-foreground">Raw voice memos or clinical insights</span>
+ </div>
+ <Textarea
  placeholder="Paste a raw voice memo transcript or type a quick clinical insight here..."
- className="min-h-[150px] bg-card border-border focus:ring-primary rounded-xl p-8 text-xl font-medium leading-relaxed shadow-inner"
+ className="min-h-[140px] rounded-lg border-border bg-card p-3 text-[13px] leading-relaxed"
  value={customStory}
  onChange={(e) => setCustomStory(e.target.value)}
  />
  <div className="flex justify-end">
- <Button onClick={() => setActiveTab('studio')} className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl h-12 px-8 font-semibold text-xs shadow-sm">
- Process with AI <ArrowRight size={18} className="ml-2" />
+ <Button onClick={() => setActiveTab('studio')} className="h-9 rounded-lg text-[13px]">
+ Process with AI <ArrowRight size={14} />
  </Button>
  </div>
- </CardContent>
- </Card>
+ </section>
 
- <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
- <div className="space-y-6">
- <div className="flex items-center justify-between px-2">
- <h2 className="text-2xl font-semibold flex items-center gap-3 text-foreground">
- <Trophy size={24} className="text-muted-foreground" /> The Wins Vault
+ <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+ <section>
+ <div className="mb-1 flex items-baseline justify-between gap-3 border-b border-border pb-2">
+ <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+ <Trophy size={15} className="text-muted-foreground" /> The wins vault
  </h2>
- <Badge variant="outline" className="font-medium border-border text-muted-foreground">
- {recentWins.length} Case Stories
- </Badge>
+ <span className="text-xs text-muted-foreground">{recentWins.length} case stories</span>
  </div>
- 
- <div className="grid grid-cols-1 gap-4">
+ {recentWins.length === 0 ? (
+ <p className="py-4 text-[13px] text-muted-foreground">No completed sessions with a recorded issue yet.</p>
+ ) : (
+ <ul className="divide-y divide-border/60">
  {recentWins.map(win => (
- <Card key={win.id} className="border-none shadow-md rounded-xl bg-card hover:shadow-sm transition-all group cursor-pointer" onClick={() => { setSelectedWin(win.id); setActiveTab('studio'); }}>
- <CardContent className="p-6 space-y-4">
- <div className="flex items-start justify-between">
- <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center text-muted-foreground group-hover:bg-muted/50 group-hover:text-muted-foreground transition-all">
- <Star size={20} className="fill-current" />
+ <li key={win.id}>
+ <button
+ type="button"
+ onClick={() => { setSelectedWin(win.id); setActiveTab('studio'); }}
+ className="group flex w-full items-start gap-3 rounded-lg px-2 py-3 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
+ >
+ <div className="min-w-0 flex-1">
+ <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
+ <span className={cn("font-medium", isPrivate && "blur-sm")}>{win.clients?.name}</span>
+ <span>·</span>
+ <span className="tabular-nums">{format(new Date(win.date), "d MMM")}</span>
  </div>
- <span className="text-xs font-medium text-muted-foreground/60">{format(new Date(win.date), "MMM d")}</span>
+ <p className="mt-0.5 break-words text-[13px] font-medium leading-snug text-foreground">{win.issue}</p>
  </div>
- <div>
- <p className={cn("text-[10px] font-semibold text-chart-primary uppercase tracking-[0.14em] mb-1", isPrivate && "blur-sm")}>{win.clients?.name}</p>
- <h3 className="font-semibold text-lg text-foreground line-clamp-2 leading-tight">{win.issue}</h3>
- </div>
- </CardContent>
- </Card>
+ <ArrowRight size={14} className="mt-0.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-70" />
+ </button>
+ </li>
  ))}
- </div>
- </div>
+ </ul>
+ )}
+ </section>
 
- <div className="space-y-6">
- <div className="flex items-center justify-between px-2">
- <h2 className="text-2xl font-semibold flex items-center gap-3 text-chart-destructive">
- <Heart size={24} className="fill-current" /> Testimonials
+ <section>
+ <div className="mb-1 flex items-baseline justify-between gap-3 border-b border-border pb-2">
+ <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+ <Heart size={15} className="text-muted-foreground" /> Testimonials
  </h2>
- <Badge variant="outline" className="font-medium border-border text-chart-destructive">
- {vaultWins.length} Nice Words
- </Badge>
+ <span className="text-xs text-muted-foreground">{vaultWins.length} nice words</span>
  </div>
- 
- <div className="grid grid-cols-1 gap-4">
+ {vaultWins.length === 0 ? (
+ <p className="py-4 text-[13px] text-muted-foreground">Nothing in the wins vault yet.</p>
+ ) : (
+ <ul className="divide-y divide-border/60">
  {vaultWins.map(win => (
- <Card key={win.id} className="border-none shadow-md rounded-xl bg-card hover:shadow-sm transition-all group cursor-pointer" onClick={() => { setSelectedWin(`vault-${win.id}`); setActiveTab('studio'); }}>
- <CardContent className="p-6 space-y-4">
- <div className="flex items-start justify-between">
- <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center text-chart-destructive group-hover:bg-muted/50 group-hover:text-muted-foreground transition-all">
- <Quote size={20} className="fill-current" />
+ <li key={win.id}>
+ <button
+ type="button"
+ onClick={() => { setSelectedWin(`vault-${win.id}`); setActiveTab('studio'); }}
+ className="group flex w-full items-start gap-3 rounded-lg px-2 py-3 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
+ >
+ <div className="min-w-0 flex-1">
+ <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
+ <span className="font-medium">{win.client_name}</span>
+ <span>·</span>
+ <span className="tabular-nums">{format(new Date(win.created_at), "d MMM")}</span>
  </div>
- <span className="text-xs font-medium text-muted-foreground/60">{format(new Date(win.created_at), "MMM d")}</span>
+ <p className="mt-0.5 break-words text-[13px] leading-relaxed text-muted-foreground">"{win.content}"</p>
  </div>
- <div>
- <p className="text-[10px] font-semibold text-chart-destructive uppercase tracking-[0.14em] mb-1">{win.client_name}</p>
- <p className="text-sm font-medium text-muted-foreground italic line-clamp-3">"{win.content}"</p>
- </div>
- </CardContent>
- </Card>
+ <ArrowRight size={14} className="mt-0.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-70" />
+ </button>
+ </li>
  ))}
- </div>
- </div>
+ </ul>
+ )}
+ </section>
  </div>
  </TabsContent>
 
- <TabsContent value="studio" className="mt-0 space-y-6">
- <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
- <div className="lg:col-span-5 space-y-6">
- <Card className="shadow-sm rounded-xl bg-card border border-border/50">
- <CardHeader className="p-6 pb-4 border-b border-border bg-muted/30">
- <CardTitle className="text-lg font-semibold flex items-center gap-2 text-foreground">
- <Target size={20} className="text-primary-strong" /> Prompt Configuration
- </CardTitle>
- </CardHeader>
- <CardContent className="p-6 space-y-6">
- <div className="space-y-3">
- <label className="text-xs font-medium text-muted-foreground/60">1. Content Source</label>
+ <TabsContent value="studio" className="mt-0">
+ <div className="grid grid-cols-1 gap-8 lg:grid-cols-5">
+ <section className="space-y-5 lg:col-span-2">
+ <div className="flex items-center gap-2 border-b border-border pb-2">
+ <Target size={15} className="text-primary" />
+ <h2 className="text-sm font-semibold text-foreground">Prompt configuration</h2>
+ </div>
+
+ <div className="space-y-1.5">
+ <label className="text-[11px] font-medium text-muted-foreground">1. Content source</label>
  <Select value={selectedWin} onValueChange={setSelectedWin}>
- <SelectTrigger className="h-12 rounded-xl font-medium bg-muted border-border">
+ <SelectTrigger className="h-9 rounded-lg border-border bg-card text-[13px]">
  <SelectValue />
  </SelectTrigger>
  <SelectContent>
- <SelectItem value="custom" className="font-medium text-chart-primary">From Scratch / Custom Story</SelectItem>
- 
- <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground/60">Testimonials (Nice Words)</div>
+ <SelectItem value="custom" className="text-[13px] font-medium">From scratch / custom story</SelectItem>
+
+ <div className="px-2 py-1.5 text-[11px] font-medium text-muted-foreground">Testimonials (nice words)</div>
  {vaultWins.map(win => (
  <SelectItem key={win.id} value={`vault-${win.id}`}>
  {win.client_name}: {win.content.substring(0,30)}...
  </SelectItem>
  ))}
-
- <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground/60">Clinical Wins (Cases)</div>
+ 
+ <div className="px-2 py-1.5 text-[11px] font-medium text-muted-foreground">Clinical wins (cases)</div>
  {recentWins.map(win => (
  <SelectItem key={win.id} value={win.id}>
  {win.clients?.name} - {win.issue?.substring(0,30)}...
@@ -306,112 +313,106 @@ Please provide the final output ready to be reviewed.`;
  </div>
 
  {selectedWin === "custom" && (
- <div className="space-y-4 animate-in slide-in-from-top-2 duration-300">
- <div className="space-y-2">
- <label className="text-xs font-medium text-muted-foreground/60">Story / Experience</label>
- <Textarea placeholder="Briefly describe what happened..." value={customStory} onChange={e => setCustomStory(e.target.value)} className="resize-none h-20 rounded-xl" />
+ <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+ <div className="space-y-1.5">
+ <label className="text-[11px] font-medium text-muted-foreground">Story / experience</label>
+ <Textarea placeholder="Briefly describe what happened..." value={customStory} onChange={e => setCustomStory(e.target.value)} className="h-20 resize-none rounded-lg border-border bg-card text-[13px]" />
  </div>
- <div className="space-y-2">
- <label className="text-xs font-medium text-muted-foreground/60">Core Insight / Lesson</label>
- <Input placeholder="What is the takeaway?" value={customInsight} onChange={e => setCustomInsight(e.target.value)} className="h-10 rounded-xl" />
+ <div className="space-y-1.5">
+ <label className="text-[11px] font-medium text-muted-foreground">Core insight / lesson</label>
+ <Input placeholder="What is the takeaway?" value={customInsight} onChange={e => setCustomInsight(e.target.value)} className="h-9 rounded-lg border-border bg-card text-[13px]" />
  </div>
  </div>
  )}
 
- <div className="space-y-3 pt-4 border-t border-border">
- <label className="text-xs font-medium text-muted-foreground/60">2. Output Format</label>
+ <div className="space-y-1.5 border-t border-border pt-4">
+ <label className="text-[11px] font-medium text-muted-foreground">2. Output format</label>
  <Select value={outputFormat} onValueChange={setOutputFormat}>
- <SelectTrigger className="h-12 rounded-xl font-medium bg-muted border-border">
+ <SelectTrigger className="h-9 rounded-lg border-border bg-card text-[13px]">
  <SelectValue />
  </SelectTrigger>
  <SelectContent>
- <SelectItem value="kit_broadcast">Single Kit Broadcast</SelectItem>
- <SelectItem value="3_emails">3-Part Kit Sequence</SelectItem>
- <SelectItem value="linkedin">LinkedIn Post</SelectItem>
- <SelectItem value="instagram">Instagram Carousel Script</SelectItem>
+ <SelectItem value="kit_broadcast">Single Kit broadcast</SelectItem>
+ <SelectItem value="3_emails">3-part Kit sequence</SelectItem>
+ <SelectItem value="linkedin">LinkedIn post</SelectItem>
+ <SelectItem value="instagram">Instagram carousel script</SelectItem>
  </SelectContent>
  </Select>
  </div>
 
- <div className="space-y-3">
- <label className="text-xs font-medium text-muted-foreground/60">3. Call to Action</label>
+ <div className="space-y-1.5">
+ <label className="text-[11px] font-medium text-muted-foreground">3. Call to action</label>
  <Select value={cta} onValueChange={setCta}>
- <SelectTrigger className="h-12 rounded-xl font-medium bg-muted border-border">
+ <SelectTrigger className="h-9 rounded-lg border-border bg-card text-[13px]">
  <SelectValue />
  </SelectTrigger>
  <SelectContent>
- <SelectItem value="book_session">Book a Session</SelectItem>
- <SelectItem value="reply">Reply to Email</SelectItem>
- <SelectItem value="resource">Download Resource</SelectItem>
+ <SelectItem value="book_session">Book a session</SelectItem>
+ <SelectItem value="reply">Reply to email</SelectItem>
+ <SelectItem value="resource">Download resource</SelectItem>
  </SelectContent>
  </Select>
  </div>
- </CardContent>
- </Card>
- </div>
+ </section>
 
- <div className="lg:col-span-7">
- <Card className="shadow-sm rounded-xl bg-card text-card-foreground border border-border overflow-hidden h-full flex flex-col">
- <CardHeader className="p-6 pb-4 border-b border-border flex flex-row items-center justify-between">
- <div className="flex items-center gap-3">
- <div className="w-10 h-10 rounded-xl bg-muted/20 text-primary-strong flex items-center justify-center">
- <Wand2 size={20} />
- </div>
+ <section className="lg:col-span-3">
+ <div className="mb-3 flex flex-wrap items-end justify-between gap-3 border-b border-border pb-2">
  <div>
- <CardTitle className="text-lg font-semibold text-foreground">Generated Prompt</CardTitle>
- <CardDescription className="text-muted-foreground/60 text-xs">Copy and paste this into Claude/ChatGPT.</CardDescription>
+ <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+ <Wand2 size={15} className="text-primary" /> Generated prompt
+ </h2>
+ <p className="mt-0.5 text-xs text-muted-foreground">Copy and paste this into Claude or ChatGPT.</p>
  </div>
- </div>
- <Button onClick={handleCopy} className={cn("h-9 px-4 rounded-lg font-medium text-[13px] transition-all", copied ? "bg-primary/10 text-primary-strong" : "bg-muted text-muted-foreground")}>
- {copied ? <Check size={16} className="mr-2" /> : <Copy size={16} className="mr-2" />} {copied ? "Copied!" : "Copy Prompt"}
+ <Button
+ variant="outline"
+ size="sm"
+ onClick={handleCopy}
+ className={cn("h-8 gap-1.5 rounded-lg text-[13px]", copied && "border-primary/30 bg-primary/10 text-primary-strong")}
+ >
+ {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? "Copied" : "Copy prompt"}
  </Button>
- </CardHeader>
- <CardContent className="p-6 flex-1">
- <div className="min-h-[280px] rounded-xl border border-border bg-card p-6 font-mono text-sm leading-relaxed text-foreground whitespace-pre-wrap">
+ </div>
+ <div className="min-h-[280px] whitespace-pre-wrap break-words rounded-xl bg-muted/50 p-4 font-mono text-[12px] leading-relaxed text-foreground">
  {generatedPrompt}
  </div>
- </CardContent>
- </Card>
- </div>
+ </section>
  </div>
  </TabsContent>
 
  <TabsContent value="templates" className="mt-0">
- <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
- <Card className="border border-border shadow-sm rounded-xl bg-card overflow-hidden">
- <CardHeader className="p-8 bg-muted border-b border-border">
- <div className="flex items-center justify-between">
- <div className="flex items-center gap-4">
- <div className="w-12 h-12 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-sm">
- <Code size={24} />
+ <section className="max-w-2xl space-y-4">
+ <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-3">
+ <div className="flex items-start gap-3">
+ <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-strong">
+ <Code size={16} />
  </div>
  <div>
- <CardTitle className="text-xl font-semibold">Kit HTML Template</CardTitle>
- <CardDescription className="font-medium">The "Antigravity Clinical Standard" layout.</CardDescription>
+ <h2 className="text-sm font-semibold text-foreground">Kit HTML template</h2>
+ <p className="mt-0.5 text-xs text-muted-foreground">The "Antigravity Clinical Standard" layout.</p>
  </div>
  </div>
- <Button onClick={handleCopyTemplate} className={cn("h-9 px-3.5 rounded-lg font-medium text-[13px] transition-all", templateCopied ? "bg-primary/10 text-primary-strong" : "bg-primary text-primary-foreground")}>
- {templateCopied ? <Check size={16} className="mr-2" /> : <Copy size={16} className="mr-2" />} Copy HTML
+ <Button
+ onClick={handleCopyTemplate}
+ size="sm"
+ className={cn("h-8 gap-1.5 rounded-lg text-[13px]", templateCopied && "bg-primary/10 text-primary-strong shadow-none")}
+ >
+ {templateCopied ? <Check size={14} /> : <Copy size={14} />} {templateCopied ? "Copied" : "Copy HTML"}
  </Button>
  </div>
- </CardHeader>
- <CardContent className="p-8 space-y-6">
- <div className="p-4 bg-muted rounded-xl border border-border">
- <h4 className="text-[11px] font-semibold text-foreground uppercase tracking-[0.14em] mb-2">How to use:</h4>
- <ol className="text-xs text-muted-foreground space-y-2 list-decimal pl-4 font-medium">
+ <div className="rounded-xl bg-muted/50 p-4">
+ <h3 className="mb-2 text-[11px] font-medium text-muted-foreground">How to use</h3>
+ <ol className="list-decimal space-y-2 pl-4 text-[13px] text-muted-foreground">
  <li>Copy the HTML code using the button above.</li>
- <li>In Kit, go to <strong>Send {" > "} Email Templates</strong>.</li>
- <li>Click <strong>+ New Email Template</strong> and select <strong>HTML</strong>.</li>
+ <li>In Kit, go to <strong className="font-medium text-foreground">Send {" > "} Email Templates</strong>.</li>
+ <li>Click <strong className="font-medium text-foreground">+ New Email Template</strong> and select <strong className="font-medium text-foreground">HTML</strong>.</li>
  <li>Paste the code and save it as "Antigravity Standard".</li>
  </ol>
  </div>
- </CardContent>
- </Card>
- </div>
+ </section>
  </TabsContent>
  </Tabs>
-  </div>
-  );
+ </div>
+ );
 };
 
 const MarketingEnginePage = () => (

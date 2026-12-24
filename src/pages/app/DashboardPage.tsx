@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { Zap, AlertCircle, RefreshCw, Activity, X, Loader2 } from "lucide-react";
+import { Zap, AlertCircle, RefreshCw, Activity, Loader2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import AppLayout from "@/components/crm/AppLayout";
 import { QuickSessionDialog } from "@/components/crm/QuickSessionDialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import TodayTimeline, { type TimelineEntry } from "@/components/crm/TodayTimeline";
 import { DayStats, TodayList, NeedsYou, ComingUp, PracticeRow, type NeedLine } from "@/components/today/TodaySections";
 import { itemStart, unpaidItems, sumAmount } from "@/lib/calendarItems";
@@ -234,16 +235,13 @@ const TodayPage = () => {
         </figure>
       </div>
 
-      {selfCheckOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={() => setSelfCheckOpen(false)}>
-          <div className="bg-card rounded-2xl border border-border shadow-lg max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-foreground">Practitioner self-check</h2>
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setSelfCheckOpen(false)} aria-label="Close self-check" title="Close self-check" >
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-            <p className="text-sm text-muted-foreground">
+      <Dialog open={selfCheckOpen} onOpenChange={setSelfCheckOpen}>
+        <DialogContent className="sm:max-w-md rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="font-serif text-xl font-medium tracking-tight">Practitioner self-check</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-[13px] text-muted-foreground">
               Run the full PEACE process on yourself. Always opens <span className="font-medium text-foreground">today&apos;s</span> self-session, where assessments save to your own record — never as a chargeable client session.
             </p>
             {selfApptLoading ? (
@@ -251,8 +249,8 @@ const TodayPage = () => {
             ) : selfAppt ? (
               <div className="space-y-3">
                 <div className="rounded-xl bg-muted/50 px-4 py-3">
-                  <div className="text-sm font-semibold text-foreground">{selfAppt.name || selfAppt.tag || "Self Practice"}</div>
-                  <div className="text-xs text-muted-foreground">{new Date(selfAppt.date).toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Australia/Melbourne" })}</div>
+                  <div className="text-[13px] font-semibold text-foreground">{selfAppt.name || selfAppt.tag || "Self Practice"}</div>
+                  <div className="text-[11px] text-muted-foreground">{new Date(selfAppt.date).toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Australia/Melbourne" })}</div>
                 </div>
                 <Button className="w-full gap-1.5" onClick={() => { window.open(`/appointments/${selfAppt.id}`, "_blank"); setSelfCheckOpen(false); }}>
                   <Activity className="h-4 w-4" /> Open today&apos;s PEACE session
@@ -260,7 +258,7 @@ const TodayPage = () => {
               </div>
             ) : (
               <div className="space-y-3">
-                <p className="text-sm text-muted-foreground">No self-session for today yet.</p>
+                <p className="text-[13px] text-muted-foreground">No self-session for today yet.</p>
                 <Button className="w-full gap-1.5" onClick={startTodaySelfSession} disabled={!selfClientId}>
                   <Activity className="h-4 w-4" /> Start today&apos;s self-session
                 </Button>
@@ -268,8 +266,8 @@ const TodayPage = () => {
             )}
             <p className="text-[11px] text-muted-foreground">Free of charge. Opens in a new tab.</p>
           </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
 
       <QuickSessionDialog open={quickSessionOpen} onOpenChange={setQuickSessionOpen} />
     </AppLayout>

@@ -293,7 +293,7 @@ export function ClientsTool() {
 
   return (
     <>
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-6">
         <PageHeader 
           title="People"
           subtitle="Clients and students across kinesiology, voice, and piano."
@@ -323,20 +323,20 @@ export function ClientsTool() {
           }
         />
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-muted-foreground">
-          <span><span className="font-medium tabular-nums text-foreground/80">{loading ? "—" : clients.filter(c => c.lifecycle_status === 'at_risk').length}</span> need attention</span>
-          <span><span className="font-medium tabular-nums text-foreground/80">{loading ? "—" : clients.filter(c => c.upcoming_count > 0).length}</span> upcoming</span>
-          <span><span className="font-medium tabular-nums text-foreground/80">{loading ? "—" : clients.filter(c => c.lifecycle_status === 'active').length}</span> active</span>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px] text-muted-foreground">
+          <span><span className="font-medium tabular-nums text-foreground">{loading ? "—" : clients.filter(c => c.lifecycle_status === 'at_risk').length}</span> need attention</span>
+          <span><span className="font-medium tabular-nums text-foreground">{loading ? "—" : clients.filter(c => c.upcoming_count > 0).length}</span> upcoming</span>
+          <span><span className="font-medium tabular-nums text-foreground">{loading ? "—" : clients.filter(c => c.lifecycle_status === 'active').length}</span> active</span>
         </div>
 
         {/* One toolbar: search · lifecycle filter · sort · view */}
-        <div className="flex flex-col gap-3 2xl:flex-row 2xl:items-center">
-          <div className="relative w-full 2xl:max-w-xs">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
+          <div className="relative w-full xl:max-w-xs">
             <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={15} />
             <Input
               aria-label="Search people"
               placeholder="Search name, email, or suburb"
-              className={cn("h-9 rounded-lg border-border bg-card pl-9 text-[13px] shadow-xs", search && "pr-8")}
+              className={cn("h-9 rounded-lg border-border bg-card pl-9 text-[16px] md:text-[13px] shadow-xs", search && "pr-8")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -364,26 +364,28 @@ export function ClientsTool() {
                   aria-pressed={on}
                   onClick={() => setStatusFilter(s)}
                   className={cn(
-                    "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
-                    on ? "bg-foreground/[0.07] text-foreground" : "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground"
+                    "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
+                    on
+                      ? "border-primary/30 bg-primary/10 text-primary-strong"
+                      : "border-border bg-muted/40 text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {label}
-                  <span className={cn("tabular-nums text-xs", on ? "text-foreground/60" : "text-muted-foreground/60")}>{loading ? "…" : count}</span>
+                  <span className={cn("tabular-nums text-[11px]", on ? "text-primary-strong/70" : "text-muted-foreground")}>{loading ? "…" : count}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 2xl:ml-auto">
-            <p className="text-[12px] text-muted-foreground tabular-nums mr-1" aria-live="polite">
+          <div className="flex flex-wrap items-center gap-2 xl:ml-auto">
+            <p className="text-[13px] text-muted-foreground tabular-nums mr-1" aria-live="polite">
               {loading ? (
                 "Loading people…"
               ) : (
                 <>
                   {filteredClients.length} {filteredClients.length === 1 ? 'person' : 'people'}
                   {(search || statusFilter !== 'all' || practiceFilter !== 'all') && clients.length !== filteredClients.length ? (
-                    <span className="text-muted-foreground/60"> of {clients.length}</span>
+                    <span className="text-muted-foreground"> of {clients.length}</span>
                   ) : null}
                 </>
               )}
@@ -399,7 +401,7 @@ export function ClientsTool() {
               </Button>
             )}
             <Select value={practiceFilter} onValueChange={(v) => setPracticeFilter(v as typeof practiceFilter)}>
-              <SelectTrigger className="h-8 w-auto shrink-0 gap-1.5 rounded-lg border-border bg-card px-2.5 text-[13px] font-medium shadow-xs" aria-label="Filter by practice">
+              <SelectTrigger className="h-9 w-auto shrink-0 gap-1.5 rounded-lg border-border bg-card px-3 text-[13px] font-medium shadow-xs" aria-label="Filter by practice">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent align="end">
@@ -411,7 +413,7 @@ export function ClientsTool() {
               </SelectContent>
             </Select>
             <Select value={sortBy} onValueChange={(v) => setSortBy(v as typeof sortBy)}>
-              <SelectTrigger className="h-8 w-auto shrink-0 gap-1.5 rounded-lg border-border bg-card px-2.5 text-[13px] font-medium shadow-xs" aria-label="Sort people">
+              <SelectTrigger className="h-9 w-auto shrink-0 gap-1.5 rounded-lg border-border bg-card px-3 text-[13px] font-medium shadow-xs" aria-label="Sort people">
                 <ArrowUpDown size={13} className="text-muted-foreground" />
                 <SelectValue />
               </SelectTrigger>
@@ -423,7 +425,7 @@ export function ClientsTool() {
                 <SelectItem value="name">Name</SelectItem>
               </SelectContent>
             </Select>
-            <div className="flex items-center rounded-lg border border-border bg-card p-0.5 shadow-xs" role="group" aria-label="View mode">
+            <div className="flex h-9 items-center rounded-lg border border-border bg-card p-0.5 shadow-xs" role="group" aria-label="View mode">
               {([['table', List, 'Table'], ['grid', LayoutGrid, 'Grid']] as const).map(([v, Icon, label]) => (
                 <button
                   key={v}
@@ -434,7 +436,7 @@ export function ClientsTool() {
                   title={`${label} view`}
                   className={cn(
                     "flex h-7 w-8 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
-                    view === v ? "bg-foreground/[0.07] text-foreground" : "text-muted-foreground hover:text-foreground"
+                    view === v ? "bg-muted text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   <Icon size={15} />

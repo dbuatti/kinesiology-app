@@ -254,25 +254,25 @@ export default function CommsInbox({ clients, voiceStudents, people: peopleOptio
 
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline gap-2">
-              <span className={cn("truncate text-sm text-foreground", p.status === "needs_reply" ? "font-semibold" : "font-medium")}>{p.name}</span>
+              <span className={cn("truncate text-[13px] text-foreground", p.status === "needs_reply" ? "font-semibold" : "font-medium")}>{p.name}</span>
               {p.kind === "voice"
                 ? <Mic className="h-3 w-3 shrink-0 text-muted-foreground" aria-label="Voice student" />
                 : <Brain className="h-3 w-3 shrink-0 text-muted-foreground" aria-label="Kinesiology client" />}
-              <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">{ago(p.lastActivity)}</span>
+              <span className="ml-auto shrink-0 text-[11px] tabular-nums text-muted-foreground">{ago(p.lastActivity)}</span>
             </div>
-            <p className="truncate text-xs text-foreground/90 mt-0.5">
+            <p className="mt-0.5 truncate text-[12px] text-foreground/80">
               {p.focus.subject}
               {threadCount > 1 && <span className="text-muted-foreground"> · {threadCount} threads merged</span>}
             </p>
-            <p className="truncate text-xs text-muted-foreground mt-0.5">
+            <p className="mt-0.5 truncate text-[12px] text-muted-foreground">
               {lastIsYou && <span className="font-medium text-foreground/70">You: </span>}
               {!lastIsYou && last.viaPortal && <span className="font-medium text-foreground/70">Via portal: </span>}
               {last.snippet || "(no preview)"}
             </p>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
-              <span className={cn("text-[11px] font-medium", line.className)}>{line.text}</span>
+              <span className={cn("text-[12px] font-medium", line.className)}>{line.text}</span>
               {p.upcoming && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-primary-strong">
+                <span className="inline-flex items-center gap-1 text-[12px] font-medium text-primary-strong">
                   <CalendarCheck className="h-3 w-3" /> Booked {upcomingLabel(p.upcoming)}
                 </span>
               )}
@@ -281,25 +281,25 @@ export default function CommsInbox({ clients, voiceStudents, people: peopleOptio
 
           <div className="flex shrink-0 items-start gap-1" onClick={(e) => e.stopPropagation()}>
             {p.status === "follow_up" && !isOpen && (
-              <Button variant="outline" size="sm" className="h-7 gap-1 text-[11px]" onClick={() => setExpandedEmail(p.email)}>
+              <Button variant="outline" size="sm" className="h-7 gap-1 px-2 text-[12px]" onClick={() => setExpandedEmail(p.email)}>
                 <Send className="h-3 w-3" /> <span className="hidden sm:inline">Follow up</span>
               </Button>
             )}
             {p.status === "needs_reply" && !isOpen && TIME_HINTS.test(p.focus.last.snippet || "") && (
               // They may have picked a time — open straight onto "Book the time they asked for".
-              <Button size="sm" className="h-7 gap-1 bg-primary text-[11px] hover:bg-primary/90" onClick={() => setExpandedEmail(p.email)} title="They may have picked a time — open to book it">
+              <Button variant="outline" size="sm" className="h-7 gap-1 border-primary/30 bg-primary/10 px-2 text-[12px] text-primary-strong hover:bg-primary/15 hover:text-primary-strong" onClick={() => setExpandedEmail(p.email)} title="They may have picked a time — open to book it">
                 <CalendarPlus className="h-3 w-3" /> <span className="hidden sm:inline">Book</span>
               </Button>
             )}
             {p.status === "needs_reply" && !isOpen && (
-              <Button variant="outline" size="sm" className="hidden sm:inline-flex h-7 gap-1 text-[11px]" onClick={() => setExpandedEmail(p.email)}>
+              <Button variant="outline" size="sm" className="hidden h-7 gap-1 px-2 text-[12px] sm:inline-flex" onClick={() => setExpandedEmail(p.email)}>
                 <Reply className="h-3 w-3" /> Reply
               </Button>
             )}
             {p.status !== "done" ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="h-7 gap-1 px-2 text-[11px] text-muted-foreground hover:text-foreground" title="Mark as done">
+                  <Button variant="ghost" size="sm" className="h-7 gap-1 px-2 text-[12px] text-muted-foreground hover:text-foreground" title="Mark as done" aria-label="Mark as done">
                     <Check className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Complete</span>
                   </Button>
                 </DropdownMenuTrigger>
@@ -313,7 +313,7 @@ export default function CommsInbox({ clients, voiceStudents, people: peopleOptio
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : p.mark ? (
-              <Button variant="ghost" size="sm" className="h-7 gap-1 px-2 text-[11px] text-muted-foreground" onClick={() => mark(p, null)} title="Move back out of Done">
+              <Button variant="ghost" size="sm" className="h-7 gap-1 px-2 text-[12px] text-muted-foreground" onClick={() => mark(p, null)} title="Move back out of Done" aria-label="Reopen">
                 <RotateCcw className="h-3 w-3" /> <span className="hidden sm:inline">Reopen</span>
               </Button>
             ) : null}
@@ -350,23 +350,23 @@ export default function CommsInbox({ clients, voiceStudents, people: peopleOptio
           {asPage
             ? <h1 className="font-serif text-[26px] font-medium tracking-[-0.02em] text-foreground">Inbox</h1>
             : <h2 className="text-base font-semibold text-foreground">Client inbox</h2>}
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="mt-0.5 text-[13px] text-muted-foreground">
             {loading && people.length === 0 ? "Loading…" : summary || "You're all caught up."}
             <span className="opacity-70"> · last 90 days</span>
           </p>
         </div>
         <div className="flex items-center gap-1.5">
-          <Button variant="default" size="sm" className="h-8 gap-1.5 text-xs" onClick={() => setComposing((v) => !v)}>
+          <Button variant="default" size="sm" className="h-8 gap-1.5" onClick={() => setComposing((v) => !v)}>
             <PenSquare className="h-3.5 w-3.5" /> Compose
           </Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={load} disabled={loading} title="Refresh">
+          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={load} disabled={loading} title="Refresh" aria-label="Refresh inbox">
             <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />
           </Button>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="-mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto px-4 sm:mx-0 sm:w-auto sm:px-0">
+        <div className="-mx-4 flex w-[calc(100%+2rem)] gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:w-auto sm:px-0">
           {(["all", "needs_reply", "follow_up", "waiting", "done"] as Filter[]).map((f) => {
             const n = f === "all" ? people.length : counts[f];
             const active = filter === f;
@@ -374,37 +374,41 @@ export default function CommsInbox({ clients, voiceStudents, people: peopleOptio
               <button
                 key={f}
                 onClick={() => setFilter(f)}
+                aria-pressed={active}
                 className={cn(
-                  "h-7 shrink-0 whitespace-nowrap rounded-full px-3 text-xs font-medium transition-colors",
-                  active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  "h-8 shrink-0 whitespace-nowrap rounded-full border px-3 text-[12px] font-medium transition-colors",
+                  active
+                    ? "border-primary/30 bg-primary/10 text-primary-strong"
+                    : "border-border bg-muted/40 text-muted-foreground hover:text-foreground",
                 )}
               >
                 {FILTER_LABELS[f]}
-                {n > 0 && <span className={cn("ml-1.5 tabular-nums", active ? "opacity-70" : "opacity-60")}>{n}</span>}
+                {n > 0 && <span className="ml-1.5 tabular-nums opacity-70">{n}</span>}
               </button>
             );
           })}
         </div>
         <div className="relative ml-auto w-full sm:w-56">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search people or subjects" className="h-8 pl-8 text-base md:text-xs" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search people or subjects" className="h-9 pl-8 text-base md:h-8 md:text-[13px]" />
         </div>
       </div>
 
       {composing && (
         <div className="rounded-xl border border-border bg-background overflow-hidden">
-          <div className="flex items-center justify-between gap-2 p-3 border-b border-border">
-            <div className="flex items-center gap-2 min-w-0">
-              <PenSquare className="h-4 w-4 text-chart-primary shrink-0" />
-              <span className="text-sm font-semibold text-foreground whitespace-nowrap">New email</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-3">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+              <PenSquare className="h-4 w-4 shrink-0 text-primary" />
+              <span className="whitespace-nowrap text-[13px] font-semibold text-foreground">New email</span>
               <ClientPicker
                 people={emailPeople}
                 voiceStudents={voiceStudents}
                 value={composePickerValue}
                 onChange={pickComposeRecipient}
+                className="w-full sm:w-[220px]"
               />
             </div>
-            <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={closeCompose} title="Close composer">
+            <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={closeCompose} title="Close composer" aria-label="Close composer">
               <X className="h-4 w-4" />
             </Button>
           </div>
@@ -447,9 +451,9 @@ export default function CommsInbox({ clients, voiceStudents, people: peopleOptio
                   className="flex w-full items-center gap-2 border-b border-border pb-2 text-left disabled:cursor-default"
                 >
                   <span className={cn("h-2 w-2 rounded-full", section.dot)} />
-                  <span className="text-sm font-semibold text-foreground">{section.title}</span>
-                  <span className="text-xs tabular-nums text-muted-foreground">{rows.length}</span>
-                  <span className="hidden sm:inline text-xs text-muted-foreground truncate">— {section.hint}</span>
+                  <span className="text-[13px] font-semibold text-foreground">{section.title}</span>
+                  <span className="text-[12px] tabular-nums text-muted-foreground">{rows.length}</span>
+                  <span className="hidden truncate text-[12px] text-muted-foreground sm:inline">— {section.hint}</span>
                   {collapsible && (
                     <ChevronDown className={cn("ml-auto h-4 w-4 text-muted-foreground transition-transform", open && "rotate-180")} />
                   )}

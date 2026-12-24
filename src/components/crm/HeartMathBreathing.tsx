@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Play, Pause, RotateCcw, Heart } from 'lucide-react';
@@ -53,16 +52,14 @@ const HeartMathBreathing = ({ onComplete: _onComplete, onCancel }: HeartMathBrea
     : ((6 - timeLeft) / 6) * 100;
 
   return (
-    <div className="p-12 bg-foreground rounded-2xl border-2 border-border flex flex-col items-center text-center space-y-12 shadow-2xl relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(225,29,72,0.1),transparent_70%)]" />
-      
-      <div className="space-y-3 relative z-10">
-        <div className="flex items-center justify-center gap-3 text-rose-500">
-          <Heart size={24} className={cn(isActive && "animate-pulse")} />
-          <span className="text-[10px] font-semibold uppercase tracking-[0.14em]">HeartMath 4/6 Rhythm</span>
+    <div className="p-5 sm:p-7 bg-card rounded-2xl border border-border flex flex-col items-center text-center space-y-7">
+      <div className="space-y-2">
+        <div className="flex items-center justify-center gap-2 text-primary-strong">
+          <Heart size={16} className={cn(isActive && "animate-pulse")} />
+          <span className="text-[11px] font-medium text-muted-foreground">HeartMath 4/6 rhythm</span>
         </div>
-        <h3 className="text-2xl font-semibold text-primary-foreground tracking-tight">Coherence Breathing</h3>
-        <p className="text-muted-foreground text-sm font-medium max-w-xs mx-auto">Focus on the area of your heart. Imagine your breath flowing in and out of that space.</p>
+        <h3 className="text-[17px] font-semibold text-foreground tracking-tight">Coherence breathing</h3>
+        <p className="text-[13px] text-muted-foreground max-w-xs mx-auto leading-relaxed">Focus on the area of your heart. Imagine your breath flowing in and out of that space.</p>
       </div>
 
       <div className="relative flex items-center justify-center">
@@ -72,56 +69,54 @@ const HeartMathBreathing = ({ onComplete: _onComplete, onCancel }: HeartMathBrea
             opacity: isActive ? [0.3, 0.6, 0.3] : 0.2
           }}
           transition={{ duration: phase === 'exhale' ? 6 : 4, ease: "easeInOut" }}
-          className="absolute inset-0 rounded-full bg-rose-500/20 blur-3xl"
+          className="absolute inset-0 rounded-full bg-primary/20 blur-3xl"
         />
 
         <div className={cn(
-          "w-56 h-56 rounded-full border-4 border-rose-500/20 flex flex-col items-center justify-center transition-all duration-1000 ease-in-out shadow-2xl relative z-10 bg-foreground/50 backdrop-blur-md",
-          isActive && phase === 'inhale' ? "scale-110 border-rose-500/50" : "scale-100"
+          "w-48 h-48 sm:w-56 sm:h-56 rounded-full border-2 border-primary/20 flex flex-col items-center justify-center transition-all duration-1000 ease-in-out relative z-10 bg-muted/40",
+          isActive && phase === 'inhale' ? "scale-110 border-primary/40" : "scale-100"
         )}>
           <div className="text-center">
-            <p className="text-2xl font-semibold text-destructive uppercase tracking-[0.14em]">
+            <p className="text-[17px] font-semibold text-foreground capitalize">
               {isActive ? phase : "Ready"}
             </p>
-            {isActive && <p className="text-3xl font-semibold text-primary-foreground tabular-nums mt-2">{timeLeft}s</p>}
+            {isActive && <p className="text-2xl font-semibold text-primary tabular-nums mt-1">{timeLeft}s</p>}
           </div>
         </div>
       </div>
 
-      <div className="w-full max-w-sm space-y-4 relative z-10">
-        <div className="h-1.5 bg-card/5 rounded-full overflow-hidden">
+      <div className="w-full max-w-sm space-y-2.5">
+        <div className="h-1.5 bg-muted rounded-full overflow-hidden">
           <motion.div 
-            className="h-full bg-rose-500 shadow-[0_0_15px_rgba(225,29,72,0.5)]"
+            className="h-full bg-primary"
             initial={{ width: 0 }}
             animate={{ width: `${isActive ? progress : 0}%` }}
             transition={{ duration: 1, ease: "linear" }}
           />
         </div>
-        <div className="flex justify-between text-xs font-medium text-muted-foreground">
-          <span>4s Inhale</span>
-          <span className="text-rose-400">{cycles} Cycles</span>
-          <span>6s Exhale</span>
+        <div className="flex justify-between text-[11px] font-medium text-muted-foreground tabular-nums">
+          <span>4s inhale</span>
+          <span className="text-primary-strong">{cycles} cycles</span>
+          <span>6s exhale</span>
         </div>
       </div>
 
-      <div className="flex gap-4 relative z-10">
+      <div className="flex items-center gap-2">
         {onCancel && !isActive && (
-          <Button variant="ghost" onClick={onCancel} className="h-14 px-8 rounded-2xl font-bold text-muted-foreground hover:text-primary-foreground">
+          <Button variant="ghost" size="sm" onClick={onCancel} className="h-9 rounded-lg text-[12px] font-medium text-muted-foreground">
             Cancel
           </Button>
         )}
         <Button 
+          variant={isActive ? "outline" : "default"}
           onClick={toggleTimer} 
-          className={cn(
-            "rounded-2xl px-12 h-16 font-semibold text-xs shadow-2xl transition-all hover:scale-[1.03] active:scale-95",
-            isActive ? "bg-card text-foreground" : "bg-rose-600 hover:bg-rose-700 text-primary-foreground shadow-rose-500/20"
-          )}
+          className="rounded-lg px-4 h-9 text-[12px] font-medium"
         >
-          {isActive ? <Pause size={20} className="mr-3" /> : <Play size={20} className="mr-3" />}
-          {isActive ? "Pause" : "Start Practice"}
+          {isActive ? <Pause size={14} className="mr-1.5" /> : <Play size={14} className="mr-1.5" />}
+          {isActive ? "Pause" : "Start practice"}
         </Button>
-        <Button variant="ghost" size="icon" onClick={resetTimer} className="rounded-2xl h-16 w-16 text-muted-foreground hover:text-rose-400 hover:bg-rose-500/10 transition-all" aria-label="Reset timer" title="Reset timer" >
-          <RotateCcw size={24} />
+        <Button variant="ghost" size="icon" onClick={resetTimer} className="rounded-lg h-9 w-9 text-muted-foreground" aria-label="Reset timer" title="Reset timer" >
+          <RotateCcw size={15} />
         </Button>
       </div>
     </div>

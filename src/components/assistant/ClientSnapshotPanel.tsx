@@ -144,7 +144,11 @@ export default function ClientSnapshotPanel({ clientId, clientName, isVoice, ema
   const renderRateDialog = () => (
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant={variant === "card" ? "default" : "outline"} className={variant === "card" ? "w-full" : "h-6 text-[11px] px-2 ml-1"} onClick={openRateDialog}>
+        <Button size="sm" variant="outline" className={cn(
+          variant === "card"
+            ? "w-full border-primary/30 bg-primary/5 text-primary-strong hover:bg-primary/10 hover:text-primary-strong"
+            : "ml-1 h-7 px-2 text-[12px]"
+        )} onClick={openRateDialog}>
           Update rate
         </Button>
       </DialogTrigger>
@@ -192,28 +196,31 @@ export default function ClientSnapshotPanel({ clientId, clientName, isVoice, ema
     return (
       <div className="flex flex-col gap-5 p-5">
         <div className="flex items-center gap-3">
-          <span className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white", lessonsOnly ? "bg-gradient-to-br from-rose-400 to-rose-600" : "bg-gradient-to-br from-indigo-400 to-indigo-700")}>
+          <span className={cn(
+            "flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
+            lessonsOnly ? "bg-chart-destructive/10 text-chart-destructive" : "bg-primary/10 text-primary-strong"
+          )}>
             {initials}
           </span>
           <div className="min-w-0">
-            <p className="truncate font-serif text-xl font-medium tracking-[-0.02em] text-foreground blur-sensitive">{clientName}</p>
-            <p className="text-xs text-muted-foreground">{practiceLabel}</p>
+            <p className="break-words font-serif text-[18px] font-medium tracking-[-0.01em] text-foreground blur-sensitive">{clientName}</p>
+            <p className="text-[12px] text-muted-foreground">{practiceLabel}</p>
           </div>
         </div>
         <div className="space-y-1.5">
           <ClientLifecycleBadge status={snapshot.status} />
           <p className="text-[13px] leading-relaxed text-muted-foreground">{snapshot.reason}</p>
         </div>
-        <dl className="grid grid-cols-2 overflow-hidden rounded-xl border border-border">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-border/70">
           {[
             ["Completed", String(snapshot.completedCount)],
             ["Last session", fmtDate(snapshot.lastSessionDate)],
             ["Next session", fmtDate(snapshot.nextSessionDate)],
             ["Rate", lessonsOnly ? "Flat" : snapshot.standardRate === 0 ? "Free" : snapshot.standardRate != null ? `$${snapshot.standardRate}` : "Not set"],
-          ].map(([k, v], i) => (
-            <div key={k} className={cn("px-3 py-2.5", i % 2 === 1 && "border-l border-border", i >= 2 && "border-t border-border")}>
+          ].map(([k, v]) => (
+            <div key={k} className="bg-card px-3 py-2.5">
               <dt className="text-[11px] text-muted-foreground">{k}</dt>
-              <dd className="mt-0.5 text-sm font-medium tabular-nums text-foreground">{v}</dd>
+              <dd className="mt-0.5 text-[13px] font-medium tabular-nums text-foreground">{v}</dd>
             </div>
           ))}
         </dl>
@@ -238,7 +245,7 @@ export default function ClientSnapshotPanel({ clientId, clientName, isVoice, ema
   }
 
   return (
-    <div className="rounded-xl border border-border bg-muted/30 p-3 mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+    <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-muted/50 p-3 text-[12px]">
       <div className="flex items-center gap-2">
         <ClientLifecycleBadge status={snapshot.status} />
         <span className="text-muted-foreground">{snapshot.reason}</span>
@@ -250,16 +257,16 @@ export default function ClientSnapshotPanel({ clientId, clientName, isVoice, ema
           {snapshot.standardRate === 0 ? (
             <span className="font-semibold text-primary-strong">$0 · Free</span>
           ) : (
-            <span className="font-semibold text-foreground">{snapshot.standardRate != null ? `$${snapshot.standardRate}` : "No rate set"}</span>
+            <span className="font-semibold tabular-nums text-foreground">{snapshot.standardRate != null ? `$${snapshot.standardRate}` : "No rate set"}</span>
           )}
           {snapshot.targetRate != null && snapshot.targetRate !== snapshot.standardRate && (
-            <span className="text-muted-foreground">→ target ${snapshot.targetRate}</span>
+            <span className="tabular-nums text-muted-foreground">→ target ${snapshot.targetRate}</span>
           )}
           {renderRateDialog()}
         </div>
       )}
 
-      <div className="flex items-center gap-1.5 text-muted-foreground">
+      <div className="flex items-center gap-1.5 tabular-nums text-muted-foreground">
         <CalendarClock className="h-3.5 w-3.5" />
         {snapshot.completedCount} completed
         {snapshot.lastSessionDate && ` · last ${new Date(snapshot.lastSessionDate).toLocaleDateString("en-AU", { day: "numeric", month: "short" })}`}
@@ -267,7 +274,7 @@ export default function ClientSnapshotPanel({ clientId, clientName, isVoice, ema
       </div>
 
       {!lessonsOnly && (
-        <Link to={`/clients/${clientId}`} className="flex items-center gap-1 text-primary hover:underline ml-auto">
+        <Link to={`/clients/${clientId}`} className="ml-auto flex items-center gap-1 text-[12px] text-primary hover:underline">
           Full profile <ArrowUpRight className="h-3 w-3" />
         </Link>
       )}

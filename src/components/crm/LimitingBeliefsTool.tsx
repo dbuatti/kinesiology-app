@@ -54,7 +54,7 @@ interface LimitingBeliefsToolProps {
   clientName?: string | null;
 }
 
-const EYEBROW = 'text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70';
+const EYEBROW = 'text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70';
 const CARD = 'rounded-2xl border border-border/60 bg-card p-5 sm:p-6';
 const ANSWER_FIELD = 'rounded-lg border-border/70 bg-background text-[13px] leading-relaxed resize-none';
 
@@ -467,7 +467,7 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
             >
               <span
                 className={cn(
-                  'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-[10px] font-semibold tabular-nums',
+                  'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-[11px] font-semibold tabular-nums',
                   checked
                     ? 'border-primary/30 bg-primary text-primary-foreground'
                     : 'border-border text-muted-foreground',
@@ -965,7 +965,7 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
                   if (!answer?.trim()) return null;
                   return (
                     <div key={s.id} className="flex gap-2.5 text-[12px] leading-relaxed">
-                      <span className="mt-0.5 h-4 w-4 shrink-0 rounded-full bg-muted text-center text-[10px] font-semibold leading-4 text-muted-foreground tabular-nums">
+                      <span className="mt-0.5 h-4 w-4 shrink-0 rounded-full bg-muted text-center text-[11px] font-semibold leading-4 text-muted-foreground tabular-nums">
                         {s.id + 1}
                       </span>
                       <span className="min-w-0">
@@ -1017,7 +1017,7 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
                   <p className="flex items-center gap-2 text-[11px] font-medium text-foreground">
                     Round {idx + 1}
                     {round.context && (
-                      <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-normal text-muted-foreground">
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-normal text-muted-foreground">
                         {round.context === 'future' ? 'future' : `scenario: ${round.scenario || 'named'}`}
                       </span>
                     )}
@@ -1127,7 +1127,7 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
                   if (!answer?.trim()) return null;
                   return (
                     <div key={s.id} className="flex gap-2.5 text-[12px] leading-relaxed">
-                      <span className="mt-0.5 h-4 w-4 shrink-0 rounded-full bg-muted text-center text-[10px] font-semibold leading-4 text-muted-foreground tabular-nums">
+                      <span className="mt-0.5 h-4 w-4 shrink-0 rounded-full bg-muted text-center text-[11px] font-semibold leading-4 text-muted-foreground tabular-nums">
                         {s.id + 1}
                       </span>
                       <span className="min-w-0">
@@ -1182,7 +1182,7 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
                 <div key={idx} className="space-y-1.5 border-t border-border/50 pt-3 first:border-t-0 first:pt-0">
                   <p className="flex items-center gap-2 text-[11px] font-medium text-foreground">
                     Round {idx + 1}
-                    {round.context && <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-normal text-muted-foreground">{round.context === 'future' ? 'future' : `scenario: ${round.scenario || 'named'}`}</span>}
+                    {round.context && <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-normal text-muted-foreground">{round.context === 'future' ? 'future' : `scenario: ${round.scenario || 'named'}`}</span>}
                     {round.responses.still === 'yes' && <span className="text-destructive">still believed it</span>}
                   </p>
                   {(['q1', 'q2', 'q3', 'q4', 'q5'] as const).map((key, qi) => {
@@ -1704,7 +1704,7 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
                 >
                   <span
                     className={cn(
-                      'flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold tabular-nums',
+                      'flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums',
                       active
                         ? 'bg-primary text-primary-foreground'
                         : done
@@ -1716,7 +1716,7 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
                   </span>
                   {STAGE_LABELS[s]}
                   {s === 'loop' && stage === 'loop' && (
-                    <span className="ml-auto text-[10px] tabular-nums text-muted-foreground">
+                    <span className="ml-auto text-[11px] tabular-nums text-muted-foreground">
                       {state.loopStep + 1}/6
                     </span>
                   )}
@@ -1725,7 +1725,7 @@ const LimitingBeliefsTool = ({ clientId, appointmentId, clientName }: LimitingBe
             })}
           </ol>
           <div className="mt-3 border-t border-border/50 pt-2.5">
-            <p className="text-[10px] leading-relaxed text-muted-foreground/80">
+            <p className="text-[11px] leading-relaxed text-muted-foreground/80">
               Belief Shifting (Psych Alchemy 3.3). Wording of the loop and checks is standardised.
             </p>
           </div>

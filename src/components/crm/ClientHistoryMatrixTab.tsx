@@ -22,10 +22,10 @@ const CATEGORIES: {
   dot: string;
   Icon: React.ComponentType<{ size?: number; className?: string }>;
 }[] = [
-  { key: "primitiveReflexes", label: "Primitive Reflexes", dot: "bg-chart-primary", Icon: Baby },
-  { key: "cranialNerves", label: "Cranial Nerves", dot: "bg-chart-destructive", Icon: Zap },
+  { key: "primitiveReflexes", label: "Primitive reflexes", dot: "bg-chart-primary", Icon: Baby },
+  { key: "cranialNerves", label: "Cranial nerves", dot: "bg-chart-destructive", Icon: Zap },
   { key: "muscles", label: "Muscles", dot: "bg-primary", Icon: Dumbbell },
-  { key: "brainZones", label: "Brain Zones", dot: "bg-foreground", Icon: Brain },
+  { key: "brainZones", label: "Brain zones", dot: "bg-foreground", Icon: Brain },
 ];
 
 interface ClientHistoryMatrixTabProps {
@@ -62,7 +62,7 @@ const StatusCell = ({ status, priority }: { status?: string; priority?: boolean 
   const tone = toneOf(status);
   if (!tone) {
     return (
-      <span className="text-muted-foreground/25 text-xs" title="Not recorded in this session">
+      <span className="text-muted-foreground/50 text-xs" title="Not recorded in this session">
         —
       </span>
     );
@@ -71,22 +71,22 @@ const StatusCell = ({ status, priority }: { status?: string; priority?: boolean 
     <span
       title={`${status}${priority ? " · Priority" : ""}`}
       className={cn(
-        "relative inline-flex h-7 w-7 items-center justify-center rounded-md border text-[10px] font-semibold",
+        "relative inline-flex h-7 w-7 items-center justify-center rounded-md border text-[11px] font-semibold",
         tone === "inhibited" && "border-chart-destructive/40 bg-chart-destructive/15 text-chart-destructive",
         tone === "clear" && "border-primary/40 bg-primary/15 text-primary-strong",
-        tone === "unsure" && "border-yellow-400/50 bg-yellow-100/60 text-yellow-700",
+        tone === "unsure" && "border-warning/30 bg-warning/10 text-warning-strong",
         tone === "other" && "border-border bg-muted/40 text-muted-foreground"
       )}
     >
       {tone === "inhibited" ? "I" : tone === "clear" ? "C" : status?.charAt(0).toUpperCase()}
-      {priority && <Star size={9} className="absolute -top-1.5 -right-1.5 text-chart-primary fill-chart-primary" />}
+      {priority && <Star size={10} className="absolute -top-1.5 -right-1.5 text-primary fill-primary" />}
     </span>
   );
 };
 
 const NoteCell = ({ value }: { value?: string | null }) => (
-  <td className="px-4 py-2 align-top text-xs leading-relaxed text-foreground/80 whitespace-pre-line min-w-[220px]">
-    {value ? value : <span className="text-muted-foreground/40">—</span>}
+  <td className="px-4 py-2 align-top text-[13px] leading-relaxed text-foreground/80 whitespace-pre-line min-w-[220px]">
+    {value ? value : <span className="text-muted-foreground/50">—</span>}
   </td>
 );
 
@@ -170,47 +170,47 @@ const ClientHistoryMatrixTab = ({ clientName, appointments }: ClientHistoryMatri
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-border bg-card overflow-hidden">
-        <div className="bg-gradient-to-r from-chart-primary/10 via-transparent to-transparent p-6 border-b border-border/50 flex flex-col sm:flex-row sm:items-center gap-5">
-          <div className="w-12 h-12 rounded-2xl bg-chart-primary/10 flex items-center justify-center text-chart-primary shrink-0">
-            <LayoutGrid size={24} />
+      <div className="rounded-xl border border-border/60 bg-card overflow-hidden">
+        <div className="p-5 border-b border-border/50 flex flex-col sm:flex-row sm:items-center gap-4">
+          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary-strong shrink-0">
+            <LayoutGrid size={18} />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-xl font-bold text-foreground tracking-tight">Session History Matrix</h2>
-            <p className="text-sm text-muted-foreground mt-0.5">
+            <h2 className="text-[15px] font-semibold text-foreground tracking-tight">Session history matrix</h2>
+            <p className="text-[13px] text-muted-foreground mt-0.5">
               Every finding captured across {clientName}'s sessions — inhibited, cleared, or not yet recorded.
             </p>
           </div>
-          <div className="flex items-center gap-4 shrink-0">
-            <div className="text-center">
-              <p className="text-2xl font-semibold text-chart-primary tabular-nums leading-none">{totals.sessions}</p>
-              <p className="mt-1 text-xs font-medium text-muted-foreground">Sessions</p>
+          <div className="grid grid-cols-4 gap-2 sm:flex sm:items-center sm:gap-x-4 sm:shrink-0">
+            <div className="text-center sm:min-w-[56px]">
+              <p className="text-[18px] font-semibold text-primary-strong tabular-nums leading-none">{totals.sessions}</p>
+              <p className="mt-1 text-[11px] font-medium text-muted-foreground">Sessions</p>
             </div>
-            <div className="w-px h-8 bg-border" />
-            <div className="text-center">
-              <p className="text-2xl font-semibold text-foreground tabular-nums leading-none">{totals.findings}</p>
-              <p className="mt-1 text-xs font-medium text-muted-foreground">Findings</p>
+            <div className="hidden sm:block w-px h-8 bg-border" />
+            <div className="text-center sm:min-w-[56px]">
+              <p className="text-[18px] font-semibold text-foreground tabular-nums leading-none">{totals.findings}</p>
+              <p className="mt-1 text-[11px] font-medium text-muted-foreground">Findings</p>
             </div>
-            <div className="w-px h-8 bg-border" />
-            <div className="text-center">
-              <p className="text-2xl font-semibold text-chart-destructive tabular-nums leading-none">{totals.marks}</p>
-              <p className="mt-1 text-xs font-medium text-muted-foreground">Inhibited Marks</p>
+            <div className="hidden sm:block w-px h-8 bg-border" />
+            <div className="text-center sm:min-w-[56px]">
+              <p className="text-[18px] font-semibold text-chart-destructive tabular-nums leading-none">{totals.marks}</p>
+              <p className="mt-1 text-[11px] font-medium text-muted-foreground">Inhibited</p>
             </div>
-            <div className="w-px h-8 bg-border" />
-            <div className="text-center">
-              <p className="text-2xl font-semibold text-primary-strong tabular-nums leading-none">{totals.clears}</p>
-              <p className="mt-1 text-xs font-medium text-muted-foreground">Cleared</p>
+            <div className="hidden sm:block w-px h-8 bg-border" />
+            <div className="text-center sm:min-w-[56px]">
+              <p className="text-[18px] font-semibold text-primary-strong tabular-nums leading-none">{totals.clears}</p>
+              <p className="mt-1 text-[11px] font-medium text-muted-foreground">Cleared</p>
             </div>
           </div>
         </div>
 
         {sessions.length === 0 || rows.length === 0 ? (
           <div className="px-6 py-14 text-center">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-muted flex items-center justify-center text-muted-foreground/40 mb-4">
-              <LayoutGrid size={28} />
+            <div className="w-12 h-12 mx-auto rounded-xl bg-muted flex items-center justify-center text-muted-foreground mb-4">
+              <LayoutGrid size={22} />
             </div>
-            <p className="text-sm font-medium text-foreground">No findings recorded yet.</p>
-            <p className="mt-1 text-xs text-muted-foreground/70 max-w-sm mx-auto">
+            <p className="text-[13px] font-medium text-foreground">No findings recorded yet.</p>
+            <p className="mt-1 text-[13px] text-muted-foreground max-w-sm mx-auto">
               Findings are captured during sessions in the pathway grid and assessments. They'll appear here as a
               history matrix once recorded.
             </p>
@@ -235,7 +235,7 @@ const ClientHistoryMatrixTab = ({ clientName, appointments }: ClientHistoryMatri
                           <span className="text-[11px] font-semibold text-foreground tabular-nums leading-none">
                             {format(s.date, "d MMM")}
                           </span>
-                          <span className="text-[10px] font-medium text-muted-foreground/60 tabular-nums leading-none">
+                          <span className="text-[10px] font-medium text-muted-foreground tabular-nums leading-none">
                             {format(s.date, "yyyy")}
                           </span>
                         </button>
@@ -313,27 +313,27 @@ const ClientHistoryMatrixTab = ({ clientName, appointments }: ClientHistoryMatri
                 Cleared
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Star size={12} className="text-chart-primary fill-chart-primary" /> Priority
+                <Star size={12} className="text-primary fill-primary" /> Priority
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="text-muted-foreground/40">—</span> Not recorded
+                <span className="text-muted-foreground/50">—</span> Not recorded
               </span>
             </div>
           </>
         )}
       </div>
 
-      <div className="rounded-xl border border-border bg-card overflow-hidden">
-        <div className="px-5 py-4 border-b border-border/50 flex items-center gap-3">
-          <FileText size={18} className="text-chart-primary" />
-          <h3 className="text-sm font-semibold text-foreground tracking-tight">Session Notes</h3>
-          <span className="text-[10px] font-medium text-muted-foreground ml-1">
-            ({sessions.length} {sessions.length === 1 ? "session" : "sessions"})
+      <div className="rounded-xl border border-border/60 bg-card overflow-hidden">
+        <div className="px-5 py-4 border-b border-border/50 flex items-center gap-2.5">
+          <FileText size={16} className="text-primary" />
+          <h3 className="text-[15px] font-semibold text-foreground tracking-tight">Session notes</h3>
+          <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+            {sessions.length} {sessions.length === 1 ? "session" : "sessions"}
           </span>
         </div>
         {!hasAnyNotes ? (
           <div className="px-5 py-10 text-center">
-            <p className="text-xs font-medium text-muted-foreground">No session notes recorded for {clientName} yet.</p>
+            <p className="text-[13px] font-medium text-muted-foreground">No session notes recorded for {clientName} yet.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -358,12 +358,12 @@ const ClientHistoryMatrixTab = ({ clientName, appointments }: ClientHistoryMatri
                           <button
                             type="button"
                             onClick={() => navigate(`/appointments/${s.app.id}`)}
-                            className="text-xs font-semibold text-chart-primary hover:underline cursor-pointer"
+                            className="text-[13px] font-semibold text-primary hover:underline cursor-pointer tabular-nums"
                           >
                             {format(s.date, "MMM d, yyyy")}
                           </button>
                           {s.app.bolt_score != null && (
-                            <Badge variant="outline" className="border-chart-primary/30 text-chart-primary font-semibold text-[10px] px-1.5 py-0 rounded-full">
+                            <Badge variant="outline" className="border-primary/30 text-primary-strong font-medium text-[11px] px-1.5 py-0 rounded-full tabular-nums">
                               BOLT {s.app.bolt_score}
                             </Badge>
                           )}

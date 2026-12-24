@@ -1290,7 +1290,7 @@ const TimetablePage = () => {
             <Badge className="bg-chart-primary/10 text-chart-primary border-none" variant="outline">
               {summary.openSlots} open
             </Badge>
-            <Badge className="bg-rose-600/10 text-rose-600 border-none" variant="outline">
+            <Badge className="bg-rose-500/10 text-rose-700 dark:text-rose-300 border-none" variant="outline">
               {summary.booked} booked
             </Badge>
             <Badge className="bg-muted text-muted-foreground border-none" variant="outline">
@@ -1360,15 +1360,17 @@ const TimetablePage = () => {
       />
       )}
 
+      <LegendRow />
+
       {/* Tabs */}
       <Tabs value={tab} onValueChange={setTab} className="w-full">
         <div className="sticky top-0 z-10 bg-background border-b border-border -mx-4 px-4 md:-mx-6 md:px-6 py-2">
           <TabsList className="w-full sm:w-auto flex-wrap gap-1 bg-muted/60 rounded-xl p-1">
             <TabsTrigger value="fortnight" className="gap-2">
-              <CalendarDays size={14} /> Fortnightly Mock-up
+              <CalendarDays size={14} /> Fortnightly mock-up
             </TabsTrigger>
             <TabsTrigger value="forecast" className="gap-2">
-              <TrendingUp size={14} /> Forward Forecast
+              <TrendingUp size={14} /> Forward forecast
             </TabsTrigger>
             <TabsTrigger value="autodraft" className="gap-2">
               <Sparkles size={14} /> Auto-draft
@@ -1376,7 +1378,7 @@ const TimetablePage = () => {
             {suggestions.length > 0 && (
               <TabsTrigger value="suggestions" className="gap-2">
                 <Sparkles size={14} /> Suggestions
-                <span className="ml-1 h-5 w-5 rounded-full bg-chart-primary text-[10px] font-semibold text-primary-foreground flex items-center justify-center leading-none">
+                <span className="ml-1 h-5 w-5 rounded-full bg-chart-primary text-[11px] font-semibold text-primary-foreground flex items-center justify-center leading-none">
                   {suggestions.length}
                 </span>
               </TabsTrigger>
@@ -1531,8 +1533,6 @@ const TimetablePage = () => {
           />
         </TabsContent>
       </Tabs>
-
-      <LegendRow />
 
       {/* Create proposal dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
@@ -1701,7 +1701,7 @@ const TimetablePage = () => {
                   {person && isFnh && (
                     <a
                       href={`/clients/${person.id}`}
-                      className="block w-full text-center rounded-lg bg-primary px-3 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90"
+                      className="block w-full text-center rounded-lg bg-primary px-3 py-2.5 text-[13px] font-medium text-primary-foreground hover:bg-primary-hover"
                     >
                       Open client record
                     </a>
@@ -1743,7 +1743,7 @@ const TimetablePage = () => {
                       {appointmentFor.attendeeName || appointmentFor.title || "Appointment"}
                     </DialogTitle>
                     <DialogDescription className="mt-0.5 capitalize">
-                      {appointmentFor.source === "voice" ? "Voice Lesson" : "FNH Clinical Session"}
+                      {appointmentFor.source === "voice" ? "Voice lesson" : "FNH clinical session"}
                       {appointmentFor.proposalStatus && appointmentFor.proposalStatus !== "dropped" ? (
                         <span className="ml-2 align-middle">
                           <StatusBadge status={appointmentFor.proposalStatus as BookingProposal["status"]} />
@@ -1795,7 +1795,7 @@ const TimetablePage = () => {
                 {appointmentFor.source === "fnh" && appointmentFor.appointmentId && (
                   <a
                     href={`/appointments/${appointmentFor.appointmentId}`}
-                    className="block w-full text-center rounded-lg bg-primary px-3 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90"
+                    className="block w-full text-center rounded-lg bg-primary px-3 py-2.5 text-[13px] font-medium text-primary-foreground hover:bg-primary-hover"
                   >
                     Open session page
                   </a>
@@ -1892,8 +1892,8 @@ const TimetablePage = () => {
                     <div key={label} className="flex items-center gap-1.5 flex-1">
                       <div className={cn(
                         "flex-1 rounded-full text-center text-[11px] font-bold py-1.5 border",
-                        i < stage && "bg-chart-primary/15 text-chart-primary border-chart-primary/30",
-                        i === stage && "bg-foreground text-background border-foreground",
+                        i < stage && "bg-primary/10 text-primary-strong border-primary/25",
+                        i === stage && "bg-primary text-primary-foreground border-primary",
                         i > stage && "text-muted-foreground border-border",
                       )}>
                         {label}
@@ -1978,7 +1978,7 @@ const TimetablePage = () => {
                       <Button
                         size="sm"
                         disabled={workflowBusy || !isDraft}
-                        className="gap-1.5 bg-amber-500 hover:bg-amber-600 text-white"
+                        className="gap-1.5"
                         onClick={async () => {
                           setWorkflowBusy(true);
                           const created = await pencilInDraft(p);
@@ -1993,7 +1993,7 @@ const TimetablePage = () => {
                       <Button
                         size="sm"
                         disabled={workflowBusy}
-                        className="gap-1.5 bg-chart-primary hover:bg-primary text-white"
+                        className="gap-1.5"
                         onClick={async () => {
                           setWorkflowBusy(true);
                           try { await confirmProposal(p); showSuccess("Locked in to Cal.com."); setWorkflowFor({ ...p, status: "confirmed" }); fetchData(); }
@@ -2100,9 +2100,9 @@ function GcalStatusRow({
         </span>
       </div>
       {error ? (
-        <p className="text-[10px] font-medium text-rose-600">{error}</p>
+        <p className="text-[11px] font-medium text-destructive">{error}</p>
       ) : (
-        <p className="text-[10px] font-medium text-muted-foreground">
+        <p className="text-[11px] font-medium text-muted-foreground">
           {loading
             ? "Loading…"
             : total > events.length
@@ -2248,7 +2248,7 @@ function PlannerBar({
                           </span>
                         </div>
                         {c.availability_notes && (
-                          <span className="truncate pl-4 text-[10px] italic text-muted-foreground/70 leading-none">
+                          <span className="truncate pl-4 text-[11px] italic text-muted-foreground/80 leading-none">
                             {c.availability_notes}
                           </span>
                         )}
@@ -2341,7 +2341,7 @@ function StatusBadge({ status }: { status: BookingProposal["status"] }) {
     );
   if (status === "suggested")
     return (
-      <Badge variant="default" className="border-none">
+      <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary-strong">
         Suggested
       </Badge>
     );
@@ -2461,7 +2461,7 @@ function FortnightMockup({
             {onToggleWeek && (
               <button
                 onClick={() => onToggleWeek(weekKey)}
-                className="flex items-center gap-1 text-[10px] font-semibold text-muted-foreground/70 hover:text-foreground"
+                className="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground/70 hover:text-foreground"
               >
                 {isHidden ? <><Eye size={11} /> Show</> : <><EyeOff size={11} /> Hide</>}
               </button>
@@ -2577,7 +2577,7 @@ function DayCell({
         "rounded-xl border p-2.5 min-h-[140px] flex flex-col transition-all",
         state === DayState.BLOCKED && "bg-muted/40 border-border/60 opacity-70 cursor-default",
         state === DayState.OPEN && "bg-card border-border hover:border-chart-primary/50 cursor-pointer",
-        state === DayState.BOOKED && "bg-rose-50/50 border-rose-200/70 cursor-default",
+        state === DayState.BOOKED && "bg-rose-500/[0.05] border-rose-500/20 cursor-default",
         state === DayState.EMPTY && "bg-muted/20 border-border/40 cursor-default",
         isPast && "opacity-45"
       )}
@@ -2610,7 +2610,7 @@ function DayCell({
                   key={`b-${b.uid || b.id || i}`}
                   onClick={(e) => { e.stopPropagation(); onOpenBooking(b); }}
                   title={b.title || b.attendeeName || "Appointment"}
-                  className="w-full text-left text-[10px] font-semibold bg-rose-600 text-primary-foreground rounded-md px-1.5 py-0.5 truncate hover:bg-rose-700 transition-colors cursor-pointer"
+                  className="w-full text-left text-[11px] font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20 rounded-md px-1.5 py-0.5 truncate hover:bg-rose-500/15 transition-colors cursor-pointer"
                 >
                   {fmtT(b.start)}{b.attendeeName || b.title || "Booked"}
                 </button>
@@ -2623,10 +2623,10 @@ function DayCell({
                   key={`p-${p.id}`}
                   onClick={(e) => { e.stopPropagation(); onOpenProposal(p); }}
                   className={cn(
-                    "w-full text-left text-[10px] font-semibold rounded-md px-1.5 py-0.5 truncate border",
-                    p.status === "confirmed" && "bg-primary text-primary-foreground border-primary/40",
-                    p.status === "suggested" && "bg-primary text-primary-foreground border-primary/40",
-                    p.status === "proposed" && "bg-chart-amber text-primary-foreground border-chart-amber",
+                    "w-full text-left text-[11px] font-semibold rounded-md px-1.5 py-0.5 truncate border",
+                    p.status === "confirmed" && "bg-primary/10 text-primary-strong border-primary/30",
+                    p.status === "suggested" && "bg-primary/10 text-primary-strong border-primary/30",
+                    p.status === "proposed" && "bg-chart-amber/15 text-warning-strong border-chart-amber/30",
                   )}
                 >
                   {fmtT(p.slot_start)}{p.student_name || (p.kind === "fnh" ? "FNH" : "student")}
@@ -2643,7 +2643,7 @@ function DayCell({
             type="button"
             onClick={(e) => { e.stopPropagation(); onOpenEvent(ev); }}
             title={ev.summary || "Busy"}
-            className="block w-full cursor-pointer truncate rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-left text-[10px] font-medium text-muted-foreground transition-colors hover:bg-muted"
+            className="block w-full cursor-pointer truncate rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-left text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted"
           >
             {!ev.allDay && ev.start ? practiceFormat(new Date(ev.start), "h:mma").toLowerCase() + " · " : ""}
             {ev.summary || "Busy"}
@@ -2653,14 +2653,14 @@ function DayCell({
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); setShowAllEvents((v) => !v); }}
-            className="pl-0.5 text-[10px] font-semibold text-primary hover:underline"
+            className="pl-0.5 text-[11px] font-semibold text-primary hover:underline"
           >
             {showAllEvents ? "Show less" : `+${icloudEvents.length - 2} more`}
           </button>
         )}
 
         {!blocked && isOpen && (
-          <div className="text-[10px] font-semibold text-chart-primary">
+          <div className="text-[11px] font-semibold text-chart-primary">
             {(() => {
               const used = new Set([
                 ...bookings.map((b) => (b.start ? new Date(b.start).getTime() : 0)),
@@ -2672,7 +2672,7 @@ function DayCell({
           </div>
         )}
         {!isOpen && state === DayState.EMPTY && (
-          <div className="text-[10px] text-muted-foreground/50 font-medium">No availability</div>
+          <div className="text-[11px] text-muted-foreground/50 font-medium">No availability</div>
         )}
       </div>
     </div>
@@ -2682,7 +2682,7 @@ function DayCell({
 function StateDot({ state }: { state: DayState }) {
   if (state === DayState.BLOCKED)
     return <Ban size={11} className="text-muted-foreground" />;
-  if (state === DayState.BOOKED) return <CheckCircle2 size={11} className="text-rose-500" />;
+  if (state === DayState.BOOKED) return <CheckCircle2 size={12} className="text-chart-destructive" />;
   if (state === DayState.OPEN) return <Circle size={11} className="text-chart-primary" />;
   return <div className="w-2 h-2 rounded-full bg-muted-foreground/30" />;
 }
@@ -2718,14 +2718,14 @@ function ForecastPlot({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-border bg-card p-4">
+      <div>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-          <p className="text-xs font-bold text-foreground">Potential load over the next {data.length} weeks</p>
-          <Badge className="bg-amber-500/10 text-amber-600 border-none" variant="outline">
+          <p className="text-sm font-semibold text-foreground">Potential load over the next {data.length} weeks</p>
+          <Badge className="bg-warning/10 text-warning-strong border-none" variant="outline">
             {proposed} proposed
           </Badge>
         </div>
-        <p className="text-[10px] text-muted-foreground font-medium mb-4">
+        <p className="text-[11px] text-muted-foreground font-medium mb-4">
           Open slots per week vs. confirmed bookings and blocked days from your availability.
         </p>
         <div className="h-72">
@@ -2734,13 +2734,13 @@ function ForecastPlot({
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
+                tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
                 axisLine={{ stroke: "hsl(var(--border))" }}
                 tickLine={false}
               />
               <YAxis
                 allowDecimals={false}
-                tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
+                tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
                 axisLine={false}
                 tickLine={false}
               />
@@ -2761,13 +2761,13 @@ function ForecastPlot({
         </div>
       </div>
 
-      <div className="rounded-xl border border-border bg-card p-4">
-        <p className="text-xs font-bold text-foreground mb-3">Weekly breakdown</p>
+      <div>
+        <p className="text-sm font-semibold text-foreground mb-3">Weekly breakdown</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
           {data.map((w) => (
             <div key={w.label} className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2">
               <span className="text-xs font-medium text-muted-foreground">{w.label}</span>
-              <span className="text-[10px] font-semibold text-chart-primary">{w.open} open</span>
+              <span className="text-[11px] font-semibold text-chart-primary">{w.open} open</span>
             </div>
           ))}
         </div>
@@ -2778,12 +2778,12 @@ function ForecastPlot({
 
 function LegendRow() {
   return (
-    <div className="flex flex-wrap items-center gap-4 px-1 text-[10px] font-semibold text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-4 px-1 text-[11px] font-semibold text-muted-foreground">
       <span className="flex items-center gap-1.5">
         <Circle size={11} className="text-chart-primary" /> Open
       </span>
       <span className="flex items-center gap-1.5">
-        <CheckCircle2 size={11} className="text-rose-500" /> Booked
+        <CheckCircle2 size={11} className="text-chart-destructive" /> Booked
       </span>
       <span className="flex items-center gap-1.5">
         <Ban size={11} className="text-muted-foreground" /> Blocked
@@ -2792,7 +2792,7 @@ function LegendRow() {
         <div className="w-2 h-2 rounded-full bg-muted-foreground/30" /> No availability
       </span>
       <span className="flex items-center gap-1.5">
-        <div className="w-2.5 h-2.5 rounded-sm bg-amber-500" /> Proposed
+        <div className="w-2.5 h-2.5 rounded-sm bg-chart-amber/70" /> Proposed
       </span>
       <span className="flex items-center gap-1.5">
         <div className="w-2.5 h-2.5 rounded-sm bg-primary" /> Confirmed
@@ -2825,29 +2825,30 @@ function SuggestionsPanel({
 
   const sourceBadge = (source: Suggestion["source"]) => {
     if (source === "pattern")
-      return <Badge className="bg-chart-primary/10 text-chart-primary border-none text-[10px]" variant="outline">FNH pattern</Badge>;
+      return <Badge className="bg-chart-primary/10 text-chart-primary border-none text-[11px]" variant="outline">FNH pattern</Badge>;
     if (source === "voice-pattern")
-      return <Badge className="bg-primary/10 text-primary-strong border-none text-[10px]" variant="outline">Voice pattern</Badge>;
+      return <Badge className="bg-primary/10 text-primary-strong border-none text-[11px]" variant="outline">Voice pattern</Badge>;
     if (source === "overdue")
-      return <Badge className="bg-rose-500/10 text-rose-600 border-none text-[10px]" variant="outline">FNH overdue</Badge>;
+      return <Badge className="bg-rose-500/10 text-rose-700 dark:text-rose-300 border-none text-[11px]" variant="outline">FNH overdue</Badge>;
     if (source === "voice-overdue")
-      return <Badge className="bg-rose-500/10 text-rose-600 border-none text-[10px]" variant="outline">Voice overdue</Badge>;
-    return <Badge className="bg-amber-500/10 text-amber-600 border-none text-[10px]" variant="outline">Availability</Badge>;
+      return <Badge className="bg-rose-500/10 text-rose-700 dark:text-rose-300 border-none text-[11px]" variant="outline">Voice overdue</Badge>;
+    return <Badge className="bg-warning/10 text-warning-strong border-none text-[11px]" variant="outline">Availability</Badge>;
   };
 
   return (
     <div className="space-y-3">
-      <p className="text-xs font-semibold text-muted-foreground">
+      <p className="text-[11px] font-medium text-muted-foreground">
         {suggestions.length} suggestion{suggestions.length !== 1 ? "s" : ""} — patterns, overdue clients, and availability.
       </p>
+      <div className="divide-y divide-border/60">
       {suggestions.map((s, i) => (
         <div
           key={`${s.clientId}-${i}`}
-          className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4"
+          className="flex items-center justify-between gap-4 py-3.5"
         >
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <p className="text-sm font-bold text-foreground truncate">{s.clientName}</p>
+              <p className="min-w-0 break-words text-sm font-semibold text-foreground">{s.clientName}</p>
               {sourceBadge(s.source)}
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -2855,17 +2856,18 @@ function SuggestionsPanel({
             </p>
             <div className="flex items-center gap-1.5 mt-1.5">
               {s.availableSlots.slice(0, 4).map((sl, j) => (
-                <span key={j} className="rounded bg-chart-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-chart-primary">
+                <span key={j} className="rounded bg-chart-primary/10 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-chart-primary">
                   {sl.time}
                 </span>
               ))}
               {s.availableSlots.length > 4 && (
-                <span className="text-[10px] text-muted-foreground">+{s.availableSlots.length - 4} more</span>
+                <span className="text-[11px] text-muted-foreground">+{s.availableSlots.length - 4} more</span>
               )}
             </div>
           </div>
           <Button
             size="sm"
+            variant="outline"
             className="shrink-0 gap-1.5 rounded-xl"
             onClick={() => onAccept(s)}
             disabled={working}
@@ -2875,6 +2877,7 @@ function SuggestionsPanel({
           </Button>
         </div>
       ))}
+      </div>
     </div>
   );
 }

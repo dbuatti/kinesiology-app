@@ -113,44 +113,44 @@ const ClientProgressTab = ({
   };
 
   return (
-    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* Quick Assessment Bar */}
-      <div className="flex flex-wrap items-center gap-4 p-4 bg-card rounded-2xl border border-border shadow-sm">
-        <div className="flex items-center gap-2 px-4 border-r border-border mr-2">
-          <Zap size={18} className="text-primary fill-primary/40" />
-          <span className="text-xs font-medium text-muted-foreground">Quick Assessment</span>
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border/60 bg-card p-3 sm:p-4">
+        <div className="flex items-center gap-2 border-r border-border pr-3">
+          <Zap size={16} className="text-primary" />
+          <span className="text-[13px] font-medium text-muted-foreground">Quick assessment</span>
         </div>
-        <Button 
+        <Button
           onClick={() => openAssessment('bolt')}
-          variant="outline" 
-          className="rounded-xl border-border bg-primary/5 text-primary-strong hover:bg-primary/10 font-bold h-10"
+          variant="outline"
+          className="h-9 rounded-lg border-primary/30 bg-primary/5 text-[13px] font-medium text-primary-strong hover:bg-primary/10"
         >
-          <FlaskConical size={16} className="mr-2" /> Log BOLT
+          <FlaskConical size={14} className="mr-1.5" /> Log BOLT
         </Button>
-        <Button 
+        <Button
           onClick={() => openAssessment('coherence')}
-          variant="outline" 
-          className="rounded-xl border-border bg-destructive/5 text-destructive-strong hover:bg-destructive/10 font-bold h-10"
+          variant="outline"
+          className="h-9 rounded-lg border-destructive/30 bg-destructive/5 text-[13px] font-medium text-destructive-strong hover:bg-destructive/10"
         >
-          <Activity size={16} className="mr-2" /> Log Coherence
+          <Activity size={14} className="mr-1.5" /> Log coherence
         </Button>
       </div>
 
       {/* Brainstem Tone Snapshot */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between px-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-chart-primary text-primary-foreground flex items-center justify-center shadow-lg">
-              <Brain size={20} />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary-strong">
+              <Brain size={18} />
             </div>
             <div>
-              <h2 className="text-2xl font-semibold text-foreground tracking-tight">Current Tone Snapshot</h2>
-              <p className="text-xs text-muted-foreground font-medium">Based on findings from the latest session</p>
+              <h2 className="text-[15px] font-semibold tracking-tight text-foreground">Current tone snapshot</h2>
+              <p className="text-[12px] text-muted-foreground">Based on findings from the latest session</p>
             </div>
           </div>
           {latestApp && (
-            <Badge variant="outline" className="font-bold border-border">
-              Last Session: {format(new Date(latestApp.date), "MMM d, yyyy")}
+            <Badge variant="outline" className="border-border text-[11px] font-medium tabular-nums">
+              Last session: {format(new Date(latestApp.date), "MMM d, yyyy")}
             </Badge>
           )}
         </div>
@@ -159,74 +159,82 @@ const ClientProgressTab = ({
 
       {/* Neurological History Tracker */}
       <div className="space-y-4">
-        <div className="flex items-center gap-3 px-2">
-          <div className="w-10 h-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-lg">
-            <Workflow size={20} />
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary-strong">
+            <Workflow size={18} />
           </div>
           <div>
-            <h2 className="text-2xl font-semibold text-foreground tracking-tight">Neurological Evolution</h2>
-            <p className="text-xs text-muted-foreground font-medium">Tracking reflex and nerve resolution across all sessions</p>
+            <h2 className="text-[15px] font-semibold tracking-tight text-foreground">Neurological evolution</h2>
+            <p className="text-[12px] text-muted-foreground">Tracking reflex and nerve resolution across all sessions</p>
           </div>
         </div>
         <NeurologicalHistoryTracker appointments={historyAppointments} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Clinical Status Card */}
-        <Card className="lg:col-span-1 border border-border shadow-sm rounded-3xl bg-card overflow-hidden">
-          <CardHeader className="bg-muted/30 border-b border-border">
-            <CardTitle className="text-lg font-bold flex items-center gap-2">
-              <Activity size={20} className="text-primary" /> Clinical Status
+        <Card className="rounded-xl border border-border/60 bg-card lg:col-span-1">
+          <CardHeader className="border-b border-border/60 px-4 py-3">
+            <CardTitle className="flex items-center gap-2 text-[13px] font-semibold tracking-tight">
+              <Activity size={16} className="text-primary" /> Clinical status
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-5 space-y-5">
-            <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-primary/5 border border-border">
-                <div className="flex items-center justify-between mb-2">
-                  <p className="text-[10px] font-semibold text-primary uppercase tracking-[0.14em]">Latest BOLT Score</p>
-                  {boltTrend === "up" && <Badge className="bg-primary text-primary-foreground border-none text-[10px]"><ArrowUpRight size={10} className="mr-1" /> Improving</Badge>}
-                  {boltTrend === "down" && <Badge className="bg-destructive text-primary-foreground border-none text-[10px]"><ArrowDownRight size={10} className="mr-1" /> Declining</Badge>}
+          <CardContent className="space-y-4 p-4">
+            <div className="divide-y divide-border/60">
+              <div className="pb-3">
+                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[11px] font-medium text-muted-foreground">Latest BOLT score</p>
+                  {boltTrend === "up" && (
+                    <Badge className="border border-primary/30 bg-primary/10 text-[11px] font-medium text-primary-strong">
+                      <ArrowUpRight size={11} className="mr-1" /> Improving
+                    </Badge>
+                  )}
+                  {boltTrend === "down" && (
+                    <Badge className="border border-destructive/30 bg-destructive/10 text-[11px] font-medium text-destructive-strong">
+                      <ArrowDownRight size={11} className="mr-1" /> Declining
+                    </Badge>
+                  )}
                 </div>
                 <div className="flex items-baseline gap-2">
                   <p className={cn(
-                    "text-2xl font-semibold",
-                    latestBolt === null ? "text-muted-foreground/60" : (latestBolt >= 25 ? "text-primary-strong" : "text-destructive")
+                    "text-[18px] font-semibold tabular-nums",
+                    latestBolt === null ? "text-muted-foreground" : (latestBolt >= 25 ? "text-primary-strong" : "text-destructive")
                   )}>
                     {latestBolt !== null ? `${latestBolt}s` : "—"}
                   </p>
-                  <span className="text-muted-foreground text-sm font-bold">/ 40s target</span>
+                  <span className="text-[12px] text-muted-foreground">/ 40s target</span>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20">
-                <p className="text-[10px] font-semibold text-primary-strong uppercase tracking-[0.14em] mb-2">Neurological Resolution</p>
+              <div className="pt-3">
+                <p className="mb-1.5 text-[11px] font-medium text-muted-foreground">Neurological resolution</p>
                 <div className="flex items-baseline gap-2">
-                  <p className="text-2xl font-semibold text-primary-strong">{resolutionRate}%</p>
-                  <span className="text-muted-foreground text-sm font-bold">Cleared</span>
+                  <p className="text-[18px] font-semibold tabular-nums text-primary-strong">{resolutionRate}%</p>
+                  <span className="text-[12px] text-muted-foreground">Cleared</span>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-3">
-              <h4 className="text-xs font-medium text-muted-foreground">Clinical Alerts</h4>
+            <div className="space-y-2">
+              <h4 className="text-[11px] font-medium text-muted-foreground">Clinical alerts</h4>
               {latestBolt !== null && latestBolt < 25 ? (
-                <div className="flex gap-3 p-3 bg-destructive/5 rounded-xl border border-destructive/20">
-                  <AlertCircle className="text-destructive shrink-0" size={18} />
-                  <p className="text-xs text-destructive font-bold leading-tight">
+                <div className="flex gap-2.5 rounded-lg border border-destructive/20 bg-destructive/[0.06] p-3">
+                  <AlertCircle className="shrink-0 text-destructive" size={16} />
+                  <p className="text-[12px] font-medium leading-relaxed text-destructive-strong">
                     BOLT score below functional threshold. Breathing Recovery exercise is imperative.
                   </p>
                 </div>
               ) : latestBolt !== null ? (
-                <div className="flex gap-3 p-3 bg-primary/10 rounded-xl border border-primary/20">
-                  <CheckCircle2 className="text-primary-strong shrink-0" size={18} />
-                  <p className="text-xs text-primary-strong font-bold leading-tight">
+                <div className="flex gap-2.5 rounded-lg border border-primary/20 bg-primary/[0.06] p-3">
+                  <CheckCircle2 className="shrink-0 text-primary-strong" size={16} />
+                  <p className="text-[12px] font-medium leading-relaxed text-primary-strong">
                     BOLT score is functional. Continue monitoring for optimal (40s) goal.
                   </p>
                 </div>
               ) : (
-                <div className="flex gap-3 p-3 bg-muted rounded-xl border border-border">
-                  <Info className="text-muted-foreground shrink-0" size={18} />
-                  <p className="text-xs text-muted-foreground font-medium leading-tight">
+                <div className="flex gap-2.5 rounded-lg bg-muted p-3">
+                  <Info className="shrink-0 text-muted-foreground" size={16} />
+                  <p className="text-[12px] font-medium leading-relaxed text-muted-foreground">
                     No BOLT score recorded yet. Perform assessment in next session.
                   </p>
                 </div>
@@ -236,23 +244,23 @@ const ClientProgressTab = ({
         </Card>
 
         {/* Trends Chart */}
-        <Card className="lg:col-span-2 border border-border shadow-sm rounded-3xl bg-card overflow-hidden">
-          <CardHeader className="bg-muted/30 border-b border-border">
-            <div className="flex items-center justify-between">
+        <Card className="rounded-xl border border-border/60 bg-card lg:col-span-2">
+          <CardHeader className="border-b border-border/60 px-4 py-3">
+            <div className="flex items-center justify-between gap-3">
               <div>
-                <CardTitle className="text-lg font-bold flex items-center gap-2">
-                  <TrendingUp size={20} className="text-primary" /> Clinical Trends
+                <CardTitle className="flex items-center gap-2 text-[13px] font-semibold tracking-tight">
+                  <TrendingUp size={16} className="text-primary" /> Clinical trends
                 </CardTitle>
-                <CardDescription>Long-term BOLT and Brainstem Threat progress</CardDescription>
+                <CardDescription className="text-[12px]">Long-term BOLT and brainstem threat progress</CardDescription>
               </div>
-              <LineChart size={24} className="text-muted-foreground/30" />
+              <LineChart size={20} className="shrink-0 text-muted-foreground/40" />
             </div>
           </CardHeader>
-          <CardContent className="p-5 space-y-6">
+          <CardContent className="space-y-5 p-4">
             {boltData.length > 1 ? (
-              <div className="space-y-8">
+              <div className="space-y-6">
                 <div className="h-[200px] w-full">
-                  <p className="text-xs font-medium text-muted-foreground mb-4">BOLT Score Trend</p>
+                  <p className="mb-3 text-[12px] font-medium text-muted-foreground">BOLT score trend</p>
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={boltData}>
                       <defs>
@@ -262,20 +270,20 @@ const ClientProgressTab = ({
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                      <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{fontSize: 10, fill: 'hsl(var(--muted-foreground))'}} />
-                      <YAxis axisLine={false} tickLine={false} tick={{fontSize: 10, fill: 'hsl(var(--muted-foreground))'}} />
-                      <ChartTooltip 
-                        contentStyle={{borderRadius: '16px', border: 'none', backgroundColor: 'hsl(var(--card))', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)'}}
-                        labelStyle={{fontWeight: 'bold', color: 'hsl(var(--foreground))'}}
+                      <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{fontSize: 11, fill: 'hsl(var(--muted-foreground))'}} />
+                      <YAxis axisLine={false} tickLine={false} tick={{fontSize: 11, fill: 'hsl(var(--muted-foreground))'}} />
+                      <ChartTooltip
+                        contentStyle={{borderRadius: '12px', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--card))', boxShadow: '0 12px 32px -10px rgb(0 0 0 / 0.18)'}}
+                        labelStyle={{fontWeight: 600, color: 'hsl(var(--foreground))'}}
                       />
-                      <Area 
-                        type="monotone" 
-                        dataKey="score" 
-                        name="BOLT Score"
-                        stroke="hsl(var(--chart-primary))" 
-                        strokeWidth={4} 
-                        fillOpacity={1} 
-                        fill="url(#colorBoltProgress)" 
+                      <Area
+                        type="monotone"
+                        dataKey="score"
+                        name="BOLT score"
+                        stroke="hsl(var(--chart-primary))"
+                        strokeWidth={2.5}
+                        fillOpacity={1}
+                        fill="url(#colorBoltProgress)"
                       />
                     </AreaChart>
                   </ResponsiveContainer>
@@ -283,7 +291,7 @@ const ClientProgressTab = ({
 
                 {threatTrendData.length > 1 && (
                   <div className="h-[200px] w-full">
-                    <p className="text-xs font-medium text-muted-foreground mb-4">Brainstem Threat Trend (Lower is Better)</p>
+                    <p className="mb-3 text-[12px] font-medium text-muted-foreground">Brainstem threat trend (lower is better)</p>
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={threatTrendData}>
                         <defs>
@@ -293,20 +301,20 @@ const ClientProgressTab = ({
                           </linearGradient>
                         </defs>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                        <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{fontSize: 10, fill: 'hsl(var(--muted-foreground))'}} />
-                        <YAxis axisLine={false} tickLine={false} tick={{fontSize: 10, fill: 'hsl(var(--muted-foreground))'}} />
-                        <ChartTooltip 
-                          contentStyle={{borderRadius: '16px', border: 'none', backgroundColor: 'hsl(var(--card))', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)'}}
-                          labelStyle={{fontWeight: 'bold', color: 'hsl(var(--foreground))'}}
+                        <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{fontSize: 11, fill: 'hsl(var(--muted-foreground))'}} />
+                        <YAxis axisLine={false} tickLine={false} tick={{fontSize: 11, fill: 'hsl(var(--muted-foreground))'}} />
+                        <ChartTooltip
+                          contentStyle={{borderRadius: '12px', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--card))', boxShadow: '0 12px 32px -10px rgb(0 0 0 / 0.18)'}}
+                          labelStyle={{fontWeight: 600, color: 'hsl(var(--foreground))'}}
                         />
-                        <Area 
-                          type="monotone" 
-                          dataKey="threat" 
-                          name="Total Threat"
-                          stroke="hsl(var(--chart-destructive))" 
-                          strokeWidth={4} 
-                          fillOpacity={1} 
-                          fill="url(#colorThreat)" 
+                        <Area
+                          type="monotone"
+                          dataKey="threat"
+                          name="Total threat"
+                          stroke="hsl(var(--chart-destructive))"
+                          strokeWidth={2.5}
+                          fillOpacity={1}
+                          fill="url(#colorThreat)"
                         />
                       </AreaChart>
                     </ResponsiveContainer>
@@ -314,69 +322,82 @@ const ClientProgressTab = ({
                 )}
               </div>
             ) : (
-              <div className="h-[300px] flex flex-col items-center justify-center text-center bg-muted/30 rounded-2xl border-2 border-dashed border-border">
-                <History size={48} className="text-muted-foreground/30 mb-4" />
-                <p className="text-muted-foreground font-bold">Insufficient Data for Trends</p>
-                <p className="text-xs text-muted-foreground/60 mt-1 max-w-[200px]">Record BOLT scores in at least 2 sessions to see progress visualization.</p>
+              <div className="flex h-[240px] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/30 px-4 text-center">
+                <History size={28} className="mb-3 text-muted-foreground/40" />
+                <p className="text-[13px] font-medium text-muted-foreground">Insufficient data for trends</p>
+                <p className="mt-1 max-w-[240px] text-[12px] text-muted-foreground">Record BOLT scores in at least 2 sessions to see progress visualisation.</p>
               </div>
             )}
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <BreathingRecoveryProtocol currentScore={latestBolt} />
         </div>
-        
+
         <div className="space-y-6">
-          <Card className="relative border-none rounded-3xl bg-primary text-primary-foreground overflow-hidden">
-            <div className="absolute top-0 right-0 p-8 opacity-[0.08]">
-              <Zap size={120} />
-            </div>
-            <CardHeader>
-              <CardTitle className="text-lg font-medium flex items-center gap-2">
-                <Zap size={20} className="text-warning fill-warning/40" /> Case strategy
+          <Card className="rounded-xl border border-border/60 bg-card">
+            <CardHeader className="px-4 py-3">
+              <CardTitle className="flex items-center gap-2 text-[13px] font-semibold tracking-tight">
+                <Zap size={16} className="text-primary" /> Case strategy
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4 relative z-10">
-              <div className="rounded-2xl bg-white/10 dark:bg-white/15 border border-white/15 dark:border-white/25 p-4">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-primary-foreground/70 mb-2">Primary focus</p>
-                <p className="text-sm font-medium leading-relaxed">
+            <CardContent className="space-y-4 px-4 pb-4 pt-0">
+              <div className="space-y-1">
+                <p className="text-[11px] font-medium text-muted-foreground">Primary focus</p>
+                <p className="text-[13px] leading-relaxed text-foreground">
                   {latestBolt !== null && latestBolt < 25
                     ? "Prioritise CO2 tolerance and respiratory mechanics. Shift from SNS to receptive state."
                     : "Refine autonomic synchronisation and multi-planar mobility patterns."}
                 </p>
               </div>
-              <div className="rounded-2xl bg-white/10 dark:bg-white/15 border border-white/15 dark:border-white/25 p-4">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-primary-foreground/70 mb-2">Shared responsibility</p>
-                <p className="text-[13px] leading-relaxed italic text-primary-foreground/90">
+              <div className="space-y-1 border-t border-border/60 pt-4">
+                <p className="text-[11px] font-medium text-muted-foreground">Shared responsibility</p>
+                <p className="text-[13px] italic leading-relaxed text-muted-foreground">
                   "There needs to be a balance of shared responsibility, but ultimately the client must drive their own healing process."
                 </p>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border border-border shadow-sm rounded-3xl bg-card">
-            <CardHeader>
-              <CardTitle className="text-lg font-bold flex items-center gap-2">
-                <Brain size={18} className="text-primary" /> Neuro Integration
+          <Card className="rounded-xl border border-border/60 bg-card">
+            <CardHeader className="px-4 py-3">
+              <CardTitle className="flex items-center gap-2 text-[13px] font-semibold tracking-tight">
+                <Brain size={16} className="text-primary" /> Neuro integration
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                If breathing exercises are stressful, use the <strong>Nociceptive Threat Assessment</strong> to clear the response.
+            <CardContent className="space-y-3 px-4 pb-4 pt-0">
+              <p className="text-[12px] leading-relaxed text-muted-foreground">
+                If breathing exercises are stressful, use the <strong className="font-medium text-foreground">Nociceptive Threat Assessment</strong> to clear the response.
               </p>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between p-2 rounded-xl bg-muted/50 border border-border">
-                  <span className="text-xs font-medium text-muted-foreground">Fakuda Test</span>
-                  <Badge variant="outline" className="text-[10px] border-border">
+              <div className="divide-y divide-border/60">
+                <div className="flex items-center justify-between py-2">
+                  <span className="text-[12px] font-medium text-muted-foreground">Fakuda test</span>
+                  <Badge
+                    variant="outline"
+                    className={cn(
+                      "text-[11px] font-medium",
+                      appointments.some(a => a.fakuda_notes)
+                        ? "border-primary/30 bg-primary/10 text-primary-strong"
+                        : "border-border text-muted-foreground"
+                    )}
+                  >
                     {appointments.some(a => a.fakuda_notes) ? "Assessed" : "Pending"}
                   </Badge>
                 </div>
-                <div className="flex items-center justify-between p-2 rounded-xl bg-muted/50 border border-border">
-                  <span className="text-xs font-medium text-muted-foreground">Rhombergs</span>
-                  <Badge variant="outline" className="text-[10px] border-border">
+                <div className="flex items-center justify-between py-2">
+                  <span className="text-[12px] font-medium text-muted-foreground">Rhombergs</span>
+                  <Badge
+                    variant="outline"
+                    className={cn(
+                      "text-[11px] font-medium",
+                      appointments.some(a => a.sharpened_rhombergs_notes)
+                        ? "border-primary/30 bg-primary/10 text-primary-strong"
+                        : "border-border text-muted-foreground"
+                    )}
+                  >
                     {appointments.some(a => a.sharpened_rhombergs_notes) ? "Assessed" : "Pending"}
                   </Badge>
                 </div>
@@ -387,7 +408,7 @@ const ClientProgressTab = ({
       </div>
 
       {assessmentModal && (
-        <QuickAssessmentModal 
+        <QuickAssessmentModal
           open={assessmentModal.open}
           onOpenChange={(open) => !open && setAssessmentModal(null)}
           clientId={client.id}

@@ -11,8 +11,8 @@ interface ClientIntakeSummaryProps {
 
 function Section({ title, icon: Icon, children }: { title: string; icon?: React.ComponentType<{ size?: number; className?: string }>; children: ReactNode }) {
   return (
-    <section className="rounded-xl border border-border bg-muted/30 p-4">
-      <div className="mb-2 flex items-center gap-1.5">
+    <section>
+      <div className="mb-1 flex items-center gap-1.5 border-b border-border/60 pb-1.5">
         {Icon && <Icon size={12} className="text-primary-strong" />}
         <h3 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
           {title}
@@ -28,7 +28,7 @@ function Row({ label, value }: { label: string; value?: string | null }) {
   return (
     <div className="grid grid-cols-1 gap-0.5 py-2 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] sm:gap-x-4">
       <div className="text-[11px] font-medium leading-snug text-muted-foreground break-words">{label}</div>
-      <div className={`text-[13px] leading-relaxed whitespace-pre-wrap break-words ${answered ? "text-foreground" : "italic text-muted-foreground/60"}`}>
+      <div className={`text-[13px] leading-relaxed whitespace-pre-wrap break-words ${answered ? "text-foreground" : "italic text-muted-foreground"}`}>
         {answered ? value : "Not answered"}
       </div>
     </div>
@@ -48,7 +48,7 @@ function MultiRow({ label, value }: { label: string; value?: string[] | null }) 
             </span>
           ))
         ) : (
-          <span className="text-[13px] italic text-muted-foreground/60">Not answered</span>
+          <span className="text-[13px] italic text-muted-foreground">Not answered</span>
         )}
       </div>
     </div>
@@ -78,22 +78,22 @@ export default function ClientIntakeSummary({ data, clientId }: ClientIntakeSumm
   const { filled, total, percent } = calculateIntakeCompletion(d);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
             <ClipboardList size={14} className="text-primary-strong" />
           </div>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold text-foreground">Onboarding form</p>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-[13px] font-semibold text-foreground">Onboarding form</p>
+            <p className="text-[11px] text-muted-foreground tabular-nums">
               {percent}% answered ({filled}/{total} fields)
               {d.onboarding_submitted_at ? ` · submitted ${fmtDate(d.onboarding_submitted_at)}` : " · not submitted"}
             </p>
           </div>
         </div>
         {clientId && (
-          <Button variant="outline" size="sm" className="h-7 rounded-lg text-[11px]" asChild>
+          <Button variant="outline" size="sm" className="h-9 rounded-lg text-[13px]" asChild>
             <a href={`/onboarding/${clientId}`} target="_blank" rel="noreferrer">
               Open form <ExternalLink size={12} className="ml-1.5" />
             </a>

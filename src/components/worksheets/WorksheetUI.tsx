@@ -27,7 +27,7 @@ export function WorksheetShell({
   children,
 }: WorksheetShellProps) {
   return (
-    <div className="h-full overflow-y-auto bg-background">
+    <div className="w-full bg-background">
       <div className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8 sm:py-8 lg:px-10">
         <header className="border-b border-border pb-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -46,7 +46,7 @@ export function WorksheetShell({
                 <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">
                   {category}
                 </p>
-                <h1 className="mt-1 font-serif text-[24px] font-medium leading-tight tracking-[-0.02em] text-foreground sm:text-[27px]">
+                <h1 className="mt-1 font-serif text-[26px] font-medium leading-tight tracking-[-0.02em] text-foreground">
                   {title}
                 </h1>
                 {description && (
@@ -129,7 +129,7 @@ export function WorksheetField({
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         placeholder={placeholder}
-        className="mt-2 min-h-[88px] w-full resize-y rounded-lg border border-border bg-background px-3 py-2 text-[13px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-2 min-h-24 w-full resize-y rounded-lg border border-border bg-background px-3 py-2 text-[16px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-60 md:text-[13px]"
       />
     </div>
   );

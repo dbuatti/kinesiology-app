@@ -49,8 +49,8 @@ function DayPicker({ value, onChange }: { value: number[]; onChange: (v: number[
           type="button"
           onClick={() => onChange(value.includes(i) ? value.filter((d) => d !== i) : [...value, i])}
           className={cn(
-            "h-7 w-9 rounded-md text-[11px] font-bold border transition-colors",
-            value.includes(i) ? "bg-primary text-primary-foreground border-primary" : "bg-card text-muted-foreground border-border hover:border-primary/40"
+            "h-7 w-9 rounded-lg border text-[11px] font-medium transition-colors",
+            value.includes(i) ? "bg-primary/10 text-primary-strong border-primary/40" : "bg-card text-muted-foreground border-border hover:border-primary/30"
           )}
         >
           {label}
@@ -199,44 +199,58 @@ export default function LaunchCampaignTab() {
   };
 
   if (loading) {
-    return <div className="flex items-center justify-center py-16 text-sm text-muted-foreground gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Loading campaign…</div>;
+    return <div className="flex items-center justify-center gap-2 py-16 text-[13px] text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading campaign…</div>;
   }
 
   const bySegment = (seg: CampaignSegment) => entries.filter((e) => e.segment === seg && !e.excluded);
   const excludedCount = entries.filter((e) => e.excluded).length;
 
+  const draftButton = (e: Entry) => (
+    <Button size="sm" variant="outline" className="h-8 w-full gap-1 text-[12px] xl:w-auto" onClick={() => draftMessage(e)} disabled={draftingFor === e.id}>
+      {draftingFor === e.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />} Draft
+    </Button>
+  );
+
+  const draftCard = (e: Entry) => pendingDrafts[e.id] && (
+    <DraftEmailCard
+      draft={pendingDrafts[e.id]}
+      onSent={() => { setPendingDrafts((prev) => { const n = { ...prev }; delete n[e.id]; return n; }); updateEntry(e.id, { status: "sent" }); }}
+      onDiscard={() => setPendingDrafts((prev) => { const n = { ...prev }; delete n[e.id]; return n; })}
+    />
+  );
+
   return (
-    <div className="p-4 space-y-6">
-      <div className="rounded-xl border border-border bg-card p-4 space-y-4">
-        <h3 className="text-sm font-bold text-foreground">Campaign config</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="space-y-6 p-4">
+      <div className="space-y-4 rounded-xl border border-border/70 bg-card p-4">
+        <h3 className="text-[13px] font-semibold tracking-tight text-foreground">Campaign config</h3>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">Bridge window</p>
+            <p className="text-[11px] font-medium text-muted-foreground">Bridge window</p>
             <DayPicker value={config.bridgeDays} onChange={(v) => saveConfig({ ...config, bridgeDays: v })} />
             <div className="flex gap-2">
-              <Input type="date" value={config.bridgeStart} onChange={(e) => saveConfig({ ...config, bridgeStart: e.target.value })} className="h-8 text-xs" />
-              <Input type="date" value={config.bridgeEnd} onChange={(e) => saveConfig({ ...config, bridgeEnd: e.target.value })} className="h-8 text-xs" />
+              <Input type="date" value={config.bridgeStart} onChange={(e) => saveConfig({ ...config, bridgeStart: e.target.value })} className="h-9 text-base md:h-8 md:text-[13px]" />
+              <Input type="date" value={config.bridgeEnd} onChange={(e) => saveConfig({ ...config, bridgeEnd: e.target.value })} className="h-9 text-base md:h-8 md:text-[13px]" />
             </div>
           </div>
           <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">Regular days + start</p>
+            <p className="text-[11px] font-medium text-muted-foreground">Regular days + start</p>
             <DayPicker value={config.regularDays} onChange={(v) => saveConfig({ ...config, regularDays: v })} />
-            <Input type="date" value={config.regularStart} onChange={(e) => saveConfig({ ...config, regularStart: e.target.value })} className="h-8 text-xs w-40" />
+            <Input type="date" value={config.regularStart} onChange={(e) => saveConfig({ ...config, regularStart: e.target.value })} className="h-9 w-full text-base md:h-8 md:w-40 md:text-[13px]" />
           </div>
         </div>
         <div className="space-y-2">
-          <p className="text-xs font-medium text-muted-foreground">Blackout ranges</p>
+          <p className="text-[11px] font-medium text-muted-foreground">Blackout ranges</p>
           {config.blackoutRanges.map((r, i) => (
-            <div key={i} className="flex items-center gap-2">
-              <Input type="date" value={r.start} onChange={(e) => updateBlackout(i, { start: e.target.value })} className="h-8 text-xs" />
-              <span className="text-xs text-muted-foreground">to</span>
-              <Input type="date" value={r.end} onChange={(e) => updateBlackout(i, { end: e.target.value })} className="h-8 text-xs" />
-              <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => removeBlackout(i)} aria-label="Remove blocked date" title="Remove blocked date" ><X className="h-3.5 w-3.5" /></Button>
+            <div key={i} className="flex flex-wrap items-center gap-2">
+              <Input type="date" value={r.start} onChange={(e) => updateBlackout(i, { start: e.target.value })} className="h-9 flex-1 text-base sm:flex-none md:h-8 md:text-[13px]" />
+              <span className="text-[12px] text-muted-foreground">to</span>
+              <Input type="date" value={r.end} onChange={(e) => updateBlackout(i, { end: e.target.value })} className="h-9 flex-1 text-base sm:flex-none md:h-8 md:text-[13px]" />
+              <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => removeBlackout(i)} aria-label="Remove blocked date" title="Remove blocked date" ><X className="h-3.5 w-3.5" /></Button>
             </div>
           ))}
-          <Button size="sm" variant="outline" className="h-7 text-[11px] gap-1" onClick={addBlackout}><Plus className="h-3 w-3" /> Add blackout range</Button>
+          <Button size="sm" variant="outline" className="h-8 gap-1 text-[12px]" onClick={addBlackout}><Plus className="h-3 w-3" /> Add blackout range</Button>
         </div>
-        <div className="flex items-center gap-2 pt-1">
+        <div className="flex flex-wrap items-center gap-2 pt-1">
           <Button size="sm" onClick={loadAudience} disabled={loadingAudience || !campaignId} className="gap-1.5">
             {loadingAudience ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
             Load audience from Follow-up data
@@ -251,74 +265,60 @@ export default function LaunchCampaignTab() {
         if (rows.length === 0) return null;
         return (
           <div key={seg} className="space-y-2">
-            <h4 className="text-sm font-bold text-foreground">{SEGMENT_LABELS[seg]} <span className="text-muted-foreground font-normal">({rows.length})</span></h4>
+            <h4 className="text-[13px] font-semibold tracking-tight text-foreground">{SEGMENT_LABELS[seg]} <span className="font-normal tabular-nums text-muted-foreground">({rows.length})</span></h4>
 
-            {/* Mobile: stacked cards, one field per row, full-width — the
-                fixed-width table below (proposed slot / date / status /
-                notes / draft columns each with their own min-width) adds up
-                to well over a phone's viewport, forcing a sideways scroll
-                just to reach the Draft button and card ("I can scroll to
-                right for the draft" — real complaint, not intended). */}
-            <div className="md:hidden space-y-3">
-              {rows.map((e) => (
-                <div key={e.id} className="rounded-xl border border-border p-3 space-y-2">
+            {/* Below xl: stacked rows in one bordered list, one field per row,
+                full-width — the fixed-width table adds up to well over a
+                tablet's content width, forcing sideways scroll to reach the
+                Draft button. Keeping them in a single list (not per-row
+                cards) also avoids cards inside cards when a draft opens. */}
+            <ul className="space-y-0 overflow-hidden rounded-xl border border-border/70 bg-card xl:hidden">
+              {rows.map((e, idx) => (
+                <li key={e.id} className={cn("space-y-3 p-3", idx > 0 && "border-t border-border")}>
                   <div className="flex items-center gap-1.5">
                     <Checkbox checked={!e.excluded} onCheckedChange={(v) => updateEntry(e.id, { excluded: !v })} />
-                    {e.client_id && <Brain className="h-3 w-3 text-chart-purple shrink-0" />}{e.voice_student_email && <Mic className="h-3 w-3 text-chart-destructive shrink-0" />}
-                    <span className="font-semibold text-foreground text-sm">{e.client_name}</span>
+                    {e.client_id && <Brain className="h-3 w-3 shrink-0 text-chart-purple" />}{e.voice_student_email && <Mic className="h-3 w-3 shrink-0 text-chart-destructive" />}
+                    <span className="text-[13px] font-semibold text-foreground">{e.client_name}</span>
                   </div>
-                  {/* Full-width, one per row — not a 2-column grid. On a
-                      375px phone, the outer page padding (16px) + this
-                      card's own padding (12px) + halving via grid-cols-2
-                      left each input only ~130px wide ("so much wasted
-                      space... it's in a card with padding and then more
-                      padding" — real complaint: two paddings deep AND
-                      split in half on top of that). */}
-                  <div>
-                    <label className="text-xs text-muted-foreground">Proposed slot</label>
-                    <Input value={e.proposed_slot || ""} onChange={(ev) => updateEntry(e.id, { proposed_slot: ev.target.value })} className="h-8 text-xs mt-1" />
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="text-[11px] font-medium text-muted-foreground">Proposed slot</label>
+                      <Input value={e.proposed_slot || ""} onChange={(ev) => updateEntry(e.id, { proposed_slot: ev.target.value })} className="mt-1 h-9 text-base md:h-8 md:text-[13px]" />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-medium text-muted-foreground">First regular date</label>
+                      <Input type="date" value={e.first_regular_date || ""} onChange={(ev) => updateEntry(e.id, { first_regular_date: ev.target.value })} className="mt-1 h-9 text-base md:h-8 md:text-[13px]" />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-medium text-muted-foreground">Status</label>
+                      <Select value={e.status} onValueChange={(v) => updateEntry(e.id, { status: v as EntryStatus })}>
+                        <SelectTrigger className="mt-1 h-9 text-base md:h-8 md:text-[13px]"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {STATUS_OPTIONS.map((s) => <SelectItem key={s} value={s} className="text-[13px]">{s.replace(/_/g, " ")}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-medium text-muted-foreground">Notes</label>
+                      <Textarea value={e.notes || ""} onChange={(ev) => updateEntry(e.id, { notes: ev.target.value })} rows={1} className="mt-1 text-base md:text-[13px]" />
+                    </div>
                   </div>
-                  <div>
-                    <label className="text-xs text-muted-foreground">First regular date</label>
-                    <Input type="date" value={e.first_regular_date || ""} onChange={(ev) => updateEntry(e.id, { first_regular_date: ev.target.value })} className="h-8 text-xs mt-1" />
-                  </div>
-                  <div>
-                    <label className="text-xs text-muted-foreground">Status</label>
-                    <Select value={e.status} onValueChange={(v) => updateEntry(e.id, { status: v as EntryStatus })}>
-                      <SelectTrigger className="h-8 text-xs mt-1"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {STATUS_OPTIONS.map((s) => <SelectItem key={s} value={s} className="text-xs">{s.replace(/_/g, " ")}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <label className="text-xs text-muted-foreground">Notes</label>
-                    <Textarea value={e.notes || ""} onChange={(ev) => updateEntry(e.id, { notes: ev.target.value })} rows={1} className="text-xs mt-1" />
-                  </div>
-                  <Button size="sm" variant="outline" className="h-8 text-xs gap-1 w-full" onClick={() => draftMessage(e)} disabled={draftingFor === e.id}>
-                    {draftingFor === e.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />} Draft
-                  </Button>
-                  {pendingDrafts[e.id] && (
-                    <DraftEmailCard
-                      draft={pendingDrafts[e.id]}
-                      onSent={() => { setPendingDrafts((prev) => { const n = { ...prev }; delete n[e.id]; return n; }); updateEntry(e.id, { status: "sent" }); }}
-                      onDiscard={() => setPendingDrafts((prev) => { const n = { ...prev }; delete n[e.id]; return n; })}
-                    />
-                  )}
-                </div>
+                  {draftButton(e)}
+                  {draftCard(e)}
+                </li>
               ))}
-            </div>
+            </ul>
 
-            <div className="hidden md:block rounded-xl border border-border overflow-hidden">
+            <div className="hidden overflow-hidden rounded-xl border border-border/70 xl:block">
               <table className="w-full text-xs">
                 <thead className="bg-muted/50">
-                  <tr className="text-left text-xs text-muted-foreground">
-                    <th className="p-2 font-semibold">Client</th>
-                    <th className="p-2 font-semibold">Proposed slot</th>
-                    <th className="p-2 font-semibold">First regular date</th>
-                    <th className="p-2 font-semibold">Status</th>
-                    <th className="p-2 font-semibold">Notes</th>
-                    <th className="p-2 font-semibold"></th>
+                  <tr className="text-left text-[11px] text-muted-foreground">
+                    <th className="p-2.5 font-medium">Client</th>
+                    <th className="p-2.5 font-medium">Proposed slot</th>
+                    <th className="p-2.5 font-medium">First regular date</th>
+                    <th className="p-2.5 font-medium">Status</th>
+                    <th className="p-2.5 font-medium">Notes</th>
+                    <th className="p-2.5 font-medium"></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -330,32 +330,32 @@ export default function LaunchCampaignTab() {
                       inside this row's own last cell instead of a separate row. */}
                   {rows.map((e) => (
                     <tr key={e.id} className="border-t border-border">
-                      <td className="p-2 font-semibold text-foreground align-top">
+                      <td className="p-2.5 align-top text-[13px] font-semibold text-foreground">
                         <div className="flex items-center gap-1.5">
                           <Checkbox checked={!e.excluded} onCheckedChange={(v) => updateEntry(e.id, { excluded: !v })} />
-                          {e.client_id && <Brain className="h-3 w-3 text-chart-purple shrink-0" />}{e.voice_student_email && <Mic className="h-3 w-3 text-chart-destructive shrink-0" />}
+                          {e.client_id && <Brain className="h-3 w-3 shrink-0 text-chart-purple" />}{e.voice_student_email && <Mic className="h-3 w-3 shrink-0 text-chart-destructive" />}
                           {e.client_name}
                         </div>
                       </td>
-                      <td className="p-2 align-top">
-                        <Input value={e.proposed_slot || ""} onChange={(ev) => updateEntry(e.id, { proposed_slot: ev.target.value })} className="h-7 text-[11px] w-36" />
+                      <td className="p-2.5 align-top">
+                        <Input value={e.proposed_slot || ""} onChange={(ev) => updateEntry(e.id, { proposed_slot: ev.target.value })} className="h-8 w-28 text-[12px]" />
                       </td>
-                      <td className="p-2 align-top">
-                        <Input type="date" value={e.first_regular_date || ""} onChange={(ev) => updateEntry(e.id, { first_regular_date: ev.target.value })} className="h-7 text-[11px] w-36" />
+                      <td className="p-2.5 align-top">
+                        <Input type="date" value={e.first_regular_date || ""} onChange={(ev) => updateEntry(e.id, { first_regular_date: ev.target.value })} className="h-8 w-32 text-[12px]" />
                       </td>
-                      <td className="p-2 align-top">
+                      <td className="p-2.5 align-top">
                         <Select value={e.status} onValueChange={(v) => updateEntry(e.id, { status: v as EntryStatus })}>
-                          <SelectTrigger className="h-7 text-[11px] w-32"><SelectValue /></SelectTrigger>
+                          <SelectTrigger className="h-8 w-28 text-[12px]"><SelectValue /></SelectTrigger>
                           <SelectContent>
-                            {STATUS_OPTIONS.map((s) => <SelectItem key={s} value={s} className="text-[11px]">{s.replace(/_/g, " ")}</SelectItem>)}
+                            {STATUS_OPTIONS.map((s) => <SelectItem key={s} value={s} className="text-[12px]">{s.replace(/_/g, " ")}</SelectItem>)}
                           </SelectContent>
                         </Select>
                       </td>
-                      <td className="p-2 align-top">
-                        <Textarea value={e.notes || ""} onChange={(ev) => updateEntry(e.id, { notes: ev.target.value })} rows={1} className="text-[11px] w-40 min-h-7" />
+                      <td className="p-2.5 align-top">
+                        <Textarea value={e.notes || ""} onChange={(ev) => updateEntry(e.id, { notes: ev.target.value })} rows={1} className="min-h-8 w-32 text-[12px]" />
                       </td>
-                      <td className="p-2 align-top min-w-[220px]">
-                        <Button size="sm" variant="outline" className="h-7 text-[10px] gap-1" onClick={() => draftMessage(e)} disabled={draftingFor === e.id}>
+                      <td className="min-w-[160px] p-2.5 align-top">
+                        <Button size="sm" variant="outline" className="h-8 w-full gap-1 text-[12px]" onClick={() => draftMessage(e)} disabled={draftingFor === e.id}>
                           {draftingFor === e.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />} Draft
                         </Button>
                         {pendingDrafts[e.id] && (
@@ -378,7 +378,7 @@ export default function LaunchCampaignTab() {
       })}
 
       {entries.length === 0 && (
-        <p className="text-sm text-muted-foreground text-center py-8">Set your campaign dates above, then load the audience.</p>
+        <p className="py-8 text-center text-[13px] text-muted-foreground">Set your campaign dates above, then load the audience.</p>
       )}
     </div>
   );

@@ -454,10 +454,10 @@ const JournalPage = () => {
 
   const getToolRecommendation = (type: string) => {
     switch (type) {
-      case 'belief': return { label: 'Limiting Beliefs', icon: ShieldAlert, color: 'text-chart-destructive', bg: 'bg-muted' };
-      case 'shifting': return { label: 'Identity Shifting', icon: Fingerprint, color: 'text-chart-primary', bg: 'bg-muted' };
-      case 'alignment': return { label: 'Identity Alignment', icon: Target, color: 'text-primary-strong', bg: 'bg-muted' };
-      case 'felt_sense': return { label: 'Somatic Tracking', icon: Wind, color: 'text-chart-primary', bg: 'bg-muted' };
+      case 'belief': return { label: 'Limiting beliefs', icon: ShieldAlert, color: 'text-destructive', bg: 'bg-muted' };
+      case 'shifting': return { label: 'Identity shifting', icon: Fingerprint, color: 'text-primary-strong', bg: 'bg-muted' };
+      case 'alignment': return { label: 'Identity alignment', icon: Target, color: 'text-primary-strong', bg: 'bg-muted' };
+      case 'felt_sense': return { label: 'Somatic tracking', icon: Wind, color: 'text-primary-strong', bg: 'bg-muted' };
       default: return null;
     }
   };
@@ -472,25 +472,27 @@ const JournalPage = () => {
 
           actions={
             <div className="flex flex-wrap items-center gap-2">
-              <Button variant="outline" size="sm" onClick={() => navigate(-1)} className="rounded-xl gap-2 text-xs">
+              <Button variant="outline" size="sm" onClick={() => navigate(-1)} className="h-9 gap-1.5 rounded-lg text-[12px]">
                 <ArrowLeft size={14} /> Back
               </Button>
               <Button 
                 variant="outline" 
+                size="sm"
                 onClick={handleScanAll}
                 disabled={isScanning || reflections.length === 0}
-                className="h-9 rounded-xl px-3 text-xs font-medium text-primary-strong hover:bg-muted sm:h-10 sm:px-4"
+                className="h-9 rounded-lg px-3 text-[12px] font-medium"
               >
-                {isScanning ? <Loader2 className="mr-2 animate-spin" size={16} /> : <Wand2 size={16} className="mr-2" />}
+                {isScanning ? <Loader2 className="mr-1.5 animate-spin" size={14} /> : <Wand2 size={14} className="mr-1.5" />}
                 Scan all
               </Button>
               <Button 
                 variant="outline" 
+                size="sm"
                 onClick={() => handleAddAllToBacklog()}
                 disabled={isAddingAll || reflections.length === 0}
-                className="h-9 rounded-xl px-3 text-xs font-medium text-primary-strong hover:bg-muted sm:h-10 sm:px-4"
+                className="h-9 rounded-lg px-3 text-[12px] font-medium"
               >
-                {isAddingAll ? <Loader2 className="mr-2 animate-spin" size={16} /> : <Layers size={16} className="mr-2" />}
+                {isAddingAll ? <Loader2 className="mr-1.5 animate-spin" size={14} /> : <Layers size={14} className="mr-1.5" />}
                 Add all to backlog
               </Button>
             </div>
@@ -498,69 +500,69 @@ const JournalPage = () => {
         />
 
         {loading ? (
-          <div className="py-24 flex flex-col items-center justify-center gap-3 bg-muted rounded-xl">
+          <div className="flex flex-col items-center justify-center gap-3 rounded-xl bg-muted/40 py-20">
             <Loader2 className="animate-spin text-muted-foreground" size={22} />
-            <p className="text-muted-foreground text-sm">Loading journal…</p>
+            <p className="text-[13px] text-muted-foreground">Loading journal…</p>
           </div>
         ) : error ? (
-          <div className="py-24 flex flex-col items-center justify-center gap-3 bg-muted rounded-xl">
-            <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
-              <span className="text-2xl font-semibold text-chart-destructive">!</span>
+          <div className="flex flex-col items-center justify-center gap-3 rounded-xl bg-muted/40 px-6 py-20 text-center">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+              <RotateCcw size={18} />
             </div>
-            <p className="text-chart-destructive font-semibold text-xs uppercase tracking-[0.14em] text-center">Failed to load journal</p>
-            <p className="text-muted-foreground text-xs text-center max-w-md">{error}</p>
-            <Button onClick={fetchData} className="bg-destructive hover:bg-destructive/90 text-destructive-foreground rounded-xl font-medium text-xs">
-              <RotateCcw size={14} className="mr-2" /> Retry
+            <p className="text-[13px] font-semibold text-foreground">Failed to load journal</p>
+            <p className="max-w-md text-[13px] text-muted-foreground">{error}</p>
+            <Button onClick={fetchData} variant="outline" size="sm" className="h-9 rounded-lg text-[12px] font-medium">
+              <RotateCcw size={14} className="mr-1.5" /> Retry
             </Button>
           </div>
         ) : (
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full sm:w-auto sm:inline-grid grid-cols-2 h-10 bg-muted/50 p-1 rounded-xl mb-8">
-            <TabsTrigger value="log" className="flex items-center gap-2 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm rounded-lg h-8 font-medium text-[13px]">
-              <BookOpen size={14} /> Journal Log
+          <TabsList className="mb-6 grid h-9 w-full grid-cols-2 rounded-lg bg-muted/60 p-1 sm:inline-grid sm:w-auto">
+            <TabsTrigger value="log" className="flex h-7 items-center gap-1.5 rounded-lg px-3.5 text-[12px] font-semibold data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs">
+              <BookOpen size={13} /> Journal log
             </TabsTrigger>
-            <TabsTrigger value="meetup" className="flex items-center gap-2 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm rounded-lg h-8 font-medium text-[13px]">
-              <GraduationCap size={14} /> Meetup Questions
+            <TabsTrigger value="meetup" className="flex h-7 items-center gap-1.5 rounded-lg px-3.5 text-[12px] font-semibold data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs">
+              <GraduationCap size={13} /> Meetup questions
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="log" className="space-y-10 mt-0">
-            <Card className="border border-border shadow-sm rounded-xl bg-card overflow-hidden">
-              <CardContent className="p-8 space-y-6">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="flex flex-wrap gap-2">
+          <TabsContent value="log" className="mt-0 space-y-5">
+            <Card className="rounded-xl border border-border bg-card">
+              <CardContent className="space-y-4 p-5">
+                <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                  <div className="flex flex-wrap gap-1.5">
                     {CATEGORIES.map(cat => (
                       <button
                         key={cat.id}
                         onClick={() => setCategory(cat.id)}
                         className={cn(
-                          "px-4 py-2 rounded-xl text-[11px] font-semibold transition-all flex items-center gap-2 border-2",
+                          "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors",
                           category === cat.id 
-                            ? "bg-primary border-primary text-primary-foreground shadow-sm" 
-                            : "bg-card border-border text-muted-foreground hover:border-border hover:text-foreground"
+                            ? "border-primary/30 bg-primary/10 text-primary-strong" 
+                            : "border-border bg-muted/40 text-muted-foreground hover:text-foreground"
                         )}
                       >
-                        <cat.icon size={14} />
+                        <cat.icon size={13} />
                         {cat.id}
                       </button>
                     ))}
                   </div>
 
-                  <div className="w-full md:w-64">
+                  <div className="w-full md:w-56">
                     <Select 
                       value={selectedAppointmentId || "none"} 
                       onValueChange={(v) => setSelectedAppointmentId(v === "none" ? null : v)}
                     >
-                      <SelectTrigger className="h-10 rounded-xl border-border bg-muted font-medium text-[11px]">
+                      <SelectTrigger className="h-9 rounded-lg border-border bg-background text-[12px] font-medium">
                         <div className="flex items-center gap-2">
-                          <LinkIcon size={14} className="text-muted-foreground/40" />
-                          <SelectValue placeholder="Link to Session" />
+                          <LinkIcon size={13} className="text-muted-foreground" />
+                          <SelectValue placeholder="Link to session" />
                         </div>
                       </SelectTrigger>
-                      <SelectContent className="rounded-xl border-none shadow-sm p-2">
-                        <SelectItem value="none" className="rounded-xl">Private (No Session)</SelectItem>
+                      <SelectContent className="rounded-xl border-border p-1.5 shadow-lg">
+                        <SelectItem value="none" className="rounded-lg text-[13px]">Private (no session)</SelectItem>
                         {appointments.map(app => (
-                          <SelectItem key={app.id} value={app.id} className="rounded-xl">
+                          <SelectItem key={app.id} value={app.id} className="rounded-lg text-[13px]">
                             {app.clients?.name} ({format(new Date(app.date), "MMM d")})
                           </SelectItem>
                         ))}
@@ -571,7 +573,7 @@ const JournalPage = () => {
 
                 <Textarea 
                   placeholder="Write your thoughts here. AI will automatically extract beliefs, identities, and goals for Identity Work..."
-                  className="min-h-[200px] rounded-xl border-2 border-border focus:border-primary bg-card p-8 text-xl font-medium leading-relaxed shadow-inner resize-none transition-all"
+                  className="min-h-[160px] resize-none rounded-lg border border-border bg-background p-3.5 text-[15px] leading-relaxed focus-visible:ring-[3px] focus-visible:ring-ring/25"
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                 />
@@ -580,16 +582,16 @@ const JournalPage = () => {
                   <Button 
                     onClick={handleSave} 
                     disabled={saving || !content.trim()}
-                    className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl h-14 px-10 font-semibold text-xs shadow-sm"
+                    className="h-9 rounded-lg px-4 text-[12px] font-medium"
                   >
-                    {saving ? <Loader2 className="mr-2 animate-spin" /> : <Save size={18} className="mr-2" />}
-                    Save & Analyze
+                    {saving ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Save size={15} className="mr-1.5" />}
+                    Save & analyze
                   </Button>
                 </div>
               </CardContent>
             </Card>
 
-            <div className="grid grid-cols-1 gap-6">
+            <div className="grid grid-cols-1 gap-4">
               {reflections.length === 0 ? (
                 <EmptyState icon={BookOpen} title="No journal entries" description="Start writing to capture your thoughts and reflections." />
               ) : reflections.map((ref) => {
@@ -599,62 +601,62 @@ const JournalPage = () => {
                 const pendingExtractions = extractions.filter((e) => e.type !== 'question' && e.status !== 'added');
 
                 return (
-                  <Card key={ref.id} className="border-none shadow-md rounded-xl bg-card group hover:shadow-sm transition-all duration-500 overflow-hidden">
-                    <CardContent className="p-8 space-y-6">
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-center gap-3">
-                          <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shadow-sm", catInfo.bg, catInfo.color)}>
-                            <catInfo.icon size={20} />
+                  <Card key={ref.id} className="overflow-hidden rounded-xl border border-border bg-card">
+                    <CardContent className="space-y-4 p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg", catInfo.bg, catInfo.color)}>
+                            <catInfo.icon size={15} />
                           </div>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <Badge variant="outline" className="border-none font-medium text-xs p-0 text-muted-foreground">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-[12px] font-medium text-muted-foreground">
                                 {ref.category}
-                              </Badge>
+                              </span>
                               {ref.appointments ? (
                                 <Link to={`/appointments/${ref.appointments.id}`}>
-                                  <Badge className="bg-primary text-primary-foreground border-none font-semibold text-[11px] px-3 py-1 rounded-full shadow-sm flex items-center gap-1.5">
+                                  <Badge className="flex items-center gap-1 rounded-full border-none bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary-strong shadow-none hover:bg-primary/15">
                                     <Zap size={10} className="fill-current" />
                                     Session: {ref.appointments.clients?.name}
                                   </Badge>
                                 </Link>
                               ) : (
-                                <Badge className="bg-muted text-muted-foreground border-none font-medium text-xs px-3 py-1 rounded-full">
-                                  Private Entry
+                                <Badge className="rounded-full border-none bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground shadow-none">
+                                  Private entry
                                 </Badge>
                               )}
                             </div>
-                            <p className="text-[10px] font-medium text-muted-foreground flex items-center gap-1 mt-1">
-                              <Calendar size={10} /> {format(new Date(ref.created_at), "MMMM d, yyyy")}
+                            <p className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                              <Calendar size={11} /> {format(new Date(ref.created_at), "MMMM d, yyyy")}
                             </p>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex shrink-0 items-center gap-1.5">
                           {isAnalyzing ? (
-                            <div className="flex items-center gap-2 px-4 py-2 bg-muted text-chart-primary rounded-xl font-semibold text-[10px] uppercase tracking-[0.14em]">
-                              <Loader2 size={14} className="animate-spin" /> Analyzing...
+                            <div className="flex items-center gap-1.5 rounded-lg bg-muted px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground">
+                              <Loader2 size={12} className="animate-spin" /> Analyzing…
                             </div>
                           ) : (
                             extractions.length === 0 && (
-                              <Button variant="ghost" size="sm" onClick={() => handleAnalyze(ref)} className="h-9 px-4 rounded-xl text-chart-primary hover:bg-muted font-semibold text-[11px]">
-                                <Wand2 size={14} className="mr-2" /> Extract Insights
+                              <Button variant="ghost" size="sm" onClick={() => handleAnalyze(ref)} className="h-8 rounded-lg px-2.5 text-[12px] font-medium text-primary-strong">
+                                <Wand2 size={13} className="mr-1.5" /> Extract insights
                               </Button>
                             )
                           )}
-                          <Button variant="ghost" size="icon" className="rounded-xl text-muted-foreground hover:text-chart-destructive opacity-0 group-hover:opacity-100 transition-all" onClick={() => setConfirmAction({callback: () => executeDeleteEntry(ref.id), title: "Delete Entry", description: "Delete this entry?"})} aria-label="Delete entry" title="Delete entry" >
-                            <Trash2 size={18} />
+                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-muted-foreground opacity-60 transition-opacity hover:text-destructive hover:opacity-100" onClick={() => setConfirmAction({callback: () => executeDeleteEntry(ref.id), title: "Delete entry", description: "Delete this entry?"})} aria-label="Delete entry" title="Delete entry" >
+                            <Trash2 size={15} />
                           </Button>
                         </div>
                       </div>
                       
-                      <p className="text-lg font-medium text-foreground leading-relaxed whitespace-pre-wrap">{ref.content}</p>
+                      <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-foreground">{ref.content}</p>
 
                       {extractions.length > 0 && (
-                        <div className="pt-6 border-t border-border space-y-4">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <Sparkles size={14} className="text-muted-foreground" />
-                              <p className="text-xs font-medium text-muted-foreground">Extracted Insights</p>
+                        <div className="space-y-3 border-t border-border pt-4">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5">
+                              <Sparkles size={13} className="text-muted-foreground" />
+                              <p className="text-[12px] font-medium text-muted-foreground">Extracted insights</p>
                             </div>
                             {pendingExtractions.length > 1 && (
                               <Button 
@@ -662,46 +664,44 @@ const JournalPage = () => {
                                 size="sm" 
                                 onClick={() => handleAddAllToBacklog(ref.id)}
                                 disabled={addingToBacklog === `all-${ref.id}`}
-                                className="h-7 px-3 rounded-lg border-border text-chart-primary hover:bg-muted font-semibold text-[11px]"
+                                className="h-7 rounded-lg px-2.5 text-[11px] font-medium"
                               >
-                                {addingToBacklog === `all-${ref.id}` ? <Loader2 size={10} className="animate-spin mr-1.5" /> : <Layers size={10} className="mr-1.5" />}
-                                Add All to Backlog
+                                {addingToBacklog === `all-${ref.id}` ? <Loader2 size={11} className="mr-1.5 animate-spin" /> : <Layers size={11} className="mr-1.5" />}
+                                Add all to backlog
                               </Button>
                             )}
                           </div>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div className="space-y-1.5">
                             {extractions.map((item, i: number) => {
                               const tool = getToolRecommendation(item.type);
                               const isAddingThis = addingToBacklog === `${ref.id}-${i}`;
 
                               return (
-                                <div key={i} className="flex items-center justify-between p-4 bg-muted rounded-xl border border-border group/item hover:border-border transition-all">
-                                  <div className="flex items-center gap-4 min-w-0">
+                                <div key={i} className="flex items-start justify-between gap-3 rounded-lg bg-muted/50 px-3 py-2.5">
+                                  <div className="flex min-w-0 items-start gap-2.5">
                                     <div className={cn(
-                                      "w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm",
-                                      item.type === 'question' ? "bg-chart-primary/10 text-chart-primary" :
-                                      item.type === 'belief' ? "bg-chart-destructive/10 text-chart-destructive" : 
+                                      "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg",
+                                      item.type === 'question' ? "bg-primary/10 text-primary-strong" :
+                                      item.type === 'belief' ? "bg-destructive/10 text-destructive" : 
                                       item.type === 'alignment' ? "bg-muted text-primary-strong" : 
-                                      item.type === 'felt_sense' ? "bg-muted text-chart-primary" : "bg-muted text-muted-foreground"
+                                      item.type === 'felt_sense' ? "bg-muted text-primary-strong" : "bg-muted text-muted-foreground"
                                     )}>
-                                      {item.type === 'question' ? <HelpCircle size={18} /> : 
-                                       item.type === 'belief' ? <ShieldAlert size={18} /> : 
-                                       item.type === 'alignment' ? <Target size={18} /> : 
-                                       item.type === 'felt_sense' ? <Wind size={18} /> : <Fingerprint size={18} />}
+                                      {item.type === 'question' ? <HelpCircle size={14} /> : 
+                                       item.type === 'belief' ? <ShieldAlert size={14} /> : 
+                                       item.type === 'alignment' ? <Target size={14} /> : 
+                                       item.type === 'felt_sense' ? <Wind size={14} /> : <Fingerprint size={14} />}
                                     </div>
                                     <div className="min-w-0">
                                       <p className={cn(
-                                        "text-sm font-medium truncate",
+                                        "break-words text-[13px] leading-snug",
                                         item.status === 'added' ? "text-muted-foreground line-through" : "text-foreground"
                                       )}>
                                         {item.content}
                                       </p>
                                       {tool && item.status !== 'added' && (
-                                        <div className="flex items-center gap-1.5 mt-1">
-                                          <span className={cn("text-[10px] font-semibold uppercase tracking-[0.14em] px-2 py-0.5 rounded-md", tool.bg, tool.color)}>
-                                            For {tool.label}
-                                          </span>
-                                        </div>
+                                        <p className={cn("mt-0.5 text-[11px] font-medium", tool.color)}>
+                                          For {tool.label}
+                                        </p>
                                       )}
                                     </div>
                                   </div>
@@ -711,15 +711,15 @@ const JournalPage = () => {
                                       size="sm" 
                                       onClick={() => handleAddToBacklog(ref.id, item, i)}
                                       disabled={isAddingThis}
-                                      className="h-9 px-3 rounded-xl text-chart-primary hover:bg-muted font-semibold text-[11px]"
+                                      className="h-7 shrink-0 rounded-lg px-2 text-[11px] font-medium text-primary-strong"
                                     >
-                                      {isAddingThis ? <Loader2 size={12} className="animate-spin mr-1.5" /> : <PlusCircle size={14} className="mr-1.5" />}
+                                      {isAddingThis ? <Loader2 size={11} className="mr-1 animate-spin" /> : <PlusCircle size={13} className="mr-1" />}
                                       Add to backlog
                                     </Button>
                                   )}
                                   {item.status === 'added' && (
-                                    <Badge className="bg-primary text-primary-foreground border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-3 py-1 rounded-full">
-                                      <CheckCircle2 size={10} className="mr-1" /> Added
+                                    <Badge className="flex shrink-0 items-center gap-1 rounded-full border-none bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary-strong shadow-none">
+                                      <CheckCircle2 size={10} /> Added
                                     </Badge>
                                   )}
                                 </div>
@@ -735,80 +735,79 @@ const JournalPage = () => {
             </div>
           </TabsContent>
 
-          <TabsContent value="meetup" className="space-y-8 mt-0">
+          <TabsContent value="meetup" className="mt-0 space-y-4">
             <div className="grid grid-cols-1 gap-4">
               {pendingQuestions.map((q) => (
-                <Card key={q.id} className="border-none shadow-md rounded-xl bg-card hover:shadow-sm transition-all duration-500 overflow-hidden group">
-                  <CardContent className="p-8 space-y-6">
-                    <div className="flex items-start justify-between gap-8">
-                      <div className="flex items-start gap-6 flex-1 min-w-0">
-                        <div className="w-12 h-12 rounded-xl bg-muted text-chart-primary flex items-center justify-center shrink-0 shadow-sm group-hover:scale-110 transition-all">
-                          <HelpCircle size={24} />
+                <Card key={q.id} className="overflow-hidden rounded-xl border border-border bg-card">
+                  <CardContent className="space-y-4 p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 flex-1 items-start gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-strong">
+                          <HelpCircle size={17} />
                         </div>
-                        <div className="space-y-2 min-w-0">
-                          <div className="flex items-center gap-3">
-                            <Badge variant="outline" className="border-none font-medium text-xs p-0 text-muted-foreground">
+                        <div className="min-w-0 space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <Badge variant="outline" className="rounded-full border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
                               {q.source}
                             </Badge>
                             {q.clientName && (
-                              <Badge className="bg-muted text-muted-foreground border-none font-medium text-xs px-2 py-0.5 rounded-full">
+                              <Badge className="rounded-full border-none bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground shadow-none">
                                 Client: {q.clientName}
                               </Badge>
                             )}
                           </div>
-                          <p className="text-xl font-medium leading-tight text-foreground">
+                          <p className="break-words text-[15px] leading-relaxed text-foreground">
                             {q.content}
                           </p>
-                          <p className="text-xs font-medium text-muted-foreground">
+                          <p className="text-[11px] font-medium text-muted-foreground">
                             Logged {format(new Date(q.date), "MMM d, yyyy")}
                           </p>
                         </div>
                       </div>
                       
-                      <div className="flex items-center gap-2">
+                      <div className="flex shrink-0 items-center gap-1">
                         <Button 
                           variant="ghost"
                           size="icon"
-                          onClick={() => setConfirmAction({callback: () => executeDeleteQuestion(q), title: "Delete Question", description: "Delete this question?"})}
-                          className="h-11 w-11 rounded-xl text-muted-foreground hover:text-chart-destructive hover:bg-muted transition-all"
-                        
- aria-label="Delete entry"
- title="Delete entry"
->
-                          <Trash2 size={20} />
+                          onClick={() => setConfirmAction({callback: () => executeDeleteQuestion(q), title: "Delete question", description: "Delete this question?"})}
+                          className="h-8 w-8 rounded-lg text-muted-foreground opacity-60 transition-opacity hover:text-destructive hover:opacity-100"
+                          aria-label="Delete question"
+                          title="Delete question"
+                        >
+                          <Trash2 size={15} />
                         </Button>
                         <Button 
                           onClick={() => {
                             setRespondingToId(q.id);
                             setTempResponse("");
                           }}
-                          className="rounded-lg h-9 px-3.5 bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm font-medium text-[13px]"
+                          className="h-9 rounded-lg px-3.5 text-[12px] font-medium"
                         >
-                          <MessageCircle size={14} className="mr-2" /> Add Response
+                          <MessageCircle size={13} className="mr-1.5" /> Add response
                         </Button>
                       </div>
                     </div>
 
                     {respondingToId === q.id && (
-                      <div className="pt-6 border-t border-border space-y-4 animate-in slide-in-from-top-2 duration-300">
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-semibold uppercase tracking-[0.14em] text-chart-primary ml-1">Teacher's Response</Label>
+                      <div className="space-y-3 border-t border-border pt-4 animate-in slide-in-from-top-2 duration-300">
+                        <div className="space-y-1.5">
+                          <Label className="text-[11px] font-medium text-muted-foreground">Teacher’s response</Label>
                           <Textarea 
                             placeholder="Type the answer or insight from the teacher here..."
-                            className="min-h-[120px] rounded-xl border-2 border-border focus:border-primary bg-muted/30 p-6 text-base font-medium leading-relaxed"
+                            className="min-h-[110px] resize-none rounded-lg border border-border bg-background p-3 text-[13px] leading-relaxed focus-visible:ring-[3px] focus-visible:ring-ring/25"
                             value={tempResponse}
                             onChange={(e) => setTempResponse(e.target.value)}
                             autoFocus
                           />
                         </div>
-                        <div className="flex justify-end gap-3">
-                          <Button variant="ghost" onClick={() => setRespondingToId(null)} className="rounded-xl h-10 px-4 font-medium text-xs">Cancel</Button>
+                        <div className="flex justify-end gap-2">
+                          <Button variant="ghost" onClick={() => setRespondingToId(null)} className="h-9 rounded-lg px-3 text-[12px] font-medium text-muted-foreground">Cancel</Button>
                           <Button 
                             onClick={() => handleSaveResponse(q)}
                             disabled={!tempResponse.trim()}
-                            className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg h-9 px-3.5 font-medium text-[13px] shadow-sm"
+                            className="h-9 rounded-lg px-3.5 text-[12px] font-medium"
                           >
-                            Save & Archive
+                            Save & archive
                           </Button>
                         </div>
                       </div>
@@ -818,12 +817,12 @@ const JournalPage = () => {
               ))}
 
               {pendingQuestions.length === 0 && (
-                <div className="text-center py-32 bg-muted rounded-xl border-2 border-dashed border-border">
-                  <div className="w-20 h-20 bg-card rounded-xl flex items-center justify-center mx-auto mb-6 shadow-sm">
-                    <CheckCircle2 size={40} className="text-primary-strong" />
+                <div className="rounded-xl border border-dashed border-border bg-muted/30 px-6 py-16 text-center">
+                  <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+                    <CheckCircle2 size={20} className="text-primary-strong" />
                   </div>
-                  <h3 className="text-xl font-semibold text-foreground">All questions answered!</h3>
-                  <p className="text-muted-foreground mt-2">You're fully prepped for your next meetup.</p>
+                  <h3 className="text-[15px] font-semibold text-foreground">All questions answered</h3>
+                  <p className="mt-1 text-[13px] text-muted-foreground">You’re fully prepped for your next meetup.</p>
                 </div>
               )}
             </div>

@@ -96,8 +96,8 @@ export default function AssistantInput({ onSend, disabled, initialValue, autoSen
     <div className="flex flex-col gap-2 pt-3">
       <div
         className={cn(
-          "rounded-2xl border border-border bg-card shadow-sm transition-[border-color,box-shadow] duration-200",
-          "focus-within:border-ring/50 focus-within:shadow-[0_0_0_4px_hsl(var(--ring)/0.10),0_8px_24px_-12px_hsl(var(--shadow-color)/0.2)]"
+          "rounded-2xl border border-border bg-card shadow-xs transition-colors duration-150",
+          "focus-within:border-primary/40 focus-within:ring-[3px] focus-within:ring-ring/20"
         )}
       >
         <textarea
@@ -109,7 +109,7 @@ export default function AssistantInput({ onSend, disabled, initialValue, autoSen
           rows={1}
           disabled={disabled}
           // 16px on phones stops iOS Safari zooming the page on focus.
-          className="block max-h-[200px] min-h-[72px] w-full resize-none bg-transparent px-4 pb-1 pt-3.5 text-base leading-relaxed outline-none placeholder:text-muted-foreground/70 md:min-h-[84px] md:text-[14.5px]"
+          className="block max-h-[200px] min-h-[72px] w-full resize-none bg-transparent px-4 pb-1 pt-3.5 text-base leading-relaxed outline-none placeholder:text-muted-foreground/70 md:min-h-[84px] md:text-[15px]"
         />
         <div className="flex items-center gap-2 px-2.5 pb-2.5">
           <span className="hidden text-[11px] text-muted-foreground/70 md:inline">
@@ -132,7 +132,7 @@ export default function AssistantInput({ onSend, disabled, initialValue, autoSen
               onClick={() => submit()}
               disabled={!canSend}
               size="icon"
-              className={cn("h-8 w-8 rounded-full transition-transform", canSend && "scale-100", !canSend && "opacity-40")}
+              className={cn("h-8 w-8 rounded-xl transition-transform", canSend && "scale-100", !canSend && "opacity-40")}
               aria-label="Send message"
             >
               {disabled ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-4 w-4" strokeWidth={2.5} />}

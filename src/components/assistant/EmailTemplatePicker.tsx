@@ -86,7 +86,7 @@ export default function EmailTemplatePicker({ clientFirstName, currentSubject, c
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="h-7 text-[11px] gap-1.5">
+        <Button variant="outline" size="sm" className="h-8 gap-1.5 text-[12px]">
           <FileText className="h-3 w-3" /> Templates
         </Button>
       </PopoverTrigger>
@@ -95,13 +95,13 @@ export default function EmailTemplatePicker({ clientFirstName, currentSubject, c
           {loading ? (
             <div className="flex justify-center py-6"><Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /></div>
           ) : templates.length === 0 ? (
-            <p className="px-3 py-6 text-center text-xs text-muted-foreground">No templates yet — save your current message below.</p>
+            <p className="px-3 py-6 text-center text-[12px] text-muted-foreground">No templates yet — save your current message below.</p>
           ) : (
             templates.map((t) => (
               <div key={t.id} className="flex items-center gap-1 rounded-md hover:bg-muted/50 group">
-                <button onClick={() => handleApply(t)} className="flex-1 min-w-0 text-left px-3 py-2 text-xs">
-                  <div className="font-medium text-foreground truncate">{t.name}</div>
-                  {t.subject && <div className="text-muted-foreground truncate mt-0.5">{t.subject}</div>}
+                <button onClick={() => handleApply(t)} className="flex-1 min-w-0 text-left px-3 py-2 text-[13px]">
+                  <div className="font-medium text-foreground break-words">{t.name}</div>
+                  {t.subject && <div className="text-muted-foreground break-words mt-0.5 text-[12px]">{t.subject}</div>}
                 </button>
                 <Button
                   variant="ghost" size="icon"
@@ -124,19 +124,19 @@ export default function EmailTemplatePicker({ clientFirstName, currentSubject, c
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="Template name"
-                className="h-7 text-xs"
+                className="h-9 text-base md:h-8 md:text-[13px]"
                 autoFocus
                 onKeyDown={(e) => { if (e.key === "Enter") handleSaveCurrent(); }}
               />
-              <Button size="icon" className="h-7 w-7 shrink-0" onClick={handleSaveCurrent} disabled={saving} aria-label="Save template" title="Save template" >
+              <Button size="icon" className="h-8 w-8 shrink-0" onClick={handleSaveCurrent} disabled={saving} aria-label="Save template" title="Save template" >
                 {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
               </Button>
-              <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={() => setShowSaveForm(false)} aria-label="Cancel saving template" title="Cancel saving template" >
+              <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => setShowSaveForm(false)} aria-label="Cancel saving template" title="Cancel saving template" >
                 <X className="h-3.5 w-3.5" />
               </Button>
             </div>
           ) : (
-            <Button variant="ghost" size="sm" className="w-full h-7 text-[11px] gap-1.5 justify-start" onClick={() => setShowSaveForm(true)}>
+            <Button variant="ghost" size="sm" className="w-full h-8 text-[13px] gap-1.5 justify-start" onClick={() => setShowSaveForm(true)}>
               <Plus className="h-3 w-3" /> Save current message as template
             </Button>
           )}

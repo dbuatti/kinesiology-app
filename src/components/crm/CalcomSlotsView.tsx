@@ -504,7 +504,7 @@ const CalcomSlotsView = () => {
     // Sort bookings chronologically
     allBookings.sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
 
-    let text = "📋 Booked Appointments Schedule:\n\n";
+    let text = "Booked appointments schedule:\n\n";
     allBookings.forEach((b, idx) => {
       const dateObj = new Date(b.start);
       const formattedDate = format(dateObj, "EEEE, MMMM do, yyyy");
@@ -543,29 +543,29 @@ const CalcomSlotsView = () => {
   }, [dateRange]);
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-700">
+    <div className="space-y-4">
       {/* Row 1: Stats + Week Nav + Open Cal.com */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-card p-5 rounded-2xl border border-border shadow-sm">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-card p-4 rounded-xl border border-border shadow-xs">
         <div className="flex items-center gap-6">
           <div className="flex flex-col">
-            <p className="text-xs font-medium text-muted-foreground mb-1">Available Slots</p>
+            <p className="text-[11px] font-medium text-muted-foreground mb-1">Available slots</p>
             <div className="flex items-center gap-2">
-              <span className="text-3xl font-semibold text-primary-strong">{stats.totalSlots}</span>
-              <Badge variant="outline" className="bg-primary/10 text-primary-strong border-primary/25 font-bold">Open</Badge>
+              <span className="font-serif text-[26px] font-medium tracking-[-0.02em] text-primary-strong tabular-nums">{stats.totalSlots}</span>
+              <Badge variant="outline" className="bg-primary/10 text-primary-strong border-primary/20 text-[11px] font-medium">Open</Badge>
             </div>
           </div>
           <div className="w-px h-10 bg-border hidden md:block" />
           <div className="flex flex-col">
-            <p className="text-xs font-medium text-muted-foreground mb-1">Upcoming Bookings</p>
+            <p className="text-[11px] font-medium text-muted-foreground mb-1">Upcoming bookings</p>
             <div className="flex items-center gap-2">
-              <span className="text-3xl font-semibold text-primary-strong">{stats.totalBookings}</span>
-              <Badge variant="outline" className="bg-primary/5 text-primary-strong border-primary/20 font-bold">Confirmed</Badge>
+              <span className="font-serif text-[26px] font-medium tracking-[-0.02em] text-primary-strong tabular-nums">{stats.totalBookings}</span>
+              <Badge variant="outline" className="bg-primary/10 text-primary-strong border-primary/20 text-[11px] font-medium">Confirmed</Badge>
             </div>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex flex-wrap bg-muted p-1 rounded-xl">
+          <div className="flex flex-wrap bg-muted p-1 rounded-lg">
             {[2, 4, 8, 12, 24, 52].map(w => (
               <Button 
                 key={w}
@@ -573,26 +573,25 @@ const CalcomSlotsView = () => {
                 size="sm" 
                 onClick={() => setWeeks(w)}
                 className={cn(
-                  "h-8 px-3 sm:px-4 rounded-lg text-[11px] font-semibold",
-                  weeks === w ? "bg-card text-primary-strong shadow-sm ring-1 ring-primary/20" : "text-muted-foreground"
+                  "h-8 px-3 rounded-lg text-[11px] font-medium tabular-nums",
+                  weeks === w ? "bg-card text-primary-strong shadow-xs ring-1 ring-primary/20" : "text-muted-foreground"
                 )}
               >
-                {w}W
+                {w}w
               </Button>
             ))}
           </div>
 
-          <div className="flex bg-muted p-1 rounded-xl">
+          <div className="flex bg-muted p-1 rounded-lg">
             <Button 
               variant="ghost" 
               size="icon" 
               onClick={() => setWeeksOffset(prev => prev - 1)}
               disabled={weeksOffset <= 0}
               className="h-8 w-8 rounded-lg"
-            
- aria-label="Previous weeks"
- title="Previous weeks"
->
+              aria-label="Previous weeks"
+              title="Previous weeks"
+            >
               <ArrowLeft size={16} />
             </Button>
             <Button 
@@ -600,10 +599,9 @@ const CalcomSlotsView = () => {
               size="icon" 
               onClick={() => setWeeksOffset(prev => prev + 1)}
               className="h-8 w-8 rounded-lg"
-            
- aria-label="Next weeks"
- title="Next weeks"
->
+              aria-label="Next weeks"
+              title="Next weeks"
+            >
               <ArrowRight size={16} />
             </Button>
           </div>
@@ -614,7 +612,7 @@ const CalcomSlotsView = () => {
             href="https://cal.com/dashboard"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground transition-colors"
+            className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
             <ExternalLink size={12} />
             Open Cal.com
@@ -630,12 +628,12 @@ const CalcomSlotsView = () => {
             className="flex items-center gap-2 group"
           >
             <div className={cn(
-              "w-4 h-4 rounded border-2 flex items-center justify-center transition-all",
+              "w-4 h-4 rounded border flex items-center justify-center transition-colors",
               showOnlyAvailable ? "bg-primary border-primary" : "border-border group-hover:border-primary/40"
             )}>
               {showOnlyAvailable && <Check size={10} className="text-primary-foreground" />}
             </div>
-            <span className="text-[11px] font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
+            <span className="text-[11px] font-medium text-muted-foreground group-hover:text-foreground transition-colors">
               Show only available days
             </span>
           </button>
@@ -643,17 +641,17 @@ const CalcomSlotsView = () => {
           <div className="hidden h-4 w-px bg-border sm:block" />
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-muted-foreground">Session type:</span>
+            <span className="text-[11px] font-medium text-muted-foreground">Session type</span>
             <Select value={eventTypeId} onValueChange={(val) => {
               setEventTypeId(val);
               setTimeout(fetchSlots, 100);
             }}>
-              <SelectTrigger className="h-8 w-[160px] sm:w-[180px] rounded-xl bg-card border-border font-bold text-[11px]">
+              <SelectTrigger className="h-9 w-[160px] sm:w-[180px] rounded-lg bg-card border-border font-medium text-[13px]">
                 <SelectValue placeholder="Select type" />
               </SelectTrigger>
-              <SelectContent className="rounded-xl border-none shadow-2xl">
+              <SelectContent className="rounded-lg border border-border shadow-md">
                 {CALCOM_CONFIG.EVENT_TYPES.map(type => (
-                  <SelectItem key={type.id} value={type.id} className="rounded-lg text-[11px] font-bold">
+                  <SelectItem key={type.id} value={type.id} className="rounded-md text-[13px] font-medium">
                     {type.name} (${type.price})
                   </SelectItem>
                 ))}
@@ -665,7 +663,7 @@ const CalcomSlotsView = () => {
 
           <Collapsible open={configOpen} onOpenChange={setConfigOpen}>
             <CollapsibleTrigger asChild>
-              <Button variant="ghost" size="sm" className="text-[11px] font-semibold text-muted-foreground hover:text-foreground">
+              <Button variant="ghost" size="sm" className="h-9 text-[13px] font-medium text-muted-foreground hover:text-foreground">
                 <Settings2 size={14} className="mr-2" />
                 Advanced
                 {configOpen ? <ChevronUp size={12} className="ml-1" /> : <ChevronDown size={12} className="ml-1" />}
@@ -674,42 +672,42 @@ const CalcomSlotsView = () => {
           </Collapsible>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <Button 
             variant="outline"
             size="sm"
             onClick={handleCopyBookings}
             disabled={loading}
-            className="h-8 px-3 rounded-lg border-warning/20 text-warning-strong hover:bg-warning/10 font-semibold text-[11px]"
+            className="h-9 px-3 rounded-lg font-medium text-[13px]"
           >
-            {copied === 'bookings' ? <Check size={12} className="mr-1.5" /> : <Copy size={12} className="mr-1.5" />}
-            Copy Bookings
+            {copied === 'bookings' ? <Check size={14} className="mr-1.5" /> : <Copy size={14} className="mr-1.5" />}
+            Copy bookings
           </Button>
           <Button 
             variant="outline"
             size="sm"
             onClick={handleCopyAll}
             disabled={loading}
-            className="h-8 px-3 rounded-lg border-warning/20 text-warning-strong hover:bg-warning/10 font-semibold text-[11px]"
+            className="h-9 px-3 rounded-lg font-medium text-[13px]"
           >
-            {copied === 'all' ? <Check size={12} className="mr-1.5" /> : <Copy size={12} className="mr-1.5" />}
-            Copy All
+            {copied === 'all' ? <Check size={14} className="mr-1.5" /> : <Copy size={14} className="mr-1.5" />}
+            Copy all
           </Button>
           <Button 
             size="sm"
             onClick={() => fetchSlots()} 
             disabled={loading}
-            className="h-8 px-3 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-[11px]"
+            className="h-9 px-3 rounded-lg font-medium text-[13px]"
           >
-            {loading ? <Loader2 className="mr-1.5 h-3 w-3 animate-spin" /> : <RefreshCw size={12} className="mr-1.5" />}
+            {loading ? <Loader2 className="mr-1.5 h-3 w-3 animate-spin" /> : <RefreshCw size={14} className="mr-1.5" />}
             Refresh
           </Button>
         </div>
       </div>
 
       {/* Row 3: Quick Copy */}
-      <div className="px-4 py-2.5 bg-muted/50 rounded-xl border border-border/60 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium text-muted-foreground mr-1">Quick Copy</span>
+      <div className="px-3 py-2 bg-muted/50 rounded-lg border border-border flex flex-wrap items-center gap-1.5">
+        <span className="text-[11px] font-medium text-muted-foreground mr-1">Quick copy</span>
         <div className="w-px h-3 bg-border" />
         
         <Button
@@ -717,12 +715,12 @@ const CalcomSlotsView = () => {
           size="sm"
           onClick={handleCopyInstaNote}
           className={cn(
-            "h-7 px-2.5 rounded-lg text-[11px] font-semibold transition-all",
-            copied === 'insta' ? "bg-rose-50 text-primary-foreground hover:bg-rose-600" : "text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-900/30"
+            "h-8 px-2.5 rounded-lg text-[11px] font-medium transition-colors",
+            copied === 'insta' ? "bg-primary/10 text-primary-strong" : "text-muted-foreground hover:bg-primary/10 hover:text-primary-strong"
           )}
         >
-          {copied === 'insta' ? <Check size={11} className="mr-1" /> : <Instagram size={11} className="mr-1" />}
-          Insta Note
+          {copied === 'insta' ? <Check size={12} className="mr-1" /> : <Instagram size={12} className="mr-1" />}
+          Insta note
         </Button>
 
         <div className="w-px h-3 bg-border" />
@@ -734,11 +732,11 @@ const CalcomSlotsView = () => {
             size="sm"
             onClick={() => handleCopyDay(day)}
             className={cn(
-              "h-7 px-2.5 rounded-lg text-[11px] font-semibold transition-all",
-              copied === day ? "bg-primary text-primary-foreground hover:bg-primary" : "text-muted-foreground hover:bg-warning/10 dark:hover:bg-warning/10 hover:text-warning-strong"
+              "h-8 px-2.5 rounded-lg text-[11px] font-medium transition-colors",
+              copied === day ? "bg-primary/10 text-primary-strong" : "text-muted-foreground hover:bg-primary/10 hover:text-primary-strong"
             )}
           >
-            {copied === day ? <Check size={11} className="mr-1" /> : <Copy size={11} className="mr-1" />}
+            {copied === day ? <Check size={12} className="mr-1" /> : <Copy size={12} className="mr-1" />}
             {day.slice(0, 3)}
           </Button>
         ))}
@@ -746,79 +744,76 @@ const CalcomSlotsView = () => {
 
         <Collapsible open={configOpen}>
           <CollapsibleContent className="animate-in slide-in-from-top-2 duration-300">
-            <Card className="border border-border shadow-sm bg-muted/30 rounded-2xl p-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label className="text-xs font-medium text-muted-foreground ml-1">Event Type ID</label>
+            <div className="border border-border bg-muted/30 rounded-xl p-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-medium text-muted-foreground">Event type ID</label>
                   <Input 
                     placeholder="e.g. 4279898" 
                     value={eventTypeId}
                     onChange={(e) => setEventTypeId(e.target.value)}
-                    className="h-10 rounded-xl bg-card border-border font-bold text-xs"
+                    className="h-9 rounded-lg bg-card border-border font-medium text-[16px] sm:text-[13px]"
                   />
                 </div>
-                <div className="space-y-2">
-                  <label className="text-xs font-medium text-muted-foreground ml-1">Schedule ID</label>
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-medium text-muted-foreground">Schedule ID</label>
                   <Input 
                     placeholder="Optional override" 
                     value={scheduleId}
                     onChange={(e) => setScheduleId(e.target.value)}
-                    className="h-10 rounded-xl bg-card border-border font-bold text-xs"
+                    className="h-9 rounded-lg bg-card border-border font-medium text-[16px] sm:text-[13px]"
                   />
                 </div>
               </div>
-            </Card>
+            </div>
           </CollapsibleContent>
         </Collapsible>
 
       {error && (
-        <Alert variant="destructive" className="bg-rose-50 border-rose-200 rounded-2xl">
-          <AlertCircle className="h-5 w-5 text-rose-600" />
-          <AlertDescription className="text-sm text-rose-900 font-bold">
+        <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 rounded-xl">
+          <AlertCircle className="h-4 w-4 text-destructive-strong" />
+          <AlertDescription className="text-[13px] text-destructive-strong font-medium">
             Error: {error}
           </AlertDescription>
         </Alert>
       )}
 
       {loading && Object.keys(slots).length === 0 ? (
-        <div className="py-32 flex flex-col items-center justify-center gap-6">
-          <div className="relative">
-            <div className="w-20 h-20 rounded-2xl bg-primary/10 animate-pulse" />
-            <Loader2 className="absolute inset-0 m-auto w-10 h-10 text-primary-strong animate-spin" />
-          </div>
-          <p className="text-xs font-medium text-muted-foreground">Syncing with Cal.com...</p>
+        <div className="py-24 flex flex-col items-center justify-center gap-3">
+          <Loader2 className="w-6 h-6 text-primary-strong animate-spin" />
+          <p className="text-[13px] font-medium text-muted-foreground">Syncing with Cal.com…</p>
         </div>
       ) : (
-        <div className="space-y-10">
+        <div className="space-y-8">
           {groupedWeeks.map((week, weekIdx) => (
-            <div key={weekIdx} className="space-y-6">
-              <div className="flex items-center gap-4 px-4">
-                <div className="w-10 h-10 rounded-xl bg-warning/10 dark:bg-warning/10 flex items-center justify-center text-warning-strong shadow-sm">
-                  <CalendarDays size={20} />
+            <div key={weekIdx} className="space-y-4">
+              <div className="flex items-center gap-3 px-1">
+                <div className="w-9 h-9 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary-strong">
+                  <CalendarDays size={16} />
                 </div>
-                <h3 className="text-xl font-serif font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                <h3 className="font-serif text-[18px] font-medium tracking-[-0.01em] text-foreground">
                   Week of {format(new Date(week[0]), "MMM d")}
                 </h3>
-                <div className="flex-1 h-[2px] bg-muted rounded-full" />
+                <div className="flex-1 h-px bg-border" />
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => handleCopyWeek(week)}
                   className={cn(
-                    "h-8 px-3 rounded-lg text-[11px] font-semibold shrink-0 transition-all",
+                    "h-9 px-3 rounded-lg text-[13px] font-medium shrink-0 transition-colors",
                     copied === `week-${week[0]}`
-                      ? "bg-primary text-primary-foreground hover:bg-primary"
-                      : "text-muted-foreground hover:bg-primary/5 hover:text-primary-strong"
+                      ? "bg-primary/10 text-primary-strong"
+                      : "text-muted-foreground hover:bg-primary/10 hover:text-primary-strong"
                   )}
                 >
                   {copied === `week-${week[0]}`
-                    ? <><Check size={12} className="mr-1.5" />Copied!</>
-                    : <><Copy size={12} className="mr-1.5" />Copy Week</>
+                    ? <><Check size={12} className="mr-1.5" />Copied</>
+                    : <><Copy size={12} className="mr-1.5" />Copy week</>
                   }
                 </Button>
               </div>
               
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {week.map(date => {
                   const daySlots = slots[date] || [];
                   const dayBookings = bookings[date] || [];
@@ -836,58 +831,55 @@ const CalcomSlotsView = () => {
 
                   return (
                     <Card key={date} className={cn(
-                      "border-none shadow-xl rounded-2xl overflow-hidden group hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex flex-col",
-                      isBlocked ? "bg-muted/50 dark:bg-muted/50 border-2 border-dashed border-border dark:border-border" : "bg-card"
+                      "rounded-xl border overflow-hidden flex flex-col",
+                      isBlocked ? "bg-muted/40 border-dashed border-border" : "bg-card border-border"
                     )}>
-                      <CardHeader className={cn(
-                        "transition-colors p-6 pb-4",
-                        isBlocked ? "bg-muted/50 dark:bg-card/80" : "bg-card"
-                      )}>
-                        <div className="flex items-start justify-between">
-                          <div className="flex items-center gap-4">
+                      <CardHeader className="p-4 pb-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-center gap-3">
                             <div className={cn(
-                              "w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500",
-                              isBlocked ? "bg-muted scale-95" : "bg-primary/10"
+                              "w-10 h-10 rounded-lg flex items-center justify-center",
+                              isBlocked ? "bg-muted" : "bg-primary/10"
                             )}>
-                              {isBlocked ? <Ban size={22} className="text-muted-foreground" /> : <Calendar size={22} className="text-primary" />}
+                              {isBlocked ? <Ban size={18} className="text-muted-foreground" /> : <Calendar size={18} className="text-primary-strong" />}
                             </div>
                             <div>
                               <CardTitle className={cn(
-                                "text-xl font-serif font-bold",
+                                "font-serif text-[18px] font-medium tracking-[-0.01em]",
                                 isBlocked ? "text-muted-foreground" : "text-foreground"
                               )}>
                                 {format(new Date(date), "EEEE")}
                               </CardTitle>
-                              <CardDescription className="font-semibold text-[10px] uppercase tracking-[0.14em] text-primary-strong mt-0.5">
+                              <CardDescription className="font-medium text-[11px] text-muted-foreground mt-0.5 tabular-nums">
                                 {format(new Date(date), "MMM d, yyyy")}
                               </CardDescription>
                             </div>
                           </div>
                           <Badge className={cn(
-                            "border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-2 py-0.5 rounded-full shadow-sm",
-                            isBlocked ? "bg-rose-100 text-rose-600" : "bg-primary/10 text-primary-strong"
+                            "border font-medium text-[11px] px-2 py-0.5 rounded-md",
+                            isBlocked ? "bg-muted text-muted-foreground border-border" : "bg-primary/10 text-primary-strong border-primary/20"
                           )}>
-                            {isBlocked ? "Blocked" : `${daySlots.length} Slots`}
+                            {isBlocked ? "Blocked" : `${daySlots.length} slot${daySlots.length === 1 ? "" : "s"}`}
                           </Badge>
                         </div>
                       </CardHeader>
                       
-                      <CardContent className="p-6 pt-0 space-y-6 flex-1 flex flex-col">
-                        <div className="h-px bg-muted w-full" />
+                      <CardContent className="p-4 pt-0 space-y-4 flex-1 flex flex-col">
+                        <div className="h-px bg-border" />
                         
                         {isBlocked ? (
-                          <div className="flex-1 flex flex-col items-center justify-center py-8 text-center space-y-4 animate-in fade-in zoom-in-95 duration-500">
-                            <div className="w-16 h-16 rounded-2xl bg-rose-50 dark:bg-rose-900/20 flex items-center justify-center mx-auto border border-rose-100 dark:border-rose-900/30 shadow-inner">
-                              <ShieldAlert size={28} className="text-rose-400" />
+                          <div className="flex-1 flex flex-col items-center justify-center py-6 text-center space-y-3">
+                            <div className="w-12 h-12 rounded-lg bg-muted flex items-center justify-center mx-auto border border-border">
+                              <ShieldAlert size={20} className="text-muted-foreground" />
                             </div>
                             <div className="space-y-1">
-                              <p className="text-base font-serif font-bold text-foreground dark:text-foreground">Day Blocked</p>
-                              <p className="text-[10px] font-medium text-muted-foreground">Manual override active</p>
+                              <p className="text-[13px] font-semibold text-foreground">Day blocked</p>
+                              <p className="text-[11px] font-medium text-muted-foreground">Manual override active</p>
                             </div>
                             <Button 
                               variant="outline" 
                               size="sm" 
-                              className="h-9 px-3.5 rounded-lg border-primary/30 text-primary-strong hover:bg-primary/10 font-medium text-[13px] shadow-sm"
+                              className="h-9 px-3.5 rounded-lg border-primary/30 text-primary-strong hover:bg-primary/10 font-medium text-[13px]"
                               onClick={() => setConfirmAction({
                                 callback: () => handleToggleBlock(date, true),
                                 title: "Unblock day?",
@@ -896,45 +888,46 @@ const CalcomSlotsView = () => {
                               disabled={processingDate === date}
                             >
                               {processingDate === date ? <Loader2 size={14} className="animate-spin mr-2" /> : <Unlock size={14} className="mr-2" />}
-                              Unblock Day
+                              Unblock day
                             </Button>
                           </div>
                         ) : (
                           <>
                             {dayBookings.length > 0 && (
-                              <div className="space-y-3">
-                                <p className="text-xs font-medium text-muted-foreground ml-1">Confirmed Sessions</p>
+                              <div className="space-y-2">
+                                <p className="text-[11px] font-medium text-muted-foreground">Confirmed sessions</p>
                                 <div className="grid grid-cols-1 gap-2">
                                   {dayBookings.map((booking) => (
                                     <div 
                                       key={booking.id} 
-                                      className="flex items-center justify-between p-3 rounded-2xl bg-primary text-primary-foreground shadow-lg border border-primary/80 group/booking"
+                                      className="flex items-center justify-between p-3 rounded-xl bg-primary/10 border border-primary/20 group/booking"
                                     >
                                       <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                        <div className="w-8 h-8 rounded-lg bg-card/10 flex items-center justify-center shrink-0 border border-primary-foreground/10">
-                                          <User size={14} className="text-primary-foreground/70" />
+                                        <div className="w-8 h-8 rounded-lg bg-primary/15 flex items-center justify-center shrink-0 border border-primary/20">
+                                          <User size={14} className="text-primary-strong" />
                                         </div>
                                         <div className="min-w-0 flex-1">
-                                          <p className="text-sm font-semibold truncate leading-tight">{booking.attendeeName}</p>
+                                          <p className="text-[13px] font-semibold truncate leading-tight text-foreground">{booking.attendeeName}</p>
                                           <div className="flex items-center gap-1.5 mt-1">
                                             <span className={cn(
-                                              "text-[10px] font-semibold uppercase tracking-[0.14em] px-1.5 py-0.5 rounded-full shrink-0",
-                                              isVoiceTitle(booking.title) ? "bg-rose-500/30 text-rose-200" : "bg-primary/30 text-primary"
+                                              "text-[11px] font-medium px-1.5 py-0.5 rounded-md shrink-0",
+                                              isVoiceTitle(booking.title) ? "bg-chart-destructive/10 text-destructive-strong" : "bg-primary/15 text-primary-strong"
                                             )}>
                                               {isVoiceTitle(booking.title) ? "Voice" : "FNH"}
                                             </span>
-                                            <p className="text-[10px] font-bold text-primary-foreground/70 uppercase tracking-[0.14em] truncate">
+                                            <p className="text-[11px] font-medium text-muted-foreground tabular-nums truncate">
                                               {format(new Date(booking.start), "h:mm a")}
                                             </p>
                                           </div>
                                         </div>
                                       </div>
-                                      <div className="hidden group-hover/booking:flex items-center gap-1 shrink-0 pl-1">
+                                      <div className="flex items-center gap-0.5 shrink-0 pl-1">
                                         <Button
                                           variant="ghost"
                                           size="icon"
-                                          className="h-8 w-8 rounded-lg text-primary-foreground/70 hover:text-warning-strong hover:bg-warning/20 opacity-0 group-hover/booking:opacity-100 transition-all"
+                                          className="h-8 w-8 rounded-lg text-muted-foreground hover:text-primary-strong hover:bg-primary/10"
                                           title="Reschedule"
+                                          aria-label="Reschedule booking"
                                           onClick={() => { setRescheduleBooking(booking); fetchSlots(booking.uid); }}
                                         >
                                           <CalendarClock size={14} />
@@ -942,29 +935,27 @@ const CalcomSlotsView = () => {
                                         <Button
                                           variant="ghost"
                                           size="icon"
-                                          className="h-8 w-8 rounded-lg text-primary-foreground/70 hover:text-primary hover:bg-primary/100 opacity-0 group-hover/booking:opacity-100 transition-all"
+                                          className="h-8 w-8 rounded-lg text-muted-foreground hover:text-primary-strong hover:bg-primary/10"
                                           onClick={() => handleSendOnboarding(booking)}
                                           disabled={sendingEmail === booking.uid}
-                                        
- aria-label="Resend onboarding email"
- title="Resend onboarding email"
->
+                                          aria-label="Resend onboarding email"
+                                          title="Resend onboarding email"
+                                        >
                                           {sendingEmail === booking.uid ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
                                         </Button>
                                         <Button
                                           variant="ghost"
                                           size="icon"
-                                          className="h-8 w-8 rounded-lg text-primary-foreground/70 hover:text-rose-400 hover:bg-rose-500/20 opacity-0 group-hover/booking:opacity-100 transition-all"
+                                          className="h-8 w-8 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                                           onClick={() => setConfirmAction({
                                             callback: () => handleCancelBooking(booking.uid, booking.attendeeName),
                                             title: "Cancel booking?",
                                             description: `Are you sure you want to cancel the booking for ${booking.attendeeName}?`
                                           })}
                                           disabled={processingBooking === booking.uid}
-                                        
- aria-label="Cancel booking"
- title="Cancel booking"
->
+                                          aria-label="Cancel booking"
+                                          title="Cancel booking"
+                                        >
                                           {processingBooking === booking.uid ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
                                         </Button>
                                       </div>
@@ -975,8 +966,8 @@ const CalcomSlotsView = () => {
                             )}
 
                             {daySlots.length > 0 && (
-                              <div className="space-y-3 flex-1">
-                                <p className="text-xs font-medium text-muted-foreground ml-1">Available Slots</p>
+                              <div className="space-y-2 flex-1">
+                                <p className="text-[11px] font-medium text-muted-foreground">Available slots</p>
                                 <div className="grid grid-cols-2 gap-2">
                                   {visibleSlots.map((slot, idx) => {
                                     const timeStr = slot.time || slot.start;
@@ -984,9 +975,9 @@ const CalcomSlotsView = () => {
                                       <button 
                                         key={idx} 
                                         onClick={() => handleSlotClick(date, timeStr)}
-                                        className="flex items-center justify-center p-2.5 rounded-xl bg-muted/50 border border-border text-[10px] font-semibold text-foreground hover:bg-primary hover:border-primary hover:text-primary-foreground transition-all group/slot shadow-sm"
+                                        className="flex h-9 items-center justify-center rounded-lg bg-card border border-border text-[11px] font-medium tabular-nums text-foreground hover:bg-primary/10 hover:border-primary/30 hover:text-primary-strong transition-colors group/slot"
                                       >
-                                        <Clock size={12} className="mr-1.5 opacity-40 group-hover/slot:opacity-100 transition-opacity" />
+                                        <Clock size={11} className="mr-1.5 opacity-50 group-hover/slot:opacity-100 transition-opacity" />
                                         {format(new Date(timeStr), "h:mm a")}
                                       </button>
                                     );
@@ -997,23 +988,23 @@ const CalcomSlotsView = () => {
                                     variant="ghost" 
                                     size="sm" 
                                     onClick={() => toggleDayExpansion(date)}
-                                    className="w-full h-8 rounded-lg text-[11px] font-semibold text-primary-strong hover:bg-primary/5"
+                                    className="w-full h-8 rounded-lg text-[11px] font-medium text-primary-strong hover:bg-primary/10"
                                   >
                                     {isExpanded ? (
-                                      <><ChevronUp size={12} className="mr-1.5" /> Show Less</>
+                                      <><ChevronUp size={12} className="mr-1.5" /> Show less</>
                                     ) : (
-                                      <><ChevronDown size={12} className="mr-1.5" /> Show {daySlots.length - 6} More</>
+                                      <><ChevronDown size={12} className="mr-1.5" /> Show {daySlots.length - 6} more</>
                                     )}
                                   </Button>
                                 )}
                               </div>
                             )}
 
-                            <div className="pt-4 border-t border-border/50 mt-auto">
+                            <div className="pt-3 border-t border-border mt-auto">
                               <Button 
                                 variant="ghost" 
                                 size="sm" 
-                                className="w-full h-9 px-4 text-[13px] font-medium rounded-lg text-rose-600 hover:bg-rose-50 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center gap-2"
+                                className="w-full h-9 px-4 text-[13px] font-medium rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive-strong flex items-center justify-center gap-2"
                                 onClick={() => setConfirmAction({
                                   callback: () => handleToggleBlock(date, false),
                                   title: "Block day?",
@@ -1022,7 +1013,7 @@ const CalcomSlotsView = () => {
                                 disabled={processingDate === date}
                               >
                                 {processingDate === date ? <Loader2 size={14} className="animate-spin" /> : <Ban size={14} />}
-                                Block Full Day
+                                Block full day
                               </Button>
                             </div>
                           </>
@@ -1038,31 +1029,31 @@ const CalcomSlotsView = () => {
       )}
 
       {!loading && dateRange.every(date => !blockedDates.includes(date) && (slots[date] || []).length === 0 && (bookings[date] || []).length === 0) && (
-        <div className="text-center py-32 bg-muted/30 rounded-2xl border-2 border-dashed border-border">
-          <div className="mx-auto w-24 h-24 bg-card rounded-2xl flex items-center justify-center mb-8 shadow-2xl">
-            <CalendarDays className="text-muted-foreground" size={48} />
+        <div className="text-center py-16 bg-muted/30 rounded-xl border border-dashed border-border">
+          <div className="mx-auto w-16 h-16 bg-card rounded-xl border border-border flex items-center justify-center mb-4">
+            <CalendarDays className="text-muted-foreground" size={28} />
           </div>
-          <p className="text-foreground font-semibold text-2xl">No availability found</p>
-          <p className="text-muted-foreground mt-2 mb-10 font-medium max-w-xs mx-auto">Try increasing the lookahead range or check your Cal.com settings.</p>
-          <Button variant="outline" className="h-14 px-10 border-border hover:bg-card rounded-2xl font-semibold text-xs shadow-lg" onClick={() => fetchSlots()}>
-            Retry Sync
+          <p className="text-foreground font-serif text-[26px] font-medium tracking-[-0.02em]">No availability found</p>
+          <p className="text-muted-foreground mt-1 mb-6 text-[13px] max-w-sm mx-auto">Try increasing the lookahead range or check your Cal.com settings.</p>
+          <Button variant="outline" className="h-9 px-4 border-border rounded-lg font-medium text-[13px]" onClick={() => fetchSlots()}>
+            Retry sync
           </Button>
         </div>
       )}
 
       {/* Reschedule Dialog */}
       <Dialog open={!!rescheduleBooking} onOpenChange={(open) => { if (!open) setRescheduleBooking(null); }}>
-        <DialogContent className="sm:max-w-[640px] max-h-[85vh] overflow-y-auto rounded-2xl p-0">
-          <div className="p-10">
-            <DialogHeader className="mb-8">
-              <div className="flex items-center gap-4 mb-2">
-                <div className="w-14 h-14 rounded-2xl bg-warning text-primary-foreground flex items-center justify-center shadow-xl">
-                  <CalendarClock size={28} />
+        <DialogContent className="sm:max-w-[640px] max-h-[85vh] overflow-y-auto rounded-xl p-0">
+          <div className="p-6">
+            <DialogHeader className="mb-5">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 text-primary-strong flex items-center justify-center shrink-0">
+                  <CalendarClock size={18} />
                 </div>
                 <div>
-                  <DialogTitle className="text-3xl font-serif font-bold tracking-tight">Reschedule</DialogTitle>
-                  <DialogDescription className="text-base font-medium">
-                    Moving <span className="font-bold text-foreground">{rescheduleBooking?.attendeeName}</span> from{" "}
+                  <DialogTitle className="text-xl font-serif font-medium tracking-tight">Reschedule</DialogTitle>
+                  <DialogDescription className="text-[13px] text-muted-foreground">
+                    Moving <span className="font-semibold text-foreground">{rescheduleBooking?.attendeeName}</span> from{" "}
                     {rescheduleBooking && format(new Date(rescheduleBooking.start), "EEE MMM d 'at' h:mm a")}
                   </DialogDescription>
                 </div>
@@ -1079,19 +1070,19 @@ const CalcomSlotsView = () => {
 
               if (availableSlotsByDate.length === 0) {
                 return (
-                  <div className="text-center py-12 text-muted-foreground">
-                    <CalendarDays size={40} className="mx-auto mb-4 text-muted-foreground/60" />
-                    <p className="font-bold">No available slots found in the current range.</p>
-                    <p className="text-sm mt-1">Try increasing the week range and refresh.</p>
+                  <div className="text-center py-10 text-muted-foreground">
+                    <CalendarDays size={32} className="mx-auto mb-3" />
+                    <p className="text-[13px] font-medium text-foreground">No available slots found in the current range.</p>
+                    <p className="text-[11px] mt-1">Try increasing the week range and refresh.</p>
                   </div>
                 );
               }
 
               return (
-                <div className="space-y-6">
+                <div className="space-y-5">
                   {availableSlotsByDate.map(({ date, daySlots }) => (
                     <div key={date} className="space-y-2">
-                      <p className="text-xs font-medium text-muted-foreground ml-1">
+                      <p className="text-[11px] font-medium text-muted-foreground">
                         {format(new Date(date), "EEEE, MMMM d")}
                       </p>
                       <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
@@ -1105,12 +1096,12 @@ const CalcomSlotsView = () => {
                               disabled={rescheduling || isCurrentTime}
                               onClick={() => handleConfirmReschedule(timeStr)}
                               className={cn(
-                                "flex items-center justify-center gap-1.5 p-2.5 rounded-xl text-[10px] font-semibold border transition-all",
+                                "flex h-9 items-center justify-center gap-1.5 rounded-lg text-[11px] font-medium tabular-nums border transition-colors",
                                 isCurrentTime
                                   ? "bg-muted border-border text-muted-foreground cursor-not-allowed line-through"
                                   : rescheduling
                                     ? "opacity-50 cursor-wait bg-muted border-border text-foreground"
-                                    : "bg-muted/50 border-border text-foreground hover:bg-warning hover:border-warning hover:text-primary-foreground shadow-sm"
+                                    : "bg-card border-border text-foreground hover:bg-primary/10 hover:border-primary/30 hover:text-primary-strong"
                               )}
                             >
                               {rescheduling ? <Loader2 size={11} className="animate-spin" /> : <Clock size={11} className="opacity-60" />}
@@ -1129,16 +1120,16 @@ const CalcomSlotsView = () => {
       </Dialog>
 
       <Dialog open={bookingDialogOpen} onOpenChange={setBookingDialogOpen}>
-        <DialogContent className="sm:max-w-[550px] max-h-[90vh] overflow-y-auto rounded-2xl p-0">
-          <div className="p-10">
-            <DialogHeader className="mb-8">
-              <div className="flex items-center gap-4 mb-2">
-                <div className="w-14 h-14 rounded-2xl bg-primary/10 text-primary-strong flex items-center justify-center shadow-xl">
-                  <CalendarPlus size={28} />
+        <DialogContent className="sm:max-w-[550px] max-h-[90vh] overflow-y-auto rounded-xl p-0">
+          <div className="p-6">
+            <DialogHeader className="mb-5">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 text-primary-strong flex items-center justify-center shrink-0">
+                  <CalendarPlus size={18} />
                 </div>
                 <div>
-                  <DialogTitle className="text-3xl font-serif font-bold tracking-tight">Book Client</DialogTitle>
-                  <DialogDescription className="text-base font-medium">Schedule a session for the selected time slot.</DialogDescription>
+                  <DialogTitle className="text-xl font-serif font-medium tracking-tight">Book client</DialogTitle>
+                  <DialogDescription className="text-[13px] text-muted-foreground">Schedule a session for the selected time slot.</DialogDescription>
                 </div>
               </div>
             </DialogHeader>
@@ -1160,16 +1151,16 @@ const CalcomSlotsView = () => {
 
       {/* Slot-click: choose appointment type (voice vs FNH route differently) */}
       <Dialog open={!!slotChooser} onOpenChange={(open) => { if (!open) setSlotChooser(null); }}>
-        <DialogContent className="sm:max-w-[440px] rounded-2xl p-0">
-          <div className="p-8">
+        <DialogContent className="sm:max-w-[440px] rounded-xl p-0">
+          <div className="p-6">
             <DialogHeader className="mb-5">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary-strong flex items-center justify-center shadow-lg">
-                  <CalendarPlus size={22} />
+                <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 text-primary-strong flex items-center justify-center shrink-0">
+                  <CalendarPlus size={18} />
                 </div>
                 <div>
-                  <DialogTitle className="text-xl font-serif font-bold">Choose appointment</DialogTitle>
-                  <DialogDescription className="text-xs font-medium">
+                  <DialogTitle className="text-xl font-serif font-medium tracking-tight">Choose appointment</DialogTitle>
+                  <DialogDescription className="text-[13px] text-muted-foreground">
                     {slotChooser && format(slotChooser.date, "EEE, MMM d 'at' h:mm a")}
                   </DialogDescription>
                 </div>
@@ -1182,19 +1173,16 @@ const CalcomSlotsView = () => {
                 return (
                   <div key={s.key}>
                     {(!prev || prev.group !== s.group) && (
-                      <p className="text-xs font-medium text-muted-foreground mt-3 mb-1.5 ml-1">{s.group}</p>
+                      <p className="text-[11px] font-medium text-muted-foreground mt-3 mb-1.5">{s.group}</p>
                     )}
                     <button
                       onClick={() => handleChooseService(s)}
-                      className={cn(
-                        "w-full flex items-center gap-3 p-3 rounded-2xl border-2 border-border transition-all text-left",
-                        voice ? "hover:border-chart-destructive/40" : "hover:border-chart-primary/40"
-                      )}
+                      className="w-full flex items-center gap-3 p-3 rounded-xl border border-border transition-colors text-left hover:border-primary/40 hover:bg-primary/[0.04]"
                     >
-                      <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0", voice ? "bg-chart-destructive/10 text-chart-destructive" : "bg-chart-primary/10 text-chart-primary")}>
+                      <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-primary/10 text-primary-strong">
                         {voice ? <Mic size={16} /> : <User size={16} />}
                       </div>
-                      <span className="text-sm font-bold">{s.label}</span>
+                      <span className="text-[13px] font-medium">{s.label}</span>
                     </button>
                   </div>
                 );

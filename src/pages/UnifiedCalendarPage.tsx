@@ -525,7 +525,7 @@ const UnifiedCalendarPage = () => {
   <ShareAvailabilityButton />
   <DropdownMenu>
     <DropdownMenuTrigger asChild>
-      <Button className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium shadow-sm">
+      <Button className="h-9 gap-2 rounded-xl px-3.5 text-[13px] font-medium shadow-xs">
         <Plus size={15} /> New booking
       </Button>
     </DropdownMenuTrigger>
@@ -599,28 +599,28 @@ const UnifiedCalendarPage = () => {
    <div className="px-4 sm:px-8 pt-6 pb-0 flex flex-wrap items-center gap-x-6 gap-y-2">
    <div className="flex items-center gap-2">
    <div className="w-3 h-3 rounded-full bg-primary" />
-   <span className="text-[10px] font-medium text-muted-foreground">Kinesiology</span>
+   <span className="text-[11px] font-medium text-muted-foreground">Kinesiology</span>
    </div>
     <div className="flex items-center gap-2">
     <div className="w-3 h-3 rounded-full bg-destructive" />
-    <span className="text-[10px] font-medium text-muted-foreground">Voice</span>
+    <span className="text-[11px] font-medium text-muted-foreground">Voice</span>
     </div>
     <div className="flex items-center gap-2">
-    <div className="w-3 h-3 rounded-full bg-chart-primary" />
-    <span className="text-[10px] font-medium text-muted-foreground">Piano</span>
+    <div className="w-3 h-3 rounded-full bg-chart-amber" />
+    <span className="text-[11px] font-medium text-muted-foreground">Piano</span>
     </div>
    <div className="w-px h-3 bg-border" />
    <div className="flex items-center gap-1.5">
    <span className="w-2 h-2 rounded-full bg-primary" />
-   <span className="text-[10px] font-medium text-muted-foreground">Paid</span>
+   <span className="text-[11px] font-medium text-muted-foreground">Paid</span>
    </div>
    <div className="flex items-center gap-1.5">
    <span className="w-2 h-2 rounded-full bg-chart-destructive" />
-   <span className="text-[10px] font-medium text-muted-foreground">Unpaid</span>
+   <span className="text-[11px] font-medium text-muted-foreground">Unpaid</span>
    </div>
    <div className="flex items-center gap-1.5">
    <span className="w-2 h-2 rounded-full bg-muted" />
-    <span className="text-[10px] font-medium text-muted-foreground">Free</span>
+    <span className="text-[11px] font-medium text-muted-foreground">Free</span>
    </div>
    </div>
 
@@ -634,26 +634,26 @@ const UnifiedCalendarPage = () => {
     {monthItemCount} item{monthItemCount !== 1 ? "s" : ""} scheduled in {format(currentMonth, "MMMM")}
     </p>
    <div className="flex flex-wrap items-center gap-2 mt-3">
-   <span className="inline-flex items-center gap-1 text-[10px] font-bold rounded-full px-2.5 py-1 bg-card border border-border">
-   <CreditCard size={10} className="text-muted-foreground" /> ${monthSummary.total.toLocaleString()} expected
+   <span className="inline-flex items-center gap-1 text-[11px] font-semibold rounded-full px-2.5 py-1 bg-card border border-border">
+   <CreditCard size={11} className="text-muted-foreground" /> ${monthSummary.total.toLocaleString()} expected
    </span>
-   <span className="inline-flex items-center gap-1 text-[10px] font-semibold rounded-full px-2.5 py-1 bg-chart-destructive/10 text-chart-destructive border border-chart-destructive/20">
-   <Mic size={10} /> Voice ${monthSummary.voiceIncome.toLocaleString()}
+   <span className="inline-flex items-center gap-1 text-[11px] font-semibold rounded-full px-2.5 py-1 bg-chart-destructive/10 text-chart-destructive border border-chart-destructive/20">
+   <Mic size={11} /> Voice ${monthSummary.voiceIncome.toLocaleString()}
    </span>
-   <span className="inline-flex items-center gap-1 text-[10px] font-semibold rounded-full px-2.5 py-1 bg-chart-primary/10 text-chart-primary border border-chart-primary/20">
-   <User size={10} /> FNH ${monthSummary.fnhIncome.toLocaleString()}
+   <span className="inline-flex items-center gap-1 text-[11px] font-semibold rounded-full px-2.5 py-1 bg-chart-primary/10 text-chart-primary border border-chart-primary/20">
+   <User size={11} /> FNH ${monthSummary.fnhIncome.toLocaleString()}
    </span>
-   <span className="inline-flex items-center gap-1 text-[10px] font-semibold rounded-full px-2.5 py-1 bg-primary/10 text-primary-strong border border-primary/20">
-   <CheckCircle2 size={10} /> ${monthSummary.collected.toLocaleString()} collected
+   <span className="inline-flex items-center gap-1 text-[11px] font-semibold rounded-full px-2.5 py-1 bg-primary/10 text-primary-strong border border-primary/20">
+   <CheckCircle2 size={11} /> ${monthSummary.collected.toLocaleString()} collected
    </span>
    {monthSummary.outstanding > 0 && (
-   <span className="inline-flex items-center gap-1 text-[10px] font-semibold rounded-full px-2.5 py-1 border bg-warning/10 text-warning-strong border-warning/20">
-   <Circle size={10} /> ${monthSummary.outstanding.toLocaleString()} outstanding
+   <span className="inline-flex items-center gap-1 text-[11px] font-semibold rounded-full px-2.5 py-1 border bg-warning/10 text-warning-strong border-warning/20">
+   <Circle size={11} /> ${monthSummary.outstanding.toLocaleString()} outstanding
    </span>
    )}
    {monthSummary.free > 0 && (
-   <span className="inline-flex items-center gap-1 text-[10px] font-semibold rounded-full px-2.5 py-1 bg-muted text-muted-foreground border border-border">
-   <Gift size={10} /> {monthSummary.free} free
+   <span className="inline-flex items-center gap-1 text-[11px] font-semibold rounded-full px-2.5 py-1 bg-muted text-muted-foreground border border-border">
+   <Gift size={11} /> {monthSummary.free} free
    </span>
    )}
    </div>
@@ -695,7 +695,7 @@ const UnifiedCalendarPage = () => {
    </div>
 
    {!isLoading && !hasVisibleItems && (
-   <div className="flex flex-col items-center justify-center gap-2 py-10 my-2 mx-2 rounded-3xl border border-dashed border-border text-center">
+   <div className="flex flex-col items-center justify-center gap-2 py-10 my-2 mx-2 rounded-2xl bg-muted/30 text-center">
      <CalendarIcon className="text-muted-foreground/50" size={28} />
      <p className="text-sm font-semibold text-muted-foreground">Nothing on the calendar for this period.</p>
    </div>
@@ -737,12 +737,12 @@ const UnifiedCalendarPage = () => {
    {dayItems.length > 0 && (
    <div className="flex gap-1">
    {kinesiologyCount > 0 && (
-   <Badge className="bg-chart-primary/10 text-chart-primary border-none text-[10px] font-semibold">
+   <Badge className="bg-chart-primary/10 text-chart-primary border-none text-[11px] font-semibold">
    {kinesiologyCount}
    </Badge>
    )}
    {voiceCount > 0 && (
-   <Badge className="bg-chart-destructive/10 text-chart-destructive border-none text-[10px] font-semibold">
+   <Badge className="bg-chart-destructive/10 text-chart-destructive border-none text-[11px] font-semibold">
    {voiceCount}
    </Badge>
    )}
@@ -751,7 +751,7 @@ const UnifiedCalendarPage = () => {
    </div>
 
    {dayItems.length > 0 && (
-   <div className="text-[10px] font-bold text-primary-strong mb-1">
+   <div className="text-[11px] font-semibold text-primary-strong mb-1">
      ${dayIncome}
    </div>
    )}
@@ -767,7 +767,7 @@ const UnifiedCalendarPage = () => {
      rel={item.source === "voice" ? "noopener noreferrer" : undefined}
      onClick={!item.source || item.source === "kinesiology" ? (e) => { e.preventDefault(); navigate(item.url!); } : undefined}
     className={cn(
-   "block p-1.5 rounded-lg text-[10px] font-medium truncate transition-colors border",
+   "block p-1.5 rounded-lg text-[11px] font-medium truncate transition-colors border",
    item.source === "voice" && item.discipline === "piano"
    ? "bg-chart-primary/10 text-chart-primary border-border "
    : item.source === "voice"
@@ -778,11 +778,11 @@ const UnifiedCalendarPage = () => {
    <div className="flex items-center gap-1">
     <span className={cn("w-1.5 h-1.5 rounded-full shrink-0", item.isFree ? "bg-muted" : item.paid ? "bg-primary" : "bg-warning")} />
     {item.source === "voice" && item.discipline === "piano" ? (
-    <BookOpen size={9} className="shrink-0 opacity-60" />
+    <BookOpen size={11} className="shrink-0 opacity-60" />
       ) : item.source === "voice" ? (
-      <Mic size={9} className="shrink-0 opacity-60" />
+      <Mic size={11} className="shrink-0 opacity-60" />
       ) : (
-      <User size={9} className="shrink-0 opacity-60" />
+      <User size={11} className="shrink-0 opacity-60" />
       )}
       {item.source === "kinesiology" && item.clientId ? (
      <span
@@ -794,13 +794,12 @@ const UnifiedCalendarPage = () => {
      ) : (
      <span className="truncate">{item.title}</span>
      )}
-     {item.time && <span className="text-[10px] opacity-60 shrink-0 ml-0.5">{item.time}</span>}
      </div>
      </a>
      ) : (
      <div
      className={cn(
-     "block p-1.5 rounded-lg text-[10px] font-medium truncate border",
+     "block p-1.5 rounded-lg text-[11px] font-medium truncate border",
      item.source === "voice" && item.discipline === "piano"
      ? "bg-chart-primary/10 text-chart-primary border-border "
      : item.source === "voice"
@@ -811,14 +810,13 @@ const UnifiedCalendarPage = () => {
      <div className="flex items-center gap-1">
       <span className={cn("w-1.5 h-1.5 rounded-full shrink-0", item.isFree ? "bg-muted" : item.paid ? "bg-primary" : "bg-warning")} />
       {item.source === "voice" && item.discipline === "piano" ? (
-      <BookOpen size={9} className="shrink-0 opacity-60" />
+      <BookOpen size={11} className="shrink-0 opacity-60" />
       ) : item.source === "voice" ? (
-      <Mic size={9} className="shrink-0 opacity-60" />
+      <Mic size={11} className="shrink-0 opacity-60" />
       ) : (
-      <User size={9} className="shrink-0 opacity-60" />
+      <User size={11} className="shrink-0 opacity-60" />
       )}
       <span className="truncate">{item.title}</span>
-     {item.time && <span className="text-[10px] opacity-60 shrink-0 ml-0.5">{item.time}</span>}
      </div>
      </div>
      )}
@@ -826,33 +824,33 @@ const UnifiedCalendarPage = () => {
    <TooltipContent className="rounded-xl p-3 shadow-sm border-none w-64 bg-popover">
    <div className="space-y-2">
    <p className="font-semibold text-foreground text-sm">{item.title}</p>
-   <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-   <CalendarIcon size={10} />
+   <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+   <CalendarIcon size={11} />
    {isValid(new Date(item.date)) ? format(new Date(item.date), "EEE, MMM d, yyyy") : item.date || "No date"}
    {item.time && (
    <>
    <span className="opacity-40">·</span>
-   <Clock size={10} />
+   <Clock size={11} />
    {item.time}
    </>
    )}
    </div>
    {item.subtitle && (
-   <div className="text-[10px] text-muted-foreground font-medium">
+   <div className="text-[11px] text-muted-foreground font-medium">
    {item.source === "voice" ? "Student" : "Client"}: {item.subtitle}
    </div>
    )}
    {item.seriesId && (
-   <div className="text-[10px] font-semibold text-muted-foreground">
+   <div className="text-[11px] font-semibold text-muted-foreground">
    Series · {item.seriesOccurrence && item.seriesTotal ? `${item.seriesOccurrence} of ${item.seriesTotal}` : "recurring"}{item.seriesFrequency ? ` · ${item.seriesFrequency}` : ""}
    </div>
    )}
     <div className="flex items-center gap-1.5 flex-wrap">
     <Badge
     className={cn(
-    "text-[10px] font-semibold border-none capitalize",
+    "text-[11px] font-semibold border-none capitalize",
     item.source === "voice" && item.discipline === "piano"
-    ? "bg-chart-primary/10 text-chart-primary "
+    ? "bg-chart-amber/10 text-warning-strong "
     : item.source === "voice"
     ? "bg-chart-destructive/10 text-chart-destructive "
     : "bg-chart-primary/10 text-chart-primary "
@@ -860,10 +858,10 @@ const UnifiedCalendarPage = () => {
     >
     {item.source === "voice" ? (item.discipline || "Voice") : item.tag || "Kinesiology"}
     </Badge>
-   <Badge className={cn("text-[10px] font-semibold border-none",
+   <Badge className={cn("text-[11px] font-semibold border-none",
       item.isFree ? "bg-muted text-muted-foreground dark:bg-card dark:text-foreground"
      : item.paid ? "bg-primary/10 text-primary-strong"
-     : "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400")}>
+     : "bg-warning/10 text-warning-strong")}>
    {item.isFree ? "Free" : item.paid ? `Paid · $${item.amount ?? ""}` : `Unpaid · $${item.amount ?? ""}`}
    </Badge>
    </div>
@@ -874,9 +872,9 @@ const UnifiedCalendarPage = () => {
     href={item.url}
     target="_blank"
     rel="noopener noreferrer"
-    className="inline-flex items-center gap-1 text-[10px] font-semibold text-chart-primary hover:underline"
+    className="inline-flex items-center gap-1 text-[11px] font-semibold text-chart-primary hover:underline"
     >
-    <ExternalLink size={10} /> Open in Notion
+    <ExternalLink size={11} /> Open in Notion
     </a>
     )}
     <div className="flex flex-wrap items-center gap-1.5">
@@ -885,35 +883,35 @@ const UnifiedCalendarPage = () => {
     onClick={(e) => { e.stopPropagation(); handleVoiceMarkPaid(item, !item.paid); }}
     disabled={voiceBusyId === item.id}
     className={cn(
-    "inline-flex items-center gap-1 text-[10px] font-semibold rounded-md px-2 py-1 border transition-colors",
+    "inline-flex items-center gap-1 text-[11px] font-semibold rounded-md px-2 py-1 border transition-colors",
     item.paid
     ? "border-border text-muted-foreground hover:text-foreground"
     : "border-primary/30 bg-primary/10 text-primary-strong hover:bg-primary/15"
     )}
     >
-    <CheckCircle2 size={10} /> {item.paid ? "Mark unpaid" : "Mark paid"}
+    <CheckCircle2 size={11} /> {item.paid ? "Mark unpaid" : "Mark paid"}
     </button>
     )}
     {!item.isFree && (
     <button
     onClick={(e) => { e.stopPropagation(); handleVoicePaymentLink(item); }}
     disabled={voiceBusyId === item.id}
-    className="inline-flex items-center gap-1 text-[10px] font-semibold rounded-md px-2 py-1 border border-border text-muted-foreground hover:text-foreground transition-colors"
+    className="inline-flex items-center gap-1 text-[11px] font-semibold rounded-md px-2 py-1 border border-border text-muted-foreground hover:text-foreground transition-colors"
     >
-    <CreditCard size={10} /> Payment link
+    <CreditCard size={11} /> Payment link
     </button>
     )}
     <button
     onClick={(e) => { e.stopPropagation(); handleVoiceConvert(item); }}
     disabled={voiceBusyId === item.id}
-    className="inline-flex items-center gap-1 text-[10px] font-semibold rounded-md px-2 py-1 border border-border text-muted-foreground hover:text-foreground transition-colors"
+    className="inline-flex items-center gap-1 text-[11px] font-semibold rounded-md px-2 py-1 border border-border text-muted-foreground hover:text-foreground transition-colors"
     >
-    <Plus size={10} /> Convert to FNH
+    <Plus size={11} /> Convert to FNH
     </button>
     </div>
     {voiceBusyId === item.id && (
-    <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-    <Loader2 size={10} className="animate-spin" /> Working…
+    <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+    <Loader2 size={11} className="animate-spin" /> Working…
     </div>
     )}
     </div>
@@ -992,7 +990,7 @@ const UnifiedCalendarPage = () => {
             <User size={20} />
           </div>
           <div>
-            <DialogTitle className="text-lg font-semibold">New FNH Booking</DialogTitle>
+            <DialogTitle className="text-lg font-semibold">New FNH booking</DialogTitle>
             <DialogDescription className="text-muted-foreground text-xs">Choose a client to book a session for.</DialogDescription>
           </div>
         </div>
@@ -1005,7 +1003,7 @@ const UnifiedCalendarPage = () => {
             placeholder="Search clients..."
             value={fnhClientSearch}
             onChange={(e) => setFnhClientSearch(e.target.value)}
-            className="w-full h-10 pl-9 pr-3 rounded-xl border-2 border-border bg-card text-sm font-medium focus:outline-none focus:border-chart-primary transition-all"
+            className="w-full h-10 pl-9 pr-3 rounded-xl border border-border bg-card text-base md:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ring/30 focus:border-primary transition-all"
           />
         </div>
         <div className="max-h-64 overflow-y-auto space-y-1.5">
@@ -1054,7 +1052,7 @@ const UnifiedCalendarPage = () => {
             </div>
             <div>
               <DialogTitle className="text-lg font-semibold">
-                {bookSvc ? "Select Client" : "New Booking"}
+                {bookSvc ? "Select client" : "New booking"}
               </DialogTitle>
               <DialogDescription className="text-muted-foreground text-xs">
                 {format(setMinutes(setHours(bookSlot.date, bookSlot.hour), 0), "EEE, MMM d 'at' h:mm a")}
@@ -1099,7 +1097,7 @@ const UnifiedCalendarPage = () => {
           <>
 <div className="px-6 py-5 space-y-4">
                <div>
-                 <p className="text-xs font-medium text-muted-foreground mb-2">Select Client</p>
+                 <p className="text-xs font-medium text-muted-foreground mb-2">Select client</p>
                  <div className="relative mb-2">
                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                    <input
@@ -1107,7 +1105,7 @@ const UnifiedCalendarPage = () => {
                      placeholder="Search clients..."
                      value={bookClientSearch}
                      onChange={(e) => setBookClientSearch(e.target.value)}
-                     className="w-full h-10 pl-9 pr-3 rounded-xl border-2 border-border bg-card text-sm font-medium focus:outline-none focus:border-chart-primary transition-all"
+                     className="w-full h-10 pl-9 pr-3 rounded-xl border border-border bg-card text-base md:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ring/30 focus:border-primary transition-all"
                    />
                  </div>
                  <div className="max-h-56 overflow-y-auto space-y-1.5">
@@ -1156,7 +1154,7 @@ const UnifiedCalendarPage = () => {
                 {bookMutation.isPending ? (
                   <><Loader2 size={16} className="mr-2 animate-spin" /> Booking…</>
                 ) : (
-                  <><Plus size={16} className="mr-2" /> Book Session</>
+                  <><Plus size={16} className="mr-2" /> Book session</>
                 )}
               </Button>
             </div>

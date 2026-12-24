@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { WorksheetShell, WorksheetField, WorksheetCheck } from './WorksheetUI';
+import { WorksheetShell, WorksheetField } from './WorksheetUI';
 
 const WhereYourValueBeginsWorksheet = ({ submissionId, onComplete, onBack }) => {
   const [userId, setUserId] = useState<string | null>(null);

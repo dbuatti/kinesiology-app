@@ -36,10 +36,10 @@ interface RoadmapTasksProps {
 }
 
 const PHASE_META = [
-  { phase: 1, label: "Phase 1", sub: "Now → Q3 2026", colour: "bg-amber-500", light: "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/40", text: "text-amber-700 dark:text-amber-400" },
-  { phase: 2, label: "Phase 2", sub: "Q1 2027", colour: "bg-orange-500", light: "bg-orange-50 dark:bg-orange-950/30 border-orange-200 dark:border-orange-800/40", text: "text-orange-700 dark:text-orange-400" },
-  { phase: 3, label: "Phase 3", sub: "Q3 2027", colour: "bg-indigo-500", light: "bg-indigo-50 dark:bg-indigo-950/30 border-indigo-200 dark:border-indigo-800/40", text: "text-indigo-700 dark:text-indigo-400" },
-  { phase: 4, label: "Phase 4", sub: "Q4 2027", colour: "bg-primary", light: "bg-primary/10 dark:bg-primary/15 border-primary/30 dark:border-primary/60", text: "text-primary-strong dark:text-primary" },
+  { phase: 1, label: "Phase 1", sub: "Now → Q3 2026" },
+  { phase: 2, label: "Phase 2", sub: "Q1 2027" },
+  { phase: 3, label: "Phase 3", sub: "Q3 2027" },
+  { phase: 4, label: "Phase 4", sub: "Q4 2027" },
 ];
 
 const RoadmapTasks = ({ rateDistribution, averageSessionRate: _averageSessionRate }: RoadmapTasksProps) => {
@@ -178,15 +178,15 @@ const RoadmapTasks = ({ rateDistribution, averageSessionRate: _averageSessionRat
   };
 
   return (
-    <Card className="border border-border shadow-sm rounded-2xl bg-card overflow-hidden">
-      <CardHeader className="p-8 pb-4 border-b border-border bg-muted/20">
+    <Card className="overflow-hidden rounded-xl border border-border bg-card">
+      <CardHeader className="border-b border-border px-4 py-3 sm:px-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <CardTitle className="text-xl font-semibold flex items-center gap-3">
-              <Target size={22} className="text-primary" />
-              Action Plan
+            <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+              <Target size={15} className="text-primary" />
+              Action plan
             </CardTitle>
-            <p className="text-xs text-muted-foreground font-medium">
+            <p className="mt-0.5 text-xs text-muted-foreground">
               Trackable tasks for your $150/session goal by end of 2027.
             </p>
           </div>
@@ -195,7 +195,7 @@ const RoadmapTasks = ({ rateDistribution, averageSessionRate: _averageSessionRat
             {tasks.length > 0 && (
               <div className="flex items-center gap-2 min-w-[120px]">
                 <Progress value={progress} className="h-1.5 flex-1" />
-                <span className="text-[10px] font-semibold text-muted-foreground shrink-0">{progress}%</span>
+                <span className="shrink-0 text-[11px] font-medium tabular-nums text-muted-foreground">{progress}%</span>
               </div>
             )}
             <Button
@@ -203,11 +203,11 @@ const RoadmapTasks = ({ rateDistribution, averageSessionRate: _averageSessionRat
               variant="outline"
               onClick={handleGenerate}
               disabled={generating}
-              className="rounded-xl font-semibold text-[11px] h-9 px-4 border-primary/30 text-primary-strong hover:bg-primary/5"
+              className="h-8 gap-1.5 rounded-lg text-xs"
             >
               {generating
                 ? <><Loader2 size={12} className="mr-1.5 animate-spin" />Generating…</>
-                : <><Wand2 size={12} className="mr-1.5" />Generate Tasks</>}
+                : <><Wand2 size={12} className="mr-1.5" />Generate tasks</>}
             </Button>
           </div>
         </div>
@@ -220,29 +220,29 @@ const RoadmapTasks = ({ rateDistribution, averageSessionRate: _averageSessionRat
           </div>
         ) : (
           <div className="divide-y divide-border/60">
-            {PHASE_META.map(({ phase, label, sub, colour, light, text }) => {
+            {PHASE_META.map(({ phase, label, sub }) => {
               const phaseTasks = byPhase[phase] || [];
               const done = phaseTasks.filter(t => t.is_completed).length;
 
               return (
-                <div key={phase} className="p-6 space-y-3">
+                <div key={phase} className="space-y-2 px-4 py-4 sm:px-5">
                   {/* Phase header */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
-                      <div className={cn("w-2 h-2 rounded-full", colour)} />
+                      <div className="h-1.5 w-1.5 rounded-full bg-primary" />
                       <span className="text-xs font-semibold text-foreground">{label}</span>
-                      <span className="text-[10px] text-muted-foreground font-medium">{sub}</span>
+                      <span className="text-[11px] text-muted-foreground">{sub}</span>
                       {phaseTasks.length > 0 && (
-                        <Badge variant="outline" className={cn("text-[10px] font-semibold px-2 border", light, text)}>
+                        <Badge variant="outline" className="border-border px-1.5 text-[11px] font-medium text-muted-foreground">
                           {done}/{phaseTasks.length}
                         </Badge>
                       )}
                     </div>
                     <button
                       onClick={() => { setAddingPhase(phase); setNewTitle(""); }}
-                      className="text-[11px] font-semibold text-muted-foreground hover:text-primary transition-colors flex items-center gap-1"
+                      className="flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
-                      <Plus size={11} /> Add
+                      <Plus size={12} /> Add
                     </button>
                   </div>
 
@@ -259,6 +259,7 @@ const RoadmapTasks = ({ rateDistribution, averageSessionRate: _averageSessionRat
                         <button
                           onClick={() => handleToggle(task)}
                           disabled={savingId === task.id}
+                          aria-label={task.is_completed ? `Mark ${task.title} as not done` : `Mark ${task.title} as done`}
                           className="shrink-0 text-primary/70 hover:text-primary transition-colors"
                         >
                           {savingId === task.id
@@ -268,23 +269,25 @@ const RoadmapTasks = ({ rateDistribution, averageSessionRate: _averageSessionRat
                             : <Circle size={16} />}
                         </button>
                         <span className={cn(
-                          "text-xs font-medium flex-1 leading-snug",
+                          "flex-1 text-[13px] font-medium leading-snug break-words",
                           task.is_completed ? "line-through text-muted-foreground" : "text-foreground"
                         )}>
                           {task.title}
                         </span>
                         <button
                           onClick={() => handleDelete(task.id)}
-                          className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground/50 hover:text-destructive ml-1 shrink-0"
+                          aria-label={`Delete ${task.title}`}
+                          title="Delete task"
+                          className="ml-1 shrink-0 text-muted-foreground/60 opacity-100 transition-opacity hover:text-destructive lg:opacity-0 lg:group-hover:opacity-100"
                         >
                           <Trash2 size={12} />
                         </button>
                       </div>
                     ))}
 
-                    {phaseTasks.length === 0 && addingPhase !== phase && (
-                      <p className="text-[11px] text-muted-foreground/40 italic pl-1">
-                        No tasks yet — hit Add or Generate Tasks above.
+                    {phaseTasks.length === 0 && addingPhase !== phase && tasks.length > 0 && (
+                      <p className="pl-1 text-[11px] italic text-muted-foreground">
+                        No tasks in this phase yet — hit Add above.
                       </p>
                     )}
 
@@ -300,12 +303,12 @@ const RoadmapTasks = ({ rateDistribution, averageSessionRate: _averageSessionRat
                             if (e.key === "Escape") { setAddingPhase(null); setNewTitle(""); }
                           }}
                           placeholder="Task title… (Enter to save, Esc to cancel)"
-                          className="h-8 rounded-xl text-xs border-border/60 bg-muted/30"
+                          className="h-8 rounded-lg border-border bg-card text-[13px]"
                         />
                         <Button
                           size="sm"
                           onClick={() => handleAdd(phase)}
-                          className="h-8 px-3 rounded-xl text-[11px] font-semibold"
+                          className="h-8 rounded-lg px-3 text-xs"
                         >
                           Add task
                         </Button>
@@ -320,11 +323,11 @@ const RoadmapTasks = ({ rateDistribution, averageSessionRate: _averageSessionRat
 
         {/* Empty state */}
         {!loading && tasks.length === 0 && (
-          <div className="px-8 pb-10 pt-4 text-center space-y-3">
-            <Sparkles size={32} className="mx-auto text-muted-foreground/20" />
-            <p className="text-sm font-bold text-muted-foreground">No tasks yet.</p>
-            <p className="text-xs text-muted-foreground/60">
-              Click <strong>Generate Tasks</strong> to get data-driven suggestions based on your current client rates, or add tasks manually under each phase.
+          <div className="space-y-2 px-5 pb-6 pt-4 text-center">
+            <Sparkles size={24} className="mx-auto text-muted-foreground/30" />
+            <p className="text-[13px] font-medium text-muted-foreground">No tasks yet.</p>
+            <p className="text-xs text-muted-foreground">
+              Click <strong className="font-medium text-foreground">Generate tasks</strong> to get data-driven suggestions based on your current client rates, or add tasks manually under each phase.
             </p>
           </div>
         )}

@@ -418,17 +418,17 @@ export default function ClientEmailThread({ clientId, clientEmail, clientName, c
 
   return (
     <div className={cn("flex flex-col", !inline && "flex-1 min-h-0")}>
-      <div className="flex items-center justify-between gap-2 pb-3 border-b border-border mb-3">
-        <div className="flex items-center gap-2">
-          <Mail className="h-4 w-4 text-muted-foreground" />
-          <span className="text-xs text-muted-foreground">{clientEmail}</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border mb-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <Mail className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <span className="truncate text-[12px] text-muted-foreground">{clientEmail}</span>
         </div>
         <div className="flex items-center gap-2">
           {!hideStatus && <Select value={status || undefined} onValueChange={(v) => handleStatusChange(v as Status)}>
-            <SelectTrigger className="w-[170px] h-8 text-xs"><SelectValue placeholder="Set status" /></SelectTrigger>
+            <SelectTrigger className="h-9 w-[180px] text-base md:h-8 md:text-[13px]"><SelectValue placeholder="Set status" /></SelectTrigger>
             <SelectContent>
               {(Object.keys(STATUS_META) as Status[]).map((s) => (
-                <SelectItem key={s} value={s} className="text-xs">
+                <SelectItem key={s} value={s} className="text-[13px]">
                   <span className="flex items-center gap-2">
                     <span className={cn("h-1.5 w-1.5 rounded-full", STATUS_META[s].dotClass)} />
                     {STATUS_META[s].label}
@@ -445,15 +445,15 @@ export default function ClientEmailThread({ clientId, clientEmail, clientName, c
 
       <div className="pb-3">
         <Select value={selectedThreadId || NEW_EMAIL_VALUE} onValueChange={handleThreadSelect}>
-          <SelectTrigger className="h-8 text-xs">
+          <SelectTrigger className="h-9 text-base md:h-8 md:text-[13px]">
             <SelectValue placeholder="Choose a conversation" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={NEW_EMAIL_VALUE} className="text-xs">
+            <SelectItem value={NEW_EMAIL_VALUE} className="text-[13px]">
               <span className="flex items-center gap-1.5"><PenSquare className="h-3 w-3" /> New email (not linked to a previous thread)</span>
             </SelectItem>
             {threads.map((t) => (
-              <SelectItem key={t.id} value={t.id} className="text-xs">
+              <SelectItem key={t.id} value={t.id} className="text-[13px]">
                 {t.subject} · {fmtDate(t.lastDate)} {t.messageCount > 1 ? `(${t.messageCount})` : ""}
               </SelectItem>
             ))}
@@ -474,10 +474,12 @@ export default function ClientEmailThread({ clientId, clientEmail, clientName, c
           messages.map((m) => (
             <div key={m.id} className={cn("flex max-w-[85%]", m.direction === "outbound" ? "ml-auto flex-row-reverse" : "mr-auto")}>
               <div className={cn(
-                "rounded-2xl px-4 py-3 text-sm whitespace-pre-wrap leading-relaxed",
-                m.direction === "outbound" ? "bg-primary text-primary-foreground rounded-tr-sm" : "bg-muted text-foreground rounded-tl-sm",
+                "rounded-2xl border px-4 py-3 text-[13px] whitespace-pre-wrap leading-relaxed",
+                m.direction === "outbound"
+                  ? "border-primary/20 bg-primary/[0.07] text-foreground rounded-tr-sm"
+                  : "border-transparent bg-muted text-foreground rounded-tl-sm",
               )}>
-                <div className="text-[10px] opacity-70 mb-1 font-semibold">{m.direction === "outbound" ? "You" : firstName} · {fmtDate(m.date)}</div>
+                <div className="mb-1 text-[11px] font-medium text-muted-foreground">{m.direction === "outbound" ? "You" : firstName} · {fmtDate(m.date)}</div>
                 {(() => {
                   if (!m.body) return <span className="italic opacity-60">(no readable body)</span>;
                   const { main, quoted } = splitQuotedReply(m.body);
@@ -494,12 +496,12 @@ export default function ClientEmailThread({ clientId, clientEmail, clientName, c
                               if (next.has(m.id)) next.delete(m.id); else next.add(m.id);
                               return next;
                             })}
-                            className="block mt-1.5 text-[11px] font-medium opacity-60 hover:opacity-100"
+                            className="mt-1.5 block text-[11px] font-medium text-muted-foreground hover:text-foreground"
                             title={open ? "Hide earlier messages" : "Show earlier messages"}
                           >
                             {open ? "Hide quoted text" : "•••"}
                           </button>
-                          {open && <div className="mt-1.5 text-xs opacity-70">{quoted}</div>}
+                          {open && <div className="mt-1.5 text-[12px] text-muted-foreground">{quoted}</div>}
                         </>
                       )}
                     </>
@@ -521,7 +523,7 @@ export default function ClientEmailThread({ clientId, clientEmail, clientName, c
               <CalendarClock className="h-3.5 w-3.5 text-primary-strong" />
               {firstName || clientName} may have picked a time.
             </p>
-            <Button size="sm" className="h-7 gap-1.5 bg-primary text-[11px] hover:bg-primary/90" onClick={handleBookFromEmail} disabled={bookingFromEmail}>
+            <Button variant="outline" size="sm" className="h-8 gap-1.5 border-primary/30 bg-primary/10 text-[12px] text-primary-strong hover:bg-primary/15 hover:text-primary-strong" onClick={handleBookFromEmail} disabled={bookingFromEmail}>
               {bookingFromEmail ? <Loader2 className="h-3 w-3 animate-spin" /> : <CalendarPlus className="h-3 w-3" />}
               Book the time they asked for
             </Button>
@@ -568,22 +570,22 @@ export default function ClientEmailThread({ clientId, clientEmail, clientName, c
           onChange={(e) => setSuggestGoal(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleSuggestReply(); } }}
           placeholder={'Optional: tell the AI what to suggest, e.g. "offer Thu/Fri this week, then Mon/Tue next week at 10am"'}
-          className="text-xs h-8"
+          className="h-9 text-base md:h-8 md:text-[13px]"
           disabled={loadingSuggestion}
         />
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" className="h-7 text-[11px] gap-1.5" onClick={handleSuggestTimes} disabled={loadingSlots}>
+          <Button variant="outline" size="sm" className="h-8 gap-1.5 text-[12px]" onClick={handleSuggestTimes} disabled={loadingSlots}>
             {loadingSlots ? <Loader2 className="h-3 w-3 animate-spin" /> : <CalendarClock className="h-3 w-3" />}
             Suggest times
           </Button>
           {messages.some((m) => m.direction === "inbound") && !pendingProposal && (
-            <Button variant="outline" size="sm" className="h-7 text-[11px] gap-1.5" onClick={handleBookFromEmail} disabled={bookingFromEmail}
+            <Button variant="outline" size="sm" className="h-8 gap-1.5 text-[12px]" onClick={handleBookFromEmail} disabled={bookingFromEmail}
               title="Read their latest reply and pencil in the time they asked for">
               {bookingFromEmail ? <Loader2 className="h-3 w-3 animate-spin" /> : <CalendarPlus className="h-3 w-3" />}
               Book from email
             </Button>
           )}
-          <Button variant="outline" size="sm" className="h-7 text-[11px] gap-1.5" onClick={handleSuggestReply} disabled={loadingSuggestion}>
+          <Button variant="outline" size="sm" className="h-8 gap-1.5 text-[12px]" onClick={handleSuggestReply} disabled={loadingSuggestion}>
             {loadingSuggestion ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
             Suggest reply
           </Button>
@@ -594,7 +596,7 @@ export default function ClientEmailThread({ clientId, clientEmail, clientName, c
             onApply={(subj, body) => { if (subj) setSubject(subj); setReplyBody(body); }}
           />
           <Button
-            variant="outline" size="sm" className="h-7 text-[11px] gap-1.5"
+            variant="outline" size="sm" className="h-8 gap-1.5 text-[12px]"
             onClick={() => {
               const sentence = `You can also view your upcoming sessions and book directly at ${window.location.origin}/portal/login — just enter your email and I'll send you a login link, no password needed.`;
               setReplyBody((prev) => (prev.trim() ? `${prev.trim()} ${sentence}` : sentence));
@@ -609,27 +611,27 @@ export default function ClientEmailThread({ clientId, clientEmail, clientName, c
               <button
                 key={s.iso}
                 onClick={() => insertSlot(s)}
-                className="shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full border border-chart-primary/30 bg-chart-primary/5 text-chart-primary hover:bg-chart-primary/10 transition-colors"
+                className="shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary-strong transition-colors hover:bg-primary/10"
               >
                 {s.label}
               </button>
             ))}
           </div>
         )}
-        <div className="flex items-end gap-1.5 rounded-2xl border border-border bg-card p-1.5 shadow-sm transition-shadow focus-within:border-primary/40 focus-within:shadow-md">
+        <div className="flex items-end gap-1.5 rounded-2xl border border-border bg-card p-1.5 shadow-xs transition-colors focus-within:border-primary/40 focus-within:ring-[3px] focus-within:ring-ring/20">
           <Textarea
             value={replyBody}
             onChange={(e) => setReplyBody(e.target.value)}
             placeholder={`Message to ${firstName}...`}
             rows={3}
             disabled={isSending}
-            className="min-h-0 max-h-40 resize-none border-0 bg-transparent px-3 py-2.5 text-base shadow-none focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 md:text-sm"
+            className="min-h-0 max-h-40 resize-none border-0 bg-transparent px-3 py-2.5 text-base shadow-none focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 md:text-[13px]"
           />
           <Button onClick={handleSend} disabled={isSending || !replyBody.trim()} size="icon" className="h-9 w-9 shrink-0 rounded-xl" aria-label="Send email">
             {isSending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
           </Button>
         </div>
-        <p className="text-[10px] text-muted-foreground">
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
           This sends a real email to {clientEmail} — {selectedThreadId && threadMeta.threadId ? "threaded into your existing conversation." : "as a new email."} "Hi {firstName}," and "All the best, Daniele" are added unless your message already has its own greeting or sign-off.
         </p>
       </div>

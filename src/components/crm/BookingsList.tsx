@@ -451,12 +451,12 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
       aria-pressed={tab === id}
       onClick={() => setTab(id)}
       className={cn(
-        "flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+        "flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
         tab === id ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
       )}
     >
       {label}
-      <span className={cn("rounded-full px-1.5 text-[10px] tabular-nums", tab === id ? "bg-muted text-foreground" : "bg-muted/60 text-muted-foreground")}>{count}</span>
+      <span className={cn("rounded-md px-1.5 text-[11px] tabular-nums", tab === id ? "bg-muted text-foreground" : "bg-muted/60 text-muted-foreground")}>{count}</span>
     </button>
   );
 
@@ -466,7 +466,7 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
       aria-pressed={sourceFilter === id}
       onClick={() => setSourceFilter(id)}
       className={cn(
-        "h-8 rounded-lg px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+        "h-9 rounded-lg px-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
         sourceFilter === id ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
       )}
     >
@@ -494,7 +494,7 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
   return (
     <div className="animate-in fade-in duration-300">
       {/* Consolidated filter bar: search, time-state pills, source toggle, new booking */}
-      <div className="mb-4 space-y-3 rounded-2xl border border-border/60 bg-card p-3.5 shadow-xs">
+      <div className="mb-4 space-y-3 rounded-xl border border-border bg-card p-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[140px] max-w-xs flex-1">
             <Input
@@ -502,7 +502,7 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
               placeholder="Search name, event, date…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-8 rounded-lg pl-7 pr-7 text-xs"
+              className="h-9 rounded-lg pl-7 pr-7 text-[16px] sm:text-[13px]"
             />
             <Search size={13} className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
             {searchQuery.trim() && (
@@ -530,7 +530,7 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
             <Button
               onClick={handleCopyAll}
               variant="outline"
-              className="rounded-lg font-semibold text-xs h-8 px-3 border-border hover:bg-muted active:scale-95 transition-transform"
+              className="rounded-lg font-medium text-[13px] h-9 px-3 border-border hover:bg-muted"
               title="Copy all visible appointments to clipboard (paste into a spreadsheet)"
             >
               {copiedAll ? (
@@ -544,7 +544,7 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
           {onNewBooking && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="h-8 rounded-lg px-3 text-xs font-semibold">
+                <Button variant="outline" className="h-9 rounded-lg px-3 text-[13px] font-medium">
                   <Plus size={14} className="mr-1" /> New
                 </Button>
               </DropdownMenuTrigger>
@@ -555,7 +555,7 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
                   return (
                     <div key={s.key}>
                       {(!prev || prev.group !== s.group) && (
-                        <div className="px-2 py-1 text-xs font-medium text-muted-foreground">{s.group}</div>
+                        <div className="px-2 py-1 text-[11px] font-medium text-muted-foreground">{s.group}</div>
                       )}
                       <DropdownMenuItem onClick={() => onNewBooking(s.key)}>
                         {isVoice ? <Mic size={14} className="mr-2 text-chart-destructive" /> : <User size={14} className="mr-2 text-chart-primary" />}
@@ -570,15 +570,15 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
         </div>
 
         {rows.length > 0 && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
             {summary.outstanding > 0 && (
               <button
                 onClick={() => setStatusFilter(statusFilter === "unpaid" ? "all" : "unpaid")}
                 className={cn(
-                  "tabular-nums transition-all rounded-full px-3 py-1 border font-semibold",
+                  "tabular-nums transition-colors rounded-lg px-2.5 py-1 border font-medium",
                     statusFilter === "unpaid"
-                      ? "bg-chart-amber/20 text-warning-strong border-chart-amber/40"
-                      : "bg-chart-amber/10 text-warning-strong border-chart-amber/20 hover:bg-chart-amber/15"
+                      ? "bg-warning/15 text-warning-strong border-warning/40"
+                      : "bg-warning/10 text-warning-strong border-warning/20 hover:bg-warning/15"
                 )}
               >
                 ${summary.outstanding} outstanding
@@ -588,8 +588,8 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
               <button
                 onClick={() => setStatusFilter(statusFilter === "unpaid" ? "all" : "unpaid")}
                 className={cn(
-                  "transition-all rounded-full px-3 py-1 border font-semibold",
-                  statusFilter === "unpaid" ? "bg-foreground text-background border-foreground" : "bg-muted/60 text-muted-foreground border-border/60 hover:text-foreground"
+                  "transition-colors rounded-lg px-2.5 py-1 border font-medium",
+                  statusFilter === "unpaid" ? "bg-primary/10 text-primary-strong border-primary/30" : "bg-muted/60 text-muted-foreground border-border/60 hover:text-foreground"
                 )}
               >
                 {summary.unpaid} unpaid
@@ -599,9 +599,9 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
               <button
                 onClick={() => setStatusFilter(statusFilter === "paid" ? "all" : "paid")}
                 className={cn(
-                  "tabular-nums transition-all rounded-full px-3 py-1 border font-semibold",
+                  "tabular-nums transition-colors rounded-lg px-2.5 py-1 border font-medium",
                   statusFilter === "paid"
-                    ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                    ? "bg-primary/15 text-primary-strong border-primary/40"
                     : "bg-primary/10 text-primary-strong border-primary/20 hover:bg-primary/15"
                 )}
               >
@@ -612,8 +612,8 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
               <button
                 onClick={() => setStatusFilter(statusFilter === "free" ? "all" : "free")}
                 className={cn(
-                  "transition-all rounded-full px-3 py-1 border font-semibold",
-                  statusFilter === "free" ? "bg-foreground text-background border-foreground" : "bg-muted/60 text-muted-foreground border-border/60 hover:text-foreground"
+                  "transition-colors rounded-lg px-2.5 py-1 border font-medium",
+                  statusFilter === "free" ? "bg-primary/10 text-primary-strong border-primary/30" : "bg-muted/60 text-muted-foreground border-border/60 hover:text-foreground"
                 )}
               >
                 {summary.free} free
@@ -625,14 +625,14 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
 
       {/* Batch actions bar */}
       {selectedIds.size > 0 && (
-        <div className="bg-primary/5 border border-primary/20 rounded-xl px-4 py-2.5 mb-3 flex items-center justify-between animate-in fade-in slide-in-from-top-1 duration-200">
-          <span className="text-xs font-medium text-foreground">{selectedIds.size} selected</span>
+        <div className="bg-primary/5 border border-primary/20 rounded-lg px-4 py-2 mb-3 flex items-center justify-between animate-in fade-in slide-in-from-top-1 duration-200">
+          <span className="text-[13px] font-medium text-foreground">{selectedIds.size} selected</span>
           <div className="flex items-center gap-2">
             {rows.some((r) => selectedIds.has(r.id) && !r.paid && !r.isFree && !r.cancelled) && (
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 rounded-lg text-xs"
+                className="h-8 rounded-lg text-[13px] font-medium"
                 onClick={async () => {
                   const toMark = rows.filter((r) => selectedIds.has(r.id) && !r.paid && !r.isFree && !r.cancelled);
                   for (const item of toMark) await togglePaid(item, true);
@@ -645,7 +645,7 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 rounded-lg text-xs"
+              className="h-8 rounded-lg text-[13px] font-medium"
               onClick={() => setSelectedIds(new Set())}
             >
               Clear
@@ -655,14 +655,14 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
       )}
 
       {/* Date-grouped list with sticky headers */}
-      <div className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
+      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-xs">
         {grouped.length === 0 && (
-          <div className="px-6 py-20 text-center">
+          <div className="px-6 py-16 text-center">
             <div className="inline-flex flex-col items-center gap-3 text-muted-foreground">
-              <div className="w-14 h-14 rounded-full bg-muted/60 flex items-center justify-center">
-                {tab === "upcoming" ? <CalendarClock size={22} className="opacity-60" /> : <X size={22} className="opacity-60" />}
+              <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center">
+                {tab === "upcoming" ? <CalendarClock size={20} /> : <X size={20} />}
               </div>
-              <div className="text-sm font-serif italic">
+              <div className="font-serif text-[18px] font-medium tracking-[-0.01em] text-foreground">
                 {rows.length === 0
                   ? "No bookings match your filters."
                   : `No ${tab} bookings.`}
@@ -671,7 +671,7 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-xl text-xs font-semibold h-8"
+                  className="rounded-lg text-[13px] font-medium h-9"
                   onClick={() => { setStatusFilter("all"); setSourceFilter("all"); setSearchQuery(""); }}
                 >
                   <X size={12} className="mr-1" /> Clear filters
@@ -697,13 +697,13 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
                   });
                 }}
               />
-              <span className="font-serif text-sm font-semibold text-foreground/85 tracking-tight">
+              <span className="font-serif text-[18px] font-medium text-foreground tracking-[-0.01em]">
                 {(() => {
                   const d = new Date(dateLabel + "T12:00:00");
                   return isValid(d) ? format(d, "EEEE, MMMM d") : dateLabel;
                 })()}
               </span>
-              <span className="rounded-full bg-background px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-muted-foreground">{dateItems.length}</span>
+              <span className="rounded-md bg-background px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">{dateItems.length}</span>
             </div>
             {dateItems.map((item) => {
           const isVoice = item.source === "voice";
@@ -720,7 +720,7 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
               role="button"
               tabIndex={0}
               aria-label={`${person}, ${eventLabel}${item.time ? ` at ${item.time}` : ""}`}
-              className="flex items-center gap-3 px-5 py-3.5 border-b border-border/30 last:border-b-0 border-l-2 border-l-transparent hover:border-l-primary/30 hover:bg-muted/40 hover:pl-6 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              className="flex items-center gap-3 px-5 py-3 border-b border-border/30 last:border-b-0 border-l-2 border-l-transparent hover:border-l-primary/30 hover:bg-muted/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
               onClick={() => {
                 if (item.source === "kinesiology" && item.url) {
                   navigate(item.url);
@@ -754,7 +754,7 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
                 className="shrink-0"
               />
               <div
-                className={`${avatarColor(person)} w-9 h-9 rounded-full flex items-center justify-center shrink-0 font-bold text-xs text-primary-foreground shadow-sm ring-2 ring-background`}
+                className={`${avatarColor(person)} w-8 h-8 rounded-lg flex items-center justify-center shrink-0 font-semibold text-[11px] text-primary-foreground`}
               >
                 {nameInitials(person)}
               </div>
@@ -766,7 +766,7 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
                     tabIndex={0}
                     title={person}
                     aria-label={`View ${person} profile`}
-                    className="min-w-0 cursor-pointer break-words rounded text-sm font-semibold leading-tight text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="min-w-0 cursor-pointer break-words rounded text-[13px] font-semibold leading-tight text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={(e) => {
                       e.stopPropagation();
                       if (item.source === "kinesiology" && item.clientId) {
@@ -786,25 +786,25 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
                     {person}
                   </span>
                   {item.cancelled ? (
-                    <Badge className="bg-muted text-muted-foreground border-none text-[10px] font-semibold rounded-full px-2.5 py-0.5">Cancelled</Badge>
+                    <Badge className="bg-muted text-muted-foreground border-none text-[11px] font-medium rounded-md px-2 py-0.5">Cancelled</Badge>
                   ) : item.isFree ? (
-                    <Badge className="bg-muted text-muted-foreground dark:bg-muted dark:text-muted-foreground border-none text-[10px] font-semibold rounded-full px-2.5 py-0.5">Free</Badge>
+                    <Badge className="bg-muted text-muted-foreground border-none text-[11px] font-medium rounded-md px-2 py-0.5">Free</Badge>
                   ) : !item.paid ? (
-                    <Badge className="hidden sm:inline-flex bg-chart-amber/15 text-warning-strong border-none text-[10px] font-semibold rounded-full px-2.5 py-0.5">Unpaid</Badge>
+                    <Badge className="hidden sm:inline-flex bg-warning/10 text-warning-strong border border-warning/20 text-[11px] font-medium rounded-md px-2 py-0.5">Unpaid</Badge>
                   ) : null}
                 </div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                   {discipline && (
                     <Badge className={cn(
-                      "text-[10px] font-semibold uppercase tracking-[0.14em] border-none px-1.5 py-0",
+                      "text-[11px] font-medium border-none px-1.5 py-0 rounded-md",
                       discipline === "piano"
-                        ? "bg-chart-primary/10 text-chart-primary"
-                        : "bg-chart-destructive/10 text-chart-destructive"
+                        ? "bg-chart-piano/15 text-efferent-strong"
+                        : "bg-primary/10 text-primary-strong"
                     )}>
                       {discipline === "piano" ? "Piano" : "Voice"}
                     </Badge>
                   )}
-                  <span className="text-xs leading-snug text-muted-foreground">{eventLabel}</span>
+                  <span className="text-[11px] leading-snug text-muted-foreground">{eventLabel}</span>
                   {item.time && <span className="text-[11px] tabular-nums text-muted-foreground sm:hidden">{item.time}</span>}
                 </div>
               </div>
@@ -812,16 +812,16 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
               {/* Charge — at-a-glance pricing */}
               <div className="w-14 shrink-0 text-right">
                 {item.isFree ? (
-                  <span className="text-xs font-semibold text-muted-foreground">Free</span>
+                  <span className="text-[11px] font-medium text-muted-foreground">Free</span>
                 ) : item.amount != null ? (
-                  <span className={cn("text-sm font-semibold tabular-nums", item.paid ? "text-primary-strong" : "text-warning-strong")}>${item.amount}</span>
+                  <span className={cn("text-[13px] font-semibold tabular-nums", item.paid ? "text-primary-strong" : "text-warning-strong")}>${item.amount}</span>
                 ) : (
-                  <span className="text-xs text-muted-foreground">—</span>
+                  <span className="text-[11px] text-muted-foreground">—</span>
                 )}
               </div>
 
-              <div className="hidden w-28 shrink-0 whitespace-nowrap text-right sm:block">
-                <div className="text-xs font-medium tabular-nums text-foreground">
+              <div className="hidden w-24 shrink-0 whitespace-nowrap text-right sm:block">
+                <div className="text-[11px] font-medium tabular-nums text-muted-foreground">
                   {(() => {
                     const d = new Date(item.datetime || item.date);
                     return isValid(d) ? format(d, "EEE, d MMM") : item.date || "—";
@@ -834,7 +834,7 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-7 rounded-lg text-[10px] font-semibold shrink-0 px-2 sm:px-2.5"
+                  className="h-8 rounded-lg text-[11px] font-medium shrink-0 px-2 sm:px-2.5"
                   onClick={(e) => { e.stopPropagation(); onRebook(item); }}
                   aria-label="Book again"
                   title="Book again"
@@ -965,9 +965,9 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
 
       {/* Send payment link — confirm the rate first */}
       <Dialog open={!!payTarget} onOpenChange={(o) => { if (!o) setPayTarget(null); }}>
-        <DialogContent className="sm:max-w-[420px] rounded-2xl">
+        <DialogContent className="sm:max-w-[420px] rounded-xl">
           <DialogHeader>
-            <DialogTitle>Send payment link</DialogTitle>
+            <DialogTitle className="text-xl font-serif font-medium tracking-tight">Send payment link</DialogTitle>
             <DialogDescription>
               {payTarget && (
                 <>Charge <strong>{payTarget.source === "voice" ? (payTarget.subtitle || payTarget.studentName) : payTarget.title}</strong>{payTarget.source === "kinesiology" ? " their current rate" : ""}:</>
@@ -975,19 +975,19 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
             </DialogDescription>
           </DialogHeader>
           <div className="py-2 text-center">
-            <div className="font-serif text-[32px] font-medium tabular-nums text-foreground tracking-[-0.02em]">${payTarget?.amount ?? "—"}</div>
-            <div className="text-xs text-muted-foreground mt-1">
+            <div className="font-serif text-[26px] font-medium tabular-nums text-foreground tracking-[-0.02em]">${payTarget?.amount ?? "—"}</div>
+            <div className="text-[11px] text-muted-foreground mt-1">
               {payTarget?.source === "voice"
                 ? "Generates a Stripe checkout link and copies it to your clipboard."
                 : "Emails the client a Stripe checkout link for this amount."}
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setPayTarget(null)} className="rounded-xl">Cancel</Button>
+            <Button variant="outline" onClick={() => setPayTarget(null)} className="h-9 rounded-lg text-[13px] font-medium">Cancel</Button>
             <Button
               onClick={() => { const t = payTarget; setPayTarget(null); if (t) sendPaymentLink(t); }}
               disabled={!!busyId}
-              className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground border-none"
+              className="h-9 rounded-lg text-[13px] font-medium"
             >
               <CreditCard size={15} className="mr-2" /> Send for ${payTarget?.amount ?? ""}
             </Button>
@@ -997,9 +997,9 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
 
       {/* Cancel confirm */}
       <Dialog open={!!cancelTarget} onOpenChange={(o) => { if (!o) setCancelTarget(null); }}>
-        <DialogContent className="sm:max-w-[420px] rounded-2xl">
+        <DialogContent className="sm:max-w-[420px] rounded-xl">
           <DialogHeader>
-            <DialogTitle>Cancel this booking?</DialogTitle>
+            <DialogTitle className="text-xl font-serif font-medium tracking-tight">Cancel this booking?</DialogTitle>
             <DialogDescription>
               {cancelTarget && (
                 <>{cancelTarget.calcomUid
@@ -1010,8 +1010,8 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setCancelTarget(null)} className="rounded-xl">Keep it</Button>
-            <Button variant="destructive" onClick={doCancel} disabled={!!busyId} className="rounded-xl">
+            <Button variant="outline" onClick={() => setCancelTarget(null)} className="h-9 rounded-lg text-[13px] font-medium">Keep it</Button>
+            <Button variant="destructive" onClick={doCancel} disabled={!!busyId} className="h-9 rounded-lg text-[13px] font-medium">
               {busyId ? <Loader2 size={15} className="mr-2 animate-spin" /> : <X size={15} className="mr-2" />} Cancel booking
             </Button>
           </DialogFooter>
@@ -1020,16 +1020,16 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
 
       {/* Reschedule */}
       <Dialog open={!!rescheduleTarget} onOpenChange={(o) => { if (!o) { setRescheduleTarget(null); setRescheduleAt(""); } }}>
-        <DialogContent className="sm:max-w-[420px] rounded-2xl">
+        <DialogContent className="sm:max-w-[420px] rounded-xl">
           <DialogHeader>
-            <DialogTitle>Reschedule booking</DialogTitle>
+            <DialogTitle className="text-xl font-serif font-medium tracking-tight">Reschedule booking</DialogTitle>
             <DialogDescription>
               Pick from your real open times, or enter a custom time below.
             </DialogDescription>
           </DialogHeader>
           <div className="py-2 space-y-3">
             {slotsLoading ? (
-              <div className="flex items-center justify-center py-6 text-sm text-muted-foreground gap-2">
+              <div className="flex items-center justify-center py-6 text-[13px] text-muted-foreground gap-2">
                 <Loader2 size={16} className="animate-spin" /> Loading open times…
               </div>
             ) : slotOptions.length > 0 ? (
@@ -1041,8 +1041,8 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
                       key={iso}
                       onClick={() => setRescheduleAt(iso)}
                       className={cn(
-                        "text-left text-xs rounded-lg border px-2.5 py-2 transition-all",
-                        selected ? "border-chart-primary/30 bg-chart-primary/5 text-chart-primary font-semibold" : "border-border hover:border-chart-primary/20"
+                        "text-left text-[11px] rounded-lg border px-2.5 py-2 tabular-nums transition-colors",
+                        selected ? "border-primary/30 bg-primary/10 text-primary-strong font-medium" : "border-border text-foreground hover:border-primary/30"
                       )}
                     >
                       {(() => {
@@ -1054,21 +1054,21 @@ const BookingsList = ({ items, onChanged, onNewBooking, onRebook }: BookingsList
                 })}
               </div>
             ) : (
-              <p className="text-xs text-muted-foreground">No open times found in the next 3 weeks — use a custom time below.</p>
+              <p className="text-[11px] text-muted-foreground">No open times found in the next 3 weeks — use a custom time below.</p>
             )}
             <div>
-              <p className="text-xs font-medium text-muted-foreground mb-1">Custom time</p>
+              <p className="text-[11px] font-medium text-muted-foreground mb-1">Custom time</p>
               <Input
                 type="datetime-local"
                 value={rescheduleAt && rescheduleAt.includes("T") && !rescheduleAt.endsWith("Z") ? rescheduleAt : ""}
                 onChange={(e) => setRescheduleAt(e.target.value)}
-                className="rounded-xl"
+                className="h-9 rounded-lg text-[16px] sm:text-[13px]"
               />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => { setRescheduleTarget(null); setRescheduleAt(""); }} className="rounded-xl">Cancel</Button>
-            <Button onClick={doReschedule} disabled={!rescheduleAt || !!busyId} className="rounded-xl">
+            <Button variant="outline" onClick={() => { setRescheduleTarget(null); setRescheduleAt(""); }} className="h-9 rounded-lg text-[13px] font-medium">Cancel</Button>
+            <Button onClick={doReschedule} disabled={!rescheduleAt || !!busyId} className="h-9 rounded-lg text-[13px] font-medium">
               {busyId ? <Loader2 size={15} className="mr-2 animate-spin" /> : <CalendarClock size={15} className="mr-2" />} Reschedule
             </Button>
           </DialogFooter>

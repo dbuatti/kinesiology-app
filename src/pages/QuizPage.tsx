@@ -120,7 +120,7 @@ export function QuizTool({ embedded = false, onExit }: QuizToolProps = {}) {
         if (next > maxStreak) setMaxStreak(next);
         return next;
       });
-      if (streak + 1 === 5) showSuccess("5 in a row! You're on fire! 🔥");
+      if (streak + 1 === 5) showSuccess("5 in a row!");
     } else {
       setStreak(0);
     }
@@ -134,11 +134,11 @@ export function QuizTool({ embedded = false, onExit }: QuizToolProps = {}) {
 
   if (status === 'setup') {
     return (
-      <div className="min-h-screen bg-background p-6 md:p-12">
-        <div className="max-w-4xl mx-auto">
+      <div className="w-full px-5 py-8 md:px-10 md:py-10">
+        <div className="mx-auto max-w-4xl">
         {!embedded && onExit && (
-          <Button variant="ghost" onClick={onExit} className="mb-8 rounded-xl font-bold text-xs">
-            <ChevronLeft size={16} className="mr-2" /> Back to Library
+          <Button variant="ghost" onClick={onExit} className="mb-6 h-8 rounded-lg text-[12px] font-medium text-muted-foreground">
+            <ChevronLeft size={14} className="mr-1.5" /> Back to library
           </Button>
         )}
         <QuizSetup onStart={startQuiz} />
@@ -149,7 +149,7 @@ export function QuizTool({ embedded = false, onExit }: QuizToolProps = {}) {
 
   if (status === 'finished') {
     return (
-      <div className="min-h-screen bg-background p-6 md:p-12">
+      <div className="w-full px-5 py-8 md:px-10 md:py-10">
         <QuizResults 
           score={score} 
           total={totalAnswered} 
@@ -164,57 +164,56 @@ export function QuizTool({ embedded = false, onExit }: QuizToolProps = {}) {
   if (!currentQuestion) return null;
 
   return (
-    <div className="min-h-screen bg-background pb-20">
+    <div className="min-h-full w-full bg-background pb-16">
       {/* Header */}
-      <div className="bg-background border-b border-border sticky top-0 z-50">
-        <div className="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+      <div className="sticky top-0 z-50 border-b border-border bg-background">
+        <div className="mx-auto flex h-12 max-w-3xl items-center justify-between px-4">
+          <div className="flex items-center gap-3">
             <Button 
               variant="ghost" 
               size="icon" 
               onClick={finishQuiz}
-              className="rounded-xl text-muted-foreground hover:text-rose-600"
-            
- aria-label="Close quiz"
- title="Close quiz"
->
-              <X size={20} />
+              className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
+              aria-label="Close quiz"
+              title="Close quiz"
+            >
+              <X size={16} />
             </Button>
-            <div className="h-6 w-px bg-border" />
+            <div className="h-5 w-px bg-border" />
             <div className="flex flex-col">
-              <span className="text-xs font-medium text-muted-foreground">Category</span>
-              <span className="text-xs font-semibold text-foreground">{category}</span>
+              <span className="text-[11px] font-medium text-muted-foreground">Category</span>
+              <span className="text-[12px] font-semibold text-foreground">{category}</span>
             </div>
           </div>
           
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-5">
             <div className="flex items-center gap-2">
-              <Trophy size={16} className="text-amber-500" />
-              <span className="font-semibold text-sm">{score}</span>
+              <Trophy size={15} className="text-muted-foreground" />
+              <span className="text-[13px] font-semibold tabular-nums text-foreground">{score}</span>
             </div>
             <div className="flex items-center gap-2">
-              <Zap size={16} className="text-primary fill-primary" />
-              <span className="font-semibold text-sm">{streak}</span>
+              <Zap size={15} className="fill-primary text-primary" />
+              <span className="text-[13px] font-semibold tabular-nums text-foreground">{streak}</span>
             </div>
           </div>
         </div>
         <Progress value={(streak % 10) * 10} className="h-1 rounded-none bg-transparent [&>div]:bg-primary" />
       </div>
 
-      <main className="max-w-3xl mx-auto px-4 pt-8 space-y-8">
+      <main className="mx-auto max-w-3xl space-y-5 px-4 pt-6">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 px-3 py-1 bg-primary/10 text-primary-strong rounded-full border border-primary/20">
-            {currentQuestion.id.startsWith('ai') ? <Sparkles size={14} /> : <BrainCircuit size={14} />}
-            <span className="text-[10px] font-semibold uppercase tracking-[0.14em]">{currentQuestion.category}</span>
+          <div className="flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-primary-strong">
+            {currentQuestion.id.startsWith('ai') ? <Sparkles size={13} /> : <BrainCircuit size={13} />}
+            <span className="text-[11px] font-medium">{currentQuestion.category}</span>
           </div>
-          <span className="text-xs font-medium text-muted-foreground">Question {totalAnswered + 1}</span>
+          <span className="text-[11px] font-medium text-muted-foreground">Question {totalAnswered + 1}</span>
         </div>
 
-        <div className="bg-card rounded-2xl p-8 md:p-12 shadow-xl shadow-slate-200/50 dark:shadow-none border border-border relative overflow-hidden">
+        <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 md:p-7">
           {isLoadingAi && (
-            <div className="absolute inset-0 bg-background/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center gap-4">
-              <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary animate-pulse">Consulting AI Oracle...</p>
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background/80 backdrop-blur-sm">
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+              <p className="animate-pulse text-[12px] font-medium text-primary">Consulting AI oracle…</p>
             </div>
           )}
 
@@ -226,54 +225,54 @@ export function QuizTool({ embedded = false, onExit }: QuizToolProps = {}) {
           />
 
           {showExplanation && (
-            <div className="mt-8 animate-in fade-in slide-in-from-top-4 duration-500">
-              <Alert className={isCorrect ? "bg-primary/10 border-primary/30 dark:bg-primary/10 dark:border-primary/40" : "bg-rose-50 border-rose-200 dark:bg-rose-900/10 dark:border-rose-900/30"}>
+            <div className="mt-6 animate-in fade-in slide-in-from-top-4 duration-500">
+              <Alert className={isCorrect ? "border-primary/30 bg-primary/10" : "border-destructive/20 bg-destructive/5"}>
                 <div className="flex items-start gap-3">
-                  {isCorrect ? <CheckCircle2 className="text-primary-strong mt-1" size={20} /> : <XCircle className="text-rose-600 mt-1" size={20} />}
+                  {isCorrect ? <CheckCircle2 className="mt-0.5 text-primary-strong" size={17} /> : <XCircle className="mt-0.5 text-destructive" size={17} />}
                   <div>
-                    <AlertTitle className={`font-semibold text-sm uppercase tracking-[0.14em] ${isCorrect ? "text-primary-strong dark:text-primary" : "text-rose-700 dark:text-rose-400"}`}>
-                      {isCorrect ? "Correct!" : "Not quite..."}
+                    <AlertTitle className={`text-[13px] font-semibold ${isCorrect ? "text-primary-strong" : "text-destructive"}`}>
+                      {isCorrect ? "Correct!" : "Not quite…"}
                     </AlertTitle>
-                    <AlertDescription className="text-muted-foreground mt-2 leading-relaxed">
+                    <AlertDescription className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
                       {currentQuestion.explanation}
                     </AlertDescription>
                   </div>
                 </div>
               </Alert>
               
-              <div className="mt-8 flex gap-3">
+              <div className="mt-5 flex gap-2">
                 <Button 
                   onClick={() => loadNextQuestion()} 
-                  className="flex-1 h-14 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-lg shadow-slate-900/20"
+                  className="h-9 flex-1 rounded-lg text-[12px] font-medium"
                 >
-                  Next Question <ArrowRight size={18} className="ml-2" />
+                  Next question <ArrowRight size={15} className="ml-1.5" />
                 </Button>
                 <Button 
                   variant="outline"
                   onClick={() => loadNextQuestion(true)} 
-                  className="h-14 px-6 rounded-2xl border-2 border-primary/20 text-primary-strong hover:bg-primary/5 font-bold"
+                  className="h-9 rounded-lg border-border px-3 text-[12px] font-medium"
                 >
-                  <Sparkles size={18} className="mr-2" /> AI Challenge
+                  <Sparkles size={14} className="mr-1.5" /> AI challenge
                 </Button>
               </div>
             </div>
           )}
         </div>
 
-        <div className="grid grid-cols-3 gap-4">
-          <div className="bg-card p-6 rounded-3xl border border-border text-center">
-            <p className="text-xs font-medium text-muted-foreground mb-1">Accuracy</p>
-            <p className="text-2xl font-semibold text-foreground">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          <div className="rounded-xl border border-border bg-card p-3 text-center sm:p-4">
+            <p className="mb-0.5 text-[11px] font-medium text-muted-foreground">Accuracy</p>
+            <p className="text-[18px] font-semibold tabular-nums text-foreground">
               {totalAnswered > 0 ? Math.round((score / totalAnswered) * 100) : 0}%
             </p>
           </div>
-          <div className="bg-card p-6 rounded-3xl border border-border text-center">
-            <p className="text-xs font-medium text-muted-foreground mb-1">Streak</p>
-            <p className="text-2xl font-semibold text-primary">{streak}</p>
+          <div className="rounded-xl border border-border bg-card p-3 text-center sm:p-4">
+            <p className="mb-0.5 text-[11px] font-medium text-muted-foreground">Streak</p>
+            <p className="text-[18px] font-semibold tabular-nums text-primary">{streak}</p>
           </div>
-          <div className="bg-card p-6 rounded-3xl border border-border text-center">
-            <p className="text-xs font-medium text-muted-foreground mb-1">Total</p>
-            <p className="text-2xl font-semibold text-foreground">{totalAnswered}</p>
+          <div className="rounded-xl border border-border bg-card p-3 text-center sm:p-4">
+            <p className="mb-0.5 text-[11px] font-medium text-muted-foreground">Total</p>
+            <p className="text-[18px] font-semibold tabular-nums text-foreground">{totalAnswered}</p>
           </div>
         </div>
       </main>

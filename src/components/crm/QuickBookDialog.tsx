@@ -174,7 +174,7 @@ const QuickBookDialog = ({ clientId, open, onOpenChange, onSuccess, prefillPrice
       options.push({
         price: clientRate,
         label: clientRate === 0 ? "Free" : `$${clientRate}`,
-        sublabel: clientRate === 0 ? "No Charge" : "Current rate",
+        sublabel: clientRate === 0 ? "No charge" : "Current rate",
       });
     }
     PRICES.forEach((p) => {
@@ -182,7 +182,7 @@ const QuickBookDialog = ({ clientId, open, onOpenChange, onSuccess, prefillPrice
       options.push({
         price: p,
         label: p === 0 ? "Free" : `$${p}`,
-        sublabel: p === 0 ? "No Charge" : "Paid Session",
+        sublabel: p === 0 ? "No charge" : "Paid session",
       });
     });
     return options;
@@ -305,23 +305,23 @@ const QuickBookDialog = ({ clientId, open, onOpenChange, onSuccess, prefillPrice
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px] rounded-2xl p-0 mx-4 w-[calc(100%-2rem)] flex flex-col max-h-[90vh] bg-background">
+      <DialogContent className="sm:max-w-[600px] rounded-xl p-0 mx-4 w-[calc(100%-2rem)] flex flex-col max-h-[90vh] bg-background">
         {/* Header */}
-        <div className="px-8 pt-8 pb-5 border-b border-border shrink-0">
+        <div className="px-6 pt-6 pb-4 border-b border-border shrink-0">
           <DialogHeader>
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary-strong flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
-                <CalendarPlus size={22} />
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 text-primary-strong flex items-center justify-center shrink-0">
+                <CalendarPlus size={18} strokeWidth={1.85} />
               </div>
               <div className="flex-1 min-w-0">
-                <DialogTitle className="text-2xl font-semibold">Quick Book Session</DialogTitle>
-                <DialogDescription className="text-muted-foreground text-sm font-medium">
+                <DialogTitle className="text-xl font-serif font-medium tracking-tight">Quick book session</DialogTitle>
+                <DialogDescription className="text-muted-foreground text-[13px]">
                   Schedule a new appointment
                 </DialogDescription>
               </div>
               {rebookSlots.length > 0 && (
                 <div className="shrink-0 space-y-1.5">
-                  <p className="text-xs font-medium text-muted-foreground text-right">{rebookInfo!.label}</p>
+                  <p className="text-[11px] font-medium text-muted-foreground text-right">{rebookInfo!.label}</p>
                   <div className="flex gap-1">
                     {rebookSlots.map((rs, idx) => (
                       <button
@@ -336,10 +336,10 @@ const QuickBookDialog = ({ clientId, open, onOpenChange, onSuccess, prefillPrice
                         disabled={!rs.available}
                         title={format(rs.date, "EEEE, MMMM d, yyyy")}
                         className={cn(
-                          "px-2.5 py-1.5 rounded-lg text-[10px] font-bold tracking-wider transition-all",
+                          "px-2 py-1 rounded-lg text-[11px] font-medium transition-colors tabular-nums",
                           rs.available
-                            ? "bg-primary/10 text-primary-strong border border-primary/30 hover:bg-primary/20 cursor-pointer"
-                            : "bg-muted text-muted-foreground/40 border border-border cursor-default"
+                            ? "bg-primary/10 text-primary-strong border border-primary/20 hover:bg-primary/15 cursor-pointer"
+                            : "bg-muted text-muted-foreground border border-border cursor-default"
                         )}
                       >
                         {idx === 0 ? "Next" : `${idx + 1}wk`}{" "}
@@ -354,39 +354,39 @@ const QuickBookDialog = ({ clientId, open, onOpenChange, onSuccess, prefillPrice
         </div>
 
         {/* Body */}
-        <div className="overflow-y-auto flex-1 px-8 py-6">
+        <div className="overflow-y-auto flex-1 px-6 py-5">
           {slotsLoading ? (
-            <div className="flex items-center justify-center py-16">
-              <div className="flex flex-col items-center gap-3">
-                <Loader2 className="animate-spin text-indigo-500" size={28} />
-                <p className="text-xs font-bold text-muted-foreground">Loading availability…</p>
+            <div className="flex items-center justify-center py-12">
+              <div className="flex flex-col items-center gap-2">
+                <Loader2 className="animate-spin text-primary" size={20} />
+                <p className="text-[13px] font-medium text-muted-foreground">Loading availability…</p>
               </div>
             </div>
           ) : slotsError ? (
-            <div className="text-center py-12">
-              <p className="text-sm font-bold text-destructive">Failed to load availability</p>
-              <p className="text-xs text-muted-foreground mt-1">Please try again.</p>
+            <div className="text-center py-10">
+              <p className="text-[13px] font-medium text-destructive">Failed to load availability</p>
+              <p className="text-[11px] text-muted-foreground mt-1">Please try again.</p>
             </div>
           ) : availableDates.length > 0 ? (
             <>
               {/* Date chips */}
-              <div className="space-y-3">
-                <p className="text-xs font-medium text-muted-foreground">Available Days</p>
-                <div className="flex gap-2.5 pb-2 overflow-x-auto">
+              <div className="space-y-2">
+                <p className="text-[11px] font-medium text-muted-foreground">Available days</p>
+                <div className="flex gap-2 pb-2 overflow-x-auto">
                   {availableDates.map((date) => (
                     <button
                       key={date.toISOString()}
                       onClick={() => { setSelectedDate(date); setSelectedSlot(null); setConflictError(null); }}
                       className={cn(
-                        "flex flex-col items-center justify-center min-w-[72px] h-20 rounded-2xl border-2 transition-all duration-200 shrink-0",
+                        "flex flex-col items-center justify-center min-w-[64px] h-16 rounded-xl border transition-colors shrink-0",
                         selectedDate?.getTime() === date.getTime()
-                          ? "bg-indigo-600 border-indigo-600 text-primary-foreground shadow-lg scale-105"
-                          : "bg-card border-border hover:border-indigo-300 dark:hover:border-indigo-700 text-foreground"
+                          ? "bg-primary border-primary text-primary-foreground"
+                          : "bg-card border-border text-foreground hover:border-primary/40"
                       )}
                     >
-                      <span className="text-[11px] font-semibold opacity-60">{format(date, "EEE")}</span>
-                      <span className="text-xl font-semibold leading-tight">{format(date, "d")}</span>
-                      <span className="text-[11px] font-bold opacity-40">{format(date, "MMM")}</span>
+                      <span className="text-[11px] font-medium opacity-70">{format(date, "EEE")}</span>
+                      <span className="text-[18px] font-medium leading-tight tabular-nums">{format(date, "d")}</span>
+                      <span className="text-[11px] font-medium opacity-70">{format(date, "MMM")}</span>
                     </button>
                   ))}
                 </div>
@@ -394,16 +394,16 @@ const QuickBookDialog = ({ clientId, open, onOpenChange, onSuccess, prefillPrice
 
               {/* Time slots */}
               {selectedDate && (
-                <div className="space-y-3 animate-in fade-in duration-300 mt-6">
+                <div className="space-y-2 animate-in fade-in duration-300 mt-5">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-medium text-muted-foreground">
-                      Pick a start time &mdash; sessions run ~60m
+                    <p className="text-[11px] font-medium text-muted-foreground">
+                      Pick a start time — sessions run ~60m
                     </p>
-                    <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 dark:bg-indigo-950/30 px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] font-medium text-primary-strong bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-md tabular-nums">
                       {currentSlots.length} slot{currentSlots.length !== 1 ? "s" : ""}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-2 gap-2">
                     {currentSlots.map((slot) => {
                       const time = format(parseISO(slot.time), "h:mm a");
                       const isSelected = selectedSlot?.time === slot.time;
@@ -412,13 +412,13 @@ const QuickBookDialog = ({ clientId, open, onOpenChange, onSuccess, prefillPrice
                           key={slot.time}
                           onClick={() => { setSelectedSlot(slot); setConflictError(null); }}
                           className={cn(
-                            "flex items-center justify-center gap-2 p-3.5 rounded-xl border text-sm font-semibold transition-all group shadow-sm",
+                            "flex h-10 items-center justify-center gap-2 rounded-lg border text-[13px] font-medium transition-colors group",
                             isSelected
-                              ? "bg-indigo-600 border-indigo-600 text-primary-foreground"
-                              : "bg-card border-border text-foreground hover:bg-indigo-600 hover:border-indigo-600 hover:text-primary-foreground"
+                              ? "bg-primary border-primary text-primary-foreground"
+                              : "bg-card border-border text-foreground hover:bg-primary/10 hover:border-primary/30"
                           )}
                         >
-                          <Clock size={13} className={cn("shrink-0", isSelected ? "opacity-100" : "opacity-40 group-hover:opacity-100 transition-opacity")} />
+                          <Clock size={13} className={cn("shrink-0", isSelected ? "opacity-100" : "opacity-50 group-hover:opacity-100 transition-opacity")} />
                           {time}
                         </button>
                       );
@@ -429,17 +429,17 @@ const QuickBookDialog = ({ clientId, open, onOpenChange, onSuccess, prefillPrice
 
               {/* Conflict error */}
               {conflictError && (
-                <div className="mt-4 flex items-start gap-3 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 p-4 rounded-xl text-xs font-medium">
-                  <AlertCircle size={16} className="shrink-0 mt-0.5" />
+                <div className="mt-4 flex items-start gap-2.5 bg-destructive/10 border border-destructive/20 text-destructive-strong p-3 rounded-lg text-[13px] font-medium">
+                  <AlertCircle size={15} className="shrink-0 mt-0.5" />
                   <span>{conflictError}</span>
                 </div>
               )}
 
               {/* Session Price */}
               {selectedSlot && (
-                <div className="space-y-3 animate-in fade-in duration-300 mt-6">
-                  <p className="text-xs font-medium text-muted-foreground">Session Price</p>
-                  <div className="grid grid-cols-3 gap-3">
+                <div className="space-y-2 animate-in fade-in duration-300 mt-5">
+                  <p className="text-[11px] font-medium text-muted-foreground">Session price</p>
+                  <div className="grid grid-cols-3 gap-2">
                     {priceOptions.map((opt) => {
                       const isCurrentRate = opt.sublabel === "Current rate";
                       const isSelected = selectedPrice === opt.price;
@@ -449,22 +449,22 @@ const QuickBookDialog = ({ clientId, open, onOpenChange, onSuccess, prefillPrice
                           type="button"
                           onClick={() => { setSelectedPrice(opt.price); setSendOnboarding(opt.price > 0); }}
                           className={cn(
-                            "flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all relative",
+                            "flex flex-col items-center justify-center p-3 rounded-xl border transition-colors relative",
                             isSelected
-                              ? "bg-indigo-600 border-indigo-600 text-primary-foreground shadow-lg shadow-indigo-100"
-                              : "bg-card border-border text-foreground hover:border-indigo-300"
+                              ? "bg-primary border-primary text-primary-foreground"
+                              : "bg-card border-border text-foreground hover:border-primary/40"
                           )}
                         >
                           {isCurrentRate && !isSelected && (
-                            <span className="absolute -top-2 right-2 bg-primary text-primary-foreground text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
+                            <span className="absolute -top-2 right-2 bg-primary/10 text-primary-strong border border-primary/20 text-[11px] font-medium px-1.5 py-0.5 rounded-md">
                               Rate
                             </span>
                           )}
                           {isCurrentRate && isSelected && (
                             <Sparkles size={12} className="absolute top-2 right-2 opacity-70" />
                           )}
-                          <span className="text-lg font-semibold">{opt.label}</span>
-                          <span className="text-[11px] font-bold opacity-70">
+                          <span className="text-[15px] font-semibold tabular-nums">{opt.label}</span>
+                          <span className="text-[11px] font-medium opacity-75">
                             {opt.sublabel}
                           </span>
                         </button>
@@ -476,8 +476,8 @@ const QuickBookDialog = ({ clientId, open, onOpenChange, onSuccess, prefillPrice
 
               {/* Repeat */}
               {selectedSlot && (
-                <div className="space-y-3 animate-in fade-in duration-300 mt-6">
-                  <p className="text-xs font-medium text-muted-foreground">Repeat</p>
+                <div className="space-y-2 animate-in fade-in duration-300 mt-5">
+                  <p className="text-[11px] font-medium text-muted-foreground">Repeat</p>
                   <div className="flex gap-2">
                     {(["none", "weekly", "fortnightly"] as const).map((r) => (
                       <button
@@ -485,10 +485,10 @@ const QuickBookDialog = ({ clientId, open, onOpenChange, onSuccess, prefillPrice
                         type="button"
                         onClick={() => setRepeat(r)}
                         className={cn(
-                          "flex-1 py-2.5 rounded-xl text-xs font-semibold transition-all border-2",
+                          "flex-1 h-9 rounded-lg text-[13px] font-medium transition-colors border",
                           repeat === r
-                            ? "bg-indigo-600 border-indigo-600 text-primary-foreground shadow-lg"
-                            : "bg-card border-border text-foreground hover:border-indigo-300"
+                            ? "bg-primary border-primary text-primary-foreground"
+                            : "bg-card border-border text-foreground hover:border-primary/40"
                         )}
                       >
                         {r === "none" ? "No repeat" : r === "weekly" ? "Weekly" : "Fortnightly"}
@@ -497,11 +497,11 @@ const QuickBookDialog = ({ clientId, open, onOpenChange, onSuccess, prefillPrice
                   </div>
                   {repeat !== "none" && (
                     <div className="flex items-center gap-2 mt-2">
-                      <span className="text-xs font-semibold text-muted-foreground">For</span>
+                      <span className="text-[11px] font-medium text-muted-foreground">For</span>
                       <select
                         value={repeatCount}
                         onChange={(e) => setRepeatCount(Number(e.target.value))}
-                        className="h-8 px-2 rounded-lg border border-border bg-card text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="h-9 px-2 rounded-lg border border-border bg-card text-[16px] sm:text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-primary/40"
                       >
                         {Array.from({ length: 24 }, (_, i) => i + 2).map((n) => (
                           <option key={n} value={n}>
@@ -519,21 +519,21 @@ const QuickBookDialog = ({ clientId, open, onOpenChange, onSuccess, prefillPrice
                 <div
                   {...clickableProps(() => setSendOnboarding(!sendOnboarding))}
                   className={cn(
-                    "flex flex-row items-center justify-between rounded-2xl border-2 p-5 transition-all cursor-pointer mt-3",
-                    sendOnboarding ? "bg-primary/10 dark:bg-primary/10 border-primary/30" : "bg-card border-border hover:border-primary/40"
+                    "flex flex-row items-center justify-between gap-3 rounded-xl border p-4 transition-colors cursor-pointer mt-5",
+                    sendOnboarding ? "bg-primary/10 border-primary/25" : "bg-card border-border hover:border-primary/40"
                   )}
                 >
-                  <div className="flex items-center gap-4">
-                    <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center transition-colors", sendOnboarding ? "bg-primary text-primary-foreground" : "bg-muted text-primary-strong")}>
-                      <Mail size={20} />
+                  <div className="flex items-center gap-3">
+                    <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center transition-colors", sendOnboarding ? "bg-primary/15 text-primary-strong" : "bg-muted text-muted-foreground")}>
+                      <Mail size={16} />
                     </div>
                     <div className="space-y-0.5">
-                      <p className="text-base font-semibold text-foreground">Send Onboarding + Payment Email</p>
-                      <p className="text-xs text-muted-foreground font-medium">{selectedPrice > 0 ? "Emails intake form + Stripe payment link" : "Emails the intake form"}</p>
+                      <p className="text-[13px] font-semibold text-foreground">Send onboarding + payment email</p>
+                      <p className="text-[11px] text-muted-foreground">{selectedPrice > 0 ? "Emails intake form + Stripe payment link" : "Emails the intake form"}</p>
                     </div>
                   </div>
-                  <div className={cn("w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all", sendOnboarding ? "bg-primary border-primary/40" : "border-muted-foreground/30")}>
-                    {sendOnboarding && <CheckCircle2 size={16} className="text-primary-foreground" />}
+                  <div className={cn("w-5 h-5 rounded-md border flex items-center justify-center transition-colors shrink-0", sendOnboarding ? "bg-primary border-primary" : "border-border")}>
+                    {sendOnboarding && <CheckCircle2 size={14} className="text-primary-foreground" />}
                   </div>
                 </div>
               )}
@@ -543,29 +543,29 @@ const QuickBookDialog = ({ clientId, open, onOpenChange, onSuccess, prefillPrice
                 <Button
                   onClick={handleBook}
                   disabled={submitting}
-                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground border-none h-14 rounded-2xl font-semibold text-sm shadow-xl shadow-amber-200/50 mt-6"
+                  className="w-full h-10 rounded-lg text-[13px] font-medium mt-5"
                 >
                   {submitting ? (
                     <>
-                      <Loader2 size={18} className="mr-2 animate-spin" />
-                      {syncStatus === "calcom" ? "Syncing Cal.com..." : syncStatus === "email" ? "Sending Onboarding..." : "Saving..."}
+                      <Loader2 size={16} className="mr-2 animate-spin" />
+                      {syncStatus === "calcom" ? "Syncing Cal.com…" : syncStatus === "email" ? "Sending onboarding…" : "Saving…"}
                     </>
                   ) : (
                     <>
-                      <Calendar size={18} className="mr-2" />
-                      {repeat !== "none" ? `Schedule ${repeatCount} Sessions` : "Schedule Appointment"}
+                      <Calendar size={16} className="mr-2" />
+                      {repeat !== "none" ? `Schedule ${repeatCount} sessions` : "Schedule appointment"}
                     </>
                   )}
                 </Button>
               )}
             </>
           ) : (
-            <div className="text-center py-16 px-6">
-              <div className="w-16 h-16 rounded-full bg-muted/60 flex items-center justify-center mx-auto mb-4">
-                <Clock size={24} className="opacity-40" />
+            <div className="text-center py-12 px-6">
+              <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center mx-auto mb-3">
+                <Clock size={20} className="text-muted-foreground" />
               </div>
-              <p className="text-sm font-bold text-muted-foreground">No available slots</p>
-              <p className="text-xs text-muted-foreground mt-1">Try a different date range or check back later.</p>
+              <p className="text-[13px] font-medium text-foreground">No available slots</p>
+              <p className="text-[11px] text-muted-foreground mt-1">Try a different date range or check back later.</p>
             </div>
           )}
         </div>

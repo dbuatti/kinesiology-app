@@ -59,7 +59,7 @@ const TranscriptOnboarding = ({ profile, onProfile }: TranscriptOnboardingProps)
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="eyebrow">Profile from the conversation</p>
-            <h2 className="mt-1 text-lg font-semibold text-foreground">
+            <h2 className="mt-1 font-serif text-[18px] font-medium tracking-[-0.01em] text-foreground">
               {profile.name || "New student"}
               <span className="ml-2 text-[13px] font-normal text-muted-foreground capitalize">
                 {profile.practice}{profile.level ? ` · ${profile.level}` : ""}
@@ -75,8 +75,8 @@ const TranscriptOnboarding = ({ profile, onProfile }: TranscriptOnboardingProps)
         <dl className="space-y-4">
           {profileSections(profile).map((s) => (
             <div key={s.label} className="space-y-1">
-              <dt className="text-[12px] font-medium text-muted-foreground">{s.label}</dt>
-              <dd className="text-[14px] leading-relaxed text-foreground">
+              <dt className="text-[11px] font-medium text-muted-foreground">{s.label}</dt>
+              <dd className="text-[13px] leading-relaxed text-foreground">
                 {s.items ? (
                   <ul className="list-disc space-y-0.5 pl-5">
                     {s.items.map((item, i) => <li key={i}>{item}</li>)}
@@ -89,7 +89,7 @@ const TranscriptOnboarding = ({ profile, onProfile }: TranscriptOnboardingProps)
           ))}
         </dl>
 
-        <p className="text-[12px] text-muted-foreground">
+        <p className="text-[11px] text-muted-foreground">
           Check the details below — this whole profile is saved as their onboarding notes.
         </p>
       </div>
@@ -113,15 +113,15 @@ const TranscriptOnboarding = ({ profile, onProfile }: TranscriptOnboardingProps)
         value={transcript}
         onChange={(e) => setTranscript(e.target.value)}
         placeholder="Paste the meeting transcript here…"
-        className="min-h-[180px] rounded-xl text-sm"
+        className="min-h-[180px] rounded-xl text-[16px] md:text-[13px]"
       />
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={handleRead} disabled={reading || !transcript.trim()} className="gap-2">
+        <Button onClick={handleRead} disabled={reading || !transcript.trim()} className="gap-2 h-9 rounded-lg text-[13px] font-medium">
           {reading ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
           {reading ? "Reading transcript…" : "Build profile"}
         </Button>
-        <Button variant="outline" onClick={() => fileRef.current?.click()} className="gap-2">
+        <Button variant="outline" onClick={() => fileRef.current?.click()} className="gap-2 h-9 rounded-lg text-[13px] font-medium">
           <Upload size={15} />
           Upload .txt / .vtt
         </Button>

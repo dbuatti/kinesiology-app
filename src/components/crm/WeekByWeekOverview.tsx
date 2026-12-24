@@ -19,6 +19,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Calendar as CalendarIcon,
+  AlertTriangle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -334,7 +335,7 @@ const WeekByWeekOverview = ({
 
   return (
     <div className="space-y-4">
-      <div className="bg-gradient-to-br from-amber-50/40 to-card dark:from-amber-950/10 rounded-2xl border border-border/60 shadow-[0_2px_20px_-10px_rgba(120,90,40,0.15)] p-4 flex items-center justify-between">
+      <div className="rounded-xl border border-border bg-card shadow-xs p-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Button variant="outline" size="sm" onClick={onToday} className="rounded-lg h-8 text-xs font-medium">
             Today
@@ -351,7 +352,7 @@ const WeekByWeekOverview = ({
             {format(weekStart, "MMM d")} – {format(addWeeks(weekStart, numWeeks - 1), "MMM d, yyyy")}
           </h3>
         </div>
-        <div className="flex items-center gap-4 text-[10px] font-medium text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-4 text-[11px] font-medium text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-chart-primary" /> FNH
           </span>
@@ -393,20 +394,20 @@ const WeekByWeekOverview = ({
               <div
                 key={weekIdx}
                 className={cn(
-                  "bg-card rounded-2xl border border-border/60 shadow-[0_4px_30px_-14px_rgba(120,90,40,0.16)] overflow-hidden animate-in fade-in duration-300",
-                  isCurrentWeek ? "border-destructive/30 ring-1 ring-destructive/20" : "border-border"
+                  "bg-card rounded-xl border border-border/60 shadow-xs overflow-hidden animate-in fade-in duration-300",
+                  isCurrentWeek && "border-primary/30 ring-1 ring-primary/15"
                 )}
               >
                 <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between flex-wrap gap-y-2">
                   <div className="flex items-center gap-2">
                     {isCurrentWeek && (
-                      <span className="w-2 h-2 rounded-full bg-destructive animate-pulse" />
+                      <span className="w-2 h-2 rounded-full bg-primary" />
                     )}
                     <h3 className="font-semibold text-sm">
                       Week of {format(week[0], "MMM d")}
                     </h3>
                   </div>
-                  <div className="flex items-center gap-3 text-[10px] font-medium text-muted-foreground">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] font-medium text-muted-foreground">
                     <span className="text-chart-primary">{bookedCount} booked</span>
                     <span className="text-primary-strong">{availCount} open</span>
                     <span className="text-muted-foreground/60">·</span>
@@ -419,7 +420,7 @@ const WeekByWeekOverview = ({
                     </span>
                   </div>
                 </div>
-                <div className="px-4 py-1.5 border-b border-border/50 bg-muted/10 flex items-center gap-4 text-[10px] text-muted-foreground">
+                <div className="px-4 py-1.5 border-b border-border/50 bg-muted/10 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-muted-foreground">
                   <span>Appts: <strong className="text-foreground">{fmtHours(wkSummary.apptHours)}</strong></span>
                   <span>Buffer: <strong className="text-foreground">{fmtHours(wkSummary.bufferHours)}</strong></span>
                   <span>FNH: <strong className="text-chart-primary">{wkSummary.fnhCount}</strong></span>
@@ -427,15 +428,15 @@ const WeekByWeekOverview = ({
                   <span>FNH $: <strong className="text-foreground">{fmtCurrency(wkSummary.fnhIncome).replace(/^.\s?/, "$")}</strong></span>
                   <span>Voice $: <strong className="text-foreground">{fmtCurrency(wkSummary.voiceIncome).replace(/^.\s?/, "$")}</strong></span>
                   {wkSummary.totalHours >= 20 && (
-                    <span className={cn("font-bold ml-auto", overworkColor)}>
-                      {wkSummary.totalHours >= 25 ? "⚠ OVERWORK" : "⚠ HIGH LOAD"}
+                    <span className={cn("font-semibold ml-auto inline-flex items-center gap-1", overworkColor)}>
+                      <AlertTriangle size={11} /> {wkSummary.totalHours >= 25 ? "Overwork" : "High load"}
                     </span>
                   )}
                 </div>
                 <div className="px-4 py-2 border-b border-border/50 bg-muted/5">
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-medium text-muted-foreground">Workload</span>
-                    <span className={cn("text-[10px] font-bold", overworkColor)}>
+                    <span className={cn("text-[11px] font-bold", overworkColor)}>
                       {fmtHours(wkSummary.totalHours)} / 25h max
                     </span>
                   </div>
@@ -454,14 +455,14 @@ const WeekByWeekOverview = ({
                     </div>
                     <div className="absolute inset-y-0 w-px bg-amber-500/60" style={{ left: `${(20 / 25) * 100}%` }} title="20h high load" />
                   </div>
-                  <div className="flex items-center gap-3 mt-1 text-[10px] text-muted-foreground">
+                  <div className="flex items-center gap-3 mt-1 text-[11px] text-muted-foreground">
                     <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-chart-primary/60" /> Appts</span>
                     <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-chart-primary/25" /> Buffer</span>
                     <span className="flex items-center gap-1"><span className="w-px h-2 bg-amber-500/60" /> 20h</span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-5">
+                <div className="grid grid-cols-1 sm:grid-cols-5">
                   {week.map((day, dayIdx) => {
                     const daySlots = getDaySlots(day);
                     const todayFlag = isToday(day);
@@ -470,15 +471,15 @@ const WeekByWeekOverview = ({
                       <div
                         key={dayIdx}
                         className={cn(
-                          "border-l border-border/50 min-h-[180px]",
-                          todayFlag && "bg-chart-destructive/[0.02]",
-                          dayIdx === 0 && "border-l-0"
+                          "border-b border-border/50 sm:border-b-0 sm:border-l sm:min-h-[180px]",
+                          todayFlag && "bg-primary/[0.03]",
+                          dayIdx === 0 && "sm:border-l-0"
                         )}
                       >
                         <div
                           className={cn(
                             "px-3 py-2 border-b border-border/30 text-center",
-                            todayFlag && "bg-chart-destructive/5"
+                            todayFlag && "bg-primary/[0.06]"
                           )}
                         >
                           <div className="text-xs font-medium text-muted-foreground">
@@ -487,7 +488,7 @@ const WeekByWeekOverview = ({
                           <div
                             className={cn(
                               "text-sm font-semibold",
-                              todayFlag && "text-destructive"
+                              todayFlag && "text-primary-strong"
                             )}
                           >
                             {format(day, "d")}
@@ -496,7 +497,7 @@ const WeekByWeekOverview = ({
 
                         <div className="p-1.5 space-y-1.5">
                           {daySlots.length === 0 ? (
-                            <p className="text-[10px] text-muted-foreground/40 text-center py-6 italic">
+                            <p className="text-[11px] text-muted-foreground/40 text-center py-6 italic">
                               No slots
                             </p>
                           ) : (
@@ -512,9 +513,9 @@ const WeekByWeekOverview = ({
                                         timeLabel: slot.timeLabel,
                                       })
                                     }
-                                    className="w-full flex items-center gap-1.5 p-2 rounded-lg border-2 border-dashed border-primary/30 text-[10px] font-medium text-primary-strong hover:border-primary hover:bg-primary/5 transition-all group"
+                                    className="w-full flex items-center gap-1.5 p-2 rounded-lg border-2 border-dashed border-primary/30 text-[11px] font-medium text-primary-strong hover:border-primary hover:bg-primary/5 transition-all group"
                                   >
-                                    <Plus size={11} className="shrink-0 opacity-60 group-hover:opacity-100" />
+                                    <Plus size={12} className="shrink-0 opacity-60 group-hover:opacity-100" />
                                     <span>{slot.timeLabel}</span>
                                   </button>
                                 );
@@ -531,25 +532,25 @@ const WeekByWeekOverview = ({
                                       target={isVoice ? "_blank" : undefined}
                                       rel={isVoice ? "noopener noreferrer" : undefined}
                                       className={cn(
-                                        "w-full flex items-center gap-1.5 p-2 rounded-lg border text-[10px] font-medium transition-all hover:scale-[1.02] block",
+                                        "w-full flex items-center gap-1.5 p-2 rounded-lg border text-[11px] font-medium transition-colors block",
                                         isVoice
                                           ? "bg-chart-destructive/10 text-chart-destructive border-chart-destructive/20"
                                           : "bg-chart-primary/10 text-chart-primary border-chart-primary/20"
                                       )}
                                     >
-                                      <Icon size={11} className="shrink-0 opacity-60" />
+                                      <Icon size={12} className="shrink-0 opacity-60" />
                                       <div className="flex-1 min-w-0">
                                         <div className="truncate font-semibold">
                                           {slot.clientName || (isVoice ? "Voice Lesson" : "FNH Session")}
                                         </div>
-                                        <div className="flex items-center gap-1 text-[10px] opacity-70">
-                                          <Clock size={8} />
+                                        <div className="flex items-center gap-1 text-[11px] opacity-70">
+                                          <Clock size={10} />
                                           {slot.timeLabel}
                                         </div>
                                       </div>
                                       {(slot.standardRate != null ? slot.standardRate : slot.priceAmount) != null &&
                                        (slot.standardRate ?? slot.priceAmount!) > 0 && (
-                                        <span className="text-[10px] font-bold opacity-80 shrink-0">
+                                        <span className="text-[11px] font-bold opacity-80 shrink-0">
                                           ${slot.standardRate ?? slot.priceAmount}
                                         </span>
                                       )}
@@ -563,22 +564,22 @@ const WeekByWeekOverview = ({
                                       <p className="font-semibold text-foreground text-xs">
                                         {slot.clientName || (isVoice ? "Voice Lesson" : "FNH Session")}
                                       </p>
-                                      <p className="text-[10px] text-muted-foreground">
+                                      <p className="text-[11px] text-muted-foreground">
                                         {format(day, "EEE, MMM d")} · {slot.timeLabel}
                                       </p>
-                                      <div className="flex items-center justify-between text-[10px] pt-1 border-t border-border/50">
+                                      <div className="flex items-center justify-between text-[11px] pt-1 border-t border-border/50">
                                         <span className="text-muted-foreground">Type</span>
                                         <span className="font-medium">{isVoice ? "Voice" : "FNH"}</span>
                                       </div>
                                       {slot.standardRate != null ? (
-                                        <div className="flex items-center justify-between text-[10px]">
+                                        <div className="flex items-center justify-between text-[11px]">
                                           <span className="text-muted-foreground">Rate</span>
                                           <span className="font-semibold text-primary-strong">
                                             ${slot.standardRate}
                                           </span>
                                         </div>
                                       ) : slot.priceAmount != null ? (
-                                        <div className="flex items-center justify-between text-[10px]">
+                                        <div className="flex items-center justify-between text-[11px]">
                                           <span className="text-muted-foreground">Rate</span>
                                           <span className="font-semibold text-primary-strong">
                                             ${slot.priceAmount}
@@ -610,7 +611,7 @@ const WeekByWeekOverview = ({
                 <CalendarIcon size={20} />
               </div>
               <div>
-                <DialogTitle className="text-lg font-semibold">Book FNH Session</DialogTitle>
+                <DialogTitle className="text-lg font-semibold">Book FNH session</DialogTitle>
                 <DialogDescription className="text-muted-foreground text-xs">
                   {bookingSlot && `${format(bookingSlot.date, "EEE, MMM d")} at ${bookingSlot.timeLabel}`}
                 </DialogDescription>
@@ -621,7 +622,7 @@ const WeekByWeekOverview = ({
           <div className="px-6 py-5 space-y-4">
             <div>
               <p className="text-xs font-medium text-muted-foreground mb-2">
-                Select Client
+                Select client
               </p>
               <div className="max-h-64 overflow-y-auto space-y-1.5">
                 {(clients || []).map((c: any) => (
@@ -629,7 +630,7 @@ const WeekByWeekOverview = ({
                     key={c.id}
                     onClick={() => setSelectedClient(c.id)}
                     className={cn(
-                      "w-full flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left",
+                      "w-full flex items-center gap-3 p-2.5 rounded-lg border transition-all text-left",
                       selectedClient === c.id
                         ? "border-primary bg-primary/5"
                         : "border-border hover:border-primary/30"
@@ -652,7 +653,7 @@ const WeekByWeekOverview = ({
             <Button
               onClick={handleBook}
               disabled={!selectedClient || bookMutation.isPending}
-              className="w-full bg-primary hover:bg-primary/90 h-12 rounded-xl font-semibold text-sm"
+              className="w-full h-10 rounded-xl font-semibold text-[13px]"
             >
               {bookMutation.isPending ? (
                 <>

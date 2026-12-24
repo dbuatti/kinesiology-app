@@ -136,22 +136,21 @@ const CoherenceAssessment = ({
   const hasSavedData = initialCoherenceScore !== null || initialHeartRate !== null || initialBreathRate !== null;
 
   return (
-    <div className={cn(!flat && "bg-card rounded-xl border border-border shadow-sm overflow-hidden transition-all hover:shadow-md")}>
+    <div className={cn(!flat && "overflow-hidden rounded-xl border border-border/60 bg-card")}>
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
         <CollapsibleTrigger asChild>
           <div className={cn(
-            "p-4 flex items-center justify-between cursor-pointer transition-all duration-300",
+            "flex cursor-pointer items-center justify-between gap-3 p-4 transition-colors",
             isOpen ? "bg-muted/50" : "hover:bg-muted/30",
-            calculatedScore && !isOpen && (isCoherent ? "bg-success/10" : "bg-destructive/10"),
-            appointmentId === "temp" && "hidden"
+            calculatedScore && !isOpen && (isCoherent ? "bg-primary/[0.06]" : "bg-destructive/10")
           )}>
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-xl bg-muted text-muted-foreground flex items-center justify-center">
-                <Activity size={18} />
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                <Activity size={16} />
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-foreground">Coherence</h3>
-                <p className="text-sm text-muted-foreground">
+                <h3 className="text-[13px] font-semibold tracking-tight text-foreground">Coherence</h3>
+                <p className="text-[12px] text-muted-foreground">
                   {calculatedScore !== null 
                     ? `Score: ${calculatedScore.toFixed(2)}` 
                     : "Not yet recorded"}
@@ -160,9 +159,9 @@ const CoherenceAssessment = ({
             </div>
             <div className="flex items-center gap-3">
               {calculatedScore !== null && (
-                <span className="text-xs font-medium text-muted-foreground">{calculatedScore.toFixed(2)}</span>
+                <span className="text-[12px] font-medium tabular-nums text-muted-foreground">{calculatedScore.toFixed(2)}</span>
               )}
-              <div className="w-8 h-8 rounded-full bg-card border border-border flex items-center justify-center text-muted-foreground">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-card text-muted-foreground">
                 <ChevronDown className={cn("h-4 w-4 transition-transform duration-300", isOpen && "rotate-180")} />
               </div>
             </div>
@@ -170,37 +169,37 @@ const CoherenceAssessment = ({
         </CollapsibleTrigger>
 
         <CollapsibleContent>
-          <div className="p-6 border-t border-border space-y-6 animate-in fade-in slide-in-from-top-1 duration-300">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-5 border-t border-border/60 p-4 animate-in fade-in slide-in-from-top-1 duration-300 sm:p-5">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {/* Heart Rate */}
-              <div className={cn("p-4 rounded-xl border transition-all", heartTimerRunning ? "bg-destructive/10 border-destructive/20" : "bg-muted/50 border-border")}>
-                <div className="flex items-center justify-between mb-3">
+              <div className={cn("rounded-lg p-4 transition-colors", heartTimerRunning ? "bg-destructive/10" : "bg-muted/40")}>
+                <div className="mb-3 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Heart size={14} className={cn("text-destructive", heartTimerRunning && "animate-pulse")} />
-                    <span className="text-xs font-medium text-muted-foreground">Heart (30s)</span>
+                    <span className="text-[12px] font-medium text-muted-foreground">Heart (30s)</span>
                   </div>
-                  <span className="text-xl font-semibold text-foreground tabular-nums">{heartTimer}s</span>
+                  <span className="text-[18px] font-semibold tabular-nums text-foreground">{heartTimer}s</span>
                 </div>
                 <div className="flex gap-2">
-                  <Input type="number" placeholder="Count" value={heartRateRaw} onChange={(e) => setHeartRateRaw(e.target.value)} className="h-10 rounded-md font-semibold text-center bg-card text-sm" />
-                  <Button onClick={() => { setHeartTimer(30); setHeartTimerRunning(!heartTimerRunning); }} variant={heartTimerRunning ? "outline" : "default"} className="h-10 rounded-md px-3 text-xs font-semibold">
+                  <Input type="number" placeholder="Count" value={heartRateRaw} onChange={(e) => setHeartRateRaw(e.target.value)} className="h-9 rounded-lg bg-card text-center text-[16px] font-semibold md:text-[13px]" />
+                  <Button onClick={() => { setHeartTimer(30); setHeartTimerRunning(!heartTimerRunning); }} variant={heartTimerRunning ? "outline" : "default"} className="h-9 rounded-lg px-3 text-[12px] font-medium">
                     {heartTimerRunning ? "Stop" : "Start"}
                   </Button>
                 </div>
               </div>
 
               {/* Breath Rate */}
-              <div className={cn("p-4 rounded-xl border transition-all", breathTimerRunning ? "bg-primary/10 border-primary/20" : "bg-muted/50 border-border")}>
-                <div className="flex items-center justify-between mb-3">
+              <div className={cn("rounded-lg p-4 transition-colors", breathTimerRunning ? "bg-primary/10" : "bg-muted/40")}>
+                <div className="mb-3 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Brain size={14} className={cn("text-primary", breathTimerRunning && "animate-bounce")} />
-                    <span className="text-xs font-medium text-muted-foreground">Breath (30s)</span>
+                    <Brain size={14} className={cn("text-primary", breathTimerRunning && "animate-pulse")} />
+                    <span className="text-[12px] font-medium text-muted-foreground">Breath (30s)</span>
                   </div>
-                  <span className="text-xl font-semibold text-foreground tabular-nums">{breathTimer}s</span>
+                  <span className="text-[18px] font-semibold tabular-nums text-foreground">{breathTimer}s</span>
                 </div>
                 <div className="flex gap-2">
-                  <Input type="number" placeholder="Count" value={breathRateRaw} onChange={(e) => setBreathRateRaw(e.target.value)} className="h-10 rounded-md font-semibold text-center bg-card text-sm" />
-                  <Button onClick={() => { setBreathTimer(30); setBreathTimerRunning(!breathTimerRunning); }} variant={breathTimerRunning ? "outline" : "default"} className="h-10 rounded-md px-3 text-xs font-semibold">
+                  <Input type="number" placeholder="Count" value={breathRateRaw} onChange={(e) => setBreathRateRaw(e.target.value)} className="h-9 rounded-lg bg-card text-center text-[16px] font-semibold md:text-[13px]" />
+                  <Button onClick={() => { setBreathTimer(30); setBreathTimerRunning(!breathTimerRunning); }} variant={breathTimerRunning ? "outline" : "default"} className="h-9 rounded-lg px-3 text-[12px] font-medium">
                     {breathTimerRunning ? "Stop" : "Start"}
                   </Button>
                 </div>
@@ -210,18 +209,18 @@ const CoherenceAssessment = ({
             <div className="flex flex-col items-center gap-4">
               {pastRates.length > 0 && (
                 <div className="w-full space-y-2">
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
                     <Activity size={12} />
-                    <span>Previous Sessions</span>
+                    <span>Previous sessions</span>
                   </div>
                   <div className="grid grid-cols-3 gap-2">
                     {pastRates.map((entry: any, i: number) => (
-                      <div key={i} className="p-2 rounded-lg bg-muted/50 border border-border text-center">
-                        <div className="text-[10px] text-muted-foreground">{format(entry.date, 'M/d')}</div>
+                      <div key={i} className="rounded-lg border border-border/60 bg-muted/40 p-2 text-center">
+                        <div className="text-[11px] tabular-nums text-muted-foreground">{format(entry.date, 'M/d')}</div>
                         {entry.coherence != null ? (
-                          <div className="text-sm font-semibold text-foreground">{entry.coherence.toFixed(2)}</div>
+                          <div className="text-[13px] font-semibold tabular-nums text-foreground">{entry.coherence.toFixed(2)}</div>
                         ) : (
-                          <div className="text-xs text-muted-foreground/50">{entry.heart && entry.breath ? `${entry.heart}/${entry.breath}` : '—'}</div>
+                          <div className="text-[12px] tabular-nums text-muted-foreground">{entry.heart && entry.breath ? `${entry.heart}/${entry.breath}` : '—'}</div>
                         )}
                       </div>
                     ))}
@@ -229,34 +228,34 @@ const CoherenceAssessment = ({
                 </div>
               )}
 
-              <div className="w-full p-3 rounded-lg bg-muted/20 border border-border text-xs text-muted-foreground space-y-1">
-                <p><strong className="text-foreground">How to measure:</strong></p>
+              <div className="w-full space-y-1 rounded-lg border border-border/60 bg-muted/40 p-3 text-[12px] leading-relaxed text-muted-foreground">
+                <p><strong className="font-medium text-foreground">How to measure:</strong></p>
                 <p>1. Press "Start" for Heart — count beats you feel in 30 seconds. Multiply by 2 for BPM.</p>
                 <p>2. Press "Start" for Breath — count full breath cycles in 30 seconds. Multiply by 2.</p>
-                <p>3. Click "Calculate" to get the coherence ratio (HR / BR). Ideal: <strong className="text-success">4.5–5.5</strong></p>
+                <p>3. Click "Calculate" to get the coherence ratio (HR / BR). Ideal: <strong className="font-medium text-primary-strong">4.5–5.5</strong></p>
               </div>
 
               {calculatedScore !== null && (
                 <div className="text-center animate-in zoom-in-95 duration-300">
-                  <p className="text-xs font-medium text-muted-foreground mb-1">Ratio</p>
-                  <div className="text-2xl font-semibold text-foreground tabular-nums">{calculatedScore.toFixed(2)}</div>
-                  <Badge className={cn("mt-2 border-none font-semibold text-[10px] uppercase tracking-[0.14em]", isCoherent ? "bg-success/50" : "bg-destructive")}>
+                  <p className="mb-1 text-[12px] font-medium text-muted-foreground">Ratio</p>
+                  <div className="text-[18px] font-semibold tabular-nums text-foreground">{calculatedScore.toFixed(2)}</div>
+                  <Badge className={cn("mt-2 border text-[11px] font-medium", isCoherent ? "border-primary/30 bg-primary/10 text-primary-strong" : "border-destructive/30 bg-destructive/10 text-destructive-strong")}>
                     {isCoherent ? "Coherent" : "Discordant"}
                   </Badge>
                 </div>
               )}
 
-              <div className="flex gap-2 w-full">
-                <Button onClick={calculateCoherence} className="flex-1 bg-primary hover:bg-primary/90 h-10 rounded-md font-medium text-sm">
+              <div className="flex w-full gap-2">
+                <Button onClick={calculateCoherence} className="h-9 flex-1 rounded-lg text-[13px] font-medium">
                   Calculate
                 </Button>
                 {calculatedScore !== null && (
-                  <Button onClick={handleSave} disabled={loading} className="bg-primary hover:bg-[hsl(var(--primary-hover))] h-10 px-4 rounded-md font-medium text-sm">
+                  <Button onClick={handleSave} disabled={loading} className="h-9 rounded-lg px-4 text-[13px] font-medium">
                     {loading ? <Loader2 className="animate-spin" /> : "Save"}
                   </Button>
                 )}
                 {hasSavedData && (
-                  <Button variant="ghost" aria-label="Reset coherence data" title="Reset coherence data" onClick={() => setShowResetConfirm(true)} className="text-destructive-strong hover:bg-destructive/10 h-10 px-3 rounded-md">
+                  <Button variant="ghost" size="icon" aria-label="Reset coherence data" title="Reset coherence data" onClick={() => setShowResetConfirm(true)} className="h-9 w-9 rounded-lg text-destructive-strong hover:bg-destructive/10">
                     <RotateCcw size={14} />
                   </Button>
                 )}

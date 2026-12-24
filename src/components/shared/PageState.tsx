@@ -84,9 +84,9 @@ export function ErrorState({
       <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-destructive/10 text-destructive-strong">
         <AlertTriangle size={22} />
       </div>
-      <p className="max-w-sm text-lg font-medium text-foreground">{message}</p>
+      <p className="max-w-sm text-[15px] font-medium text-foreground">{message}</p>
       {onRetry && (
-        <Button variant="outline" onClick={onRetry} className="h-10 rounded-lg px-4 text-sm font-medium">
+        <Button variant="outline" onClick={onRetry} className="h-9 rounded-lg px-4 text-[13px] font-medium">
           Try again
         </Button>
       )}

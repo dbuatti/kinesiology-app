@@ -180,12 +180,12 @@ export default function ClientHubPage() {
           }
           actions={
             <div className="flex items-center gap-2">
-              <Button asChild variant="outline" size="sm" className="h-9 text-xs gap-1.5">
+              <Button asChild variant="outline" size="sm" className="h-9 rounded-lg px-3.5 border-border text-[13px] font-medium gap-1.5">
                 <RouterLink to="/assistant"><ArrowLeft className="h-3.5 w-3.5" /> Assistant</RouterLink>
               </Button>
               {client.practices.includes("kinesiology") && (
-                <Button asChild variant="outline" size="sm" className="h-9 text-xs gap-1.5">
-                  <RouterLink to={`/clients/${client.id}`}><ExternalLink className="h-3.5 w-3.5" /> Clinical Profile</RouterLink>
+                <Button asChild variant="outline" size="sm" className="h-9 rounded-lg px-3.5 border-border text-[13px] font-medium gap-1.5">
+                  <RouterLink to={`/clients/${client.id}`}><ExternalLink className="h-3.5 w-3.5" /> Clinical profile</RouterLink>
                 </Button>
               )}
             </div>
@@ -223,19 +223,23 @@ export default function ClientHubPage() {
               <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 md:hidden" onClick={() => setMobileShowList(true)} aria-label="Back to conversations" title="Back to conversations" >
                 <ArrowLeft className="h-4 w-4" />
               </Button>
-              <span className="text-sm font-semibold text-foreground truncate flex-1 md:hidden">Conversations with {client.name.split(" ")[0]}</span>
-              <div className="flex items-center gap-1 bg-muted p-1 rounded-lg ml-auto">
+              <span className="text-[13px] font-semibold text-foreground truncate flex-1 md:hidden">Conversations with {client.name.split(" ")[0]}</span>
+              <div className="flex items-center gap-1 bg-muted/60 p-1 rounded-xl ml-auto" role="group" aria-label="Hub view">
                 <button
+                  type="button"
                   onClick={() => setViewMode("chat")}
-                  className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors", viewMode === "chat" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}
+                  aria-pressed={viewMode === "chat"}
+                  className={cn("flex items-center gap-1.5 h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25", viewMode === "chat" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground")}
                 >
-                  <MessageCircle className="h-3.5 w-3.5" /> AI Chat
+                  <MessageCircle className="h-3.5 w-3.5" /> AI chat
                 </button>
                 <button
+                  type="button"
                   onClick={() => setViewMode("email")}
-                  className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors", viewMode === "email" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}
+                  aria-pressed={viewMode === "email"}
+                  className={cn("flex items-center gap-1.5 h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25", viewMode === "email" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground")}
                 >
-                  <Mail className="h-3.5 w-3.5" /> Email Thread
+                  <Mail className="h-3.5 w-3.5" /> Email thread
                 </button>
               </div>
             </div>

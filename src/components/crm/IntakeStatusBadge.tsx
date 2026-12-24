@@ -51,16 +51,15 @@ export const IntakeStatusBadge = ({ client, showLabel: _showLabel }: IntakeStatu
   const { label } = fieldsFor(client);
 
   const getColor = () => {
-    if (percent === 0) return "bg-muted text-muted-foreground dark:bg-card dark:text-muted-foreground";
-    if (percent < 50) return "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300";
-    if (percent < 100) return "bg-primary/15 text-primary-strong dark:bg-primary/20 dark:text-primary";
-    return "bg-primary text-primary-foreground";
+    if (percent === 0) return "bg-muted text-muted-foreground";
+    if (percent < 50) return "bg-warning/10 text-warning-strong";
+    return "bg-primary/10 text-primary-strong dark:text-primary";
   };
 
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Badge className={cn("border-none text-[10px] font-semibold cursor-default shrink-0", getColor())}>
+        <Badge className={cn("border-none text-[11px] font-semibold cursor-default shrink-0 tabular-nums", getColor())}>
           {percent === 100 ? "✓" : `${percent}%`}
         </Badge>
       </TooltipTrigger>

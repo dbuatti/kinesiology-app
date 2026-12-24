@@ -45,7 +45,7 @@ function Section({ title, aside, children }: { title: string; aside?: React.Reac
     <section>
       <div className="mb-1 flex items-baseline justify-between gap-3 border-b border-border pb-2">
         <h2 className="text-sm font-semibold text-foreground">{title}</h2>
-        {aside && <div className="text-xs text-muted-foreground">{aside}</div>}
+        {aside && <div className="text-[11px] text-muted-foreground">{aside}</div>}
       </div>
       {children}
     </section>
@@ -92,7 +92,7 @@ export function DayStats(props: {
           <span className={cn("text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums", t.alert ? "text-chart-amber" : "text-foreground")}>
             <Figure value={t.value} format={t.fmt} />
           </span>
-          <div className="text-xs text-muted-foreground">{t.sub}</div>
+          <div className="text-[11px] text-muted-foreground">{t.sub}</div>
         </Link>
       ))}
     </div>
@@ -110,7 +110,7 @@ function ItemLink({ item, children, className }: { item: CalendarItem; children:
 export function TodayList({ items, goals, now }: { items: CalendarItem[]; goals: Record<string, string>; now: Date }) {
   if (items.length === 0) {
     return (
-      <p className="py-6 text-sm text-muted-foreground">
+      <p className="py-6 text-[13px] text-muted-foreground">
         Nothing booked today. <Link to="/practice?tool=self-practice" className="text-foreground underline-offset-4 hover:underline">Start a self-practice session</Link>
       </p>
     );
@@ -132,7 +132,7 @@ export function TodayList({ items, goals, now }: { items: CalendarItem[]; goals:
                 <div className="flex items-center gap-2">
                   <span className={cn("h-2 w-2 shrink-0 rounded-full", PRACTICE_DOT[practice])} />
                   <span className={cn("min-w-0 break-words text-sm font-medium leading-snug blur-sensitive", done ? "text-muted-foreground" : "text-foreground")}>{itemName(i)}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground">{PRACTICE_LABEL[practice]}</span>
+                  <span className="shrink-0 text-[11px] text-muted-foreground">{PRACTICE_LABEL[practice]}</span>
                   {i.paid && <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-medium text-primary-strong"><Check size={11} /> Paid</span>}
                 </div>
                 {i.source === "kinesiology" && (
@@ -141,7 +141,7 @@ export function TodayList({ items, goals, now }: { items: CalendarItem[]; goals:
                   </p>
                 )}
               </div>
-              <span className="hidden shrink-0 pt-0.5 text-xs text-muted-foreground opacity-70 transition-opacity group-hover:opacity-100 sm:inline">
+              <span className="hidden shrink-0 pt-0.5 text-[11px] text-muted-foreground opacity-70 transition-opacity group-hover:opacity-100 sm:inline">
                 {i.source === "kinesiology" ? "Open session →" : external ? <span className="inline-flex items-center gap-1">Notion <ExternalLink size={11} /></span> : "Calendar →"}
               </span>
             </ItemLink>
@@ -173,7 +173,7 @@ export function NeedsYou({ lines, loading }: { lines: NeedLine[]; loading: boole
   return (
     <Section title="Needs you" aside={loading ? "Checking…" : undefined}>
       {lines.length === 0 ? (
-        <p className="py-4 text-sm text-muted-foreground">{loading ? "Checking your inbox, payments and follow-ups…" : "Nothing needs you right now."}</p>
+        <p className="py-4 text-[13px] text-muted-foreground">{loading ? "Checking your inbox, payments and follow-ups…" : "Nothing needs you right now."}</p>
       ) : (
         <ul className="divide-y divide-border/60">
           {lines.map((l) => {
@@ -183,7 +183,7 @@ export function NeedsYou({ lines, loading }: { lines: NeedLine[]; loading: boole
                 <Link to={l.to} className="group -mx-2 flex items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-muted/30">
                   <Icon size={16} strokeWidth={1.85} className={cn("shrink-0", tone)} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-foreground">{l.text}</p>
+                    <p className="text-[13px] font-medium text-foreground">{l.text}</p>
                     {l.detail && <p className="break-words text-[13px] text-muted-foreground blur-sensitive">{l.detail}</p>}
                   </div>
                   <ArrowUpRight size={15} className="shrink-0 text-muted-foreground opacity-50 transition-opacity group-hover:opacity-100" />
@@ -204,14 +204,14 @@ export function ComingUp({ items }: { items: CalendarItem[] }) {
   return (
     <Section title="Coming up" aside={<Link to="/calendar" className="hover:text-foreground">Calendar →</Link>}>
       {items.length === 0 ? (
-        <p className="py-4 text-sm text-muted-foreground">Nothing booked in the next 7 days.</p>
+        <p className="py-4 text-[13px] text-muted-foreground">Nothing booked in the next 7 days.</p>
       ) : (
         <div className="space-y-4 pt-2">
           {[...days.entries()].map(([date, list]) => {
             const d = itemStart(list[0]);
             return (
               <div key={date}>
-                <p className="mb-1 text-xs font-medium text-muted-foreground">{isTomorrow(d) ? "Tomorrow" : format(d, "EEEE d MMMM")}</p>
+                <p className="mb-1 text-[11px] font-medium text-muted-foreground">{isTomorrow(d) ? "Tomorrow" : format(d, "EEEE d MMMM")}</p>
                 <ul>
                   {list.map((i) => {
                     const practice = practiceOf(i);
@@ -220,8 +220,8 @@ export function ComingUp({ items }: { items: CalendarItem[] }) {
                         <ItemLink item={i} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-muted/30">
                           <span className="w-16 shrink-0 text-[13px] tabular-nums text-muted-foreground">{hasTime(i) ? format(itemStart(i), "h:mm a") : "TBC"}</span>
                           <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", PRACTICE_DOT[practice])} />
-                          <span className="truncate text-sm text-foreground blur-sensitive">{itemName(i)}</span>
-                          <span className="shrink-0 text-xs text-muted-foreground">{PRACTICE_LABEL[practice]}</span>
+                          <span className="min-w-0 break-words text-sm text-foreground blur-sensitive">{itemName(i)}</span>
+                          <span className="shrink-0 text-[11px] text-muted-foreground">{PRACTICE_LABEL[practice]}</span>
                         </ItemLink>
                       </li>
                     );

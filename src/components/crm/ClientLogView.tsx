@@ -67,13 +67,13 @@ function InhibitionLine({ item, clearedBy, corrections }: { item: LogInhibition;
       <span
         className={cn(
           "text-[11px]",
-          item.cleared ? "font-medium text-cleared cursor-help" : "text-muted-foreground/60",
+          item.cleared ? "font-medium text-cleared cursor-help" : "text-muted-foreground",
         )}
       >
         {item.cleared ? "cleared" : displayStatus(item.status)}
       </span>
       {corrections && corrections.length > 0 && (
-        <span className="inline-flex items-center rounded-full bg-cleared/10 px-1.5 py-0.5 text-[10px] font-bold text-cleared">
+        <span className="inline-flex items-center rounded-full bg-cleared/10 px-1.5 py-0.5 text-[11px] font-medium text-cleared">
           corrected
         </span>
       )}
@@ -185,18 +185,18 @@ function SessionEntry({ session, latest }: { session: SessionLog; latest: boolea
           {format(appointment.date, "EEE d MMM yyyy")}
         </Link>
         {cancelled && (
-          <span className="inline-flex items-center rounded-full bg-muted-foreground/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+          <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
             Cancelled
           </span>
         )}
-        <span className="text-[11px] tabular-nums text-muted-foreground/70">
+        <span className="text-[11px] tabular-nums text-muted-foreground">
           {format(appointment.date, "h:mm a")}
         </span>
         {latest && !cancelled && !upcoming && (
-          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-primary/70">Latest</span>
+          <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary-strong">Latest</span>
         )}
         {!cancelled && upcoming && (
-          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/60">
+          <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
             Upcoming
           </span>
         )}
@@ -210,7 +210,7 @@ function SessionEntry({ session, latest }: { session: SessionLog; latest: boolea
 
       {session.inhibitions.length > 0 && (
         <section className="mt-4">
-          <h2 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/60">
+          <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             Inhibitions
           </h2>
           {(() => {
@@ -241,7 +241,7 @@ function SessionEntry({ session, latest }: { session: SessionLog; latest: boolea
               <div className="mt-2 space-y-3">
                 {nerveMap.size > 0 && (
                   <div>
-                    <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground/50">
+                    <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                       Cranial nerve
                     </p>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -271,11 +271,11 @@ function SessionEntry({ session, latest }: { session: SessionLog; latest: boolea
                                     return (
                                       <div key={item.key} className="group relative flex flex-col gap-0.5">
                                         <div className="flex items-baseline gap-1.5 text-[12px]">
-                                          <span className="text-[10px] font-bold text-muted-foreground/70 shrink-0 w-3">{side}</span>
+                                          <span className="text-[11px] font-semibold text-muted-foreground shrink-0 w-3.5">{side}</span>
                                           <span className={cn("font-semibold shrink-0", item.cleared ? "text-cleared" : statusTone(item.status))}>
                                             {item.cleared ? "\u2713" : statusMark(item.status)}
                                           </span>
-                                          {stim && <span className="text-foreground min-w-0 line-clamp-2">{stim}</span>}
+                                          {stim && <span className="text-foreground min-w-0 break-words">{stim}</span>}
                                           <span
                                             title={item.cleared
                                               ? (clearedByMap.get(item.key)
@@ -284,12 +284,12 @@ function SessionEntry({ session, latest }: { session: SessionLog; latest: boolea
                                               : (correctionsByInhibition.get(item.key)
                                                   ? `Correction: ${correctionsByInhibition.get(item.key)!.map((c) => `${c.process}${c.detail ? ` \u2014 ${c.detail}` : ""}`).join("; ")}`
                                                   : undefined)}
-                                            className={cn("text-[10px] shrink-0", item.cleared ? "font-medium text-cleared cursor-help" : "text-muted-foreground/60")}
+                                            className={cn("text-[11px] shrink-0", item.cleared ? "font-medium text-cleared cursor-help" : "text-muted-foreground")}
                                           >
                                             {item.cleared ? "cleared" : displayStatus(item.status)}
                                           </span>
                                           {correctionsByInhibition.get(item.key) && (
-                                            <span className="inline-flex items-center rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary-strong">
+                                            <span className="inline-flex items-center rounded-full bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-primary-strong">
                                               corrected
                                             </span>
                                           )}
@@ -313,7 +313,7 @@ function SessionEntry({ session, latest }: { session: SessionLog; latest: boolea
                 )}
                 {[...otherGroups.entries()].map(([category, items]) => (
                   <div key={category}>
-                    <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground/50">
+                    <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                       {category}
                     </p>
                     <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-3">
@@ -329,7 +329,7 @@ function SessionEntry({ session, latest }: { session: SessionLog; latest: boolea
           {session.inhibitions.length > 9 && (
             <button
               onClick={() => setShowAllInh((v) => !v)}
-              className="mt-2 text-[11px] font-semibold text-chart-primary hover:underline"
+              className="mt-2 text-[12px] font-medium text-primary hover:underline"
             >
               {showAllInh ? "Show less" : `Show all ${session.inhibitions.length} inhibitions`}
             </button>
@@ -339,7 +339,7 @@ function SessionEntry({ session, latest }: { session: SessionLog; latest: boolea
 
       {session.corrections.length > 0 && (
         <section className="mt-4">
-          <h2 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/60">
+          <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             Corrections
           </h2>
           <ul className="mt-2 max-w-3xl space-y-1.5">
@@ -351,7 +351,7 @@ function SessionEntry({ session, latest }: { session: SessionLog; latest: boolea
       )}
 
       {empty && (
-        <p className="mt-2 text-[13px] text-muted-foreground/60">
+        <p className="mt-2 text-[13px] text-muted-foreground">
           {cancelled
             ? "Cancelled — nothing recorded."
             : upcoming
@@ -504,9 +504,10 @@ export default function ClientLogView({ client, sessions, loading, error }: Clie
       </div>
 
       {(correctionCounts.length > 0 || pathwayCounts.length > 0) && (
-        <div className="mt-4 rounded-2xl border border-border/40 bg-muted/60 p-5 space-y-5">          {correctionCounts.length > 0 && (
+        <div className="mt-4 rounded-2xl border border-border/60 bg-muted/50 p-5 space-y-5">
+          {correctionCounts.length > 0 && (
             <div>
-              <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/70">
+              <p className="mb-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                 Corrections
               </p>
               <div className="flex flex-wrap gap-2">
@@ -514,14 +515,14 @@ export default function ClientLogView({ client, sessions, loading, error }: Clie
                   <span
                     key={name}
                     title={pathways.size > 0 ? `Pathways: ${[...pathways].join(", ")}` : undefined}
-                    className="inline-flex items-center gap-2 rounded-full bg-card py-1 pl-3.5 pr-1.5 shadow-xs cursor-help"
+                    className="inline-flex items-center gap-2 rounded-full bg-card py-1 pl-3 pr-1.5 shadow-xs cursor-help"
                   >
-                    <span className={cn("text-[12px] font-bold", processColor(name, processId))}>
+                    <span className={cn("text-[12px] font-semibold", processColor(name, processId))}>
                       {name}
                     </span>
                     <span
                       className={cn(
-                        "flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold",
+                        "flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums",
                         processPill(name, processId),
                       )}
                     >
@@ -534,7 +535,7 @@ export default function ClientLogView({ client, sessions, loading, error }: Clie
           )}
           {pathwayCounts.length > 0 && (
             <div>
-              <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/70">
+              <p className="mb-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                 Pathways
               </p>
               <div className="flex flex-wrap gap-2">
@@ -543,30 +544,30 @@ export default function ClientLogView({ client, sessions, loading, error }: Clie
                   return (
                     <span
                       key={name}
-                      className="inline-flex items-center gap-2 rounded-full bg-card py-1 pl-1.5 pr-3.5 shadow-xs"
+                      className="inline-flex items-center gap-2 rounded-full bg-card py-1 pl-1.5 pr-3 shadow-xs"
                     >
                       <span
                         className={cn(
-                          "flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white",
+                          "flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums",
                           status
                             ? status.mixed
-                              ? "bg-chart-purple"
+                              ? "bg-chart-purple/15 text-chart-purple"
                               : status.hypertonic
-                                ? "bg-warning"
-                                : "bg-chart-destructive"
-                            : "bg-muted-foreground/30",
+                                ? "bg-warning/15 text-warning-strong"
+                                : "bg-chart-destructive/15 text-chart-destructive"
+                            : "bg-muted text-muted-foreground",
                         )}
                       >
                         {count}
                       </span>
                       {status && (
-                        <span className={cn("text-[12px] font-bold leading-none", status.color)}>
+                        <span className={cn("text-[12px] font-semibold leading-none", status.color)}>
                           {status.arrow}
                         </span>
                       )}
                       <span className="text-[12px] font-medium text-foreground">{name}</span>
                       {status?.cleared && (
-                        <span className="text-[11px] font-bold leading-none text-primary-strong">✓</span>
+                        <span className="text-[11px] font-semibold leading-none text-primary-strong">✓</span>
                       )}
                     </span>
                   );

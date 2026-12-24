@@ -64,17 +64,17 @@ export default function MessageBubble({ message }: Props) {
         <BrandMark className="h-8 w-8 shrink-0 rounded-[10px] animate-in fade-in zoom-in-90 duration-150" />
       )}
       <div className={cn(
-        "rounded-2xl px-4 py-3 text-sm leading-relaxed animate-in fade-in slide-in-from-bottom-2 duration-200",
+        "rounded-2xl px-4 py-3 text-[13px] leading-relaxed animate-in fade-in slide-in-from-bottom-2 duration-200",
         isUser
-          ? "bg-primary text-primary-foreground rounded-tr-md whitespace-pre-wrap shadow-button"
+          ? "bg-primary/[0.08] text-foreground border border-primary/20 rounded-tr-md whitespace-pre-wrap"
           : "bg-card text-foreground rounded-tl-md border border-border shadow-xs",
       )}>
         {isUser ? message.content : renderFormatted(message.content || "")}
         {!!message.tool_calls?.length && (
           <div className="mt-2 flex flex-wrap gap-1.5 pt-2 border-t border-border/50">
             {message.tool_calls.map((t, i) => (
-              <span key={i} className="text-xs font-medium text-muted-foreground/70 bg-background/40 rounded-full px-2 py-0.5">
-                {t.name.replace(/_/g, " ")}
+              <span key={i} className="rounded-full bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                {t.name.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase())}
               </span>
             ))}
           </div>

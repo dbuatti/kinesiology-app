@@ -21,7 +21,7 @@ const VoiceNewClientPage = () => {
 
   return (
     <AppLayout>
-      <div className="max-w-2xl mx-auto space-y-8">
+      <div className="max-w-2xl mx-auto space-y-6">
         <PageHeader
           title="New student"
           subtitle="Add a voice or piano student — start from your first conversation, or fill in the details."
@@ -41,7 +41,7 @@ const VoiceNewClientPage = () => {
 
         <TranscriptOnboarding profile={profile} onProfile={handleProfile} />
 
-        <div className="space-y-4 border-t border-border pt-8">
+        <div className="space-y-4 border-t border-border/60 pt-6">
           <h2 className="text-[15px] font-semibold text-foreground">Details</h2>
           <VoiceOnboardingForm
             key={formKey}

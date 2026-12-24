@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/shared/PageHeader";
+import AppLayout from "@/components/crm/AppLayout";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -129,7 +130,7 @@ const WorksheetsPage = () => {
 
   if (selected) {
     return (
-      <div className="h-full min-h-0 overflow-hidden">
+      <div className="w-full">
         {selected.render(goBack)}
       </div>
     );
@@ -141,9 +142,9 @@ const WorksheetsPage = () => {
   })).filter((g) => g.items.length > 0);
 
   return (
-    <div className="h-full overflow-y-auto px-6 py-8">
+    <AppLayout>
       <div className="w-full">
-        <div className="mb-8">
+        <div className="mb-7">
           <PageHeader
             icon={BookOpen}
             title="Worksheets"
@@ -152,31 +153,29 @@ const WorksheetsPage = () => {
         </div>
 
         {groups.map(({ group, items }) => (
-          <section key={group} className="mb-10">
-            <h2 className="text-xs font-medium text-muted-foreground/60 mb-4">
+          <section key={group} className="mb-8">
+            <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">
               {group}
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((w) => (
                 <button
                   key={w.id}
                   onClick={() => navigate(`/worksheets?w=${w.id}`)}
-                  className="group text-left rounded-2xl border border-border/40 bg-card p-5 hover:border-primary/40 hover:shadow-md transition-all"
+                  className="group rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-primary/40"
                 >
-                  <div className="flex items-start justify-between mb-3">
-                    <span className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                      <w.icon size={20} className="text-primary" />
-                    </span>
-                  </div>
-                  <h3 className="text-sm font-bold text-foreground mb-1.5">{w.label}</h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{w.description}</p>
+                  <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary-strong">
+                    <w.icon size={18} />
+                  </span>
+                  <h3 className="mb-1 text-[13px] font-semibold tracking-tight text-foreground">{w.label}</h3>
+                  <p className="text-[13px] leading-relaxed text-muted-foreground">{w.description}</p>
                 </button>
               ))}
             </div>
           </section>
         ))}
       </div>
-    </div>
+    </AppLayout>
   );
 };
 

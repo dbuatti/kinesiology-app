@@ -41,7 +41,7 @@ export default function NeedsAttentionWidget({ onOpenFollowUp }: Props) {
     <button
       onClick={onOpenFollowUp}
       className={cn(
-        "w-full flex items-center justify-between gap-3 rounded-xl border bg-card px-4 py-2.5 mb-4 text-left transition-colors",
+        "mb-4 flex w-full items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-left transition-colors",
         quickWins.length > 0 ? "border-primary/40 hover:border-primary/60" : "border-border hover:border-chart-destructive/40"
       )}
     >
@@ -65,8 +65,8 @@ export default function NeedsAttentionWidget({ onOpenFollowUp }: Props) {
           </>
         )}
       </div>
-      <span className="flex items-center gap-1 text-[11px] font-medium text-foreground shrink-0">
-        View Follow-up <ChevronRight className="h-3 w-3" />
+      <span className="flex shrink-0 items-center gap-1 text-[12px] font-medium text-foreground">
+        View Follow-up <ChevronRight className="h-3.5 w-3.5" />
       </span>
     </button>
   );

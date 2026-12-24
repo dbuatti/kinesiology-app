@@ -35,20 +35,20 @@ const SECTIONS = [
 
 const CHECKBOX_GROUPS: Record<string, { key: string; label: string; group: string }[]> = {
   waiting: [
-    { key: 'w_just_find', label: '"People just find me"', group: "SIGNS YOU'RE WAITING" },
-    { key: 'w_sessions', label: 'One session, then "shall we book another?"', group: "SIGNS YOU'RE WAITING" },
-    { key: 'w_quiet', label: 'Outreach only when it`s quiet', group: "SIGNS YOU'RE WAITING" },
-    { key: 'w_website', label: 'Website / logo before first offer', group: "SIGNS YOU'RE WAITING" },
-    { key: 'w_course', label: 'Another course before using the last', group: "SIGNS YOU'RE WAITING" },
-    { key: 'w_earn', label: 'No idea what last week earned', group: "SIGNS YOU'RE WAITING" },
+    { key: 'w_just_find', label: '"People just find me"', group: "Signs you're waiting" },
+    { key: 'w_sessions', label: 'One session, then "shall we book another?"', group: "Signs you're waiting" },
+    { key: 'w_quiet', label: 'Outreach only when it`s quiet', group: "Signs you're waiting" },
+    { key: 'w_website', label: 'Website / logo before first offer', group: "Signs you're waiting" },
+    { key: 'w_course', label: 'Another course before using the last', group: "Signs you're waiting" },
+    { key: 'w_earn', label: 'No idea what last week earned', group: "Signs you're waiting" },
   ],
   strategy: [
-    { key: 'w_icp', label: 'One-sentence ICP you can say aloud', group: "SIGNS YOU HAVE A STRATEGY" },
-    { key: 'w_named_program', label: 'A named 6–12 session FNH program', group: "SIGNS YOU HAVE A STRATEGY" },
-    { key: 'w_channel', label: 'One channel, worked weekly, for 6–12 months', group: "SIGNS YOU HAVE A STRATEGY" },
-    { key: 'w_program_first', label: 'Every new client hears the program first', group: "SIGNS YOU HAVE A STRATEGY" },
-    { key: 'w_referral', label: 'Referral partners educated, not asked', group: "SIGNS YOU HAVE A STRATEGY" },
-    { key: 'w_numbers', label: 'Numbers tracked every week', group: "SIGNS YOU HAVE A STRATEGY" },
+    { key: 'w_icp', label: 'One-sentence ICP you can say aloud', group: "Signs you have a strategy" },
+    { key: 'w_named_program', label: 'A named 6–12 session FNH program', group: "Signs you have a strategy" },
+    { key: 'w_channel', label: 'One channel, worked weekly, for 6–12 months', group: "Signs you have a strategy" },
+    { key: 'w_program_first', label: 'Every new client hears the program first', group: "Signs you have a strategy" },
+    { key: 'w_referral', label: 'Referral partners educated, not asked', group: "Signs you have a strategy" },
+    { key: 'w_numbers', label: 'Numbers tracked every week', group: "Signs you have a strategy" },
   ],
   audit: [
     { key: 'a_icp', label: 'ICP in one sentence', group: 'Strategy Audit' },
@@ -83,20 +83,20 @@ const CHECKBOX_GROUPS: Record<string, { key: string; label: string; group: strin
     { key: 'p_presentation', label: '60-second spoken presentation', group: 'Program' },
   ],
   marketing: [
-    { key: 'm_offer_current', label: 'Program offered to every current client', group: 'INTERNAL' },
-    { key: 'm_reactivation', label: 'Past-client reactivation email', group: 'INTERNAL' },
-    { key: 'm_followup', label: 'Follow-up email after each session', group: 'INTERNAL' },
-    { key: 'm_newsletter', label: 'Newsletter to my list', group: 'INTERNAL' },
-    { key: 'm_referral', label: 'Referral education (not asking)', group: 'INTERNAL' },
-    { key: 'm_reviews', label: 'Reviews requested at session 3–4', group: 'INTERNAL' },
-    { key: 'm_waitlist', label: 'Waiting list / limited slots', group: 'INTERNAL' },
-    { key: 'm_gbp', label: 'Google Business Profile posts', group: 'EXTERNAL' },
-    { key: 'm_blog', label: 'Blog / GEO articles (AI-search)', group: 'EXTERNAL' },
-    { key: 'm_social', label: 'Social: value + journey content', group: 'EXTERNAL' },
-    { key: 'm_partners', label: 'Referral partners educated', group: 'EXTERNAL' },
-    { key: 'm_lead', label: 'Lead magnet → email list', group: 'EXTERNAL' },
-    { key: 'm_finder', label: 'Practitioner Finder listing', group: 'EXTERNAL' },
-    { key: 'm_talks', label: 'Local talks / workshops', group: 'EXTERNAL' },
+    { key: 'm_offer_current', label: 'Program offered to every current client', group: 'Internal' },
+    { key: 'm_reactivation', label: 'Past-client reactivation email', group: 'Internal' },
+    { key: 'm_followup', label: 'Follow-up email after each session', group: 'Internal' },
+    { key: 'm_newsletter', label: 'Newsletter to my list', group: 'Internal' },
+    { key: 'm_referral', label: 'Referral education (not asking)', group: 'Internal' },
+    { key: 'm_reviews', label: 'Reviews requested at session 3–4', group: 'Internal' },
+    { key: 'm_waitlist', label: 'Waiting list / limited slots', group: 'Internal' },
+    { key: 'm_gbp', label: 'Google Business Profile posts', group: 'External' },
+    { key: 'm_blog', label: 'Blog / GEO articles (AI-search)', group: 'External' },
+    { key: 'm_social', label: 'Social: value + journey content', group: 'External' },
+    { key: 'm_partners', label: 'Referral partners educated', group: 'External' },
+    { key: 'm_lead', label: 'Lead magnet → email list', group: 'External' },
+    { key: 'm_finder', label: 'Practitioner Finder listing', group: 'External' },
+    { key: 'm_talks', label: 'Local talks / workshops', group: 'External' },
   ],
   digital: [
     { key: 'd_social', label: 'Social profile exists and is active', group: 'Digital' },
@@ -132,14 +132,13 @@ const DIRECTION_OPTIONS = ['Day job + building the practice', 'Part-time, want t
 const SPACE_OPTIONS = ['Home clinic / mobile', 'Room in a clinic / rented space'];
 
 const Paragraph = ({ text, accent }: { text: string; accent?: boolean }) => (
-  <p className={`text-sm leading-relaxed ${accent ? 'text-primary font-medium' : 'text-muted-foreground'}`}>{text}</p>
+  <p className={`text-[13px] leading-relaxed ${accent ? 'font-medium text-primary-strong' : 'text-muted-foreground'}`}>{text}</p>
 );
 
 const Card = ({ title, children, tone }: { title?: string; children: React.ReactNode; tone?: 'default' | 'red' | 'green' | 'amber' | 'primary' }) => {
   const tones: Record<string, string> = {
     default: 'border-border/70 bg-card',
     red: 'border-destructive/20 bg-destructive/[0.04]',
-    green: 'border-primary/25 bg-primary/[0.04]',
     amber: 'border-warning/25 bg-warning/[0.05]',
     primary: 'border-primary/20 bg-primary/[0.04]',
   };
@@ -167,7 +166,7 @@ const CheckGroup = ({
       {Object.entries(byGroup).map(([group, list]) => (
         <div key={group}>
           {Object.keys(byGroup).length > 1 && (
-            <p className="text-[11px] font-bold tracking-wider text-primary uppercase mb-2">{group}</p>
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">{group}</p>
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {list.map(item => {
@@ -220,14 +219,14 @@ const TextField = ({
     <label className="block text-[13px] font-semibold leading-snug tracking-tight text-foreground">{label}</label>
     {single ? (
       <input
-        className="h-9 w-full rounded-lg border border-border bg-background px-3 text-[13px] text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
+        className="h-9 w-full rounded-lg border border-border bg-background px-3 text-[16px] text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none md:text-[13px] focus-visible:ring-[3px] focus-visible:ring-ring/25"
         placeholder={placeholder}
         value={value}
         onChange={e => onChange(e.target.value)}
       />
     ) : (
       <textarea
-        className={`w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-[13px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 ${full ? 'min-h-[104px]' : ''}`}
+        className={`w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-[16px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none md:text-[13px] focus-visible:ring-[3px] focus-visible:ring-ring/25 ${full ? 'min-h-28' : ''}`}
         placeholder={placeholder}
         value={value}
         onChange={e => onChange(e.target.value)}
@@ -474,27 +473,27 @@ const BUSINESS_STRATEGY_DIAGNOSTIC = ({ onBack }: { onBack?: () => void }) => {
       case 'where':
         return (
           <div className="space-y-6">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <TextField single label="Practitioner" value={formData.practitioner} onChange={v => updateField('practitioner', v)} />
               <TextField single label="Date" value={formData.date} onChange={v => updateField('date', v)} />
             </div>
             <Card tone="primary">
               <Paragraph text="Real numbers, not hoped-for numbers. This is the baseline everything else gets measured against." />
             </Card>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <TextField single label="Clients per week" value={formData.clients_per_week} onChange={v => updateField('clients_per_week', v)} />
               <TextField single label="Fee per session ($)" value={formData.fee_per_session} onChange={v => updateField('fee_per_session', v)} />
               <TextField single label="Weekly practice revenue ($)" value={formData.weekly_revenue} onChange={v => updateField('weekly_revenue', v)} />
               <TextField single label="Hours/wk — day job + clinic" value={formData.hours_dayjob} onChange={v => updateField('hours_dayjob', v)} />
             </div>
             <div>
-              <p className="text-sm font-semibold text-foreground mb-2">Where you are — choose all that apply, or describe:</p>
+              <p className="mb-2 text-[13px] font-semibold text-foreground">Where you are — choose all that apply, or describe:</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {DIRECTION_OPTIONS.map(opt => {
                   const active = (formData.direction || '').includes(opt);
                   return (
                     <button key={opt} type="button" onClick={() => updateField('direction', active ? '' : opt)}
-                      className={`p-3 rounded-xl border text-sm font-medium text-left transition-all ${active ? 'bg-primary/10 border-primary/40 text-foreground' : 'bg-background border-border/70 text-muted-foreground hover:border-border/60'}`}>
+                      className={`rounded-lg border p-3 text-left text-[13px] font-medium transition-colors ${active ? 'bg-primary/10 border-primary/40 text-foreground' : 'bg-background border-border/70 text-muted-foreground hover:border-border/60'}`}>
                       {opt}
                     </button>
                   );
@@ -502,13 +501,13 @@ const BUSINESS_STRATEGY_DIAGNOSTIC = ({ onBack }: { onBack?: () => void }) => {
               </div>
             </div>
             <div>
-              <p className="text-sm font-semibold text-foreground mb-2">Where you work:</p>
+              <p className="mb-2 text-[13px] font-semibold text-foreground">Where you work:</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {SPACE_OPTIONS.map(opt => {
                   const active = (formData.space || '').includes(opt);
                   return (
                     <button key={opt} type="button" onClick={() => updateField('space', active ? '' : opt)}
-                      className={`p-3 rounded-xl border text-sm font-medium text-left transition-all ${active ? 'bg-primary/10 border-primary/40 text-foreground' : 'bg-background border-border/70 text-muted-foreground hover:border-border/60'}`}>
+                      className={`rounded-lg border p-3 text-left text-[13px] font-medium transition-colors ${active ? 'bg-primary/10 border-primary/40 text-foreground' : 'bg-background border-border/70 text-muted-foreground hover:border-border/60'}`}>
                       {opt}
                     </button>
                   );
@@ -524,13 +523,13 @@ const BUSINESS_STRATEGY_DIAGNOSTIC = ({ onBack }: { onBack?: () => void }) => {
       case 'strategy':
         return (
           <div className="space-y-6">
-            <Card title="Signs You're Waiting" tone="amber">
+            <Card title="Signs you're waiting" tone="amber">
               <CheckGroup items={CHECKBOX_GROUPS.waiting} selected={formData.checklist_waiting || []} onToggle={k => toggleCheck('checklist_waiting', k)} />
             </Card>
-            <Card title="Signs You Have a Strategy" tone="green">
+            <Card title="Signs you have a strategy" tone="primary">
               <CheckGroup items={CHECKBOX_GROUPS.strategy} selected={formData.checklist_strategy || []} onToggle={k => toggleCheck('checklist_strategy', k)} />
             </Card>
-            <Card title="The Strategy Audit — What Actually Exists" tone="primary">
+            <Card title="The strategy audit — what actually exists" tone="primary">
               <Paragraph text="Tick only what is genuinely in place and working today. Not planned. Not half-built. In place." />
               <div className="mt-4">
                 <CheckGroup items={CHECKBOX_GROUPS.audit} selected={formData.audit || []} onToggle={k => toggleCheck('audit', k)} />
@@ -552,17 +551,22 @@ const BUSINESS_STRATEGY_DIAGNOSTIC = ({ onBack }: { onBack?: () => void }) => {
               <Paragraph text="The FNH approach is built for programs: Ease the System → Pathways & Corrections → Psych Integration & Lifestyle. A signed program is guaranteed revenue and a committed client. Map yours below — even if it's a draft." />
             </Card>
             <CheckGroup items={CHECKBOX_GROUPS.program} selected={formData.program_checklist || []} onToggle={k => toggleCheck('program_checklist', k)} />
-            <div className="rounded-xl border border-border/70 overflow-hidden">
-              <div className="grid grid-cols-3 gap-px bg-border/70 text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                <div className="bg-muted/50 py-2">Session focus / phase</div>
-                <div className="bg-muted/50 py-2">FNH process</div>
-                <div className="bg-muted/50 py-2">Home practice</div>
-              </div>
-              <div className="grid grid-cols-3 gap-px bg-border/70">
-                <textarea className="min-h-[180px] resize-y bg-background p-3 text-[13px] leading-relaxed text-foreground outline-none" placeholder="Draft it rough. Sessions 1–2 assessment & Ease the System; 3–6 pathways, cranials, reflexes; then psych & lifestyle." value={formData.program_sessions} onChange={e => updateField('program_sessions', e.target.value)} />
-                <textarea className="min-h-[180px] resize-y bg-background p-3 text-[13px] leading-relaxed text-foreground outline-none" placeholder="FNH process..." value={formData.program_fnh} onChange={e => updateField('program_fnh', e.target.value)} />
-                <textarea className="min-h-[180px] resize-y bg-background p-3 text-[13px] leading-relaxed text-foreground outline-none" placeholder="Home practice..." value={formData.program_home} onChange={e => updateField('program_home', e.target.value)} />
-              </div>
+            <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border/70 bg-border/70 sm:grid-cols-3">
+              {[
+                { label: 'Session focus / phase', key: 'program_sessions', placeholder: 'Draft it rough. Sessions 1–2 assessment & Ease the System; 3–6 pathways, cranials, reflexes; then psych & lifestyle.' },
+                { label: 'FNH process', key: 'program_fnh', placeholder: 'FNH process...' },
+                { label: 'Home practice', key: 'program_home', placeholder: 'Home practice...' },
+              ].map((col) => (
+                <div key={col.key} className="flex flex-col bg-background">
+                  <div className="bg-muted/50 px-3 py-2 text-[11px] font-medium text-muted-foreground">{col.label}</div>
+                  <textarea
+                    className="min-h-40 flex-1 resize-y bg-background p-3 text-[16px] leading-relaxed text-foreground outline-none md:text-[13px]"
+                    placeholder={col.placeholder}
+                    value={formData[col.key]}
+                    onChange={e => updateField(col.key, e.target.value)}
+                  />
+                </div>
+              ))}
             </div>
           </div>
         );
@@ -575,13 +579,13 @@ const BUSINESS_STRATEGY_DIAGNOSTIC = ({ onBack }: { onBack?: () => void }) => {
             </Card>
             <Card title="How do I work with you?" tone="amber">
               <Paragraph text="For what you're presenting with, I'd recommend [program]: [N] sessions over [duration] — we [outcome]. You also get [support]. It's $[price], upfront or in [N] instalments — which option works best for you?" />
-              <textarea rows={4} className="mt-3 w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-[13px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25" value={formData.offer_script} onChange={e => updateField('offer_script', e.target.value)} />
+              <textarea rows={4} className="mt-3 w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-[16px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none md:text-[13px] focus-visible:ring-[3px] focus-visible:ring-ring/25" value={formData.offer_script} onChange={e => updateField('offer_script', e.target.value)} />
             </Card>
             <TextField label="What currently stops you presenting this to your NEXT new inquiry? (Be honest — 'I don't have it built' and 'I don't want to ask' are different answers.)" full value={formData.offer_blockers} onChange={v => updateField('offer_blockers', v)} />
-            <Card tone="green">
-              <p className="text-sm font-bold text-foreground mb-2">Existing clients</p>
+            <Card tone="primary">
+              <p className="mb-2 text-[13px] font-semibold text-foreground">Existing clients</p>
               <Paragraph text="How would you offer the program to people already booking session-by-session? ('For what you're working through, here's what I usually see: we do [N] sessions and reassess.')" />
-              <textarea rows={3} className="mt-3 w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-[13px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25" value={formData.offer_existing} onChange={e => updateField('offer_existing', e.target.value)} />
+              <textarea rows={3} className="mt-3 w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-[16px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none md:text-[13px] focus-visible:ring-[3px] focus-visible:ring-ring/25" value={formData.offer_existing} onChange={e => updateField('offer_existing', e.target.value)} />
             </Card>
           </div>
         );
@@ -597,7 +601,7 @@ const BUSINESS_STRATEGY_DIAGNOSTIC = ({ onBack }: { onBack?: () => void }) => {
             <TextField label="Which ONE external channel will you commit to for the next 6–12 months — and what does 'consistent' mean in hours per week?" full value={formData.external_channel} onChange={v => updateField('external_channel', v)} />
             <Card title="The one-strategy rule" tone="red">
               <Paragraph text="Name the channels you will deliberately NOT run this year. Most practitioners fail by changing strategy before any has had time to work." />
-              <textarea rows={3} className="mt-3 w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-[13px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25" value={formData.not_channels} onChange={e => updateField('not_channels', e.target.value)} />
+              <textarea rows={3} className="mt-3 w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-[16px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none md:text-[13px] focus-visible:ring-[3px] focus-visible:ring-ring/25" value={formData.not_channels} onChange={e => updateField('not_channels', e.target.value)} />
             </Card>
           </div>
         );
@@ -608,30 +612,30 @@ const BUSINESS_STRATEGY_DIAGNOSTIC = ({ onBack }: { onBack?: () => void }) => {
             <Card tone="primary">
               <Paragraph text="Most people need 3–7 touches before they book. That only happens if outreach is a fixed weekly rhythm, not a mood. Log a real week." />
             </Card>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <TextField single label="Client hours/wk" value={formData.client_hours} onChange={v => updateField('client_hours', v)} />
               <TextField single label="Admin hours/wk" value={formData.admin_hours} onChange={v => updateField('admin_hours', v)} />
               <TextField single label="Outreach hours/wk" value={formData.outreach_hours} onChange={v => updateField('outreach_hours', v)} />
               <TextField single label="Learning hours/wk" value={formData.learning_hours} onChange={v => updateField('learning_hours', v)} />
             </div>
-            <div className="rounded-xl border border-border/70 overflow-hidden">
-              <div className="grid grid-cols-12 gap-px bg-border/70 text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            <div className="overflow-hidden rounded-xl border border-border/70 bg-border/70">
+              <div className="hidden grid-cols-12 gap-px text-center text-[11px] font-medium text-muted-foreground sm:grid">
                 <div className="col-span-2 bg-muted/50 py-2">Day</div>
                 <div className="col-span-4 bg-muted/50 py-2">Outreach action</div>
                 <div className="col-span-2 bg-muted/50 py-2">Minutes</div>
                 <div className="col-span-4 bg-muted/50 py-2">Result / response</div>
               </div>
               {(formData.time_log || []).map((row: any, i: number) => (
-                <div key={i} className="grid grid-cols-12 gap-px bg-border/70">
-                  <input className="col-span-2 border-0 bg-background p-2.5 text-[13px] outline-none" placeholder="Mon" value={row.day} onChange={e => updateTimeLog(i, { day: e.target.value })} />
-                  <input className="col-span-4 border-0 bg-background p-2.5 text-[13px] outline-none" placeholder="Post, email, DM, referral conversation..." value={row.action} onChange={e => updateTimeLog(i, { action: e.target.value })} />
-                  <input className="col-span-2 border-0 bg-background p-2.5 text-[13px] outline-none" placeholder="30" value={row.minutes} onChange={e => updateTimeLog(i, { minutes: e.target.value })} />
-                  <input className="col-span-4 border-0 bg-background p-2.5 text-[13px] outline-none" placeholder="Response..." value={row.response} onChange={e => updateTimeLog(i, { response: e.target.value })} />
+                <div key={i} className="grid grid-cols-1 gap-px sm:grid-cols-12">
+                  <input className="border-0 bg-background p-2.5 text-[16px] outline-none md:text-[13px] sm:col-span-2" placeholder="Day (e.g. Mon)" value={row.day} onChange={e => updateTimeLog(i, { day: e.target.value })} />
+                  <input className="border-0 bg-background p-2.5 text-[16px] outline-none md:text-[13px] sm:col-span-4" placeholder="Outreach action — post, email, DM, referral conversation..." value={row.action} onChange={e => updateTimeLog(i, { action: e.target.value })} />
+                  <input className="border-0 bg-background p-2.5 text-[16px] outline-none md:text-[13px] sm:col-span-2" placeholder="Minutes" value={row.minutes} onChange={e => updateTimeLog(i, { minutes: e.target.value })} />
+                  <input className="border-0 bg-background p-2.5 text-[16px] outline-none md:text-[13px] sm:col-span-4" placeholder="Result / response..." value={row.response} onChange={e => updateTimeLog(i, { response: e.target.value })} />
                 </div>
               ))}
             </div>
-            <Button variant="outline" size="sm" onClick={() => updateField('time_log', [...(formData.time_log || []), { day: '', action: '', minutes: '', response: '' }])} className="rounded-xl">
-              + Add Row
+            <Button variant="outline" size="sm" onClick={() => updateField('time_log', [...(formData.time_log || []), { day: '', action: '', minutes: '', response: '' }])} className="h-8 rounded-lg text-[12px]">
+              Add row
             </Button>
             <TextField label="Looking at the log: is outreach a rhythm or a reaction to a quiet calendar? What would a fixed 2–3 hours a week look like?" full value={formData.time_log_reflection} onChange={v => updateField('time_log_reflection', v)} />
           </div>
@@ -647,7 +651,7 @@ const BUSINESS_STRATEGY_DIAGNOSTIC = ({ onBack }: { onBack?: () => void }) => {
             <TextField label="Open your own profile as a stranger. What do they see in ten seconds — and what's missing that costs you bookings?" full value={formData.ten_second} onChange={v => updateField('ten_second', v)} />
             <Card tone="amber">
               <Paragraph text="Is your NAME on the front of your business, or are you hiding behind a brand? People buy the person." accent />
-              <textarea rows={3} className="mt-3 w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-[13px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25" value={formData.name_brand} onChange={e => updateField('name_brand', e.target.value)} />
+              <textarea rows={3} className="mt-3 w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-[16px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none md:text-[13px] focus-visible:ring-[3px] focus-visible:ring-ring/25" value={formData.name_brand} onChange={e => updateField('name_brand', e.target.value)} />
             </Card>
           </div>
         );
@@ -658,7 +662,7 @@ const BUSINESS_STRATEGY_DIAGNOSTIC = ({ onBack }: { onBack?: () => void }) => {
             <Card tone="primary">
               <Paragraph text="If you don't know these, you're flying blind. Revenue minus expenses equals profit; profit divided by hours is your real wage." />
             </Card>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <TextField single label="Gross monthly revenue ($)" value={formData.gross_monthly} onChange={v => updateField('gross_monthly', v)} />
               <TextField single label="Monthly expenses ($)" value={formData.monthly_expenses} onChange={v => updateField('monthly_expenses', v)} />
               <TextField single label="Net profit ($)" value={formData.net_profit} onChange={v => updateField('net_profit', v)} />
@@ -669,9 +673,9 @@ const BUSINESS_STRATEGY_DIAGNOSTIC = ({ onBack }: { onBack?: () => void }) => {
               <TextField single label="Program price ($)" value={formData.program_price} onChange={v => updateField('program_price', v)} />
               <TextField single label="Difference per client ($)" value={formData.diff_per_client} onChange={v => updateField('diff_per_client', v)} />
             </div>
-            <Card title="The program maths" tone="green">
+            <Card title="The program maths" tone="primary">
               <Paragraph text="If every new client this month had taken your program instead of single sessions, what would the month have earned? (New clients × program price vs what you actually billed.)" />
-              <textarea rows={3} className="mt-3 w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-[13px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25" value={formData.program_maths} onChange={e => updateField('program_maths', e.target.value)} />
+              <textarea rows={3} className="mt-3 w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-[16px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none md:text-[13px] focus-visible:ring-[3px] focus-visible:ring-ring/25" value={formData.program_maths} onChange={e => updateField('program_maths', e.target.value)} />
             </Card>
             <TextField label="When did you last raise your prices — and what would need to be true (fully booked 3 weeks out, waitlist, yes without hesitation) to raise them now?" full value={formData.price_raise} onChange={v => updateField('price_raise', v)} />
           </div>
@@ -687,7 +691,7 @@ const BUSINESS_STRATEGY_DIAGNOSTIC = ({ onBack }: { onBack?: () => void }) => {
             <TextField label="What would you have to believe about yourself for your practice to already be working — and does it test true?" full value={formData.belief_working} onChange={v => updateField('belief_working', v)} />
             <Card title="The costume" tone="red">
               <Paragraph text='"My business problem is ___. The belief underneath it is ___. If that belief were gone, this week I would ___."' />
-              <textarea rows={3} className="mt-3 w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-[13px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25" value={formData.costume_statement} onChange={e => updateField('costume_statement', e.target.value)} />
+              <textarea rows={3} className="mt-3 w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-[16px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none md:text-[13px] focus-visible:ring-[3px] focus-visible:ring-ring/25" value={formData.costume_statement} onChange={e => updateField('costume_statement', e.target.value)} />
             </Card>
           </div>
         );
@@ -705,16 +709,16 @@ const BUSINESS_STRATEGY_DIAGNOSTIC = ({ onBack }: { onBack?: () => void }) => {
                 ['3', 'Generate & interrogate', 'Read the output critically. Ask follow-ups and request a conservative and an ambitious figure.'],
               ].map(([n, t, d]) => (
                 <div key={n} className="flex items-start gap-3">
-                  <span className="flex-shrink-0 w-7 h-7 rounded-full bg-primary/10 text-primary-strong text-xs font-bold flex items-center justify-center">{n}</span>
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[12px] font-semibold tabular-nums text-primary-strong">{n}</span>
                   <div>
-                    <p className="text-sm font-semibold">{t}</p>
-                    <p className="text-xs text-muted-foreground">{d}</p>
+                    <p className="text-[13px] font-semibold">{t}</p>
+                    <p className="text-[12px] text-muted-foreground">{d}</p>
                   </div>
                 </div>
               ))}
             </div>
             <Card title="Copy this prompt" tone="default">
-              <p className="text-xs text-muted-foreground leading-relaxed italic whitespace-pre-wrap">
+              <p className="whitespace-pre-wrap text-[12px] italic leading-relaxed text-muted-foreground">
 {`You are a direct, practical business mentor. Using my answers above, build my 90-day plan.
 FIRST: if any of my answers are vague, missing, or say 'people just come', ask me up to 3
 short clarifying questions before you plan — do not guess. THEN give me, in this order:
@@ -732,18 +736,18 @@ Simple, direct, no hype.`}
             </Card>
             <TextField label="Your answers to paste (optional — aggregate the sections above here, or paste from the Copy button)" full rows={5} value={formData.ai_answers} onChange={v => updateField('ai_answers', v)} />
             <div className="rounded-xl bg-primary/5 border border-primary/20 p-4">
-              <p className="text-xs font-bold text-foreground mb-2">What the AI will return</p>
+              <p className="mb-2 text-[12px] font-semibold text-foreground">What the AI will return</p>
               <div className="grid grid-cols-2 gap-2">
                 {['Strategy in one sentence', 'First action (day + who)', 'Path · baseline · goal', 'ICP + 60-second spoken offer', 'Lever · channel · NOT list', '90-day checklist', 'Program maths', 'Belief watch + weekly check'].map(item => (
-                  <div key={item} className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <div key={item} className="flex items-center gap-2 text-[12px] text-muted-foreground">
                     <Check className="h-3 w-3 text-primary" />
                     {item}
                   </div>
                 ))}
               </div>
             </div>
-            <Button onClick={handleCopy} variant="outline" className="rounded-xl gap-2">
-              {copied ? <><Check className="h-4 w-4" /> Copied!</> : <><Copy className="h-4 w-4" /> Copy All Answers</>}
+            <Button onClick={handleCopy} variant="outline" className="h-9 gap-2 rounded-lg text-[13px]">
+              {copied ? <><Check className="h-4 w-4" /> Copied</> : <><Copy className="h-4 w-4" /> Copy All Answers</>}
             </Button>
           </div>
         );
@@ -753,9 +757,9 @@ Simple, direct, no hype.`}
           <div className="space-y-6">
             <Card tone="primary">
               <div className="text-center">
-                <p className="text-lg font-bold text-foreground mb-1">Waiting is not a strategy.</p>
-                <p className="text-lg font-bold text-foreground">Make the offer. Work the channel.</p>
-                <p className="text-sm text-muted-foreground mt-3 leading-relaxed">
+                <p className="mb-1 font-serif text-[18px] font-medium tracking-[-0.01em] text-foreground">Waiting is not a strategy.</p>
+                <p className="font-serif text-[18px] font-medium tracking-[-0.01em] text-foreground">Make the offer. Work the channel.</p>
+                <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
                   The pathway exists. You don't have to figure it out from scratch — you have to follow it, consistently, before you feel ready.
                 </p>
               </div>
@@ -769,17 +773,17 @@ Simple, direct, no hype.`}
 
       default:
         return (
-          <div className="flex flex-col items-center justify-center h-full text-center p-8">
-            <Target size={48} className="text-primary/30 mb-4" />
-            <p className="text-sm font-semibold text-foreground">Select a section from the left</p>
-            <p className="text-xs text-muted-foreground mt-1">Work through each section in order, or jump to any.</p>
+          <div className="flex h-full flex-col items-center justify-center p-6 text-center">
+            <Target size={32} className="mb-3 text-primary/40" />
+            <p className="text-[13px] font-semibold text-foreground">Select a section to begin</p>
+            <p className="mt-1 text-[12px] text-muted-foreground">Work through each section in order, or jump to any.</p>
           </div>
         );
     }
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col">
       {/* Header */}
       <div className="flex items-center gap-3 border-b border-border bg-card/40 px-5 py-3">
         {onBack && (
@@ -808,8 +812,8 @@ Simple, direct, no hype.`}
       </div>
 
       {/* Body: section nav + content */}
-      <div className="flex flex-col sm:flex-row flex-1 overflow-hidden">
-        <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-border p-3 sm:w-52 sm:flex-col sm:overflow-y-auto sm:border-b-0 sm:border-r">
+      <div className="flex flex-col sm:flex-row flex-1">
+        <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-border p-3 sm:w-52 sm:flex-col sm:overflow-visible sm:border-b-0 sm:border-r">
           {SECTIONS.map((s) => {
             const Icon = s.icon;
             const isActive = activeSection === s.id;
@@ -830,7 +834,7 @@ Simple, direct, no hype.`}
           })}
         </nav>
 
-        <div className="min-w-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+        <div className="min-w-0 flex-1 px-5 py-5 sm:px-6">
           {activeSection ? (
             <div className="mx-auto max-w-3xl">
               {renderSection()}
@@ -861,10 +865,10 @@ Simple, direct, no hype.`}
               </div>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center h-full text-center p-8">
-              <Target size={48} className="text-primary/30 mb-4" />
-              <p className="text-sm font-semibold text-foreground">Select a section from the left</p>
-              <p className="text-xs text-muted-foreground mt-1">Work through each section in order, or jump to any.</p>
+            <div className="flex h-full flex-col items-center justify-center p-6 text-center">
+              <Target size={32} className="mb-3 text-primary/40" />
+              <p className="text-[13px] font-semibold text-foreground">Select a section to begin</p>
+              <p className="mt-1 text-[12px] text-muted-foreground">Work through each section in order, or jump to any.</p>
             </div>
           )}
         </div>

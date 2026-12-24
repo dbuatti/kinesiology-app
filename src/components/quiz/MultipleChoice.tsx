@@ -1,4 +1,3 @@
-
 import type { FC } from 'react';
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, XCircle } from "lucide-react";
@@ -21,28 +20,27 @@ const MultipleChoice: FC<MultipleChoiceProps> = ({
   isCorrect
 }) => {
   return (
-    <div className="space-y-6">
-      <h3 className="text-xl md:text-2xl font-semibold leading-tight text-foreground dark:text-foreground">
+    <div className="space-y-4">
+      <h3 className="text-[15px] md:text-[17px] font-semibold leading-snug tracking-tight text-foreground">
         {question}
       </h3>
-      <div className="grid grid-cols-1 gap-3">
+      <div className="grid grid-cols-1 gap-2">
         {options.map((option, index) => {
           const isSelected = selectedAnswer === option;
           const isThisCorrect = option === correctAnswer;
           
-          let className = "justify-start h-auto py-5 px-8 text-left text-base font-bold transition-all duration-300 rounded-2xl border-2 shadow-sm";
+          let className = "justify-start h-auto min-h-[44px] py-2.5 px-3.5 text-left text-[13px] font-medium whitespace-normal transition-colors rounded-lg border border-border";
           
           if (selectedAnswer) {
             if (isThisCorrect) {
-              className += " border-primary/50 bg-primary/10 text-primary-strong dark:bg-primary/20 dark:text-primary shadow-primary/20";
+              className += " border-primary/40 bg-primary/10 text-primary-strong";
             } else if (isSelected && !isCorrect) {
-              className += " border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-900/20 dark:text-rose-400 shadow-rose-100";
+              className += " border-destructive/40 bg-destructive/5 text-destructive";
             } else {
-              className += " opacity-40 border-border/50 dark:border-border grayscale-[0.5]";
+              className += " bg-card text-muted-foreground opacity-50";
             }
           } else {
-            // Using explicit text colors to prevent theme/variant conflicts
-            className += " bg-card dark:bg-card border-border/50 dark:border-border text-foreground dark:text-foreground hover:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 hover:text-indigo-700 dark:hover:text-indigo-300 hover:shadow-md hover:-translate-y-0.5";
+            className += " bg-card text-foreground hover:border-primary/40 hover:bg-primary/[0.04]";
           }
 
           return (
@@ -53,16 +51,16 @@ const MultipleChoice: FC<MultipleChoiceProps> = ({
               onClick={() => !selectedAnswer && onAnswer(option)}
               disabled={!!selectedAnswer}
             >
-              <div className="flex items-center justify-between w-full">
+              <div className="flex items-center justify-between w-full gap-3">
                 <span className="flex-1">{option}</span>
                 {selectedAnswer && isThisCorrect && (
-                  <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-primary-foreground shrink-0 ml-4 animate-in zoom-in duration-300">
-                    <CheckCircle2 size={16} />
+                  <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center text-primary-foreground shrink-0 animate-in zoom-in duration-300">
+                    <CheckCircle2 size={14} />
                   </div>
                 )}
                 {selectedAnswer && isSelected && !isCorrect && (
-                  <div className="w-6 h-6 rounded-full bg-rose-500 flex items-center justify-center text-primary-foreground shrink-0 ml-4 animate-in zoom-in duration-300">
-                    <XCircle size={16} />
+                  <div className="w-5 h-5 rounded-full bg-destructive flex items-center justify-center text-destructive-foreground shrink-0 animate-in zoom-in duration-300">
+                    <XCircle size={14} />
                   </div>
                 )}
               </div>

@@ -197,11 +197,11 @@ export function ProceduresTool() {
           icon={Trophy}
           actions={
             <>
-              <Button variant="outline" size="sm" onClick={() => navigate(-1)} className="rounded-xl text-xs gap-2">
+              <Button variant="outline" size="sm" onClick={() => navigate(-1)} className="h-9 rounded-lg text-[12px] gap-1.5">
                 <ArrowLeft size={14} /> Back
               </Button>
-              <Button onClick={loadStats} variant="outline" className="rounded-xl h-12 px-6 font-medium border-chart-primary/20 text-chart-primary hover:bg-chart-primary/10">
-                <RefreshCw size={18} className="mr-2" /> Refresh Data
+              <Button size="sm" onClick={loadStats} variant="outline" className="h-9 rounded-lg px-3 text-[12px] font-medium">
+                <RefreshCw size={14} className="mr-1.5" /> Refresh data
               </Button>
             </>
           }
@@ -209,67 +209,68 @@ export function ProceduresTool() {
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <div className="flex justify-center mb-4">
-            <TabsList className="grid w-full sm:w-auto sm:inline-grid grid-cols-2 h-10 bg-muted p-1 rounded-xl">
-              <TabsTrigger value="mastery" className="flex items-center gap-2 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm rounded-lg h-8 font-medium text-[13px]">
-                <TrendingUp size={14} /> Clinical Mastery
+            <TabsList className="grid w-full sm:w-auto sm:inline-grid grid-cols-2 h-9 bg-muted/60 p-1 rounded-lg">
+              <TabsTrigger value="mastery" className="flex items-center gap-1.5 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs rounded-lg h-7 px-3 font-semibold text-[12px]">
+                <TrendingUp size={13} /> Clinical mastery
               </TabsTrigger>
-              <TabsTrigger value="reference" className="flex items-center gap-2 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm rounded-lg h-8 font-medium text-[13px]">
-                <Zap size={14} /> Protocol Reference
+              <TabsTrigger value="reference" className="flex items-center gap-1.5 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs rounded-lg h-7 px-3 font-semibold text-[12px]">
+                <Zap size={13} /> Protocol reference
               </TabsTrigger>
             </TabsList>
           </div>
 
-          <TabsContent value="mastery" className="space-y-6 mt-0 animate-in fade-in duration-500">
-            {/* Practice Priority Suggestion */}
+          <TabsContent value="mastery" className="space-y-5 mt-0 animate-in fade-in duration-500">
+            {/* Practice priority suggestion */}
             {summary.priorities.length > 0 && (
-              <Card className="border-none shadow-sm rounded-xl bg-chart-primary/10 border-2 border-chart-primary/20 overflow-hidden">
-                <CardHeader className="p-5 pb-3">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <Card className="rounded-xl border border-primary/15 bg-primary/5 overflow-hidden">
+                <CardHeader className="p-4 pb-2 sm:p-5 sm:pb-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-1">
-                      <div className="flex items-center gap-3">
-                        <CardTitle className="text-xl font-semibold flex items-center gap-3 text-foreground">
-                          <Lightbulb size={24} className="text-chart-primary" /> Focus on this week
+                      <div className="flex flex-wrap items-center gap-2">
+                        <CardTitle className="text-[15px] font-semibold tracking-tight flex items-center gap-2 text-foreground">
+                          <Lightbulb size={16} className="text-primary-strong" /> Focus on this week
                         </CardTitle>
-                        <Badge className="bg-chart-primary text-primary-foreground border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-3 py-1 rounded-full">
-                          Study Priority
+                        <Badge className="bg-primary/10 text-primary-strong border-none font-medium text-[11px] px-2 py-0.5 rounded-full shadow-none">
+                          Study priority
                         </Badge>
                       </div>
-                      <CardDescription className="text-muted-foreground font-medium text-base mt-1">
+                      <CardDescription className="text-muted-foreground text-[13px] mt-0.5">
                         Based on your clinical logs, these components require more practice or have high dysfunction rates.
                       </CardDescription>
                     </div>
                     <Button 
+                      size="sm"
                       onClick={handleCommitFocus}
                       disabled={committing}
-                      className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl h-12 px-8 font-medium text-xs shadow-sm"
+                      className="h-9 rounded-lg px-3.5 text-[12px] font-medium shrink-0"
                     >
-                      {committing ? <Loader2 className="mr-2 animate-spin" /> : <CheckCircle2 size={18} className="mr-2" />}
+                      {committing ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <CheckCircle2 size={15} className="mr-1.5" />}
                       Commit to this focus
                     </Button>
                   </div>
                 </CardHeader>
-                <CardContent className="p-5 pt-0">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <CardContent className="p-4 pt-2 sm:p-5 sm:pt-2">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                     {summary.priorities.map((item) => (
                       <div
                         key={item.id}
                         {...clickableProps(() => handleItemClick(item))}
-                        className="p-5 bg-card rounded-xl border border-chart-primary/20 flex items-center justify-between group hover:shadow-sm transition-all cursor-pointer"
+                        className="flex items-center justify-between gap-2 rounded-lg bg-card px-3 py-2.5 transition-colors hover:bg-muted/60 cursor-pointer group"
                       >
                         <div className="min-w-0">
-                          <p className="font-semibold text-sm text-foreground truncate">{item.name}</p>
-                          <div className="flex items-center gap-2 mt-1">
+                          <p className="text-[13px] font-semibold text-foreground break-words">{item.name}</p>
+                          <div className="flex items-center gap-1.5 mt-1">
                             <Badge variant="outline" className={cn(
-                              "text-[10px] font-semibold uppercase border-none px-1.5 py-0",
-                              item.count === 0 ? "bg-chart-destructive/10 text-chart-destructive" : "bg-chart-primary/10 text-chart-primary"
+                              "text-[11px] font-medium border-none px-1.5 py-0",
+                              item.count === 0 ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary-strong"
                             )}>
                               {item.count === 0 ? 'Unpracticed' : item.masteryLevel}
                             </Badge>
-                            <span className="text-xs font-medium text-muted-foreground">{item.count} Logs</span>
+                            <span className="text-[11px] font-medium text-muted-foreground tabular-nums">{item.count} logs</span>
                           </div>
                         </div>
-                        <div className="w-8 h-8 rounded-xl bg-muted flex items-center justify-center text-muted-foreground group-hover:text-chart-primary transition-all">
-                          <ArrowRight size={16} />
+                        <div className="w-7 h-7 shrink-0 rounded-lg bg-muted flex items-center justify-center text-muted-foreground group-hover:text-primary-strong transition-colors">
+                          <ArrowRight size={14} />
                         </div>
                       </div>
                     ))}
@@ -288,11 +289,13 @@ export function ProceduresTool() {
                   { label: "Clinical logs", value: summary.totalLogs, sub: "Cumulative experience", icon: Activity, tone: "text-foreground" },
                 ].map((t, i) => (
                   <div key={t.label} className={cn("spotlight flex flex-col gap-3 p-4 sm:p-5", i % 2 === 1 && "border-l border-border", i >= 2 && "border-t border-border lg:border-t-0", i === 2 && "lg:border-l")}>
-                    <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
+                    <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
+                      
+
                       <t.icon size={15} strokeWidth={1.85} className={cn(t.tone === "text-foreground" ? "text-muted-foreground/80" : t.tone)} /> {t.label}
                     </div>
-                    <div className={cn("text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums", t.tone)}><CountUp value={t.value} /></div>
-                    <div className="text-xs text-muted-foreground">{t.sub}</div>
+                    <div className={cn("text-[26px] font-semibold leading-none tracking-[-0.03em] tabular-nums", t.tone)}><CountUp value={t.value} /></div>
+                    <div className="text-[11px] text-muted-foreground">{t.sub}</div>
                   </div>
                 ))}
               </div>
@@ -303,7 +306,7 @@ export function ProceduresTool() {
                     <div className="bg-primary transition-[width] duration-700 ease-out-expo" style={{ width: `${(summary.masters / summary.total) * 100}%` }} />
                     <div className="bg-primary/70 transition-[width] duration-700 ease-out-expo" style={{ width: `${(Math.max(0, summary.total - summary.masters - summary.novices) / summary.total) * 100}%` }} />
                   </div>
-                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-muted-foreground">
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
                     <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-primary" /> Mastered {Math.round((summary.masters / summary.total) * 100)}%</span>
                     <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-primary/70" /> Learning {Math.round((Math.max(0, summary.total - summary.masters - summary.novices) / summary.total) * 100)}%</span>
                     <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-foreground/15" /> Unpracticed {Math.round((summary.novices / summary.total) * 100)}%</span>
@@ -312,30 +315,30 @@ export function ProceduresTool() {
               )}
             </div>
 
-            {/* Filters and Search */}
-            <div className="space-y-6">
-              <div className="flex flex-col lg:flex-row gap-4 items-center justify-between bg-card p-4 rounded-xl border border-border shadow-sm">
-                <div className="relative flex-1 w-full min-w-[220px] max-w-md">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+            {/* Filters and search */}
+            <div className="space-y-4">
+              <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between bg-card p-3 rounded-xl border border-border">
+                <div className="relative flex-1 w-full min-w-0 lg:max-w-md">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={15} />
                   <Input 
-                    placeholder="Search components..." 
-                    className="pl-12 bg-muted/50 border-none h-12 rounded-lg font-medium"
+                    placeholder="Search components…" 
+                    className="pl-9 bg-muted/50 border-border h-9 rounded-lg text-[13px]"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                   />
                 </div>
                 
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-0.5 bg-muted/60 p-1 rounded-lg">
                     {['All', 'Muscles', 'Reflexes', 'Brain Zones', 'Techniques'].map((cat) => (
                       <Button 
                         key={cat}
-                        variant={activeCategory === cat ? 'default' : 'ghost'} 
+                        variant="ghost"
                         size="sm" 
                         onClick={() => setActiveCategory(cat as any)}
                         className={cn(
-                          "rounded-md h-9 px-4 font-medium text-[11px]", 
-                          activeCategory === cat ? "bg-card text-chart-primary shadow-sm hover:bg-card" : "text-muted-foreground"
+                          "rounded-md h-7 px-2.5 font-medium text-[12px] hover:bg-transparent", 
+                          activeCategory === cat ? "bg-card text-foreground shadow-xs hover:bg-card" : "text-muted-foreground hover:text-foreground"
                         )}
                       >
                         {cat}
@@ -343,36 +346,36 @@ export function ProceduresTool() {
                     ))}
                   </div>
 
-                  <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
+                  <div className="flex flex-wrap items-center gap-0.5 bg-muted/60 p-1 rounded-lg">
                     <Button 
-                      variant={sortBy === 'most' ? 'default' : 'ghost'} 
+                      variant="ghost" 
                       size="sm" 
                       onClick={() => setSortBy('most')}
-                      className={cn("rounded-md h-9 px-3 font-medium text-[11px]", sortBy === 'most' ? "bg-card text-chart-primary shadow-sm" : "text-muted-foreground")}
+                      className={cn("rounded-md h-7 px-2.5 font-medium text-[12px] hover:bg-transparent", sortBy === 'most' ? "bg-card text-foreground shadow-xs hover:bg-card" : "text-muted-foreground hover:text-foreground")}
                     >
-                      Most Logged
+                      Most logged
                     </Button>
                     <Button 
-                      variant={sortBy === 'least' ? 'default' : 'ghost'} 
+                      variant="ghost" 
                       size="sm" 
                       onClick={() => setSortBy('least')}
-                      className={cn("rounded-md h-9 px-3 font-medium text-[11px]", sortBy === 'least' ? "bg-card text-chart-destructive shadow-sm" : "text-muted-foreground")}
+                      className={cn("rounded-md h-7 px-2.5 font-medium text-[12px] hover:bg-transparent", sortBy === 'least' ? "bg-card text-foreground shadow-xs hover:bg-card" : "text-muted-foreground hover:text-foreground")}
                     >
-                      Least Logged
+                      Least logged
                     </Button>
                     <Button 
-                      variant={sortBy === 'dysfunction' ? 'default' : 'ghost'} 
+                      variant="ghost" 
                       size="sm" 
                       onClick={() => setSortBy('dysfunction')}
-                      className={cn("rounded-md h-9 px-3 font-medium text-[11px]", sortBy === 'dysfunction' ? "bg-card text-chart-primary shadow-sm" : "text-muted-foreground")}
+                      className={cn("rounded-md h-7 px-2.5 font-medium text-[12px] hover:bg-transparent", sortBy === 'dysfunction' ? "bg-card text-foreground shadow-xs hover:bg-card" : "text-muted-foreground hover:text-foreground")}
                     >
-                      High Dysfunction
+                      High dysfunction
                     </Button>
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                 {filteredStats.map((stat) => (
                   <MasteryItemCard 
                     key={stat.id} 
@@ -385,72 +388,72 @@ export function ProceduresTool() {
           </TabsContent>
 
           <TabsContent value="reference" className="mt-0 animate-in fade-in duration-500">
-            <div className="bg-card rounded-xl border border-border shadow-sm p-5 md:p-6">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-5">
+            <div className="bg-card rounded-xl border border-border p-4 sm:p-5">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
                 <div className="space-y-1">
-                  <h2 className="text-3xl font-semibold text-foreground tracking-tight">Protocol Practice</h2>
-                  <p className="text-muted-foreground font-medium">Interactive reference for clinical assessments. (Practice Mode: No data is saved to a client).</p>
+                  <h2 className="text-[15px] font-semibold text-foreground tracking-tight">Protocol practice</h2>
+                  <p className="text-[13px] text-muted-foreground">Interactive reference for clinical assessments. Practice mode: no data is saved to a client.</p>
                 </div>
-                <Badge className="bg-chart-primary text-primary-foreground border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-4 py-1.5 rounded-full shadow-sm">
-                  Reference Only
+                <Badge className="self-start md:self-auto bg-primary/10 text-primary-strong border-none font-medium text-[11px] px-2.5 py-0.5 rounded-full shadow-none">
+                  Reference only
                 </Badge>
               </div>
 
               <Tabs value={protocolTab} onValueChange={setProtocolTab} className="w-full">
-                <div className="mb-5 overflow-x-auto">
-                  <TabsList className="inline-flex h-10 items-center rounded-xl bg-muted p-1 text-muted-foreground ">
+                <div className="mb-4 overflow-x-auto pb-1">
+                  <TabsList className="inline-flex h-9 items-center rounded-lg bg-muted/60 p-1 text-muted-foreground">
                     <TabsTrigger 
                       value="cranial-nerves" 
-                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-xs font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-chart-primary data-[state=active]:shadow-sm"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-7 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
                     >
                       <Brain className="h-4 w-4 mr-1.5" />
                       Nerves
                     </TabsTrigger>
                     <TabsTrigger 
                       value="primitive-reflexes" 
-                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-xs font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-chart-primary data-[state=active]:shadow-sm"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-7 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
                     >
                       <Zap className="h-4 w-4 mr-1.5" />
                       Reflexes
                     </TabsTrigger>
                     <TabsTrigger 
                       value="brain-zones" 
-                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-xs font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-chart-primary data-[state=active]:shadow-sm"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-7 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
                     >
                       <Activity className="h-4 w-4 mr-1.5" />
                       Brain Zones
                     </TabsTrigger>
                     <TabsTrigger 
                       value="muscles" 
-                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-xs font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-chart-primary data-[state=active]:shadow-sm"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-7 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
                     >
                       <Dumbbell className="h-4 w-4 mr-1.5" />
                       Muscles
                     </TabsTrigger>
                     <TabsTrigger 
                       value="mechanoreceptive" 
-                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-xs font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-chart-primary data-[state=active]:shadow-sm"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-7 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
                     >
                       <Activity className="h-4 w-4 mr-1.5" />
                       Mechano
                     </TabsTrigger>
                     <TabsTrigger 
                       value="emotions" 
-                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-xs font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-chart-primary data-[state=active]:shadow-sm"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-7 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
                     >
                       <Heart className="h-4 w-4 mr-1.5" />
                       Emotions
                     </TabsTrigger>
                     <TabsTrigger 
                       value="heart-wall" 
-                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-xs font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-chart-primary data-[state=active]:shadow-sm"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-7 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
                     >
                       <Shield className="h-4 w-4 mr-1.5" />
                       Heart Wall
                     </TabsTrigger>
                     <TabsTrigger 
                       value="trauma-clearing" 
-                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-xs font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-chart-primary data-[state=active]:shadow-sm"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg h-7 px-3 text-[12px] font-medium transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
                     >
                       <Wind className="h-4 w-4 mr-1.5" />
                       Trauma

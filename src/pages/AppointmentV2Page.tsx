@@ -411,7 +411,7 @@ const AppointmentV2Page = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
+      <div role="status" aria-label="Loading session" className="flex items-center justify-center min-h-screen bg-background">
         <Loader2 className="animate-spin text-muted-foreground" size={32} />
       </div>
     );
@@ -422,7 +422,7 @@ const AppointmentV2Page = () => {
       <div className="flex flex-col items-center justify-center min-h-screen bg-background space-y-4">
         <p className="text-muted-foreground font-medium">Session not found.</p>
         <Button asChild variant="outline" className="rounded-xl">
-          <Link to="/practice/clinical-hub"><ArrowLeft size={16} className="mr-2" /> Back to Hub</Link>
+          <Link to="/sessions"><ArrowLeft size={16} className="mr-2" /> Back to sessions</Link>
         </Button>
       </div>
     );
@@ -465,8 +465,9 @@ const AppointmentV2Page = () => {
           <div className="flex min-w-0 items-center gap-3">
             {viewMode !== 'doc' && (
               <button
-                onClick={() => navigate(isDemo ? '/' : '/practice/clinical-hub')}
-                title={isDemo ? "Back to home" : "Back to Clinical Hub"}
+                onClick={() => navigate(isDemo ? '/' : '/sessions')}
+                title={isDemo ? "Back to home" : "Back to sessions"}
+                aria-label={isDemo ? "Back to home" : "Back to sessions"}
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
               >
                 <ArrowLeft size={15} />
@@ -546,7 +547,7 @@ const AppointmentV2Page = () => {
                     className={cn(
                       "inline-flex h-7 items-center justify-center rounded-full border px-2.5 text-[11px] font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
                       active
-                        ? "min-w-[52px] border-amber-500 bg-amber-500 font-bold text-white shadow-xs"
+                        ? "min-w-[52px] border-primary/30 bg-primary/10 font-semibold text-primary-strong"
                         : "border-border bg-muted/40 text-muted-foreground hover:text-foreground"
                     )}
                   >
@@ -604,6 +605,7 @@ const AppointmentV2Page = () => {
                   type="button"
                   className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                   aria-label="More session actions"
+                  title="More session actions"
                 >
                   <MoreHorizontal size={15} />
                 </button>
@@ -641,7 +643,7 @@ const AppointmentV2Page = () => {
                     to={isDemo ? "/appointments/demo/v3" : `/appointments/${id}/v3`}
                     className="flex items-center gap-2"
                   >
-                    <Archive size={14} /> Open one-pager (new)
+                    <Archive size={14} /> Open one-pager
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={toggleFullScreen} className="flex items-center gap-2">
@@ -750,7 +752,7 @@ const AppointmentV2Page = () => {
                 )}
                 title="High-priority corrections — the 'Less is More' target is 3–6"
               >
-                <span className="font-semibold uppercase tracking-[0.12em] text-[10px]">Corr</span>
+                <span className="font-medium text-muted-foreground">Corr</span>
                 <span className={cn("font-semibold tabular-nums", correctionCount > 6 ? "text-destructive" : "text-foreground")}>
                   {correctionCount}
                 </span>
@@ -760,14 +762,14 @@ const AppointmentV2Page = () => {
                 <Button
                   onClick={goNext}
                   title="Next phase (→)"
-                  className="h-10 shrink-0 rounded-xl bg-primary px-5 text-[12px] font-medium shadow-sm hover:bg-primary/90"
+                  className="h-9 shrink-0 rounded-xl bg-primary px-4 text-[12px] font-medium shadow-sm hover:bg-primary/90"
                 >
                   Next <ChevronRight size={14} className="ml-1.5" />
                 </Button>
               ) : (
                 <Button
                   onClick={handleFinalise}
-                  className="h-10 shrink-0 rounded-xl bg-primary px-5 text-[12px] font-medium text-primary-foreground shadow-sm hover:bg-primary/90"
+                  className="h-9 shrink-0 rounded-xl bg-primary px-4 text-[12px] font-medium text-primary-foreground shadow-sm hover:bg-primary/90"
                 >
                   <CheckCircle2 size={14} className="mr-1.5" /> Finalise
                 </Button>
@@ -884,7 +886,7 @@ const AppointmentV2Page = () => {
                 <h2 className="truncate text-base font-semibold tracking-tight text-foreground">
                   {appointment.clients?.name || "Client"}
                 </h2>
-                <p className="text-[11px] text-muted-foreground">Client Intake Summary</p>
+                <p className="text-[11px] text-muted-foreground">Client intake summary</p>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
                 <button
@@ -926,7 +928,7 @@ const AppointmentV2Page = () => {
         onOpenChange={setNotesOpen}
         initialValue={appointment.notes}
         onSave={saveField}
-        title={`Quick Notes — ${appointment.clients?.name || "Session"}`}
+        title={`Quick notes — ${appointment.clients?.name || "Session"}`}
         subtitle={format(new Date(appointment.date), "EEE, MMM d · h:mm a")}
         goal={appointment.goal}
         issue={appointment.issue}

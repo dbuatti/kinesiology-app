@@ -1,4 +1,3 @@
-
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -6,7 +5,6 @@ import {
   RotateCcw,
   ArrowLeft,
   TrendingUp,
-  Sparkles,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -22,66 +20,63 @@ const QuizResults = ({ score, total, streak, onRestart, onExit }: QuizResultsPro
   const accuracy = total > 0 ? Math.round((score / total) * 100) : 0;
   
   const getMessage = () => {
-    if (accuracy >= 90) return { title: "Clinical Master!", desc: "Your intuition is razor sharp. You're ready for the most complex cases.", color: "text-primary-strong" };
-    if (accuracy >= 70) return { title: "Proficient Practitioner", desc: "Great work! You have a solid grasp of the foundations.", color: "text-indigo-600" };
-    return { title: "Keep Studying", desc: "Repetition is the path to mastery. Return to the Bible and try again.", color: "text-amber-600" };
+    if (accuracy >= 90) return { title: "Clinical master", desc: "Your intuition is razor sharp. You're ready for the most complex cases.", color: "text-primary-strong" };
+    if (accuracy >= 70) return { title: "Proficient practitioner", desc: "Great work. You have a solid grasp of the foundations.", color: "text-foreground" };
+    return { title: "Keep studying", desc: "Repetition is the path to mastery. Return to the Bible and try again.", color: "text-muted-foreground" };
   };
 
   const message = getMessage();
 
   return (
-    <div className="max-w-2xl mx-auto space-y-10 animate-in zoom-in-95 duration-700">
-      <div className="text-center space-y-6">
-        <div className="w-24 h-24 bg-amber-100 rounded-2xl flex items-center justify-center mx-auto shadow-xl shadow-amber-100">
-          <Trophy size={48} className="text-amber-600" />
+    <div className="max-w-2xl mx-auto space-y-7 animate-in fade-in duration-500">
+      <div className="text-center space-y-3">
+        <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mx-auto text-primary-strong">
+          <Trophy size={22} />
         </div>
-        <div className="space-y-2">
-          <h2 className={cn("text-2xl font-semibold tracking-tight", message.color)}>{message.title}</h2>
-          <p className="text-lg text-muted-foreground font-medium max-w-md mx-auto">{message.desc}</p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <Card className="border border-border shadow-sm rounded-2xl bg-background text-center p-8 space-y-2">
-          <p className="text-xs font-medium text-muted-foreground">Accuracy</p>
-          <p className="text-2xl font-semibold text-foreground">{accuracy}%</p>
-        </Card>
-        <Card className="border border-border shadow-sm rounded-2xl bg-background text-center p-8 space-y-2">
-          <p className="text-xs font-medium text-muted-foreground">Best Streak</p>
-          <p className="text-2xl font-semibold text-primary-strong">{streak}</p>
-        </Card>
-        <Card className="border border-border shadow-sm rounded-2xl bg-background text-center p-8 space-y-2">
-          <p className="text-xs font-medium text-muted-foreground">Total Answered</p>
-          <p className="text-2xl font-semibold text-foreground">{total}</p>
-        </Card>
-      </div>
-
-      <div className="p-8 bg-card text-primary-foreground rounded-2xl shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 p-8 opacity-10"><Sparkles size={100} /></div>
-        <div className="relative z-10 flex items-center gap-6">
-          <div className="w-16 h-16 rounded-2xl bg-card/10 flex items-center justify-center border border-primary-foreground/20">
-            <TrendingUp size={32} className="text-indigo-400" />
-          </div>
-          <div className="space-y-1">
-            <h4 className="text-xl font-semibold">Clinical Evolution</h4>
-            <p className="text-muted-foreground text-sm font-medium">Every question answered correctly builds your neural pathways for faster diagnosis.</p>
-          </div>
+        <div className="space-y-1">
+          <h2 className={cn("font-serif text-[22px] font-medium tracking-[-0.01em]", message.color)}>{message.title}</h2>
+          <p className="text-[13px] text-muted-foreground max-w-md mx-auto leading-relaxed">{message.desc}</p>
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-4 pt-4">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <Card className="rounded-xl border border-border bg-card p-3 sm:p-4 text-center space-y-1">
+          <p className="text-[11px] font-medium text-muted-foreground">Accuracy</p>
+          <p className="text-[18px] font-semibold tabular-nums text-foreground">{accuracy}%</p>
+        </Card>
+        <Card className="rounded-xl border border-border bg-card p-3 sm:p-4 text-center space-y-1">
+          <p className="text-[11px] font-medium text-muted-foreground">Best streak</p>
+          <p className="text-[18px] font-semibold tabular-nums text-primary">{streak}</p>
+        </Card>
+        <Card className="rounded-xl border border-border bg-card p-3 sm:p-4 text-center space-y-1">
+          <p className="text-[11px] font-medium text-muted-foreground">Total answered</p>
+          <p className="text-[18px] font-semibold tabular-nums text-foreground">{total}</p>
+        </Card>
+      </div>
+
+      <div className="p-4 bg-primary/5 border border-primary/10 rounded-xl flex items-start gap-3">
+        <div className="w-8 h-8 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center text-primary-strong">
+          <TrendingUp size={17} />
+        </div>
+        <div className="space-y-1">
+          <h4 className="text-[13px] font-semibold tracking-tight text-foreground">Clinical evolution</h4>
+          <p className="text-[13px] text-muted-foreground leading-relaxed">Every question answered correctly builds your neural pathways for faster diagnosis.</p>
+        </div>
+      </div>
+
+      <div className="flex flex-col sm:flex-row gap-2 pt-1">
         <Button 
           onClick={onRestart}
-          className="flex-1 h-16 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-primary-foreground font-semibold text-xs shadow-xl shadow-indigo-100"
+          className="flex-1 h-9 rounded-lg text-[12px] font-medium"
         >
-          <RotateCcw size={20} className="mr-2" /> Try Another Set
+          <RotateCcw size={14} className="mr-1.5" /> Try another set
         </Button>
         <Button 
           variant="outline"
           onClick={onExit}
-          className="flex-1 h-16 rounded-2xl border-2 border-border font-semibold text-xs"
+          className="flex-1 h-9 rounded-lg border-border text-[12px] font-medium"
         >
-          <ArrowLeft size={20} className="mr-2" /> Back to Hub
+          <ArrowLeft size={14} className="mr-1.5" /> Back to hub
         </Button>
       </div>
     </div>

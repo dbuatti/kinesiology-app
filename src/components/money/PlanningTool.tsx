@@ -72,23 +72,23 @@ function AddWorkDialog({ date, onClose, onAdded }: { date: string | null; onClos
           </DialogHeader>
           <div className="space-y-4">
             <label className="block space-y-1.5">
-              <span className="text-sm text-foreground">What is it</span>
+              <span className="text-[11px] font-medium text-muted-foreground">What is it</span>
               <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Carey — term 4 concert" autoFocus />
             </label>
             <div className="grid grid-cols-2 gap-3">
               <label className="block space-y-1.5">
-                <span className="text-sm text-foreground">Date</span>
+                <span className="text-[11px] font-medium text-muted-foreground">Date</span>
                 <Input type="date" value={when} onChange={(e) => setWhen(e.target.value)} />
               </label>
               <label className="block space-y-1.5">
-                <span className="text-sm text-foreground">Amount</span>
+                <span className="text-[11px] font-medium text-muted-foreground">Amount</span>
                 <Input type="number" inputMode="decimal" min={0} step={10} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="1,200" className="tabular-nums" />
               </label>
             </div>
             <label className="block space-y-1.5">
-              <span className="text-sm text-foreground">Project</span>
+              <span className="text-[11px] font-medium text-muted-foreground">Project</span>
               <select value={project} onChange={(e) => setProject(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                className="flex h-9 w-full rounded-lg border border-input bg-card px-3 text-base text-foreground shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-foreground/20 focus-visible:border-ring/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/15 md:text-sm">
                 {PLAN_PROJECTS.map((p) => <option key={p} value={p}>{p}</option>)}
               </select>
             </label>
@@ -187,14 +187,17 @@ export function PlanningTool() {
   ];
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       {header}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="tablist" aria-label="Planning view" className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5">
+        <div role="tablist" aria-label="Planning view" className="inline-flex rounded-xl bg-muted/60 p-1">
           {([["booked", "Booked"], ["forecast", "Forecast"]] as const).map(([id, label]) => (
             <button key={id} role="tab" aria-selected={mode === id} onClick={() => setMode(id)}
-              className={cn("rounded-md px-3 py-1.5 text-sm transition-colors", mode === id ? "bg-card font-medium text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground")}>
+              className={cn(
+                "h-8 rounded-lg px-3 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
+                mode === id ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
+              )}>
               {label}
             </button>
           ))}
@@ -202,22 +205,22 @@ export function PlanningTool() {
         <p className="order-3 w-full text-xs text-muted-foreground sm:order-none sm:w-auto sm:flex-1">
           {mode === "booked" ? "Only what's actually booked — sessions, lessons and work in The Plan. No averages." : "What a typical week looks like, from the last 90 days and 12 months."}
         </p>
-        <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setAddDate(format(new Date(), "yyyy-MM-dd"))}><Plus size={14} /> Add upcoming work</Button>
+        <Button size="sm" variant="outline" className="h-8 gap-1.5 rounded-lg text-[13px]" onClick={() => setAddDate(format(new Date(), "yyyy-MM-dd"))}><Plus size={14} /> Add upcoming work</Button>
       </div>
 
       <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-border bg-card shadow-xs lg:grid-cols-4">
         {(mode === "booked" ? bookedTiles : forecastTiles).map((t, i) => (
           <div key={t.label} className={cn("flex flex-col gap-3 p-4 sm:p-5", i % 2 === 1 && "border-l border-border", i >= 2 && "border-t border-border lg:border-t-0", i === 2 && "lg:border-l")}>
-            <span className="truncate text-[13px] text-muted-foreground">{t.label}</span>
-            <span className={cn("text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums", t.tone === "alert" ? "text-chart-amber" : "text-foreground")}>{t.value}</span>
+            <span className="text-[13px] leading-tight text-muted-foreground">{t.label}</span>
+            <span className={cn("text-2xl font-semibold leading-none tracking-[-0.02em] tabular-nums", t.tone === "alert" ? "text-warning-strong" : "text-foreground")}>{t.value}</span>
             <span className="text-xs text-muted-foreground">{t.sub}</span>
           </div>
         ))}
       </div>
 
       {plan.error && (
-        <div className="flex gap-3 rounded-lg border border-border bg-muted/40 p-4 text-sm">
-          <AlertCircle size={16} className="mt-0.5 shrink-0 text-chart-amber" />
+        <div className="flex gap-3 rounded-xl bg-muted/50 p-4 text-[13px]">
+          <AlertCircle size={16} className="mt-0.5 shrink-0 text-warning-strong" />
           <div className="space-y-1">
             <p className="font-medium text-foreground">Bigger work and backing tracks aren't showing yet</p>
             <p className="text-muted-foreground">
@@ -250,7 +253,7 @@ export function PlanningTool() {
         </div>
         {asTable ? (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-[13px]">
               <thead><tr className="text-left text-xs text-muted-foreground">
                 <th className="py-2 pr-4 font-medium">Week of</th>
                 <th className="py-2 pr-4 text-right font-medium">Sessions & lessons</th>
@@ -321,7 +324,7 @@ export function PlanningTool() {
               {shortWeeks.map((w) => {
                 const short = floor - w.total;
                 return (
-                  <li key={w.key} className="flex items-center gap-3 py-2.5 text-sm">
+                  <li key={w.key} className="flex items-center gap-3 py-2.5 text-[13px]">
                     <div className="min-w-0 flex-1">
                       <p className="text-foreground">Week of {format(w.start, "d MMM")} <span className="text-muted-foreground">· {money(w.total)} booked</span></p>
                       <p className="text-xs text-muted-foreground">
@@ -348,9 +351,9 @@ export function PlanningTool() {
             <>
               <ul className="divide-y divide-border/60">
                 {view.upcoming.slice(0, 10).map((r) => (
-                  <li key={r.id} className="flex items-center gap-3 py-2.5 text-sm">
-                    <span className="w-16 shrink-0 text-[13px] tabular-nums text-muted-foreground">{r.date ? format(new Date(r.date), "d MMM") : "—"}</span>
-                    <a href={r.url} target="_blank" rel="noreferrer" className="group min-w-0 flex-1 truncate text-foreground hover:underline blur-sensitive">
+                  <li key={r.id} className="flex items-center gap-3 py-2.5 text-[13px]">
+                    <span className="w-16 shrink-0 tabular-nums text-muted-foreground">{r.date ? format(new Date(r.date), "d MMM") : "—"}</span>
+                    <a href={r.url} target="_blank" rel="noreferrer" className="group min-w-0 flex-1 break-words text-foreground hover:underline blur-sensitive">
                       {r.title || r.project || "Untitled"} <ExternalLink size={11} className="inline opacity-0 group-hover:opacity-60" />
                     </a>
                     <span className="shrink-0 text-xs text-muted-foreground">{r.project}</span>
@@ -372,7 +375,8 @@ export function PlanningTool() {
             <h2 className="text-sm font-semibold text-foreground">Steady work</h2>
             <span className="text-xs text-muted-foreground">Last 90 days</span>
           </div>
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto">
+          <table className="w-full text-[13px]">
             <thead><tr className="text-left text-xs text-muted-foreground">
               <th className="py-2 pr-3 font-medium">Stream</th>
               <th className="py-2 pr-3 text-right font-medium">A week</th>
@@ -397,6 +401,7 @@ export function PlanningTool() {
               </tr>
             </tbody>
           </table>
+          </div>
         </section>
 
         {/* Bigger work */}
@@ -412,13 +417,13 @@ export function PlanningTool() {
           ) : (
             <ul className="divide-y divide-border/60">
               {view.big.map((b) => (
-                <li key={b.project} className="flex items-center gap-3 py-2.5 text-sm">
-                  <span className="min-w-0 flex-1 truncate text-foreground">{b.project}</span>
+                <li key={b.project} className="flex items-center gap-3 py-2.5 text-[13px]">
+                  <span className="min-w-0 flex-1 break-words text-foreground">{b.project}</span>
                   <span className="shrink-0 text-xs text-muted-foreground">{b.count} {b.count === 1 ? "payment" : "payments"}</span>
                   <span className="w-20 shrink-0 text-right tabular-nums text-foreground">{money(b.total)}</span>
                 </li>
               ))}
-              <li className="flex items-center gap-3 py-2.5 text-sm">
+              <li className="flex items-center gap-3 py-2.5 text-[13px]">
                 <span className="flex-1 font-medium text-foreground">Last 90 days</span>
                 <span className="w-32 shrink-0 text-right tabular-nums text-muted-foreground">{money(view.bigRecentWeekly)} a week</span>
               </li>
@@ -439,7 +444,7 @@ export function PlanningTool() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="space-y-4">
             <label className="block space-y-1.5">
-              <span className="text-sm text-foreground">Living costs, per month</span>
+              <span className="text-[13px] font-medium text-foreground">Living costs, per month</span>
               <Input type="number" inputMode="numeric" min={0} step={50} value={settings.livingCosts}
                 onChange={(e) => update({ ...settings, livingCosts: Math.max(0, Number(e.target.value) || 0) })} className="max-w-[180px] tabular-nums" />
               <span className="block text-xs text-muted-foreground">Rent, bills, food and everything else, before tax. Your runway budget comes to about $3,370, which with tax is its $3,700 target.</span>
@@ -447,7 +452,7 @@ export function PlanningTool() {
             <label className="flex items-start gap-3">
               <Switch checked={settings.addTax} onCheckedChange={(v) => update({ ...settings, addTax: v })} className="mt-0.5" />
               <span className="space-y-0.5">
-                <span className="block text-sm text-foreground">Earn enough to cover tax too</span>
+                <span className="block text-[13px] font-medium text-foreground">Earn enough to cover tax too</span>
                 <span className="block text-xs text-muted-foreground">
                   As a sole trader nobody withholds it. {settings.addTax ? `About ${money(view.floor.tax)} a year on ${money(view.floor.annual)} (2026–27 rates, rough, not tax advice).` : ""}
                 </span>
@@ -455,7 +460,7 @@ export function PlanningTool() {
             </label>
           </div>
           <div className="space-y-2">
-            <span className="text-sm text-foreground">Prices used when a session or lesson has none</span>
+            <span className="text-[13px] font-medium text-foreground">Prices used when a session or lesson has none</span>
             <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
               {STREAMS.filter((st): st is typeof st & { key: RateKey } => st.key !== "backing").map((st) => (
                 <label key={st.key} className="block space-y-1">

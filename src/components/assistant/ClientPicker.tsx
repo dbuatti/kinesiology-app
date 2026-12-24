@@ -1,8 +1,9 @@
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger } from "@/components/ui/select";
 import { useRecentClients } from "@/hooks/use-recent-clients";
 import { VoiceStudentOption } from "@/types/assistant";
 import { voiceStudentIdFor } from "@/lib/voice-student-id";
 import { Users, Mic, Brain } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { PersonOption } from "@/lib/people";
 
 interface Props {
@@ -23,7 +24,7 @@ const PracticeIcons = ({ practices }: { practices: PersonOption["practices"] }) 
   </span>
 );
 
-export default function ClientPicker({ people, voiceStudents, value, onChange }: Props) {
+export default function ClientPicker({ people, voiceStudents, value, onChange, className }: Props & { className?: string }) {
   const { recentClients } = useRecentClients();
   const recentIds = new Set(recentClients.map((c) => c.id));
   const others = people.filter((c) => !recentIds.has(c.id));
@@ -38,13 +39,21 @@ export default function ClientPicker({ people, voiceStudents, value, onChange }:
     </SelectItem>
   );
 
+  const selectedLabel = (() => {
+    if (!value) return "General";
+    const person = people.find((p) => p.id === value);
+    if (person) return person.name;
+    const voice = voiceStudents.find((s) => voiceStudentIdFor(s.email) === value);
+    return voice?.name || "General";
+  })();
+
   return (
     <Select value={value || GENERAL_VALUE} onValueChange={(v) => onChange(v === GENERAL_VALUE ? null : v)}>
-      <SelectTrigger className="w-[220px]">
-        <div className="flex items-center gap-2 truncate">
+      <SelectTrigger className={cn("w-[200px] max-w-full text-base md:w-[220px] md:text-[13px]", className)}>
+        <span className="flex min-w-0 items-center gap-2 overflow-hidden">
           <Users className="h-4 w-4 shrink-0 opacity-60" />
-          <SelectValue placeholder="General mode" />
-        </div>
+          <span className="truncate">{selectedLabel}</span>
+        </span>
       </SelectTrigger>
       <SelectContent>
         <SelectItem value={GENERAL_VALUE}>General (no client focus)</SelectItem>

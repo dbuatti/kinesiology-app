@@ -88,47 +88,50 @@ export default function ClientAssistantTab({ client }: Props) {
   return (
     <div className="space-y-6">
       {styleSummary && (
-        <Card className="border-chart-primary/40 bg-chart-primary/5">
+        <Card className="rounded-xl border-primary/20 bg-primary/5 shadow-none">
           <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-chart-primary">
+            <CardTitle className="flex items-center gap-2 text-[13px] font-semibold text-primary-strong">
               <Bot className="h-4 w-4" /> How {client.name.split(" ")[0]} communicates
             </CardTitle>
-            <CardDescription>Used by the Assistant when you're in focused mode with this client.</CardDescription>
+            <CardDescription className="text-[13px]">Used by the Assistant when you're in focused mode with this client.</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-sm whitespace-pre-wrap leading-relaxed text-foreground">{styleSummary}</p>
+            <p className="text-[13px] whitespace-pre-wrap leading-relaxed text-foreground">{styleSummary}</p>
           </CardContent>
         </Card>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base font-semibold">Train on this client</CardTitle>
-          <CardDescription>
+      <Card className="rounded-xl border-border/60 shadow-xs">
+        <CardHeader className="space-y-1.5">
+          <CardTitle className="text-[15px] font-semibold">Train on this client</CardTitle>
+          <CardDescription className="text-[13px] leading-relaxed">
             Paste past chat/email/DM messages with {client.name.split(" ")[0]} and the Assistant will learn how they typically confirm times, phrase constraints, and cancel — so replies and bookings match their real style.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Select value={channel} onValueChange={setChannel}>
-            <SelectTrigger className="w-[200px]"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {CHANNELS.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Channel</label>
+            <Select value={channel} onValueChange={setChannel}>
+              <SelectTrigger className="w-full sm:w-[200px]"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {CHANNELS.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
           <Textarea
             value={pastedLogs}
             onChange={(e) => setPastedLogs(e.target.value)}
             placeholder="Paste the conversation history here..."
             rows={12}
-            className="font-mono text-base md:text-xs"
+            className="font-mono text-[16px] md:text-[13px]"
           />
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[11px] text-muted-foreground tabular-nums">
               {pastedLogs.length.toLocaleString()} characters{pastedLogs.length > MAX_PASTE_CHARS ? ` — only the most recent ${MAX_PASTE_CHARS.toLocaleString()} will be analysed` : ""}
             </span>
-            <Button onClick={handleAnalyze} disabled={isAnalyzing}>
+            <Button onClick={handleAnalyze} disabled={isAnalyzing} className="h-9 rounded-lg text-[13px] font-medium">
               {isAnalyzing ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
-              Analyze Style
+              Analyze style
             </Button>
           </div>
         </CardContent>

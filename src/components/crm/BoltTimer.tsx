@@ -77,7 +77,6 @@ const BoltTimer = ({ initialScore, onScoreRecorded, isSaving, startSignal }: Bol
 
   const displayTime = isRunning || isFinished ? time : (initialScore || 0);
   const getScoreColor = (score: number) => {
-    if (score >= 40) return 'text-success';
     if (score >= 25) return 'text-primary';
     return 'text-warning-strong';
   };
@@ -85,15 +84,15 @@ const BoltTimer = ({ initialScore, onScoreRecorded, isSaving, startSignal }: Bol
   const getScoreLabel = (score: number) => {
     if (score >= 40) return 'Optimal';
     if (score >= 25) return 'Functional';
-    return 'Below Target';
+    return 'Below target';
   };
 
   return (
     <div className="space-y-4">
       {showInstructions && !isRunning && (
-        <Alert className="bg-primary/5 border-primary/20 py-2">
-          <Info className="h-3 w-3 text-primary" />
-          <AlertDescription className="text-[10px] text-primary leading-tight">
+        <Alert className="border-primary/20 bg-primary/5 py-2">
+          <Info className="h-3.5 w-3.5 text-primary" />
+          <AlertDescription className="text-[12px] leading-relaxed text-primary-strong">
             Breathe normally, then hold after a normal exhalation. Stop at the first definite desire to breathe.
           </AlertDescription>
         </Alert>
@@ -102,17 +101,16 @@ const BoltTimer = ({ initialScore, onScoreRecorded, isSaving, startSignal }: Bol
       <div className="flex items-center gap-3">
         <div className="flex items-baseline gap-1">
           <span className={cn(
-            "text-2xl font-semibold tabular-nums transition-colors",
+            "text-[18px] font-semibold tabular-nums transition-colors",
             isRunning ? "text-primary" : getScoreColor(displayTime)
           )}>
             {displayTime}
           </span>
-          <span className="text-sm font-medium text-muted-foreground">s</span>
+          <span className="text-[13px] font-medium text-muted-foreground">s</span>
         </div>
         {!isRunning && displayTime > 0 && (
           <span className={cn(
-            "text-[10px] font-semibold uppercase tracking-[0.14em] px-2 py-1 rounded",
-            displayTime >= 40 ? "bg-success/10 text-success-strong" :
+            "rounded-full px-2 py-0.5 text-[11px] font-medium",
             displayTime >= 25 ? "bg-primary/10 text-primary-strong" :
             "bg-warning/10 text-warning-strong"
           )}>
@@ -123,42 +121,44 @@ const BoltTimer = ({ initialScore, onScoreRecorded, isSaving, startSignal }: Bol
 
       <div className="flex gap-2">
         {!isRunning && !isFinished && (
-          <Button 
-            onClick={startTimer} 
-            className="flex-1 bg-primary hover:bg-[hsl(var(--primary-hover))] rounded-md h-10 text-xs font-semibold"
+          <Button
+            onClick={startTimer}
+            className="h-9 flex-1 rounded-lg text-[13px] font-medium"
           >
-            <Play size={16} className="mr-2" /> Start BOLT
+            <Play size={14} className="mr-1.5" /> Start BOLT
           </Button>
         )}
 
         {isRunning && (
-          <Button 
-            onClick={stopTimer} 
-            className="flex-1 bg-destructive hover:bg-destructive/90 rounded-md h-10 text-xs font-semibold"
+          <Button
+            onClick={stopTimer}
+            variant="outline"
+            className="h-9 flex-1 rounded-lg border-destructive/30 bg-destructive/5 text-[13px] font-medium text-destructive-strong hover:bg-destructive/10"
           >
-            <Square size={16} className="mr-2" /> Stop
+            <Square size={14} className="mr-1.5" /> Stop
           </Button>
         )}
 
         {isFinished && (
           <>
-            <Button 
-              onClick={handleSave} 
+            <Button
+              onClick={handleSave}
               disabled={isSaving}
-              className="flex-1 bg-success hover:bg-success/90 rounded-md h-10 text-xs font-semibold"
+              className="h-9 flex-1 rounded-lg text-[13px] font-medium"
             >
-              {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save size={16} className="mr-2" />}
+              {isSaving ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Save size={14} className="mr-1.5" />}
               Save ({time}s)
             </Button>
-            <Button 
+            <Button
               onClick={resetTimer}
               aria-label="Reset timer"
               title="Reset timer"
-              variant="outline" 
-              className="px-3 rounded-md border-border hover:bg-muted h-10"
+              variant="outline"
+              size="icon"
+              className="h-9 w-9 rounded-lg border-border hover:bg-muted"
               disabled={isSaving}
             >
-              <RotateCcw size={16} />
+              <RotateCcw size={14} />
             </Button>
           </>
         )}

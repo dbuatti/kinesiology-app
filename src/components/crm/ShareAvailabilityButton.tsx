@@ -57,7 +57,7 @@ const ShareAvailabilityButton = () => {
       }
 
       const header = `Here are my available times for a ${service.label === "FNH" ? "session" : "lesson"} (Melbourne / AEST):`;
-      const footer = `\nReply with a time that suits and I'll lock it in 🙂`;
+      const footer = `\nReply with a time that suits and I'll lock it in.`;
       const out = lines.length
         ? `${header}\n\n${lines.join("\n")}\n${footer}`
         : `I don't have any open times in the ${range.label.toLowerCase()} window — reach out and we'll find something.`;
@@ -88,22 +88,22 @@ const ShareAvailabilityButton = () => {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="h-9 rounded-xl font-semibold text-xs gap-2">
-          <CalendarClock size={15} /> Share Availability
+        <Button variant="outline" size="sm" className="h-9 rounded-xl font-medium text-[13px] gap-2">
+          <CalendarClock size={15} /> Share availability
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[340px] p-4 rounded-2xl">
         <div className="space-y-3">
           <div>
-            <p className="text-xs font-medium text-muted-foreground mb-1.5">Service</p>
-            <div className="flex bg-muted rounded-lg p-0.5 border border-border">
+            <p className="text-[11px] font-medium text-muted-foreground mb-1.5">Service</p>
+            <div className="flex rounded-xl bg-muted/60 p-1">
               {SERVICES.map((s) => (
                 <button
                   key={s.key}
                   onClick={() => setService(s)}
                   className={cn(
-                    "flex-1 px-2 py-1.5 rounded-md text-xs font-semibold transition-all",
-                    service.key === s.key ? "bg-card text-amber-700 dark:text-amber-400 shadow-sm ring-1 ring-amber-200/60 dark:ring-amber-900/40" : "text-muted-foreground hover:text-foreground"
+                    "h-8 flex-1 rounded-lg px-2 text-xs font-semibold transition-colors",
+                    service.key === s.key ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {s.label}
@@ -113,15 +113,15 @@ const ShareAvailabilityButton = () => {
           </div>
 
           <div>
-            <p className="text-xs font-medium text-muted-foreground mb-1.5">Horizon</p>
-            <div className="flex bg-muted rounded-lg p-0.5 border border-border">
+            <p className="text-[11px] font-medium text-muted-foreground mb-1.5">Horizon</p>
+            <div className="flex rounded-xl bg-muted/60 p-1">
               {RANGES.map((r) => (
                 <button
                   key={r.key}
                   onClick={() => setRange(r)}
                   className={cn(
-                    "flex-1 px-2 py-1.5 rounded-md text-xs font-semibold transition-all",
-                    range.key === r.key ? "bg-card text-amber-700 dark:text-amber-400 shadow-sm ring-1 ring-amber-200/60 dark:ring-amber-900/40" : "text-muted-foreground hover:text-foreground"
+                    "h-8 flex-1 rounded-lg px-2 text-xs font-semibold transition-colors",
+                    range.key === r.key ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {r.label}
@@ -134,7 +134,7 @@ const ShareAvailabilityButton = () => {
             <textarea
               readOnly
               value={loading ? "Loading availability…" : text}
-              className="w-full h-44 text-xs rounded-xl border border-border bg-muted/30 p-3 font-mono resize-none focus:outline-none"
+              className="w-full h-44 rounded-lg border border-border bg-muted/30 p-3 text-[12px] leading-relaxed font-mono resize-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
             />
             {loading && (
               <div className="absolute inset-0 flex items-center justify-center">
@@ -143,8 +143,8 @@ const ShareAvailabilityButton = () => {
             )}
           </div>
 
-          <Button onClick={copy} disabled={loading || !text} className="w-full rounded-xl font-semibold">
-            {copied ? <><Check size={15} className="mr-2" /> Copied!</> : <><Clipboard size={15} className="mr-2" /> Copy to clipboard</>}
+          <Button onClick={copy} disabled={loading || !text} className="w-full h-9 rounded-xl font-medium text-[13px]">
+            {copied ? <><Check size={15} className="mr-2" /> Copied</> : <><Clipboard size={15} className="mr-2" /> Copy to clipboard</>}
           </Button>
         </div>
       </PopoverContent>

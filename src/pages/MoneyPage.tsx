@@ -97,12 +97,12 @@ function MoneyOverview() {
     <div className="space-y-8">
       <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-border bg-card shadow-xs lg:grid-cols-4">
         {tiles.map((t, i) => (
-          <Link key={t.label} to={t.to} className={cn("spotlight group flex flex-col gap-3 p-4 sm:p-5", i % 2 === 1 && "border-l border-border", i >= 2 && "border-t border-border lg:border-t-0", i === 2 && "lg:border-l")}>
+          <Link key={t.label} to={t.to} className={cn("spotlight group flex flex-col gap-3 p-4 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/25 sm:p-5", i % 2 === 1 && "border-l border-border", i >= 2 && "border-t border-border lg:border-t-0", i === 2 && "lg:border-l")}>
             <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
               <span className="min-w-0 leading-tight">{t.label}</span>
               <ArrowUpRight size={14} className="ml-auto shrink-0 opacity-0 transition-opacity group-hover:opacity-60" />
             </div>
-            <span className={cn("text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums", t.alert ? "text-chart-amber" : "text-foreground")}>{t.value}</span>
+            <span className={cn("text-2xl font-semibold leading-none tracking-[-0.02em] tabular-nums", t.alert ? "text-warning-strong" : "text-foreground")}>{t.value}</span>
             <div className="text-xs text-muted-foreground">{t.sub}</div>
           </Link>
         ))}
@@ -126,7 +126,7 @@ function MoneyOverview() {
         </div>
         {asTable ? (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-[13px]">
               <thead><tr className="text-left text-xs text-muted-foreground">
                 <th className="py-2 pr-4 font-medium">Month</th>
                 {SERIES.map((s) => <th key={s.key} className="py-2 pr-4 text-right font-medium">{PRACTICE_LABEL[s.key]}</th>)}
@@ -188,9 +188,9 @@ function MoneyOverview() {
           {view.recent.length === 0 ? <p className="py-4 text-sm text-muted-foreground">No payments recorded yet.</p> : (
             <ul className="divide-y divide-border/60">
               {view.recent.map((i) => (
-                <li key={i.id} className="flex items-center gap-3 py-2.5 text-sm">
+                <li key={i.id} className="flex items-center gap-3 py-2.5 text-[13px]">
                   <span className="w-20 shrink-0 text-[13px] tabular-nums text-muted-foreground">{format(itemStart(i), "d MMM")}</span>
-                  <span className="min-w-0 flex-1 truncate text-foreground blur-sensitive">{itemName(i)}</span>
+                  <span className="min-w-0 flex-1 break-words text-foreground blur-sensitive">{itemName(i)}</span>
                   <span className="shrink-0 text-xs text-muted-foreground">{PRACTICE_LABEL[practiceOf(i)]}</span>
                   <span className="w-16 shrink-0 text-right tabular-nums text-foreground">{money(i.amount ?? 0)}</span>
                 </li>
@@ -206,8 +206,8 @@ function MoneyOverview() {
           {view.top.length === 0 ? <p className="py-4 text-sm text-muted-foreground">Nothing paid yet in this window.</p> : (
             <ul className="divide-y divide-border/60">
               {view.top.map((p) => (
-                <li key={p.name} className="flex items-center gap-3 py-2.5 text-sm">
-                  <span className="min-w-0 flex-1 truncate text-foreground blur-sensitive">{p.name}</span>
+                <li key={p.name} className="flex items-center gap-3 py-2.5 text-[13px]">
+                  <span className="min-w-0 flex-1 break-words text-foreground blur-sensitive">{p.name}</span>
                   <span className="shrink-0 text-xs text-muted-foreground">{PRACTICE_LABEL[p.practice]} · {p.count}</span>
                   <span className="w-16 shrink-0 text-right tabular-nums text-foreground">{money(p.total)}</span>
                 </li>

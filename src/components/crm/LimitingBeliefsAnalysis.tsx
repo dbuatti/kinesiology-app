@@ -261,7 +261,7 @@ const LimitingBeliefsAnalysis = () => {
       "--- Tools Suggested ---",
       ...(result?.tools || []).map(t => `• ${t.name}: ${t.reasoning || ''}`),
       "",
-      "--- Identity Shifts ---",
+      "--- Identity shifts ---",
       ...(result?.identities || []).map(i => `• ${i.name}: ${i.reasoning || ''}`),
       "",
       "--- Patterns Detected ---",
@@ -281,15 +281,15 @@ const LimitingBeliefsAnalysis = () => {
     emptyMsg: string;
     onItemClick?: (item: SuggestionItem) => void;
   }) => (
-    <Card className="border-0 shadow-none bg-muted/30">
+    <Card className="rounded-xl border border-border shadow-none bg-muted/30">
       <CardContent className="p-4 space-y-2">
         <div className="flex items-center gap-2">
           <Icon size={14} className={color} />
-          <h4 className="text-xs font-semibold tracking-wide uppercase text-foreground/80">{title}</h4>
-          <Badge variant="secondary" className="ml-auto text-[10px] h-4 px-1.5">{items.length}</Badge>
+          <h4 className="text-[13px] font-semibold tracking-tight text-foreground">{title}</h4>
+          <Badge variant="secondary" className="ml-auto text-[11px] h-5 px-1.5 tabular-nums">{items.length}</Badge>
         </div>
         {items.length === 0 ? (
-          <p className="text-[10px] text-muted-foreground italic">{emptyMsg}</p>
+          <p className="text-[12px] text-muted-foreground italic">{emptyMsg}</p>
         ) : (
           <div className="space-y-1.5">
             {items.map((item, i) => (
@@ -297,16 +297,16 @@ const LimitingBeliefsAnalysis = () => {
                 key={i}
                 {...(onItemClick ? clickableProps(() => onItemClick(item)) : {})}
                 className={cn(
-                  "p-2 rounded-lg bg-card/80 border border-border/40",
-                  onItemClick && "cursor-pointer hover:bg-card hover:border-chart-primary/30 hover:shadow-sm transition-all"
+                  "p-2.5 rounded-lg bg-card border border-border",
+                  onItemClick && "cursor-pointer hover:border-primary/30 transition-all"
                 )}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-xs font-medium text-foreground">{item.name}</p>
+                  <p className="text-[13px] font-medium text-foreground">{item.name}</p>
                   {onItemClick && <ArrowRight size={11} className="shrink-0 mt-0.5 text-muted-foreground" />}
                 </div>
                 {(item.reasoning || item.evidence) && (
-                  <p className="text-[10px] text-muted-foreground mt-0.5 leading-relaxed">
+                  <p className="text-[12px] text-muted-foreground mt-0.5 leading-relaxed">
                     {item.reasoning || item.evidence}
                   </p>
                 )}
@@ -321,20 +321,20 @@ const LimitingBeliefsAnalysis = () => {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Sparkles size={14} className="text-chart-primary" />
-        <p className="text-xs text-muted-foreground">
+        <Sparkles size={15} className="text-primary" />
+        <p className="text-[13px] text-muted-foreground leading-relaxed">
           Select a past session or paste a transcript to get AI-powered suggestions for identity work tools, target identities, and underlying belief patterns.
         </p>
       </div>
 
-      <Card className="border-0 shadow-none bg-muted/30">
+      <Card className="rounded-xl border border-border shadow-none bg-muted/30">
         <CardContent className="p-4 space-y-3">
           <div className="flex items-center gap-2">
             <History size={13} className="text-muted-foreground" />
-            <label className="text-xs font-medium text-foreground/80">Load Past Session</label>
+            <label className="text-[13px] font-medium text-foreground/80">Load Past Session</label>
           </div>
           <Select value={selectedSessionId} onValueChange={handleSessionSelect} disabled={loadingSessions}>
-            <SelectTrigger className="h-8 text-xs">
+            <SelectTrigger className="h-9 rounded-lg text-[12px]">
               <SelectValue placeholder={loadingSessions ? "Loading sessions…" : "Choose a session..."} />
             </SelectTrigger>
             <SelectContent>
@@ -342,32 +342,32 @@ const LimitingBeliefsAnalysis = () => {
                 const belief = s.limiting_belief || s.problem || "(no belief)";
                 const date = format(new Date(s.created_at), "MMM d, h:mm a");
                 return (
-                  <SelectItem key={s.id} value={s.id} className="text-xs">
+                  <SelectItem key={s.id} value={s.id} className="text-[12px]">
                     <span className="truncate max-w-[280px] inline-block align-middle">{belief}</span>
-                    <span className="text-[10px] text-muted-foreground ml-2">{date}</span>
-                    {s.is_complete && <span className="text-[10px] text-primary-strong ml-1">✓</span>}
+                    <span className="text-[11px] text-muted-foreground ml-2">{date}</span>
+                    {s.is_complete && <span className="text-[11px] text-primary-strong ml-1">✓</span>}
                   </SelectItem>
                 );
               })}
               {pastSessions.length === 0 && !loadingSessions && (
-                <div className="px-2 py-4 text-[10px] text-muted-foreground text-center">No past sessions found</div>
+                <div className="px-2 py-4 text-[12px] text-muted-foreground text-center">No past sessions found</div>
               )}
             </SelectContent>
           </Select>
         </CardContent>
       </Card>
 
-      <Card className="border-0 shadow-none bg-muted/30">
+      <Card className="rounded-xl border border-border shadow-none bg-muted/30">
         <CardContent className="p-4 space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-medium text-foreground/80">Session Transcript</label>
+            <label className="text-[13px] font-medium text-foreground/80">Session Transcript</label>
             <div className="flex items-center gap-1.5">
               {transcript.trim() && (
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={handleCopyTranscript}
-                  className="h-6 text-[10px] px-2 gap-1"
+                  className="h-7 text-[11px] px-2 gap-1"
                 >
                   {copied ? <Check size={10} className="text-primary-strong" /> : <Copy size={10} />}
                   {copied ? "Copied" : "Copy"}
@@ -377,7 +377,7 @@ const LimitingBeliefsAnalysis = () => {
                 variant="ghost"
                 size="sm"
                 onClick={() => { setTranscript(""); setSelectedSessionId(""); }}
-                className="h-6 text-[10px] px-2 text-muted-foreground"
+                className="h-7 text-[11px] px-2 text-muted-foreground"
                 disabled={!transcript}
               >
                 Clear
@@ -388,15 +388,15 @@ const LimitingBeliefsAnalysis = () => {
             value={transcript}
             onChange={e => { setTranscript(e.target.value); setResult(null); setError(""); }}
             placeholder="Paste the full limiting belief session transcript here..."
-            className="w-full h-40 p-3 rounded-lg bg-card border border-border/40 text-xs font-mono leading-relaxed resize-y focus:outline-none focus:ring-1 focus:ring-chart-primary/40 placeholder:text-muted-foreground/40"
+            className="w-full h-40 p-3 rounded-lg bg-background border border-border text-[12px] font-mono leading-relaxed resize-y focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 placeholder:text-muted-foreground/50"
           />
           <Button
             onClick={handleAnalyze}
             disabled={!transcript.trim() || analyzing}
-            className="w-full h-8 text-xs gap-1.5"
+            className="w-full h-9 rounded-lg text-[12px] font-medium gap-1.5"
           >
             {analyzing ? (
-              <><Loader2 size={12} className="animate-spin" /> Analyzing...</>
+              <><Loader2 size={12} className="animate-spin" /> Analyzing…</>
             ) : (
               <><Wand2 size={12} /> Analyze with AI</>
             )}
@@ -416,24 +416,24 @@ const LimitingBeliefsAnalysis = () => {
       {result && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold flex items-center gap-1.5">
-              <Sparkles size={14} className="text-chart-primary" />
-              Analysis Results
+            <h3 className="text-[13px] font-semibold tracking-tight flex items-center gap-1.5">
+              <Sparkles size={15} className="text-primary" />
+              Analysis results
             </h3>
             <Button
               variant="ghost"
               size="sm"
               onClick={handleCopyResults}
-              className="h-6 text-[10px] px-2 gap-1"
+              className="h-7 text-[11px] px-2 gap-1"
             >
               {copied ? <Check size={10} className="text-primary-strong" /> : <Copy size={10} />}
-              {copied ? "Copied All" : "Copy All"}
+              {copied ? "Copied all" : "Copy all"}
             </Button>
           </div>
 
           <SectionCard
             icon={Lightbulb}
-            title="Tools to Try"
+            title="Tools to try"
             items={result.tools}
             color="text-chart-primary"
             emptyMsg="No tool suggestions generated."
@@ -445,7 +445,7 @@ const LimitingBeliefsAnalysis = () => {
 
           <SectionCard
             icon={Shuffle}
-            title="Identity Shifts"
+            title="Identity shifts"
             items={result.identities}
             color="text-primary-strong"
             emptyMsg="No identity shift suggestions generated."
@@ -454,7 +454,7 @@ const LimitingBeliefsAnalysis = () => {
 
           <SectionCard
             icon={AlertTriangle}
-            title="Belief Patterns"
+            title="Belief patterns"
             items={result.patterns}
             color="text-chart-destructive"
             emptyMsg="No additional patterns detected."

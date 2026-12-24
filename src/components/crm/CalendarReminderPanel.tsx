@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Bell, Calendar, Clock, CheckCircle, AlertCircle, Loader2, Send, RefreshCw, Mail } from "lucide-react";
 import { format, addDays } from "date-fns";
@@ -157,113 +156,111 @@ export default function CalendarReminderPanel({ onReminderSent }: CalendarRemind
   const pending = Math.max(0, stats.total - stats.sent);
 
   return (
-    <Card className="w-full max-w-md rounded-2xl border-border/60 shadow-none overflow-hidden">
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg border border-border bg-background">
-              <Bell className="h-4 w-4 text-chart-amber" />
-            </div>
-            <div>
-              <CardTitle className="text-[15px] font-semibold tracking-tight">Session reminders</CardTitle>
-              <CardDescription>A gentle nudge before the week ahead</CardDescription>
-            </div>
+    <div className="w-full space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary-strong">
+            <Bell className="h-4 w-4" />
           </div>
-          {pending > 0 && (
-            <Badge className="shrink-0 rounded-full border-none bg-amber-500/15 text-amber-700 dark:text-amber-400 font-semibold px-2.5 py-0.5">
-              {pending} to send
-            </Badge>
-          )}
-        </div>
-      </CardHeader>
-
-      <CardContent className="space-y-4">
-        {/* Statistics */}
-        <div className="grid grid-cols-3 gap-2.5">
-          <div className="text-center p-3 rounded-2xl bg-muted/40 border border-border/40">
-            <div className="text-xl font-bold text-foreground font-serif">{stats.total}</div>
-            <div className="text-xs text-muted-foreground mt-0.5">This week</div>
-          </div>
-          <div className="text-center p-3 rounded-2xl bg-primary/10 border border-primary/20">
-            <div className="text-xl font-bold text-primary-strong font-serif">{stats.sent}</div>
-            <div className="text-xs text-muted-foreground mt-0.5">Reminded</div>
-          </div>
-          <div className="text-center p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20">
-            <div className="text-xl font-bold text-amber-600 dark:text-amber-500 font-serif">{pending}</div>
-            <div className="text-xs text-muted-foreground mt-0.5">Pending</div>
+          <div>
+            <h3 className="text-[15px] font-semibold tracking-tight text-foreground">Session reminders</h3>
+            <p className="text-[11px] text-muted-foreground">A gentle nudge before the week ahead</p>
           </div>
         </div>
-
-        {/* Last run info */}
-        {lastRun && (
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Clock className="h-3 w-3" />
-            <span>Last sent {format(lastRun, "MMM d, h:mm a")}</span>
-          </div>
+        {pending > 0 && (
+          <Badge className="shrink-0 rounded-full border-none bg-warning/10 text-warning-strong font-semibold px-2.5 py-0.5">
+            {pending} to send
+          </Badge>
         )}
+      </div>
 
-        {/* Error display */}
-        {error && (
-          <Alert variant="destructive" className="rounded-2xl">
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription className="text-xs">{error}</AlertDescription>
-          </Alert>
-        )}
-
-        {/* Actions */}
-        <div className="flex gap-2">
-          <Button
-            onClick={sendReminders}
-            disabled={isSending || isTestSending || stats.total === 0}
-            className="flex-1 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
-            size="sm"
-          >
-            {isSending ? (
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-            ) : (
-              <Send className="h-4 w-4 mr-2" />
-            )}
-            {isSending ? "Sending..." : "Send Reminders"}
-          </Button>
-          <Button
-            onClick={fetchStats}
-            disabled={isLoading || isSending || isTestSending}
-            variant="outline"
-            size="sm"
-            className="rounded-full"
-          >
-            <RefreshCw className={cn("h-4 w-4", isLoading && "animate-spin")} />
-          </Button>
+      {/* Statistics */}
+      <div className="grid grid-cols-3 divide-x divide-border rounded-xl border border-border bg-card">
+        <div className="px-3 py-3 text-center">
+          <div className="font-serif text-xl font-medium tabular-nums text-foreground">{stats.total}</div>
+          <div className="mt-0.5 text-[11px] text-muted-foreground">This week</div>
         </div>
+        <div className="px-3 py-3 text-center">
+          <div className="font-serif text-xl font-medium tabular-nums text-primary-strong">{stats.sent}</div>
+          <div className="mt-0.5 text-[11px] text-muted-foreground">Reminded</div>
+        </div>
+        <div className="px-3 py-3 text-center">
+          <div className="font-serif text-xl font-medium tabular-nums text-warning-strong">{pending}</div>
+          <div className="mt-0.5 text-[11px] text-muted-foreground">Pending</div>
+        </div>
+      </div>
 
-        {/* Test Email Button */}
+      {/* Last run info */}
+      {lastRun && (
+        <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+          <Clock className="h-3 w-3" />
+          <span>Last sent {format(lastRun, "MMM d, h:mm a")}</span>
+        </div>
+      )}
+
+      {/* Error display */}
+      {error && (
+        <Alert variant="destructive" className="rounded-xl">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription className="text-[11px]">{error}</AlertDescription>
+        </Alert>
+      )}
+
+      {/* Actions */}
+      <div className="flex gap-2">
         <Button
-          onClick={sendTestEmail}
-          disabled={isSending || isTestSending}
-          variant="ghost"
+          onClick={sendReminders}
+          disabled={isSending || isTestSending || stats.total === 0}
+          className="flex-1 h-9 rounded-xl text-[13px] font-medium"
           size="sm"
-          className="w-full text-xs rounded-full hover:bg-amber-500/10 hover:text-amber-700"
         >
-          {isTestSending ? (
-            <Loader2 className="h-3 w-3 mr-2 animate-spin" />
+          {isSending ? (
+            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
           ) : (
-            <Mail className="h-3 w-3 mr-2" />
+            <Send className="h-4 w-4 mr-2" />
           )}
-          Send a test to myself ({session?.user?.email})
+          {isSending ? "Sending…" : "Send reminders"}
         </Button>
+        <Button
+          onClick={fetchStats}
+          disabled={isLoading || isSending || isTestSending}
+          variant="outline"
+          size="icon"
+          className="h-9 w-9 rounded-xl"
+          aria-label="Refresh reminder stats"
+          title="Refresh reminder stats"
+        >
+          <RefreshCw className={cn("h-4 w-4", isLoading && "animate-spin")} />
+        </Button>
+      </div>
 
-        {/* Info */}
-        <div className="text-xs text-muted-foreground space-y-1 pt-1">
-          <div className="flex items-center gap-1.5">
-            <Calendar className="h-3 w-3 text-amber-500" />
-            <span>Covers FNH + voice sessions in the next 7 days</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <CheckCircle className="h-3 w-3 text-primary-strong" />
-            <span>Sends automatically every Sunday at 4pm</span>
-          </div>
+      {/* Test Email Button */}
+      <Button
+        onClick={sendTestEmail}
+        disabled={isSending || isTestSending}
+        variant="ghost"
+        size="sm"
+        className="w-full text-[11px] rounded-lg text-muted-foreground"
+      >
+        {isTestSending ? (
+          <Loader2 className="h-3 w-3 mr-2 animate-spin" />
+        ) : (
+          <Mail className="h-3 w-3 mr-2" />
+        )}
+        Send a test to myself ({session?.user?.email})
+      </Button>
+
+      {/* Info */}
+      <div className="space-y-1 pt-1 text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-1.5">
+          <Calendar className="h-3 w-3 text-warning" />
+          <span>Covers FNH + voice sessions in the next 7 days</span>
         </div>
-      </CardContent>
-    </Card>
+        <div className="flex items-center gap-1.5">
+          <CheckCircle className="h-3 w-3 text-primary-strong" />
+          <span>Sends automatically every Sunday at 4pm</span>
+        </div>
+      </div>
+    </div>
   );
 }

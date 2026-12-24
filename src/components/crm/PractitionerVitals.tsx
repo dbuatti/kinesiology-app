@@ -68,68 +68,68 @@ const PractitionerVitals = ({ onComplete }: PractitionerVitalsProps) => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <button
           onClick={() => setActiveTest('bolt')}
           className={cn(
-            "p-6 rounded-2xl border-2 transition-all text-left group",
+            "p-4 rounded-xl border transition-colors text-left group",
             results.bolt 
-              ? "bg-primary/10 border-primary/30" 
-              : "bg-card border-border/50 hover:border-indigo-200"
+              ? "bg-primary/[0.06] border-primary/25" 
+              : "bg-card border-border hover:border-primary/30"
           )}
         >
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-3">
             <div className={cn(
-              "w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm transition-transform group-hover:scale-110",
-              results.bolt ? "bg-primary text-primary-foreground" : "bg-indigo-50 text-indigo-600"
+              "w-9 h-9 rounded-lg flex items-center justify-center transition-colors",
+              results.bolt ? "bg-primary/15 text-primary-strong" : "bg-primary/10 text-primary-strong"
             )}>
-              <FlaskConical size={24} />
+              <FlaskConical size={16} />
             </div>
-            {results.bolt && <CheckCircle2 className="text-primary-strong" size={20} />}
+            {results.bolt && <CheckCircle2 className="text-primary-strong" size={16} />}
           </div>
-          <p className="text-[11px] font-semibold text-muted-foreground">Step 1</p>
-          <h4 className="text-xl font-semibold text-foreground">Log BOLT Score</h4>
-          <p className="text-xs text-muted-foreground mt-1">Target: 40s for clinical peak.</p>
+          <p className="text-[11px] font-medium text-muted-foreground">Step 1</p>
+          <h4 className="text-[13px] font-semibold tracking-tight text-foreground">Log BOLT score</h4>
+          <p className="text-[12px] text-muted-foreground mt-0.5">Target: 40s for clinical peak.</p>
           {results.bolt && (
-            <p className="mt-4 text-2xl font-semibold text-primary-strong">{results.bolt}s</p>
+            <p className="mt-2.5 text-[18px] font-semibold tabular-nums text-primary-strong">{results.bolt}s</p>
           )}
         </button>
 
         <button
           onClick={() => setActiveTest('coherence')}
           className={cn(
-            "p-6 rounded-2xl border-2 transition-all text-left group",
+            "p-4 rounded-xl border transition-colors text-left group",
             results.coherence 
-              ? "bg-primary/10 border-primary/30" 
-              : "bg-card border-border/50 hover:border-indigo-200"
+              ? "bg-primary/[0.06] border-primary/25" 
+              : "bg-card border-border hover:border-primary/30"
           )}
         >
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-3">
             <div className={cn(
-              "w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm transition-transform group-hover:scale-110",
-              results.coherence ? "bg-primary text-primary-foreground" : "bg-rose-50 text-rose-600"
+              "w-9 h-9 rounded-lg flex items-center justify-center transition-colors",
+              results.coherence ? "bg-primary/15 text-primary-strong" : "bg-primary/10 text-primary-strong"
             )}>
-              <Activity size={24} />
+              <Activity size={16} />
             </div>
-            {results.coherence && <CheckCircle2 className="text-primary-strong" size={20} />}
+            {results.coherence && <CheckCircle2 className="text-primary-strong" size={16} />}
           </div>
-          <p className="text-[11px] font-semibold text-muted-foreground">Step 2</p>
-          <h4 className="text-xl font-semibold text-foreground">Log Coherence</h4>
-          <p className="text-xs text-muted-foreground mt-1">Sync your heart and brain.</p>
+          <p className="text-[11px] font-medium text-muted-foreground">Step 2</p>
+          <h4 className="text-[13px] font-semibold tracking-tight text-foreground">Log coherence</h4>
+          <p className="text-[12px] text-muted-foreground mt-0.5">Sync your heart and brain.</p>
           {results.coherence && (
-            <p className="mt-4 text-2xl font-semibold text-primary-strong">{results.coherence.toFixed(2)}</p>
+            <p className="mt-2.5 text-[18px] font-semibold tabular-nums text-primary-strong">{results.coherence.toFixed(2)}</p>
           )}
         </button>
       </div>
 
       {activeTest === 'bolt' && (
-        <Card className="border-none shadow-2xl rounded-2xl bg-foreground text-primary-foreground overflow-hidden animate-in zoom-in-95 duration-300">
-          <CardContent className="p-10 space-y-6">
+        <Card className="rounded-xl border border-border bg-card overflow-hidden animate-in fade-in duration-300">
+          <CardContent className="p-4 sm:p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-2xl font-semibold">Practitioner BOLT</h3>
-              <Button variant="ghost" size="icon" onClick={() => setActiveTest(null)} className="text-muted-foreground hover:text-primary-foreground" aria-label="Close test" title="Close test" >
-                <X className="w-6 h-6" />
+              <h3 className="text-[15px] font-semibold tracking-tight text-foreground">Practitioner BOLT</h3>
+              <Button variant="ghost" size="icon" onClick={() => setActiveTest(null)} className="h-8 w-8 rounded-lg text-muted-foreground" aria-label="Close test" title="Close test" >
+                <X className="w-4 h-4" />
               </Button>
             </div>
             <BoltTimer 
@@ -142,12 +142,12 @@ const PractitionerVitals = ({ onComplete }: PractitionerVitalsProps) => {
       )}
 
       {activeTest === 'coherence' && (
-        <Card className="border-none shadow-2xl rounded-2xl bg-foreground text-primary-foreground overflow-hidden animate-in zoom-in-95 duration-300">
-          <CardContent className="p-10 space-y-6">
+        <Card className="rounded-xl border border-border bg-card overflow-hidden animate-in fade-in duration-300">
+          <CardContent className="p-4 sm:p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-2xl font-semibold">Practitioner Coherence</h3>
-              <Button variant="ghost" size="icon" onClick={() => setActiveTest(null)} className="text-muted-foreground hover:text-primary-foreground" aria-label="Close test" title="Close test" >
-                <X className="w-6 h-6" />
+              <h3 className="text-[15px] font-semibold tracking-tight text-foreground">Practitioner coherence</h3>
+              <Button variant="ghost" size="icon" onClick={() => setActiveTest(null)} className="h-8 w-8 rounded-lg text-muted-foreground" aria-label="Close test" title="Close test" >
+                <X className="w-4 h-4" />
               </Button>
             </div>
             <CoherenceAssessment 
@@ -157,6 +157,7 @@ const PractitionerVitals = ({ onComplete }: PractitionerVitalsProps) => {
               initialCoherenceScore={null}
               onUpdate={() => {}}
               onSave={(data) => handleSaveResult(data)}
+              flat
             />
           </CardContent>
         </Card>

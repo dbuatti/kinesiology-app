@@ -81,22 +81,19 @@ export default function MessageList({
   if (messages.length === 0 && !isSending && !hasStreaming) {
     return (
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-y-auto py-8 text-center sm:py-16">
-        <div className="relative">
-          <div aria-hidden className="absolute inset-0 -m-6 rounded-full bg-[radial-gradient(closest-side,hsl(var(--primary)/0.18),transparent)] animate-pulse-soft" />
-          <BrandMark className="relative h-12 w-12 rounded-[14px] shadow-lg shadow-primary/20" />
-        </div>
+        <BrandMark className="relative h-12 w-12 rounded-[14px] shadow-sm" />
         <div className="space-y-1.5">
-          <p className="font-serif text-2xl font-medium tracking-[-0.02em] text-foreground">{heroTitle ?? "Your practice, at your fingertips"}</p>
-          <p className="mx-auto text-sm text-muted-foreground max-w-sm">
+          <p className="font-serif text-[26px] font-medium tracking-[-0.02em] text-foreground">{heroTitle ?? "Your practice, at your fingertips"}</p>
+          <p className="mx-auto max-w-sm text-[13px] leading-relaxed text-muted-foreground">
             {heroSubtitle ?? "Ask about a client's schedule, book them into a real slot, or draft a reply in their style."}
           </p>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-2 mt-1">
+        <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
           {(prompts ?? QUICK_PROMPTS).map((q, qi) => (
             <button
               key={q.label}
               onClick={() => onSuggestion(q.prompt)}
-              className="flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2 text-[13px] font-medium text-foreground shadow-xs transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-px hover:border-primary/30 hover:shadow-sm"
+              className="flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2 text-[13px] font-medium text-foreground shadow-xs transition-colors hover:border-primary/30 hover:bg-muted/40"
             >
               {(q.label === STARTER_PROMPT || (prompts && qi === 0)) && <Sparkles className="h-3.5 w-3.5 text-primary" />}
               {q.label}
@@ -116,7 +113,7 @@ export default function MessageList({
             <div className="flex items-center gap-2 ml-11 mt-1">
               <span className="text-[11px] text-chart-destructive">Couldn't send.</span>
               <Button
-                size="sm" variant="outline" className="h-6 text-[10px] px-2 gap-1"
+                size="sm" variant="outline" className="h-7 gap-1 px-2 text-[11px]"
                 onClick={() => onRetry?.(m.id, m.content || "")}
               >
                 <RotateCcw className="h-3 w-3" /> Retry
@@ -151,9 +148,9 @@ export default function MessageList({
             }} />
           ) : (
             <div className="flex w-fit items-center gap-1.5 rounded-2xl rounded-tl-sm border border-border/70 bg-card px-4 py-3 shadow-sm animate-in fade-in duration-150">
-              <span className="h-1.5 w-1.5 rounded-full bg-chart-primary animate-bounce [animation-delay:-0.3s]" />
-              <span className="h-1.5 w-1.5 rounded-full bg-chart-primary animate-bounce [animation-delay:-0.15s]" />
-              <span className="h-1.5 w-1.5 rounded-full bg-chart-primary animate-bounce" />
+              <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse [animation-delay:-0.3s]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse [animation-delay:-0.15s]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
             </div>
           )}
           {(streamingStatus || (isSending && !hasStreaming)) && (

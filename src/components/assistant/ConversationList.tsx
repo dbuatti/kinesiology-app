@@ -62,7 +62,7 @@ export default function ConversationList({ conversations, activeId, onSelect, on
   return (
     <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
       <div className="space-y-2 p-3">
-        <Button onClick={onNew} className="w-full justify-start gap-2">
+        <Button variant="outline" onClick={onNew} className="w-full justify-start gap-2 shadow-xs">
           <Plus className="h-4 w-4" /> New chat
         </Button>
         {conversations.length > 4 && (

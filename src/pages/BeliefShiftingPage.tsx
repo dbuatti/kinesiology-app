@@ -115,7 +115,7 @@ const BeliefShiftingPage = () => {
                 </Button>
               )}
               {!appointmentId && (
-                <div className="w-[220px]">
+                <div className="w-full sm:w-[220px]">
                   <SearchableClientSelect
                     clients={clients}
                     value={clientId ?? ""}

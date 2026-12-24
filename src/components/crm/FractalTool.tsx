@@ -368,40 +368,39 @@ const FractalTool = () => {
   const proposedPrimaryContent = proposedPrimary ? backlog.find(b => b.id === proposedPrimary.id)?.content : null;
 
   return (
-    <div className="space-y-10 animate-in fade-in duration-700">
+    <div className="space-y-6 animate-in fade-in duration-700">
       {scanError && (
-        <Alert variant="destructive" className="bg-muted border-border rounded-xl animate-in slide-in-from-top-2">
-          <AlertCircle className="h-5 w-5 text-chart-destructive" />
-          <AlertDescription className="text-sm text-foreground font-medium flex items-center justify-between">
+        <Alert variant="destructive" className="bg-destructive/5 border-destructive/20 rounded-xl animate-in slide-in-from-top-2">
+          <AlertCircle className="h-4 w-4 text-destructive" />
+          <AlertDescription className="text-[13px] text-foreground flex items-center justify-between gap-3">
             {scanError}
-            <Button variant="outline" size="sm" onClick={handleScan} className="h-8 border-border text-chart-destructive hover:bg-muted">
-              Retry Scan
+            <Button variant="outline" size="sm" onClick={handleScan} className="h-8 border-border text-[12px]">
+              Retry scan
             </Button>
           </AlertDescription>
         </Alert>
       )}
 
       {proposedPrimary && proposedPrimaryContent && (
-        <Card className="border border-border shadow-sm bg-card text-card-foreground rounded-xl overflow-hidden animate-in slide-in-from-top-4 duration-500">
-          <CardContent className="p-10 flex flex-col md:flex-row items-center gap-10 relative">
-            <div className="absolute top-0 right-0 p-8 opacity-10"><Crown size={150} /></div>
-            <div className="w-24 h-24 rounded-xl bg-muted flex items-center justify-center shrink-0 shadow-sm relative z-10">
-              <Crown size={48} className="text-muted-foreground" />
+        <Card className="border border-border bg-card text-card-foreground rounded-xl overflow-hidden animate-in fade-in slide-in-from-top-4 duration-500">
+          <CardContent className="p-5 sm:p-6 flex flex-col md:flex-row items-center gap-5">
+            <div className="w-14 h-14 rounded-xl bg-muted flex items-center justify-center shrink-0">
+              <Crown size={26} className="text-muted-foreground" />
             </div>
-            <div className="space-y-4 relative z-10 flex-1">
-              <Badge className="bg-muted text-foreground border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-4 py-1">AI Root Discovery</Badge>
-              <h3 className="text-3xl font-semibold tracking-tight">Proposed Primary Primary</h3>
-              <p className="text-xl font-serif italic text-muted-foreground">
-                "{proposedPrimaryContent}"
+            <div className="space-y-2.5 flex-1 min-w-0">
+              <Badge className="bg-primary/10 text-primary-strong border-none font-medium text-[11px] px-2.5 py-0.5 rounded-full shadow-none">AI root discovery</Badge>
+              <h3 className="text-[15px] font-semibold tracking-tight">Proposed root identity</h3>
+              <p className="text-[15px] font-serif italic text-muted-foreground">
+                “{proposedPrimaryContent}”
               </p>
-              <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
+              <p className="text-[13px] text-muted-foreground leading-relaxed max-w-2xl">
                 {proposedPrimary.reasoning}
               </p>
-              <div className="flex gap-3 pt-2">
-                <Button onClick={handleAcceptPrimary} className="bg-primary text-primary-foreground hover:bg-primary/90 h-12 px-8 rounded-xl font-semibold text-xs shadow-sm">
-                  Establish as Root
+              <div className="flex gap-2 pt-1">
+                <Button size="sm" onClick={handleAcceptPrimary} className="h-9 px-3.5 rounded-lg text-[12px] font-medium">
+                  Establish as root
                 </Button>
-                <Button variant="ghost" onClick={() => { setProposedPrimary(null); updateCache(proposedRelationships, proposedMerges, null); }} className="text-muted-foreground hover:text-foreground">
+                <Button variant="ghost" size="sm" onClick={() => { setProposedPrimary(null); updateCache(proposedRelationships, proposedMerges, null); }} className="h-9 rounded-lg text-[12px] text-muted-foreground hover:text-foreground">
                   Dismiss
                 </Button>
               </div>
@@ -411,29 +410,31 @@ const FractalTool = () => {
       )}
 
       {proposedMerges.length > 0 && (
-        <div className="space-y-6">
-          <div className="flex items-center gap-3 px-2">
-            <Merge size={20} className="text-chart-destructive" />
-            <h3 className="text-xl font-semibold text-foreground">Merge Suggestions</h3>
+        <div className="space-y-4">
+          <div className="flex items-center gap-2.5 px-1">
+            <Merge size={16} className="text-destructive" />
+            <h3 className="text-[15px] font-semibold tracking-tight text-foreground">Merge suggestions</h3>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {proposedMerges.map((merge, idx) => (
-              <Card key={idx} className="border-none shadow-sm bg-muted border-2 border-border rounded-xl overflow-hidden">
-                <CardContent className="p-6 space-y-4">
-                  <div className="flex items-start justify-between">
-                    <div className="space-y-1">
-                      <p className="text-[10px] font-semibold text-chart-destructive uppercase tracking-[0.14em]">Duplicate Cluster</p>
-                      <h4 className="text-lg font-semibold text-foreground">"{merge.suggested_content}"</h4>
+              <Card key={idx} className="border border-border shadow-none bg-card rounded-xl overflow-hidden">
+                <CardContent className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1 min-w-0">
+                      <p className="text-[11px] font-medium text-destructive">Duplicate cluster</p>
+                      <h4 className="text-[15px] font-semibold text-foreground break-words">“{merge.suggested_content}”</h4>
                     </div>
                     <Button 
+                      variant="outline"
+                      size="sm"
                       onClick={() => handleAcceptMerge(merge)}
-                      className="bg-destructive hover:bg-destructive/90 text-destructive-foreground rounded-xl h-9 px-4 font-semibold text-[11px] shadow-sm"
+                      className="h-9 px-3 rounded-lg border-border text-[12px] font-medium shrink-0"
                     >
-                      Merge Items
+                      Merge items
                     </Button>
                   </div>
-                  <div className="p-3 bg-muted rounded-xl border border-border">
-                    <p className="text-[10px] text-chart-destructive font-medium italic">"{merge.reasoning}"</p>
+                  <div className="p-3 bg-muted/50 rounded-lg">
+                    <p className="text-[12px] text-muted-foreground leading-relaxed">“{merge.reasoning}”</p>
                   </div>
                 </CardContent>
               </Card>
@@ -443,55 +444,56 @@ const FractalTool = () => {
       )}
 
       {proposedRelationships.length > 0 && (
-        <div className="space-y-6">
-          <div className="flex items-center justify-between px-2">
-            <div className="flex items-center gap-3">
-              <Sparkles size={20} className="text-muted-foreground" />
-              <h3 className="text-xl font-semibold text-foreground">Proposed Fractal Groups</h3>
+        <div className="space-y-4">
+          <div className="flex items-center justify-between px-1">
+            <div className="flex items-center gap-2.5">
+              <Sparkles size={16} className="text-muted-foreground" />
+              <h3 className="text-[15px] font-semibold tracking-tight text-foreground">Proposed fractal groups</h3>
             </div>
-            <Button variant="ghost" size="sm" onClick={clearSuggestions} className="text-[11px] font-semibold text-muted-foreground hover:text-chart-destructive">
-              Clear All Suggestions
+            <Button variant="ghost" size="sm" onClick={clearSuggestions} className="h-8 text-[12px] font-medium text-muted-foreground hover:text-foreground">
+              Clear all suggestions
             </Button>
           </div>
           
-          <div className="grid grid-cols-1 gap-6">
+          <div className="grid grid-cols-1 gap-4">
             {Object.entries(groupedSuggestions).map(([parentId, rels]) => {
               const parent = backlog.find(b => b.id === parentId);
               if (!parent) return null;
 
               return (
-                <Card key={parentId} className="border-none shadow-sm bg-card rounded-xl overflow-hidden border-2 border-border">
-                  <CardHeader className="bg-primary p-8 text-primary-foreground">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-2xl bg-muted flex items-center justify-center shadow-inner">
-                          <Layers size={24} />
+                <Card key={parentId} className="border border-border shadow-none bg-card rounded-xl overflow-hidden">
+                  <CardHeader className="bg-primary/5 border-b border-border p-4">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary-strong flex items-center justify-center shrink-0">
+                          <Layers size={16} />
                         </div>
-                        <div>
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-primary-foreground/60">Parent Pattern</p>
-                          <h4 className="text-2xl font-semibold tracking-tight">"{parent.content}"</h4>
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-medium text-muted-foreground">Parent pattern</p>
+                          <h4 className="text-[15px] font-semibold tracking-tight break-words">“{parent.content}”</h4>
                         </div>
                       </div>
                       <Button 
+                        size="sm"
                         onClick={() => handleAcceptAll(parentId, rels)}
-                        className="bg-primary text-primary-foreground hover:bg-primary/90 h-12 px-8 rounded-xl font-semibold text-xs shadow-sm"
+                        className="h-9 px-3.5 rounded-lg text-[12px] font-medium shrink-0"
                       >
-                        <CheckCircle2 size={18} className="mr-2" /> Accept All ({rels.length})
+                        <CheckCircle2 size={14} className="mr-1.5" /> Accept all ({rels.length})
                       </Button>
                     </div>
                   </CardHeader>
-                  <CardContent className="p-8 space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <CardContent className="p-4 space-y-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       {rels.map((rel, idx) => {
                         const child = backlog.find(b => b.id === rel.child_id);
                         if (!child) return null;
 
                         return (
-                          <div key={idx} className="p-5 bg-muted rounded-3xl border border-border group hover:border-chart-primary transition-all">
-                            <div className="flex items-start justify-between gap-4 mb-3">
-                              <div className="flex items-center gap-2">
-                                <Badge variant="outline" className="bg-card border-border text-chart-primary text-[10px] font-semibold uppercase px-2 py-0.5">Child</Badge>
-                                <p className="text-sm font-medium text-foreground">"{child.content}"</p>
+                          <div key={idx} className="p-3.5 bg-muted/40 rounded-xl border border-border group hover:border-primary/30 transition-colors">
+                            <div className="flex items-start justify-between gap-3 mb-2.5">
+                              <div className="flex items-start gap-2 min-w-0">
+                                <Badge variant="outline" className="bg-card border-border text-primary-strong text-[11px] font-medium px-2 py-0.5 shrink-0">Child</Badge>
+                                <p className="text-[13px] font-medium text-foreground break-words">“{child.content}”</p>
                               </div>
                               <button 
                                 onClick={() => {
@@ -499,22 +501,23 @@ const FractalTool = () => {
                                     setProposedRelationships(newRels);
                                     updateCache(newRels, proposedMerges, proposedPrimary);
                                 }}
-                                className="h-8 w-8 rounded-lg text-muted-foreground/60 hover:text-chart-destructive flex items-center justify-center transition-colors"
+                                className="h-7 w-7 rounded-lg text-muted-foreground hover:text-destructive flex items-center justify-center shrink-0 transition-colors"
+                                aria-label="Remove suggestion"
                               >
-                                <X size={16} />
+                                <X size={14} />
                               </button>
                             </div>
-                            <p className="text-xs text-muted-foreground font-medium italic leading-relaxed pl-1 border-l-2 border-chart-primary">
+                            <p className="text-[12px] text-muted-foreground leading-relaxed pl-2 border-l-2 border-primary/40">
                               {rel.reasoning}
                             </p>
-                            <div className="mt-4 flex justify-end">
+                            <div className="mt-3 flex justify-end">
                               <Button 
                                 variant="ghost" 
                                 size="sm" 
                                 onClick={() => handleAcceptRelationship(rel)}
-                                className="h-8 px-3 rounded-lg text-[11px] font-semibold text-chart-primary hover:bg-muted"
+                                className="h-8 px-2.5 rounded-lg text-[12px] font-medium text-primary-strong"
                               >
-                                Accept Single <ChevronRight size={14} className="ml-1" />
+                                Accept single <ChevronRight size={13} className="ml-1" />
                               </Button>
                             </div>
                           </div>
@@ -529,56 +532,56 @@ const FractalTool = () => {
         </div>
       )}
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-semibold text-foreground flex items-center gap-3">
-            <Layers size={24} className="text-chart-primary" /> Fractal Hierarchy
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-0.5">
+          <h2 className="font-serif text-[18px] font-medium tracking-[-0.01em] text-foreground flex items-center gap-2.5">
+            <Layers size={17} className="text-primary" /> Fractal hierarchy
           </h2>
-          <p className="text-sm text-muted-foreground font-medium">Organize specific patterns under overarching motivators.</p>
+          <p className="text-[13px] text-muted-foreground">Organise specific patterns under overarching motivators.</p>
         </div>
-        <div className="flex flex-col items-end gap-2">
+        <div className="flex flex-col items-start md:items-end gap-1.5">
           <Button 
+            size="sm"
             onClick={handleScan} 
             disabled={isScanning || backlog.length < 2}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl h-14 px-8 font-semibold text-xs shadow-sm"
+            className="h-9 px-3.5 rounded-lg text-[12px] font-medium"
           >
-            {isScanning ? <Loader2 className="mr-2 animate-spin" /> : <Wand2 size={18} className="mr-2" />}
-            Scan for Fractals
+            {isScanning ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Wand2 size={15} className="mr-1.5" />}
+            Scan for fractals
           </Button>
           {lastScanned && (
-            <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-              <Clock size={10} /> Last Analyzed {formatDistanceToNow(new Date(lastScanned), { addSuffix: true })}
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+              <Clock size={11} /> Last analysed {formatDistanceToNow(new Date(lastScanned), { addSuffix: true })}
             </div>
           )}
         </div>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         {backlog.length > 0 ? (
           <div className="space-y-2">
             {renderTree(hierarchicalData)}
           </div>
         ) : (
-          <div className="text-center py-32 bg-muted rounded-xl border-2 border-dashed border-border">
-            <div className="w-20 h-20 bg-card rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-sm">
-              <Layers className="text-muted-foreground/60" size={40} />
+          <div className="text-center py-14 bg-muted/50 rounded-xl border border-dashed border-border">
+            <div className="w-10 h-10 bg-card border border-border rounded-xl flex items-center justify-center mx-auto mb-3">
+              <Layers className="text-muted-foreground/60" size={20} />
             </div>
-            <h3 className="text-xl font-semibold text-foreground">No active identities</h3>
-            <p className="text-muted-foreground mt-2">Add items to your backlog from Identity Map or Journal to begin fractal analysis.</p>
+            <h3 className="text-[15px] font-semibold text-foreground">No active identities</h3>
+            <p className="text-[13px] text-muted-foreground mt-1">Add items to your backlog from Identity Map or Journal to begin fractal analysis.</p>
           </div>
         )}
       </div>
 
-      <div className="p-8 bg-card text-card-foreground rounded-xl shadow-sm relative overflow-hidden">
-        <div className="absolute top-0 right-0 p-12 opacity-10"><Sparkles size={150} /></div>
-        <div className="relative z-10 flex flex-col md:flex-row items-center gap-10">
-          <div className="w-24 h-24 rounded-xl bg-primary flex items-center justify-center shrink-0 shadow-sm">
-            <Info size={48} className="text-primary-foreground" />
+      <div className="p-5 bg-primary/5 border border-primary/10 rounded-2xl">
+        <div className="flex flex-col md:flex-row items-start gap-5">
+          <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary-strong flex items-center justify-center shrink-0">
+            <Info size={17} />
           </div>
-          <div className="space-y-4">
-            <h4 className="text-2xl font-semibold">The Fractal Principle</h4>
-            <p className="text-muted-foreground font-medium text-lg leading-relaxed">
-              "The nervous system works in fractal patterns. A single overarching identity often 'runs' dozens of smaller beliefs. By identifying and shifting the parent pattern, you create a cascade of resolution across the entire system."
+          <div className="space-y-1.5">
+            <h4 className="text-[13px] font-semibold tracking-tight text-foreground">The fractal principle</h4>
+            <p className="text-[13px] text-muted-foreground leading-relaxed max-w-3xl">
+              “The nervous system works in fractal patterns. A single overarching identity often ‘runs’ dozens of smaller beliefs. By identifying and shifting the parent pattern, you create a cascade of resolution across the entire system.”
             </p>
           </div>
         </div>

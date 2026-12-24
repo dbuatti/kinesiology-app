@@ -138,13 +138,13 @@ function AppointmentRow({ row }: { row: AppRow }) {
         dateTime={row.date.toISOString()}
         className="flex w-11 shrink-0 flex-col items-start pt-3 sm:w-16"
       >
-        <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/60">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.14em] tabular-nums text-muted-foreground/60">
           {format(row.date, "EEE")}
         </span>
-        <span className="font-serif text-[19px] font-medium leading-tight tracking-[-0.01em] tabular-nums text-foreground">
+        <span className="font-serif text-[18px] font-medium leading-tight tracking-[-0.01em] tabular-nums text-foreground">
           {format(row.date, "d")}
         </span>
-        <span className="mt-0.5 text-[10px] tabular-nums text-muted-foreground">
+        <span className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">
           {format(row.date, "h:mm a")}
         </span>
       </time>
@@ -202,9 +202,9 @@ function AppointmentRow({ row }: { row: AppRow }) {
             ) : (
               <Activity size={11} className="shrink-0" aria-label="Kinesiology session" />
             )}
-            <span className="truncate">{row.name}</span>
+            <span className="min-w-0 break-words">{row.name}</span>
             <span aria-hidden className="text-border">·</span>
-            <span className="font-mono text-[10px] tracking-tight text-muted-foreground/70">
+            <span className="font-mono text-[11px] tracking-tight tabular-nums text-muted-foreground/70">
               {row.display_id}
             </span>
           </div>
@@ -224,7 +224,7 @@ function AppointmentRow({ row }: { row: AppRow }) {
                 showAmount={false}
               />
             ) : row.priceAmount === 0 ? (
-              <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground/70">
+              <span className="text-[11px] font-medium text-muted-foreground/70">
                 Free
               </span>
             ) : null}
@@ -233,7 +233,7 @@ function AppointmentRow({ row }: { row: AppRow }) {
             to={href}
             aria-label={actionLabel}
             title={actionLabel}
-            className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-all hover:bg-muted hover:text-foreground focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground/60 transition-colors hover:bg-muted hover:text-foreground focus-visible:text-foreground"
           >
             {opensSession ? <ChevronRight size={14} /> : <Calendar size={13} />}
           </Link>
@@ -401,7 +401,7 @@ const AllAppointmentsPage = () => {
           subtitle={subtitle}
           icon={ListOrdered}
           actions={
-            <Button variant="outline" size="sm" onClick={() => navigate(-1)} className="gap-2 rounded-xl text-xs">
+            <Button variant="outline" onClick={() => navigate(-1)} className="h-9 gap-2 rounded-lg px-3 text-[13px] font-medium">
               <ArrowLeft size={14} /> Back
             </Button>
           }
@@ -438,14 +438,14 @@ const AllAppointmentsPage = () => {
                   aria-pressed={active}
                   onClick={() => setSourceFilter(s.value)}
                   className={cn(
-                    "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium transition-colors",
+                    "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-medium transition-colors",
                     active
                       ? "border-primary/30 bg-primary/10 text-primary-strong dark:text-primary"
                       : "border-border bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground",
                   )}
                 >
                   {s.label}
-                  <span className={cn("text-[10px] tabular-nums", active ? "opacity-70" : "opacity-50")}>
+                  <span className={cn("text-[11px] tabular-nums", active ? "opacity-70" : "opacity-50")}>
                     {counts[s.value]}
                   </span>
                 </button>
@@ -454,7 +454,7 @@ const AllAppointmentsPage = () => {
           </div>
 
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="h-9 w-[160px]" aria-label="Filter by status">
+            <SelectTrigger className="h-9 min-w-[140px] flex-1 sm:flex-none sm:w-[160px]" aria-label="Filter by status">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
@@ -468,7 +468,7 @@ const AllAppointmentsPage = () => {
           </Select>
 
           <Select value={tagFilter} onValueChange={setTagFilter}>
-            <SelectTrigger className="h-9 w-[170px]" aria-label="Filter by tag">
+            <SelectTrigger className="h-9 min-w-[140px] flex-1 sm:flex-none sm:w-[170px]" aria-label="Filter by tag">
               <SelectValue placeholder="Tag" />
             </SelectTrigger>
             <SelectContent>
@@ -482,7 +482,7 @@ const AllAppointmentsPage = () => {
           </Select>
 
           {hasFilters && (
-            <Button variant="ghost" size="sm" onClick={resetFilters} className="gap-1.5 text-muted-foreground">
+            <Button variant="ghost" onClick={resetFilters} className="h-9 gap-1.5 px-3 text-[13px] text-muted-foreground">
               <X size={13} /> Clear
             </Button>
           )}

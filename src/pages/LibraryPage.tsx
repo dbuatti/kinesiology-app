@@ -113,22 +113,22 @@ const TREE: RawItem[] = [
   { id: "cogs", label: "COGS", icon: Eye, group: "Foundations" },
   { id: "corrections-manual", label: "Corrections Manual", icon: BookMarked, group: "Corrections" },
   { id: "corrections-reference", label: "Corrections Reference", icon: ShieldCheck, group: "Corrections" },
-  { id: "muscles", label: "Muscle Reference", icon: Dumbbell, group: "Clinical Reference" },
-  { id: "primitive", label: "Primitive Reflexes", icon: Baby, group: "Clinical Reference" },
-  { id: "cranial", label: "Cranial Nerves", icon: Zap, group: "Clinical Reference" },
-  { id: "brain", label: "Brain Reflexes", icon: Brain, group: "Clinical Reference" },
-  { id: "ligaments", label: "Ligaments", icon: ImageIcon, group: "Clinical Reference" },
-  { id: "cheatsheet", label: "Cheat Sheets", icon: Zap, group: "Clinical Reference" },
-  { id: "video", label: "Video Library", icon: Youtube, group: "Clinical Reference" },
-  { id: "clock", label: "Meridian Clock", icon: Clock, group: "TCM & Meridians" },
-  { id: "elements", label: "5 Elements", icon: RefreshCw, group: "TCM & Meridians" },
-  { id: "bagua", label: "Ba Gua", icon: Zap, group: "TCM & Meridians" },
-  { id: "channels", label: "Channels", icon: Layers, group: "TCM & Meridians" },
-  { id: "acupoints", label: "Acupoints", icon: Target, group: "TCM & Meridians" },
-  { id: "emotional-theory", label: "Emotional Theory", icon: Heart, group: "Practice Tools" },
-  { id: "rehab-calc", label: "Rehab Calc", icon: Calculator, group: "Practice Tools" },
-  { id: "brainstem-breath", label: "Brainstem Breath", icon: Wind, group: "Practice Tools" },
-  { id: "spinal", label: "Spinal", icon: Move, group: "Practice Tools" },
+  { id: "muscles", label: "Muscle Reference", icon: Dumbbell, group: "Clinical reference" },
+  { id: "primitive", label: "Primitive Reflexes", icon: Baby, group: "Clinical reference" },
+  { id: "cranial", label: "Cranial Nerves", icon: Zap, group: "Clinical reference" },
+  { id: "brain", label: "Brain Reflexes", icon: Brain, group: "Clinical reference" },
+  { id: "ligaments", label: "Ligaments", icon: ImageIcon, group: "Clinical reference" },
+  { id: "cheatsheet", label: "Cheat Sheets", icon: Zap, group: "Clinical reference" },
+  { id: "video", label: "Video Library", icon: Youtube, group: "Clinical reference" },
+  { id: "clock", label: "Meridian Clock", icon: Clock, group: "TCM & meridians" },
+  { id: "elements", label: "5 Elements", icon: RefreshCw, group: "TCM & meridians" },
+  { id: "bagua", label: "Ba Gua", icon: Zap, group: "TCM & meridians" },
+  { id: "channels", label: "Channels", icon: Layers, group: "TCM & meridians" },
+  { id: "acupoints", label: "Acupoints", icon: Target, group: "TCM & meridians" },
+  { id: "emotional-theory", label: "Emotional Theory", icon: Heart, group: "Practice tools" },
+  { id: "rehab-calc", label: "Rehab Calc", icon: Calculator, group: "Practice tools" },
+  { id: "brainstem-breath", label: "Brainstem Breath", icon: Wind, group: "Practice tools" },
+  { id: "spinal", label: "Spinal", icon: Move, group: "Practice tools" },
   { id: "print", label: "Print Hub", icon: Printer, group: "Print & documents" },
   { id: "practice-notes", label: "Practice Notes", icon: FileText, group: "Print & documents" },
 ];
@@ -180,30 +180,30 @@ const LibraryPage = () => {
         <div className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8 lg:py-10">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 className="font-serif text-[28px] font-medium leading-tight tracking-[-0.02em] text-foreground">Library</h1>
-              <p className="mt-1 text-sm text-muted-foreground">Every clinical reference, protocol and printable in one place — pick one to open it.</p>
+              <h1 className="font-serif text-[26px] font-medium leading-tight tracking-[-0.02em] text-foreground">Library</h1>
+              <p className="mt-1 text-[13px] text-muted-foreground">Every clinical reference, protocol and printable in one place — pick one to open it.</p>
             </div>
-            <Button variant="outline" size="sm" className="h-9 gap-2 rounded-lg text-[13px]" onClick={() => setSelectedId("print")}>
+            <Button variant="outline" size="sm" className="h-9 gap-2 rounded-lg text-[12px]" onClick={() => setSelectedId("print")}>
               <Printer size={14} /> Print hub
             </Button>
           </div>
           {Array.from(new Set(sections.map((x) => x.group ?? ""))).map((group) => (
-            <div key={group} className="mt-8">
-              {group && <h2 className="mb-3 text-[13px] font-medium text-muted-foreground">{group}</h2>}
+            <div key={group} className="mt-7">
+              {group && <h2 className="mb-2.5 text-[12px] font-semibold text-muted-foreground">{group}</h2>}
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {sections.filter((x) => (x.group ?? "") === group).map((x) => (
                   <button
                     key={x.id}
                     onClick={() => setSelectedId(x.id)}
-                    className="spotlight group flex items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-3 text-left shadow-xs transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-px hover:border-foreground/15 hover:shadow-md"
+                    className="spotlight group flex items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-2.5 text-left shadow-xs transition-[border-color,box-shadow] duration-200 hover:border-foreground/15 hover:shadow-sm"
                   >
                     {x.icon && (
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/[0.07] text-primary-strong">
-                        <x.icon size={16} />
+                        <x.icon size={15} />
                       </span>
                     )}
-                    <span className="flex-1 truncate text-sm font-medium text-foreground">{x.label}</span>
-                    <ChevronRight size={15} className="shrink-0 text-muted-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+                    <span className="min-w-0 flex-1 break-words text-[13px] font-medium leading-snug text-foreground">{x.label}</span>
+                    <ChevronRight size={14} className="shrink-0 text-muted-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
                   </button>
                 ))}
               </div>

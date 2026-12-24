@@ -49,7 +49,7 @@
     /* Text-safe companions to the hues above. The fills stay exactly on spec;
        these darker steps exist so 11–13px text clears WCAG AA when it sits on
        its own 10% tint (a badge, a soft chip) instead of plain white. */
-    --success-strong: 158 72% 25%;
+    --success-strong: 243 58% 34%;
 
     --warning: 32 88% 44%;          /* #D97706 */
     --warning-foreground: 0 0% 100%;

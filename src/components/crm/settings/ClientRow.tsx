@@ -28,6 +28,8 @@ import {
   Smile,
   ChevronRight as ChevronRightIcon,
   CalendarCheck2,
+  Square,
+  SquareCheck,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -292,7 +294,7 @@ const SmsTemplateButton = ({ client, journalData, nextApp, onRefresh }: SmsTempl
  >
  <MessageCircle size={15} />
  {recentlySmsed && (
- <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-muted0 rounded-full border-2 border-primary-foreground/20" />
+ <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-card bg-primary" />
  )}
  </button>
  </PopoverTrigger>
@@ -309,17 +311,17 @@ const SmsTemplateButton = ({ client, journalData, nextApp, onRefresh }: SmsTempl
  </div>
  <div>
  <p className="text-sm font-semibold text-foreground">Message {firstName}</p>
- <p className="text-[10px] text-muted-foreground font-medium">{client.phone}</p>
+ <p className="text-[11px] font-medium text-muted-foreground">{client.phone}</p>
  </div>
  </div>
  {lastSmsAt && (
  <div className={cn(
- "mt-2.5 flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-medium",
+ "mt-2.5 flex items-center gap-2 px-3 py-1.5 rounded-lg text-[11px] font-medium",
  recentlySmsed
  ? "bg-muted text-primary-strong"
  : "bg-muted text-muted-foreground"
  )}>
- <span className={cn("w-1.5 h-1.5 rounded-full shrink-0", recentlySmsed ? "bg-muted0" : "bg-muted-foreground/40")} />
+ <span className={cn("w-1.5 h-1.5 rounded-full shrink-0", recentlySmsed ? "bg-primary" : "bg-muted-foreground/40")} />
  Last messaged:{" "}
  {daysSinceSms === 0 ? "today" : daysSinceSms === 1 ? "yesterday" : `${daysSinceSms} days ago`}
  {journalData.last_sms_template && ` · ${journalData.last_sms_template.replace(/_/g, ' ')}`}
@@ -329,7 +331,7 @@ const SmsTemplateButton = ({ client, journalData, nextApp, onRefresh }: SmsTempl
 
  {/* Templates */}
  <div className="p-2 bg-card">
- <p className="text-xs font-medium text-muted-foreground/60 px-3 pt-1.5 pb-1">Templates</p>
+ <p className="px-3 pb-1 pt-1.5 text-[11px] font-medium text-muted-foreground">Templates</p>
  {TEMPLATES.map((t) => (
  <button
  key={t.id}
@@ -354,7 +356,7 @@ const SmsTemplateButton = ({ client, journalData, nextApp, onRefresh }: SmsTempl
  {!t.disabled && <ChevronRightIcon size={12} className="text-muted-foreground/60 shrink-0" />}
  </div>
  <p className={cn(
- "text-[10px] font-medium mt-0.5 leading-relaxed",
+ "mt-0.5 text-[11px] font-medium leading-relaxed",
  t.disabled ? "text-muted-foreground/60" : "text-muted-foreground"
  )}>
  {t.preview}
@@ -366,7 +368,7 @@ const SmsTemplateButton = ({ client, journalData, nextApp, onRefresh }: SmsTempl
 
  {/* Availability actions */}
  <div className="px-2 pb-2 bg-card border-t border-border">
- <p className="text-xs font-medium text-muted-foreground/60 px-3 pt-3 pb-1">Send Availability</p>
+ <p className="px-3 pb-1 pt-3 text-[11px] font-medium text-muted-foreground">Send availability</p>
 
  <button
  onClick={() => setAvailabilityType("share")}
@@ -380,7 +382,7 @@ const SmsTemplateButton = ({ client, journalData, nextApp, onRefresh }: SmsTempl
  <p className="text-xs font-semibold text-foreground">Share Availability</p>
  <ChevronRightIcon size={12} className="text-muted-foreground/60 shrink-0" />
  </div>
- <p className="text-[10px] font-medium mt-0.5 leading-relaxed text-muted-foreground">
+ <p className="mt-0.5 text-[11px] font-medium leading-relaxed text-muted-foreground">
  5 days of availability — send via email or SMS
  </p>
  </div>
@@ -398,7 +400,7 @@ const SmsTemplateButton = ({ client, journalData, nextApp, onRefresh }: SmsTempl
  <p className="text-xs font-semibold text-foreground">Share 10 Days</p>
  <ChevronRightIcon size={12} className="text-muted-foreground/60 shrink-0" />
  </div>
- <p className="text-[10px] font-medium mt-0.5 leading-relaxed text-muted-foreground">
+ <p className="mt-0.5 text-[11px] font-medium leading-relaxed text-muted-foreground">
  10 days with week separators — send via email or SMS
  </p>
  </div>
@@ -491,7 +493,7 @@ function AvailabilityPopover({
  return (
  <div className="p-3 space-y-2 animate-in fade-in slide-in-from-top-2 duration-200">
  <div className="flex items-center justify-between">
- <p className="text-xs font-medium text-muted-foreground/60">Send via</p>
+ <p className="text-[11px] font-medium text-muted-foreground">Send via</p>
  <button
  onClick={onClose}
  aria-label="Close send menu"
@@ -512,8 +514,8 @@ function AvailabilityPopover({
  </Button>
  )}
  </div>
- <div className="max-h-32 overflow-y-auto rounded-xl bg-muted/30 p-2.5">
- <p className="text-[10px] text-muted-foreground whitespace-pre-wrap leading-relaxed font-medium">
+ <div className="max-h-32 overflow-y-auto rounded-xl bg-muted/50 p-2.5">
+ <p className="whitespace-pre-wrap text-[11px] font-medium leading-relaxed text-muted-foreground">
  {emailBody}
  </p>
  </div>
@@ -561,7 +563,7 @@ export const ClientRowMobileCard = ({
 
    <div className="mt-4 grid grid-cols-2 gap-3">
     <div className="space-y-1">
-     <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/60">Current rate</span>
+     <span className="text-[11px] font-medium text-muted-foreground">Current rate</span>
      <Select value={currentRateValue.toString()} onValueChange={(val) => handleRateChange(client.id, parseInt(val))}>
       <SelectTrigger aria-label={`Current rate for ${client.name}`} className="h-8 w-full rounded-lg border-border/60 bg-muted/30 text-[12px]">
        <SelectValue />
@@ -572,7 +574,7 @@ export const ClientRowMobileCard = ({
      </Select>
     </div>
     <div className="space-y-1">
-     <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/60">Target rate</span>
+     <span className="text-[11px] font-medium text-muted-foreground">Target rate</span>
      <Select value={targetRate.toString()} onValueChange={(val) => onSetTargetRate(client.id, parseInt(val))}>
       <SelectTrigger aria-label={`Target rate for ${client.name}`} className="h-8 w-full rounded-lg border-border bg-muted/30 text-primary-strong text-[12px] font-semibold">
        <SelectValue />
@@ -950,7 +952,7 @@ Daniele`;
   compact && "text-xs"
   )}>
   {/* Simulator Checkbox */}
-  <td className={cn("pl-6", compact ? "py-1.5" : "p-4")}>
+  <td className={cn(compact ? "py-1.5 pl-4 pr-2" : "py-2.5 pl-4 pr-2")}>
  <button
  onClick={() => onToggleWeeklyClient(client.id)}
  aria-label={isSelectedInSimulator ? `Remove ${client.name} from simulator` : `Add ${client.name} to simulator`}
@@ -958,20 +960,20 @@ Daniele`;
  className="text-muted-foreground/60 hover:text-chart-primary transition-colors"
  >
  {isSelectedInSimulator ? (
- <CheckSquare className="text-chart-primary" size={18} />
+ <SquareCheck className="text-primary" size={16} />
  ) : (
- <Square size={18} />
+ <Square size={16} />
  )}
  </button>
  </td>
 
   {/* Client */}
-  <td className={cn(compact ? "py-1.5" : "p-4")}>
+  <td className={cn(compact ? "py-1.5 pr-3" : "px-3 py-2.5")}>
   <div className={cn(compact ? "space-y-0" : "space-y-1")}>
   <div className="flex items-center gap-1.5">
   <Link 
   to={`/clients/${client.id}`}
-  className={cn("font-semibold text-foreground hover:underline hover:text-chart-primary transition-colors flex items-center gap-1.5", compact ? "text-xs" : "text-sm")}
+  className={cn("font-semibold text-foreground hover:underline hover:text-chart-primary transition-colors flex items-center gap-1.5", compact ? "text-xs" : "text-[13px]")}
   >
   {client.name}
   {journalData.reengagement_status === 'sent' && <span className="w-1.5 h-1.5 rounded-full bg-chart-primary shrink-0" title="Nudge sent" />}
@@ -980,7 +982,7 @@ Daniele`;
   <ArrowRight size={12} className="opacity-0 group-hover:opacity-100 transition-opacity text-chart-primary" />
   </Link>
   </div>
-  <div className={cn("flex items-center gap-2 text-muted-foreground font-medium flex-wrap", compact ? "text-[10px]" : "text-xs")}>
+  <div className={cn("flex items-center gap-2 text-muted-foreground font-medium flex-wrap", compact ? "text-[11px]" : "text-xs")}>
   {client.pronouns && <span>{client.pronouns}</span>}
   {client.pronouns && <span>•</span>}
   <span>Age: {calculateAge(client.born)}</span>
@@ -989,15 +991,15 @@ Daniele`;
   <span>•</span>
   <span className="text-chart-primary font-medium">Upgrades: {journalData.upgrade_count || 0}</span>
   {(journalData.upgrade_count || 0) >= 4 && (
-  <span className="flex items-center gap-1 text-[10px] font-semibold text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full">
-  <span className="w-1.5 h-1.5 rounded-full bg-muted0 animate-pulse" />
+  <span className="flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+  <span className="h-1.5 w-1.5 rounded-full bg-warning" />
   Due
   </span>
   )}
   </div>
   {client.phone && (
   <div className={cn("flex items-center gap-1.5", compact ? "mt-0" : "mt-0.5")}>
-  <Phone size={10} className="text-muted-foreground shrink-0" />
+  <Phone size={12} className="shrink-0 text-muted-foreground" />
   <span className="text-[11px] text-muted-foreground font-medium tracking-wide">{client.phone}</span>
   </div>
   )}
@@ -1005,23 +1007,23 @@ Daniele`;
  </td>
 
   {/* Last Seen / Next Booked */}
-  <td className={cn(compact ? "py-1.5" : "p-4")}>
+  <td className={cn(compact ? "py-1.5 pr-3" : "px-3 py-2.5")}>
   <div className="space-y-0.5">
   <div className="flex flex-col">
-  <span className="text-xs text-muted-foreground font-medium">Last Seen:</span>
-  <span className={cn("font-medium text-foreground", compact ? "text-xs" : "text-sm")}>{lastSeenText}</span>
+  <span className="text-[11px] font-medium text-muted-foreground">Last seen</span>
+  <span className={cn("font-medium text-foreground", compact ? "text-xs" : "text-[13px]")}>{lastSeenText}</span>
  {relativeTime && (
- <span className="text-[10px] text-muted-foreground font-medium">
+ <span className="text-[11px] text-muted-foreground">
  ({relativeTime})
  </span>
  )}
  </div>
  {nextAppText && (
  <div className="flex flex-col pt-1 border-t border-border/30 mt-1">
- <span className="text-xs text-chart-primary font-semibold uppercase tracking-[0.14em] text-[10px]">Next Booked:</span>
- <span className="text-sm font-semibold text-chart-primary">{nextAppText}</span>
+ <span className="text-[11px] font-medium text-primary-strong">Next booked</span>
+ <span className="text-[13px] font-semibold text-primary-strong">{nextAppText}</span>
  {nextAppRelative && (
- <span className="text-[10px] text-chart-primary font-medium">
+ <span className="text-[11px] font-medium text-primary-strong">
  ({nextAppRelative})
  </span>
  )}
@@ -1031,14 +1033,14 @@ Daniele`;
  </td>
 
   {/* Rate Ladder (Current vs Target) */}
-  <td className={cn(compact ? "py-1.5" : "p-4")}>
+  <td className={cn(compact ? "py-1.5 pr-3" : "px-3 py-2.5")}>
   <div className={cn(compact ? "space-y-0.5" : "space-y-1.5")}>
   <div className="flex items-center gap-2">
   <Select
  value={currentRateValue.toString()}
  onValueChange={(val) => handleRateChange(client.id, parseInt(val))}
  >
- <SelectTrigger aria-label="Current rate" title="Current rate — the client's standard rate today. Older sessions may have been charged differently." className="w-[82px] h-7 rounded-lg border-border/60 bg-muted/30 text-[11px] font-medium">
+ <SelectTrigger aria-label="Current rate" title="Current rate — the client's standard rate today. Older sessions may have been charged differently." className="h-8 w-[84px] rounded-lg border-border bg-card text-xs font-medium">
  <SelectValue />
  </SelectTrigger>
  <SelectContent className="rounded-xl bg-card border border-border shadow-sm">
@@ -1050,7 +1052,7 @@ Daniele`;
  </SelectContent>
  </Select>
  {isCustomRate && (
- <Badge variant="outline" className="rounded-lg border-border bg-muted text-chart-primary font-medium text-[10px] h-5">
+ <Badge variant="outline" className="h-5 rounded-lg border-border bg-muted text-[11px] font-medium text-primary-strong">
  ${client.standard_rate}
  </Badge>
  )}
@@ -1059,7 +1061,7 @@ Daniele`;
  value={targetRate.toString()}
  onValueChange={(val) => onSetTargetRate(client.id, parseInt(val))}
  >
- <SelectTrigger aria-label="Target rate" title="Target rate — the rate you are working towards." className="w-[82px] h-7 rounded-lg border-border bg-muted/30 text-chart-primary text-[11px] font-semibold">
+ <SelectTrigger aria-label="Target rate" title="Target rate — the rate you are working towards." className="h-8 w-[84px] rounded-lg border-border bg-card text-xs font-semibold text-primary-strong">
  <SelectValue />
  </SelectTrigger>
  <SelectContent className="rounded-xl bg-card border border-border shadow-sm">
@@ -1073,20 +1075,20 @@ Daniele`;
  </div>
 
  <div className="flex items-center gap-1.5 flex-wrap">
- <span className="text-[10px] text-muted-foreground font-medium">
+ <span className="text-[11px] text-muted-foreground">
  Current rate set {monthsSinceUpdate === 0 ? "this month" : `${monthsSinceUpdate}mo ago`}
  </span>
  {needsReview ? (
  <>
- <Badge className="bg-muted text-muted-foreground border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-1.5 py-0 flex items-center gap-0.5 animate-pulse h-4">
- <AlertTriangle size={8} /> Review
+ <Badge className="flex h-5 items-center gap-1 border-none bg-warning/10 px-1.5 py-0 text-[11px] font-medium text-warning-strong">
+ <AlertTriangle size={11} /> Review
  </Badge>
  <button
  onClick={() => {
  onSetRateUpdatedDate(client.id, new Date().toISOString());
  showSuccess("Rate marked as reviewed today.");
  }}
- className="h-4 px-1 text-[11px] font-semibold text-chart-primary hover:bg-muted rounded"
+ className="h-6 rounded-md px-1.5 text-[11px] font-medium text-primary-strong hover:bg-muted"
  >
  Dismiss
  </button>
@@ -1094,7 +1096,7 @@ Daniele`;
  ) : null}
  </div>
  {hasVariedRate && (
-  <p className="text-[10px] leading-snug text-muted-foreground">
+  <p className="text-[11px] leading-snug text-muted-foreground">
    Historical sessions: {sessionPrices.length <= 3
     ? sessionPrices.map((p) => p === 0 ? "Free ($0)" : `$${p}`).join(", ")
     : `$${sessionPrices[0]}–$${sessionPrices[sessionPrices.length - 1]}`} per session.
@@ -1104,14 +1106,14 @@ Daniele`;
  </td>
 
   {/* Preferred Time OR Re-engagement Priority */}
-  <td className={cn(compact ? "py-1.5" : "p-4")}>
+  <td className={cn(compact ? "py-1.5 pr-3" : "px-3 py-2.5")}>
   {isLapsedSection ? (
   <div className={cn(compact ? "space-y-1" : "space-y-2")}>
  {/* Priority Score & Tag */}
  <div className="flex items-center gap-3">
  {/* Priority Score */}
  <div className="space-y-0.5">
- <span className="text-xs font-medium text-muted-foreground block">Priority Score</span>
+ <span className="block text-[11px] font-medium text-muted-foreground">Priority score</span>
  <div className="flex items-center gap-2">
  <Badge className={cn(
  "font-semibold text-xs px-2.5 py-1 rounded-xl border-none",
@@ -1127,13 +1129,13 @@ Daniele`;
 
   {/* Follow-up: open, or closed ("don't follow up") */}
   <div className="space-y-0.5">
-  <span className="text-xs font-medium text-muted-foreground block">Follow-up</span>
+  <span className="block text-[11px] font-medium text-muted-foreground">Follow-up</span>
   <Select
   value={isClosed ? "closed" : "open"}
   onValueChange={(val) => onSetClosed(client.id, val === "closed")}
   >
   <SelectTrigger className={cn(
-  "w-[110px] h-8 rounded-xl text-xs font-medium border-none",
+  "h-8 w-[110px] rounded-lg text-xs font-medium",
   isClosed ? "bg-muted text-muted-foreground" : "bg-muted/40 text-foreground"
   )}>
   <SelectValue />
@@ -1147,7 +1149,7 @@ Daniele`;
 
   {/* Re-engagement Nudge Tracking */}
   <div className="space-y-0.5">
-  <span className="text-xs font-medium text-muted-foreground block">Nudge</span>
+  <span className="block text-[11px] font-medium text-muted-foreground">Nudge</span>
   <div className="flex items-center gap-1">
   {(['sent', 'booked', 'no_reply'] as const).map(status => {
   const isActive = journalData.reengagement_status === status;
@@ -1165,7 +1167,7 @@ Daniele`;
   isActive ? `${colorMap[status]} bg-muted border-transparent` : "text-muted-foreground/40 hover:text-muted-foreground hover:bg-muted"
   )}
   >
-  {status === 'no_reply' ? 'No Reply' : status}
+  {status === 'no_reply' ? 'No reply' : status === 'sent' ? 'Sent' : 'Booked'}
   </button>
   );
   })}
@@ -1178,19 +1180,19 @@ Daniele`;
  <div className="space-y-0.5">
  {client.preferred_time ? (
  <div className="flex items-center gap-1.5">
- <span className="text-sm font-medium text-foreground">{client.preferred_time}</span>
- <Badge className="bg-muted text-chart-primary border-none font-medium text-[10px] uppercase tracking-[0.14em] px-1.5 py-0">
+ <span className="text-[13px] font-medium text-foreground">{client.preferred_time}</span>
+ <Badge className="border-none bg-muted px-1.5 py-0 text-[11px] font-medium text-primary-strong">
  Manual
  </Badge>
  </div>
  ) : (
  <div className="flex items-center gap-1.5">
- <span className="text-sm font-medium text-foreground">
+ <span className="text-[13px] font-medium text-foreground">
  {client.preferredTimeAnalyzed.text}
  </span>
  {client.preferredTimeAnalyzed.isLowData && !client.preferred_time && (
- <Badge className="bg-muted text-muted-foreground border-none font-medium text-xs px-1.5 py-0">
- Low Data
+ <Badge className="border-none bg-muted px-1.5 py-0 text-[11px] font-medium text-muted-foreground">
+ Low data
  </Badge>
  )}
  </div>
@@ -1211,7 +1213,7 @@ Daniele`;
  </td>
 
   {/* Follow-up Status */}
-  <td className={cn(compact ? "py-1.5" : "p-4")}>
+  <td className={cn(compact ? "py-1.5 pr-3" : "px-3 py-2.5")}>
   <div className={cn(compact ? "space-y-0.5" : "space-y-1.5")}>
   {(() => {
  const lastContactedAt = journalData.last_contacted_at;
@@ -1228,37 +1230,37 @@ Daniele`;
  } else if (recentlyContacted) {
  return (
  <Badge className="bg-muted text-muted-foreground border-none font-medium text-xs px-2.5 py-0.5 rounded-full">
- Awaiting Reply
+ Awaiting reply
  </Badge>
  );
  } else if (client.followUpStatus === "Needs Follow-up") {
  return (
  <Badge className="bg-muted text-muted-foreground border-none font-medium text-xs px-2.5 py-0.5 rounded-full animate-pulse">
- Needs Follow-up
+ Needs follow-up
  </Badge>
  );
  } else {
  return (
  <Badge className="bg-muted text-muted-foreground border-none font-medium text-xs px-2.5 py-0.5 rounded-full">
- No Future Bookings
+ No future bookings
  </Badge>
  );
  }
  })()}
   {journalData.reengagement_status && (
   <p className={cn(
-  "text-[10px] font-medium",
+  "text-[11px] font-medium",
   journalData.reengagement_status === 'booked' ? "text-primary-strong" :
   journalData.reengagement_status === 'sent' ? "text-chart-primary" :
   "text-muted-foreground"
   )}>
-  {journalData.reengagement_status === 'sent' && "✓ Nudge sent"}
-  {journalData.reengagement_status === 'booked' && "✓ Booked"}
-  {journalData.reengagement_status === 'no_reply' && "✗ No reply"}
+  {journalData.reengagement_status === 'sent' && "Nudge sent"}
+  {journalData.reengagement_status === 'booked' && "Booked"}
+  {journalData.reengagement_status === 'no_reply' && "No reply"}
   </p>
   )}
   {journalData.last_contacted_at && (
-  <p className="text-[10px] text-muted-foreground font-medium">
+  <p className="text-[11px] text-muted-foreground">
   Contacted {formatDistanceToNow(new Date(journalData.last_contacted_at), { addSuffix: true })}
   </p>
   )}
@@ -1266,7 +1268,7 @@ Daniele`;
  </td>
 
   {/* Row Actions */}
-  <td className={cn("pr-6 text-right", compact ? "py-1.5" : "p-4")}>
+  <td className={cn("pr-4 text-right", compact ? "py-1.5" : "px-3 py-2.5")}>
   <div className="flex items-center justify-end gap-1">
   {/* Rate Increase Follow-up Action */}
  {client.standard_rate !== targetRate && (
@@ -1277,7 +1279,7 @@ Daniele`;
   variant="outline"
   size="sm"
   onClick={() => setIsEmailModalOpen(true)}
-  className="h-8 rounded-xl border-border text-chart-primary hover:bg-muted font-semibold text-[11px] flex items-center gap-1"
+  className="h-8 gap-1 rounded-lg border-border text-[11px] font-medium"
   >
   <MessageSquare size={12} />
   Contact
@@ -1296,7 +1298,7 @@ Daniele`;
  aria-label="Cancel rate increase"
  title="Cancel rate increase"
  onClick={() => setConfirmUpgrade(false)}
- className="h-8 rounded-xl px-2 text-[10px] font-semibold text-muted-foreground/60 hover:bg-muted"
+ className="h-8 rounded-lg px-2 text-[11px] font-medium text-muted-foreground hover:bg-muted"
  >
  <X size={12} />
  </Button>
@@ -1304,9 +1306,9 @@ Daniele`;
  size="sm"
  onClick={() => { setConfirmUpgrade(false); handleConfirmUpgrade(); }}
  disabled={updatingStatus}
- className="h-8 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-[11px] px-3"
+ className="h-8 rounded-lg px-3 text-[11px] font-medium"
  >
- {updatingStatus ? <Loader2 className="animate-spin" size={10} /> : <Check size={10} className="mr-1" />}
+ {updatingStatus ? <Loader2 className="animate-spin" size={12} /> : <Check size={12} className="mr-1" />}
  Confirm ${targetRate}?
  </Button>
  </>
@@ -1317,7 +1319,7 @@ Daniele`;
  variant="outline"
  size="sm"
  onClick={() => setConfirmUpgrade(true)}
- className="h-8 rounded-xl border-border text-primary-strong hover:bg-muted font-semibold text-[11px] flex items-center gap-1"
+ className="h-8 gap-1 rounded-lg border-border text-[11px] font-medium"
  >
  <ArrowUpRight size={12} />
  Upgrade
@@ -1337,7 +1339,7 @@ Daniele`;
   variant="outline"
   size="sm"
   onClick={() => setIsReengagementEmailModalOpen(true)}
-  className="h-8 rounded-xl border-border text-chart-destructive hover:bg-muted font-semibold text-[11px] flex items-center gap-1"
+  className="h-8 gap-1 rounded-lg border-border text-[11px] font-medium"
   >
   <Mail size={12} />
   Re-engage
@@ -1367,7 +1369,7 @@ Daniele`;
  title="Log contact"
  onClick={handleLogContact}
  disabled={updatingStatus}
- className="h-8 w-8 rounded-xl text-primary-strong hover:bg-muted"
+ className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
  >
  {updatingStatus ? <Loader2 size={14} className="animate-spin" /> : <PhoneCall size={14} />}
  </Button>
@@ -1382,7 +1384,7 @@ Daniele`;
  variant="ghost"
  size="icon"
  onClick={(e) => { e.preventDefault(); e.stopPropagation(); onQuickBook(client.id); }}
- className="h-8 w-8 rounded-xl text-chart-primary hover:bg-muted"
+ className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
  
  aria-label="Quick book"
  title="Quick book"
@@ -1396,7 +1398,7 @@ Daniele`;
   {/* More Actions Dropdown */}
  <DropdownMenu>
  <DropdownMenuTrigger asChild>
- <Button variant="ghost" size="icon" aria-label={`More actions for ${client.name}`} title="More actions" className="h-8 w-8 rounded-xl text-muted-foreground/60 hover:text-foreground">
+ <Button variant="ghost" size="icon" aria-label={`More actions for ${client.name}`} title="More actions" className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground">
  <MoreHorizontal size={16} />
  </Button>
  </DropdownMenuTrigger>
@@ -1429,28 +1431,28 @@ Daniele`;
 
  {/* RE-ENGAGEMENT EMAIL DIALOG */}
  <Dialog open={isReengagementEmailModalOpen} onOpenChange={setIsReengagementEmailModalOpen}>
- <DialogContent className="sm:max-w-[600px] rounded-xl p-10">
+ <DialogContent className="sm:max-w-[600px] rounded-xl p-6">
  <DialogHeader>
- <div className="flex items-center gap-4 mb-2">
- <div className="w-14 h-14 rounded-xl bg-destructive text-destructive-foreground flex items-center justify-center shadow-sm">
- <Mail size={28} />
+ <div className="mb-2 flex items-center gap-3">
+ <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-strong">
+ <Mail size={18} />
  </div>
  <div>
- <DialogTitle className="text-2xl font-semibold">Re-engagement Email</DialogTitle>
- <DialogDescription className="text-base font-medium">
+ <DialogTitle>Re-engagement email</DialogTitle>
+ <DialogDescription>
  3+ month re-introductory offer for {client.name}.
  </DialogDescription>
  </div>
  </div>
  </DialogHeader>
 
- <div className="space-y-6 py-4">
- <div className="p-4 bg-muted rounded-xl border border-border flex items-center justify-between">
+ <div className="space-y-5 py-3">
+ <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted/50 p-4">
  <div className="space-y-0.5">
- <p className="text-[10px] font-semibold text-chart-destructive uppercase tracking-[0.14em]">Introductory Offer</p>
- <p className="text-lg font-semibold text-foreground">3 sessions for $150 · then ${ongoingRate}/session</p>
+ <p className="text-[11px] font-medium text-muted-foreground">Introductory offer</p>
+ <p className="text-[15px] font-semibold text-foreground">3 sessions for $150 · then ${ongoingRate}/session</p>
  </div>
- <Badge className="bg-destructive text-destructive-foreground border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-3 py-1 rounded-full">
+ <Badge className="rounded-full border-none bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary-strong">
  Re-engagement
  </Badge>
  </div>
@@ -1459,7 +1461,7 @@ Daniele`;
  <Textarea
  readOnly
  value={reengagementEmailTemplate}
- className="min-h-[280px] rounded-xl border-2 border-border bg-muted/50 p-6 text-sm font-medium leading-relaxed resize-none"
+ className="min-h-[260px] resize-none rounded-lg border border-border bg-muted/30 p-4 text-[13px] leading-relaxed"
  />
  <Button
  onClick={handleCopyReengagementEmail}
@@ -1481,7 +1483,7 @@ Daniele`;
  <Button
  onClick={handleMarkReengagementContacted}
  disabled={updatingStatus}
- className="rounded-xl bg-destructive hover:bg-destructive/90 text-destructive-foreground font-semibold text-xs px-6"
+ className="rounded-lg px-4 text-[13px]"
  >
  {updatingStatus ? <Loader2 className="animate-spin mr-2" /> : <CheckCircle2 size={16} className="mr-2" />}
  Mark as Contacted
@@ -1492,29 +1494,29 @@ Daniele`;
 
  {/* RATE INCREASE EMAIL DIALOG */}
  <Dialog open={isEmailModalOpen} onOpenChange={setIsEmailModalOpen}>
- <DialogContent className="sm:max-w-[600px] rounded-xl p-10">
+ <DialogContent className="sm:max-w-[600px] rounded-xl p-6">
  <DialogHeader>
- <div className="flex items-center gap-4 mb-2">
- <div className="w-14 h-14 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-sm">
- <MessageSquare size={28} />
+ <div className="mb-2 flex items-center gap-3">
+ <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-strong">
+ <MessageSquare size={18} />
  </div>
  <div>
- <DialogTitle className="text-2xl font-semibold">Rate Increase Notification</DialogTitle>
- <DialogDescription className="text-base font-medium">
- Personalized email template for {client.name}.
+ <DialogTitle>Rate increase notification</DialogTitle>
+ <DialogDescription>
+ Personalised email template for {client.name}.
  </DialogDescription>
  </div>
  </div>
  </DialogHeader>
 
- <div className="space-y-6 py-4">
- <div className="p-4 bg-muted rounded-xl border border-border flex items-center justify-between">
+ <div className="space-y-5 py-3">
+ <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted/50 p-4">
  <div className="space-y-0.5">
- <p className="text-[10px] font-semibold text-chart-primary uppercase tracking-[0.14em]">Rate Change</p>
- <p className="text-lg font-semibold text-foreground">$${currentRateNum} → $${targetRate} / session</p>
+ <p className="text-[11px] font-medium text-muted-foreground">Rate change</p>
+ <p className="text-[15px] font-semibold text-foreground">$${currentRateNum} → $${targetRate} / session</p>
  </div>
- <Badge className="bg-primary text-primary-foreground border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-3 py-1 rounded-full">
- Effective: {nextMonthName}
+ <Badge className="rounded-full border-none bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary-strong">
+ Effective {nextMonthName}
  </Badge>
  </div>
 
@@ -1522,7 +1524,7 @@ Daniele`;
  <Textarea
  readOnly
  value={emailTemplate}
- className="min-h-[250px] rounded-xl border-2 border-border bg-muted/50 p-6 text-sm font-medium leading-relaxed resize-none"
+ className="min-h-[240px] resize-none rounded-lg border border-border bg-muted/30 p-4 text-[13px] leading-relaxed"
  />
  <Button
  onClick={handleCopyEmail}
@@ -1541,18 +1543,19 @@ Daniele`;
   <Button variant="outline" onClick={() => setIsEmailModalOpen(false)} className="rounded-xl">
   Cancel
   </Button>
-  <Button 
-    onClick={handleSendEmail} 
+  <Button
+    onClick={handleSendEmail}
     disabled={sendingEmail || !client.email}
-    className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs px-6"
+    className="rounded-lg px-4 text-[13px]"
   >
     {sendingEmail ? <Loader2 className="animate-spin mr-2" size={14} /> : <Send size={14} className="mr-2" />}
     Send Email
   </Button>
-  <Button 
-  onClick={handleMarkContacted} 
-  disabled={updatingStatus}
-  className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs px-6"
+  <Button
+    variant="outline"
+    onClick={handleMarkContacted}
+    disabled={updatingStatus}
+    className="rounded-lg px-4 text-[13px]"
   >
   {updatingStatus ? <Loader2 className="animate-spin mr-2" /> : <CheckCircle2 size={16} className="mr-2" />}
   Mark as Contacted
@@ -1563,11 +1566,3 @@ Daniele`;
  </tr>
  );
 };
-
-function CheckSquare({ className, size }: { className?: string; size?: number }) {
- return <svg xmlns="http://www.w3.org/2000/svg" width={size || 24} height={size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="18" height="18" x="3" y="3" rx="2" /><path d="m9 12 2 2 4-4" /></svg>;
-}
-
-function Square({ className, size }: { className?: string; size?: number }) {
- return <svg xmlns="http://www.w3.org/2000/svg" width={size || 24} height={size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="18" height="18" x="3" y="3" rx="2" /></svg>;
-}

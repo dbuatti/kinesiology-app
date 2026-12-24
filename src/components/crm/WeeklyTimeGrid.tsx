@@ -71,7 +71,7 @@ const BUFFER_MIN_PER_EVENT = 60;
 const paymentStyles: Record<string, string> = {
   "Paid (Stripe)": "bg-primary/10 text-primary-strong border-primary/20",
   "Paid on Day": "bg-chart-primary/10 text-chart-primary border-chart-primary/20",
-  "Pending payment": "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+  "Pending payment": "bg-warning/10 text-warning-strong border-warning/20",
   "Unpaid": "bg-muted/40 text-muted-foreground border-border/30",
 };
 
@@ -242,14 +242,14 @@ export function EarningsPanel({ summary, voiceRate, fnhRate, label }: EarningsPa
   const overworked = summary.totalHours >= 25;
   const highLoad = summary.totalHours >= 20 && summary.totalHours < 25;
   const circleClass = overworked
-    ? "from-destructive/90 to-destructive/60"
+    ? "bg-destructive/10 border-destructive/30 text-destructive-strong"
     : highLoad
-    ? "from-amber-500/90 to-amber-400/60"
-    : "from-primary/90 to-primary/60";
+    ? "bg-warning/10 border-warning/30 text-warning-strong"
+    : "bg-primary/10 border-primary/25 text-primary-strong";
   const loadColor = overworked
-    ? "text-destructive"
+    ? "text-destructive-strong"
     : highLoad
-    ? "text-amber-500"
+    ? "text-warning-strong"
     : "text-primary-strong";
 
   return (
@@ -257,18 +257,17 @@ export function EarningsPanel({ summary, voiceRate, fnhRate, label }: EarningsPa
       <Tooltip>
         <TooltipTrigger asChild>
           <button className={cn(
-            "group relative w-20 h-20 rounded-full bg-gradient-to-br flex items-center justify-center shadow-lg hover:shadow-xl transition-all cursor-default",
+            "relative w-16 h-16 rounded-full border flex items-center justify-center cursor-default transition-colors",
             circleClass
           )}>
             <div className="flex flex-col items-center leading-tight">
-              <DollarSign size={16} className="text-primary-foreground" />
-              <span className="text-primary-foreground text-lg font-semibold">
+              <DollarSign size={14} />
+              <span className="text-[15px] font-semibold tabular-nums">
                 {fmt(summary.totalIncome).replace(/^.\s?/, "$")}
               </span>
             </div>
-            <div className="absolute inset-0 rounded-full ring-2 ring-white/20" />
             {overworked && (
-              <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-destructive flex items-center justify-center text-primary-foreground text-[10px] font-bold animate-pulse">
+              <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-destructive flex items-center justify-center text-primary-foreground text-[10px] font-semibold">
                 !
               </div>
             )}
@@ -276,49 +275,49 @@ export function EarningsPanel({ summary, voiceRate, fnhRate, label }: EarningsPa
         </TooltipTrigger>
         <TooltipContent
           side="left"
-          className="w-64 rounded-xl border-border/50 shadow-xl p-4"
+          className="w-64 rounded-lg border border-border shadow-sm p-3"
         >
           <div className="space-y-3">
             <div>
-              <h4 className="text-xs font-medium text-muted-foreground mb-2">
+              <h4 className="text-[11px] font-medium text-muted-foreground mb-2">
                 Income — {label}
               </h4>
               <div className="space-y-1">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between text-[11px]">
                   <span className="text-muted-foreground">Voice ({summary.voiceCount})</span>
-                  <span className="font-semibold">{fmt(summary.voiceIncome)}</span>
+                  <span className="font-medium tabular-nums">{fmt(summary.voiceIncome)}</span>
                 </div>
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between text-[11px]">
                   <span className="text-muted-foreground">FNH ({summary.fnhCount})</span>
-                  <span className="font-semibold">{fmt(summary.fnhIncome)}</span>
+                  <span className="font-medium tabular-nums">{fmt(summary.fnhIncome)}</span>
                 </div>
-                <div className="border-t border-border/50 pt-1 mt-1 flex items-center justify-between text-xs font-semibold">
+                <div className="border-t border-border/50 pt-1 mt-1 flex items-center justify-between text-[11px] font-semibold">
                   <span>Total</span>
-                  <span>{fmt(summary.totalIncome)}</span>
+                  <span className="tabular-nums">{fmt(summary.totalIncome)}</span>
                 </div>
               </div>
             </div>
             <div>
-              <h4 className="text-xs font-medium text-muted-foreground mb-2">
+              <h4 className="text-[11px] font-medium text-muted-foreground mb-2">
                 Hours
               </h4>
               <div className="space-y-1">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between text-[11px]">
                   <span className="text-muted-foreground">Appointments</span>
-                  <span className="font-semibold">{hr(summary.apptHours)}</span>
+                  <span className="font-medium tabular-nums">{hr(summary.apptHours)}</span>
                 </div>
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between text-[11px]">
                   <span className="text-muted-foreground">Buffer (30min ea.)</span>
-                  <span className="font-semibold">{hr(summary.bufferHours)}</span>
+                  <span className="font-medium tabular-nums">{hr(summary.bufferHours)}</span>
                 </div>
-                <div className="border-t border-border/50 pt-1 mt-1 flex items-center justify-between text-xs font-semibold">
-                  <span className={loadColor}>Total load{overworked ? " ⚠" : highLoad ? " ⚠" : ""}</span>
-                  <span className={loadColor}>{hr(summary.totalHours)}</span>
+                <div className="border-t border-border/50 pt-1 mt-1 flex items-center justify-between text-[11px] font-semibold">
+                  <span className={loadColor}>Total load</span>
+                  <span className={cn("tabular-nums", loadColor)}>{hr(summary.totalHours)}</span>
                 </div>
               </div>
             </div>
             <div className="pt-1 border-t border-border/50">
-              <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+              <div className="flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
                 <span>Rate per hr</span>
                 <span>V:{voiceRate}/h · FNH:{fnhRate}/h</span>
               </div>
@@ -326,7 +325,7 @@ export function EarningsPanel({ summary, voiceRate, fnhRate, label }: EarningsPa
           </div>
         </TooltipContent>
       </Tooltip>
-      <div className="text-[10px] text-muted-foreground font-medium text-center leading-tight px-1">
+      <div className="text-[11px] text-muted-foreground font-medium text-center leading-tight px-1 tabular-nums">
         {summary.eventCount} sess
         <br />
         {hr(summary.totalHours)}
@@ -335,15 +334,15 @@ export function EarningsPanel({ summary, voiceRate, fnhRate, label }: EarningsPa
         <div className="relative h-2 rounded-full bg-muted overflow-hidden border border-border/40">
           <div className="absolute inset-y-0 left-0 w-full flex">
             <div
-              className={cn(overworked ? "bg-destructive/60" : highLoad ? "bg-amber-500/60" : "bg-chart-primary/60", "h-full")}
+              className={cn(overworked ? "bg-destructive/60" : highLoad ? "bg-warning/60" : "bg-primary/60", "h-full")}
               style={{ width: `${Math.min((summary.apptHours / 25) * 100, 100)}%` }}
             />
             <div
-              className={cn(overworked ? "bg-destructive/30" : highLoad ? "bg-amber-500/30" : "bg-chart-primary/25", "h-full")}
+              className={cn(overworked ? "bg-destructive/30" : highLoad ? "bg-warning/30" : "bg-primary/25", "h-full")}
               style={{ width: `${Math.min((summary.bufferHours / 25) * 100, 100)}%` }}
             />
           </div>
-          <div className="absolute inset-y-0 w-px bg-amber-500/50" style={{ left: "80%" }} />
+          <div className="absolute inset-y-0 w-px bg-warning/50" style={{ left: "80%" }} />
         </div>
       </div>
     </div>
@@ -430,14 +429,14 @@ const WeeklyTimeGrid = ({
     ((min - startHour * 60) / 60) * HOUR_HEIGHT;
 
   return (
-    <div className="bg-card rounded-2xl border border-border/60 shadow-[0_4px_30px_-12px_rgba(120,90,40,0.18)] overflow-hidden animate-in fade-in duration-500">
+    <div className="bg-card rounded-xl border border-border shadow-xs overflow-hidden">
       <div className="p-4 border-b border-border flex items-center justify-between bg-muted/30">
         <div className="flex items-center gap-3">
           <Button
             variant="outline"
             size="sm"
             onClick={onToday}
-            className="rounded-lg h-8 text-xs font-medium"
+            className="rounded-lg h-9 text-[13px] font-medium"
           >
             Today
           </Button>
@@ -447,35 +446,33 @@ const WeeklyTimeGrid = ({
               size="icon"
               onClick={onPrevWeek}
               className="h-8 w-8 rounded-lg"
-            
- aria-label="Previous week"
- title="Previous week"
->
-              <ChevronLeft size={18} />
+              aria-label="Previous week"
+              title="Previous week"
+            >
+              <ChevronLeft size={16} />
             </Button>
             <Button
               variant="ghost"
               size="icon"
               onClick={onNextWeek}
               className="h-8 w-8 rounded-lg"
-            
- aria-label="Next week"
- title="Next week"
->
-              <ChevronRight size={18} />
+              aria-label="Next week"
+              title="Next week"
+            >
+              <ChevronRight size={16} />
             </Button>
           </div>
-          <h3 className="font-semibold text-sm">
+          <h3 className="font-serif text-[18px] font-medium tracking-[-0.01em]">
             {format(weekStart, "MMM d")} – {format(weekEnd, "MMM d, yyyy")}
           </h3>
         </div>
-        <p className="text-xs text-muted-foreground flex items-center gap-3">
-          <span>
+        <p className="text-[11px] text-muted-foreground flex items-center gap-3">
+          <span className="tabular-nums">
             {displayEvents.length} event{displayEvents.length !== 1 ? "s" : ""}
           </span>
           <button
             onClick={() => window.print()}
-            className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground hover:text-foreground transition-colors print:hidden"
+            className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors print:hidden"
             title="Print weekly schedule"
           >
             <Printer size={12} />
@@ -493,16 +490,16 @@ const WeeklyTimeGrid = ({
                 key={i}
                 className={cn(
                   "flex-1 text-center py-2 border-l border-border/50",
-                  isToday(day) && "bg-chart-destructive/[0.03]"
+                  isToday(day) && "bg-primary/[0.04]"
                 )}
               >
-                <div className="text-xs font-medium text-muted-foreground">
+                <div className="text-[11px] font-medium text-muted-foreground">
                   {DAY_LABELS[i]}
                 </div>
                 <div
                   className={cn(
-                    "text-sm font-semibold leading-tight",
-                    isToday(day) && "text-destructive"
+                    "text-[13px] font-semibold leading-tight tabular-nums",
+                    isToday(day) && "text-primary-strong"
                   )}
                 >
                   {format(day, "d")}
@@ -511,7 +508,7 @@ const WeeklyTimeGrid = ({
             ))}
           </div>
 
-          <div className="overflow-y-auto" style={{ maxHeight: "560px" }}>
+          <div>
             <div className="flex" style={{ height: totalHeight }}>
               <div className="w-20 shrink-0 border-r border-border bg-muted/10">
                 {visibleHours.map((hour) => (
@@ -546,7 +543,7 @@ const WeeklyTimeGrid = ({
                     key={dayIdx}
                     className={cn(
                       "flex-1 relative border-l border-border/50",
-                      isToday(day) && "bg-chart-destructive/[0.03]"
+                      isToday(day) && "bg-primary/[0.04]"
                     )}
                   >
                       {visibleHours.map((hour) => {
@@ -569,8 +566,8 @@ const WeeklyTimeGrid = ({
                         >
                           {slotClickable && (
                             <div className="flex items-center justify-center h-full gap-1">
-                              <Plus size={14} className="text-primary-strong/60 shrink-0" />
-                              <span className="text-[10px] font-medium text-primary-strong/60">Available</span>
+                              <Plus size={12} className="text-primary-strong/70 shrink-0" />
+                              <span className="text-[11px] font-medium text-primary-strong/70">Available</span>
                             </div>
                           )}
                         </div>
@@ -581,7 +578,7 @@ const WeeklyTimeGrid = ({
                       const top = slotToPx(event.startMin);
                       const height = Math.max(
                         ((event.endMin - event.startMin) / 60) * HOUR_HEIGHT,
-                        20
+                        24
                       );
                       const ps = event.paymentStatus
                         ? paymentStyles[event.paymentStatus as string]
@@ -617,15 +614,15 @@ const WeeklyTimeGrid = ({
                                 colorStyle,
                                 isConflict && "ring-2 ring-destructive ring-offset-1"
                               )}
-                              style={{ top, height, minHeight: 20 }}
+                              style={{ top, height, minHeight: 24 }}
                             >
                               <div className="flex items-center gap-1">
                                 {isConflict ? (
-                                  <AlertCircle size={10} className="shrink-0 text-destructive" />
+                                  <AlertCircle size={11} className="shrink-0 text-destructive" />
                                 ) : (
-                                  <Icon size={10} className="shrink-0 opacity-60" />
+                                  <Icon size={11} className="shrink-0 opacity-60" />
                                 )}
-                                <span className="text-[10px] font-medium truncate leading-tight">
+                                <span className="text-[11px] font-medium truncate leading-tight">
                                   {event.variant === "kinesiology" && event.clientId ? (
                                     <span
                                       className="cursor-pointer hover:underline"
@@ -640,29 +637,29 @@ const WeeklyTimeGrid = ({
                               </div>
                               {event.subtitle && (
                                 <div className="flex items-center gap-1 mt-0.5">
-                                  <Clock size={8} className="shrink-0 opacity-50" />
-                                  <span className="text-[10px] text-muted-foreground truncate leading-tight">
+                                  <Clock size={10} className="shrink-0 opacity-50" />
+                                  <span className="text-[11px] text-muted-foreground truncate leading-tight">
                                     {event.subtitle}
                                   </span>
                                 </div>
                               )}
                             </a>
                           </TooltipTrigger>
-                          <TooltipContent side="right" className="rounded-xl p-3 shadow-sm border-none w-56 bg-popover">
+                          <TooltipContent side="right" className="rounded-lg p-3 shadow-sm border border-border w-56 bg-popover">
                             <div className="space-y-1.5">
-                              <p className="font-semibold text-foreground text-xs">{event.title}</p>
+                              <p className="font-semibold text-foreground text-[13px]">{event.title}</p>
                               {event.subtitle && (
-                                <p className="text-[10px] text-muted-foreground">{event.subtitle}</p>
+                                <p className="text-[11px] text-muted-foreground">{event.subtitle}</p>
                               )}
-                              <div className="flex items-center justify-between text-[10px] pt-1 border-t border-border/50">
+                              <div className="flex items-center justify-between text-[11px] pt-1 border-t border-border/50 tabular-nums">
                                 <span className="text-muted-foreground">Rate</span>
                                 <span className="font-semibold text-primary-strong">{rateLabel}</span>
                               </div>
-                              <div className="flex items-center justify-between text-[10px]">
+                              <div className="flex items-center justify-between text-[11px] tabular-nums">
                                 <span className="text-muted-foreground">Duration</span>
                                 <span className="font-medium">{durHr.toFixed(1)}h ({durMin}m)</span>
                               </div>
-                              <div className="flex items-center justify-between text-[10px]">
+                              <div className="flex items-center justify-between text-[11px]">
                                 <span className="text-muted-foreground">Type</span>
                                 <span className="font-medium">{event.variant === "voice" ? "Voice" : "FNH"}</span>
                               </div>
@@ -678,7 +675,7 @@ const WeeklyTimeGrid = ({
           </div>
         </div>
 
-        <div className="w-24 shrink-0 border-l border-border flex flex-col items-center justify-start pt-6 gap-3 bg-muted/5">
+        <div className="w-28 shrink-0 border-l border-border flex flex-col items-center justify-start pt-5 gap-3 bg-muted/5">
           <EarningsPanel
             summary={summary}
             voiceRate={voiceRatePerHour}

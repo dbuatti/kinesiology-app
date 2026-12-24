@@ -17,10 +17,10 @@ export function QuickCalibrateTool() {
           subtitle="Standalone pathway logic for quick clinical checks and self-correction."
         />
 
-        <Alert className="bg-chart-primary/10 dark:bg-chart-primary/20 border-chart-primary/20 dark:border-chart-primary/30 rounded-xl">
-          <Info className="h-5 w-5 text-chart-primary" />
-          <AlertDescription className="text-sm text-foreground font-medium">
-            <strong>Note:</strong> This is a sandbox mode. Data generated here is not saved to any specific client record. Use this for rapid testing or personal practice.
+        <Alert className="bg-chart-primary/10 border-chart-primary/20 rounded-xl">
+          <Info className="h-4 w-4 text-primary" />
+          <AlertDescription className="text-[13px] text-foreground">
+            <strong className="font-medium">Note:</strong> This is a sandbox mode. Data generated here is not saved to any specific client record. Use this for rapid testing or personal practice.
           </AlertDescription>
         </Alert>
         
@@ -31,14 +31,14 @@ export function QuickCalibrateTool() {
           }} 
         />
 
-        <div className="p-6 bg-card dark:bg-card text-primary-foreground rounded-xl shadow-lg relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-8 opacity-10">
-            <ShieldCheck size={100} />
+        <div className="p-4 bg-card text-foreground rounded-xl border border-border relative overflow-hidden">
+          <div className="absolute top-0 right-0 p-6 opacity-[0.06]">
+            <ShieldCheck size={80} />
           </div>
-          <h4 className="text-lg font-semibold flex items-center gap-2 mb-2">
-            <ShieldCheck size={20} className="text-primary" /> Clinical Safety
+          <h4 className="text-[13px] font-semibold tracking-tight flex items-center gap-2 mb-1.5">
+            <ShieldCheck size={15} className="text-primary" /> Clinical safety
           </h4>
-          <p className="text-sm text-muted-foreground leading-relaxed relative z-10">
+          <p className="text-[13px] text-muted-foreground leading-relaxed relative z-10">
             Always ensure the system is in a receptive state before applying deep neurological corrections. If the IM remains inhibited after 3 layers, check for SNS dominance.
           </p>
         </div>

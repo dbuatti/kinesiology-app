@@ -153,7 +153,7 @@ export default function FollowUpTab() {
   return (
     <div className="space-y-4 py-2">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="no-scrollbar -mx-1 flex items-center gap-1 overflow-x-auto px-1">
+        <div className="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1">
           {filters.map((f) => (
             <button
               key={f.id}
@@ -161,14 +161,16 @@ export default function FollowUpTab() {
               aria-pressed={filter === f.id}
               onClick={() => setFilter(f.id)}
               className={cn(
-                "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium transition-colors",
-                filter === f.id ? "bg-foreground/[0.07] text-foreground" : "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground",
+                "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium transition-colors",
+                filter === f.id
+                  ? "border-primary/30 bg-primary/10 text-primary-strong"
+                  : "border-border bg-muted/40 text-muted-foreground hover:text-foreground",
                 f.id === "quick_win" && filter !== f.id && "text-primary-strong"
               )}
             >
               {f.icon && <f.icon className="h-3.5 w-3.5" />}
               {f.label}
-              <span className="text-xs tabular-nums opacity-60">{f.count}</span>
+              <span className="text-[12px] tabular-nums opacity-70">{f.count}</span>
             </button>
           ))}
         </div>
@@ -177,7 +179,7 @@ export default function FollowUpTab() {
             type="button"
             aria-pressed={showSnoozed}
             onClick={() => setShowSnoozed((v) => !v)}
-            className="inline-flex h-8 items-center gap-1.5 self-start rounded-lg px-2.5 text-[13px] text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground sm:ml-auto"
+            className="inline-flex h-8 items-center gap-1.5 self-start rounded-lg px-2.5 text-[12px] text-muted-foreground hover:bg-muted/60 hover:text-foreground sm:ml-auto"
           >
             <BellOff className="h-3.5 w-3.5" /> {showSnoozed ? "Hide" : "Show"} {snoozedCount} snoozed
           </button>
@@ -185,7 +187,7 @@ export default function FollowUpTab() {
       </div>
 
       {isEmpty ? (
-        <div className="rounded-2xl border border-border bg-card">
+        <div className="rounded-xl bg-muted/30">
           <EmptyState
             icon={filter === "closed" ? Archive : PartyPopper}
             title={filter === "closed" ? (loadingClosed ? "Loading..." : "No closed people") : (live.length === 0 ? "Everyone’s looked after" : "Nobody in this bucket")}
@@ -193,7 +195,7 @@ export default function FollowUpTab() {
           />
         </div>
       ) : (
-        <ul className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
+        <ul className="overflow-hidden rounded-xl border border-border/70 bg-card shadow-xs">
           {shown.map((c, i) => {
             const voice = isVoiceStudentId(c.id);
             const initials = c.name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("");
@@ -231,9 +233,9 @@ export default function FollowUpTab() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       {voice ? (
-                        <span className="min-w-0 break-words text-sm font-medium leading-snug text-foreground blur-sensitive">{c.name}</span>
+                        <span className="min-w-0 break-words text-[13px] font-medium leading-snug text-foreground blur-sensitive">{c.name}</span>
                       ) : (
-                        <Link to={`/clients/${c.id}/hub`} className="min-w-0 break-words text-sm font-medium leading-snug text-foreground hover:text-primary blur-sensitive">
+                        <Link to={`/clients/${c.id}/hub`} className="min-w-0 break-words text-[13px] font-medium leading-snug text-foreground hover:text-primary blur-sensitive">
                           {c.name}
                         </Link>
                       )}
@@ -262,7 +264,7 @@ export default function FollowUpTab() {
                       asChild
                       size="sm"
                       variant="outline"
-                      className="gap-1.5 border-primary/25 bg-primary/[0.06] text-primary-strong hover:border-primary/40 hover:bg-primary/[0.12] hover:text-primary-strong"
+                      className="h-8 gap-1.5 border-primary/25 bg-primary/[0.06] text-[12px] text-primary-strong hover:border-primary/40 hover:bg-primary/[0.12] hover:text-primary-strong"
                     >
                       <Link to={bookHref}>
                         {c.status === "active" ? <CalendarPlus className="h-3.5 w-3.5" /> : <MessageCircle className="h-3.5 w-3.5" />}
@@ -270,13 +272,13 @@ export default function FollowUpTab() {
                       </Link>
                     </Button>
                     {c.email && (
-                      <Button asChild size="sm" variant="outline" className="w-8 px-0" title={`Email ${c.name}`}>
+                      <Button asChild size="sm" variant="outline" className="h-8 w-8 px-0" title={`Email ${c.name}`}>
                         <Link to={emailHref} aria-label={`Email ${c.name}`}><Mail className="h-3.5 w-3.5" /></Link>
                       </Button>
                     )}
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button size="sm" variant="ghost" className="w-8 px-0 text-muted-foreground" aria-label="More">
+                        <Button size="sm" variant="ghost" className="w-8 px-0 text-muted-foreground" aria-label={`More actions for ${c.name}`} title="More actions">
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>

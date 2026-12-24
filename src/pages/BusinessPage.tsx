@@ -29,16 +29,15 @@ const BusinessPage = ({ tools }: { tools?: string[] } = {}) => {
           controlled Tabs value/onValueChange from outside TabsTrigger, so
           Radix's show/hide logic below is untouched. */}
       {tabs.length > 1 && <HubTabs value={tab} onChange={setTab} tabs={tabs} />}
-      {/* No px/py here — every Tool below already brings its own p-6, and
-          stacking this wrapper's padding on top of that was pure double
-          padding (full-width is the only thing actually needed at this
-          level). */}
+      {/* Standard page padding lives here (same rhythm as Money and the
+          AppLayout pages). The tools inside are plain content and must not
+          add their own page padding. */}
       <TabsContent value="client-audit" className="m-0">
-          <div className="w-full"><ClientAuditTool /></div>
-        </TabsContent>
-        <TabsContent value="marketing" className="m-0">
-          <div className="w-full"><MarketingEngineTool /></div>
-        </TabsContent>
+        <div className="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8"><ClientAuditTool /></div>
+      </TabsContent>
+      <TabsContent value="marketing" className="m-0">
+        <div className="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8"><MarketingEngineTool /></div>
+      </TabsContent>
     </Tabs>
   );
 };

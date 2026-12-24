@@ -160,7 +160,7 @@ const InteractiveIntentionWorksheet = ({ onBack }: { onBack?: () => void }) => {
 
   return (
     <>
-      <div className="h-full overflow-y-auto bg-background print:hidden">
+      <div className="w-full bg-background print:hidden">
         <div className="mx-auto w-full max-w-5xl px-5 py-6 sm:px-8 sm:py-8 lg:px-10">
           {/* Header */}
           <header className="border-b border-border pb-5">

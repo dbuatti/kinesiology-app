@@ -1,6 +1,5 @@
 import { useState, useMemo, useCallback, type DragEvent } from 'react';
 import ConfirmDialog from '@/components/shared/ConfirmDialog';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
   AlertTriangle,
@@ -27,7 +26,6 @@ import { showSuccess, showError } from "@/utils/toast";
 import { cn } from "@/lib/utils";
 import { Client, Appointment } from "@/types/crm";
 import { Link } from "react-router-dom";
-import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface ClientWithAppointments extends Client {
  appointments: Appointment[];
@@ -434,7 +432,7 @@ const TimetableVisualizer = ({ clients }: TimetableVisualizerProps) => {
  <div className="flex flex-col items-center justify-center py-24 space-y-4 text-center">
  <CalendarDays className="text-muted-foreground/40" size={48} />
  <p className="text-sm font-medium text-muted-foreground">No active clients to schedule.</p>
- <p className="text-xs text-muted-foreground/60">Clients seen in the last 30 days or with upcoming appointments will appear here.</p>
+ <p className="text-xs text-muted-foreground">Clients seen in the last 30 days or with upcoming appointments will appear here.</p>
  </div>
  );
  }
@@ -463,7 +461,7 @@ const TimetableVisualizer = ({ clients }: TimetableVisualizerProps) => {
  >
  {isOver ? (
  <div className="w-full h-full flex items-center justify-center pointer-events-none">
- <span className="text-[10px] font-semibold text-primary uppercase tracking-[0.14em]">
+ <span className="text-[11px] font-medium text-primary">
  {isEmpty ? "Drop here" : "Add here"}
  </span>
  </div>
@@ -486,32 +484,32 @@ const TimetableVisualizer = ({ clients }: TimetableVisualizerProps) => {
  className={cn(
  "group flex items-center gap-1 px-1.5 py-1 rounded-lg text-[11px] font-medium border select-none transition-all",
  isLocked ? "cursor-default" : "cursor-grab active:cursor-grabbing",
- isBeingDragged ? "opacity-25 scale-95" : (!isLocked ? "hover:shadow-md hover:scale-[1.02]" : ""),
+ isBeingDragged ? "opacity-25" : (!isLocked ? "hover:border-primary/40" : ""),
  cell.hasConflict
  ? "bg-destructive/10 text-destructive-strong border-destructive/20"
  : isMoved
  ? "bg-muted text-muted-foreground border-border "
  : isManual
- ? "bg-chart-primary/10 text-violet-700 border-violet-200 "
- : "bg-primary/8 text-primary-strong border-primary/15 "
+ ? "border-primary/25 bg-primary/15 text-primary-strong"
+ : "border-primary/20 bg-primary/10 text-primary-strong"
  )}
  title={`${client.name} · $${client.standard_rate ?? 50}/session — drag to move`}
  >
- <GripVertical size={9} className="shrink-0 opacity-30 group-hover:opacity-60" />
+ <GripVertical size={11} className="shrink-0 opacity-40 group-hover:opacity-70" />
  <span className="truncate flex-1 leading-tight">{client.name}</span>
- <span className="shrink-0 text-[10px] font-semibold opacity-50">${client.standard_rate ?? 50}</span>
+ <span className="shrink-0 text-[11px] font-semibold tabular-nums opacity-60">${client.standard_rate ?? 50}</span>
  {isPending && <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" title="Unsaved" />}
- {cell.hasConflict && <AlertTriangle size={9} className="shrink-0 text-destructive" />}
+ {cell.hasConflict && <AlertTriangle size={11} className="shrink-0 text-destructive" />}
  </div>
  );
  })}
  {isEmpty && isDragging && (
  <div className="mx-0.5 h-6 rounded-lg border-2 border-dashed border-primary/20 flex items-center justify-center">
- <span className="text-[10px] font-medium text-primary/30 uppercase tracking-[0.14em]">Drop</span>
+ <span className="text-[11px] font-medium text-primary/50">Drop</span>
  </div>
  )}
  {isEmpty && !isDragging && (
- <span className="block text-center text-xs font-medium text-muted-foreground/30 pt-2">Open</span>
+ <span className="block pt-2 text-center text-[11px] font-medium text-muted-foreground/50">Open</span>
  )}
  </div>
  )}
@@ -526,16 +524,16 @@ const TimetableVisualizer = ({ clients }: TimetableVisualizerProps) => {
  const dailyBreakdown = week === 1 ? earningsSummary.d1 : earningsSummary.d2;
 
  return (
- <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
+ <div className="overflow-hidden rounded-xl border border-border bg-card">
  {/* Week header */}
- <div className="px-5 py-3.5 bg-muted/40 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+ <div className="flex flex-col justify-between gap-2 border-b border-border bg-muted/40 px-4 py-3 sm:flex-row sm:items-center">
  <div className="flex items-center gap-3">
  <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
  <LayoutGrid size={14} className="text-primary" />
  </div>
  <div>
  <h4 className="font-semibold text-sm text-foreground">Week {week}</h4>
- <p className="text-[10px] text-muted-foreground font-medium">
+ <p className="text-[11px] text-muted-foreground">
  {capacity} session{capacity !== 1 ? "s" : ""} · ${fmt(earnings)} revenue · {MAX_WEEKLY_SLOTS - capacity} slot{MAX_WEEKLY_SLOTS - capacity !== 1 ? "s" : ""} open
  </p>
  </div>
@@ -543,9 +541,9 @@ const TimetableVisualizer = ({ clients }: TimetableVisualizerProps) => {
  {/* Per-day earnings pills */}
  <div className="flex gap-1.5 flex-wrap">
  {DAYS.map(day => dailyBreakdown[day] > 0 && (
- <div key={day} className="px-2 py-0.5 rounded-full bg-primary/10 border border-border text-center">
- <span className="text-[10px] font-medium text-muted-foreground block leading-tight">{day.substring(0, 3)}</span>
- <span className="text-[10px] font-semibold text-primary-strong ">${dailyBreakdown[day]}</span>
+ <div key={day} className="rounded-full border border-border bg-primary/10 px-2 py-0.5 text-center">
+ <span className="block text-[11px] font-medium leading-tight text-muted-foreground">{day.substring(0, 3)}</span>
+ <span className="text-[11px] font-semibold tabular-nums text-primary-strong">${dailyBreakdown[day]}</span>
  </div>
  ))}
  </div>
@@ -555,9 +553,9 @@ const TimetableVisualizer = ({ clients }: TimetableVisualizerProps) => {
  <table className="w-full border-collapse">
  <thead>
  <tr className="border-b border-border bg-muted/20">
- <th className="p-3 pl-5 font-semibold text-[10px] uppercase tracking-[0.14em] text-muted-foreground w-24 text-left">Time</th>
+ <th className="w-24 py-2.5 pl-4 pr-3 text-left text-[11px] font-medium text-muted-foreground">Time</th>
  {DAYS.map(day => (
- <th key={day} className="p-3 font-semibold text-[10px] uppercase tracking-[0.14em] text-muted-foreground text-center">
+ <th key={day} className="px-3 py-2.5 text-center text-[11px] font-medium text-muted-foreground">
  {day.substring(0, 3)}
  <span className="hidden sm:inline">{day.substring(3)}</span>
  </th>
@@ -581,7 +579,7 @@ const TimetableVisualizer = ({ clients }: TimetableVisualizerProps) => {
  <div className="flex items-center gap-3">
  <div className="flex-1 h-px bg-border" />
  <span className="text-xs font-medium text-muted-foreground flex items-center gap-1.5 shrink-0">
- <Coffee size={11} /> Lunch Break · 12:00 – 2:00 PM
+ <Coffee size={12} /> Lunch break · 12:00 – 2:00 pm
  </span>
  <div className="flex-1 h-px bg-border" />
  </div>
@@ -607,13 +605,13 @@ const TimetableVisualizer = ({ clients }: TimetableVisualizerProps) => {
  return (
  <div className="space-y-8 animate-in fade-in duration-700">
  {/* Header */}
- <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-6 rounded-xl border border-border shadow-sm">
+ <div className="flex flex-col justify-between gap-4 border-b border-border pb-3 sm:flex-row sm:items-end">
  <div className="space-y-1">
- <h3 className="text-xl font-semibold text-foreground flex items-center gap-2">
- <CalendarDays className="text-primary" size={22} />
- Fortnightly Timetable
+ <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+ <CalendarDays className="text-primary" size={15} />
+ Fortnightly timetable
  </h3>
- <p className="text-xs text-muted-foreground font-medium">
+ <p className="text-xs text-muted-foreground">
  Both weeks shown — drag clients between any slot or week. Sessions 60 min · 15 min buffer · Lunch blocked 12–2 PM.
  </p>
  {isLocked && (
@@ -638,12 +636,7 @@ const TimetableVisualizer = ({ clients }: TimetableVisualizerProps) => {
  localStorage.setItem('timetable_locked', String(next));
  return next;
  })}
-  className={cn(
-  "rounded-xl text-xs font-medium h-9 px-4",
-  isLocked
-  ? "bg-muted hover:bg-muted/80 text-foreground border-none"
-  : "border-border/60"
-  )}
+  className={cn("h-8 rounded-lg px-3 text-xs font-medium") }
  >
  {isLocked
  ? <><Lock size={13} className="mr-1.5" /> Locked</>
@@ -653,66 +646,54 @@ const TimetableVisualizer = ({ clients }: TimetableVisualizerProps) => {
  {!isLocked && pendingSaves.size > 0 && (
  <>
  <Button variant="outline" size="sm" onClick={handleResetAll}
- className="rounded-xl text-xs font-medium h-9 px-4">
+ className="h-8 rounded-lg px-3 text-xs">
  <Undo2 size={13} className="mr-1.5" /> Discard
  </Button>
  <Button size="sm" onClick={handleSaveAll} disabled={isSaving}
- className="rounded-xl text-xs font-medium bg-primary hover:bg-primary/90 text-primary-foreground h-9 px-5">
+ className="h-8 gap-1.5 rounded-lg px-3 text-xs">
  {isSaving ? <Loader2 size={13} className="mr-1.5 animate-spin" /> : <Save size={13} className="mr-1.5" />}
- Save {pendingSaves.size} Change{pendingSaves.size > 1 ? "s" : ""}
+ Save {pendingSaves.size} change{pendingSaves.size > 1 ? "s" : ""}
  </Button>
  </>
  )}
 
  {!isLocked && scheduledData.conflictsList.length > 0 && (
  <Button onClick={() => setIsOptimized(!isOptimized)} size="sm"
-  className={cn(
-  "rounded-xl h-9 px-5 font-semibold text-[11px]",
-  isOptimized
-  ? "bg-primary hover:bg-primary/90 text-primary-foreground "
-  : "bg-muted hover:bg-muted/80 text-foreground "
-  )}>
+  variant={isOptimized ? "outline" : "default"}
+ className="h-8 gap-1.5 rounded-lg px-3 text-xs">
  {isOptimized
- ? <><CheckCircle2 size={13} className="mr-1.5" /> View Original</>
- : <><RefreshCw size={13} className="mr-1.5" /> Auto-Resolve ({scheduledData.conflictsList.length})</>}
+ ? <><CheckCircle2 size={13} /> View original</>
+ : <><RefreshCw size={13} /> Auto-resolve ({scheduledData.conflictsList.length})</>}
  </Button>
  )}
  </div>
  </div>
 
  {/* Fortnightly earnings summary */}
- <div className="grid grid-cols-3 gap-4">
+ <div className="grid grid-cols-1 overflow-hidden rounded-xl border border-border bg-card shadow-xs sm:grid-cols-3">
  {[
  { label: "Week 1", value: earningsSummary.w1, cap: weekCapacity(1), sub: "sessions booked" },
  { label: "Week 2", value: earningsSummary.w2, cap: weekCapacity(2), sub: "sessions booked" },
- ].map(({ label, value, cap, sub }) => (
- <Card key={label} className="border-none shadow-md rounded-xl bg-card overflow-hidden col-span-1">
- <CardContent className="p-5 space-y-2">
+ ].map(({ label, value, cap, sub }, i) => (
+ <div key={label} className={cn("space-y-2 p-4 sm:p-5", i === 1 && "border-t border-border sm:border-l sm:border-t-0")}>
  <div className="flex items-center justify-between">
- <span className="text-xs font-medium text-muted-foreground">{label}</span>
- <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary-strong flex items-center justify-center">
- <DollarSign size={14} />
+ <span className="text-[13px] text-muted-foreground">{label}</span>
+ <DollarSign size={15} className="text-muted-foreground/40" />
  </div>
+ <p className="text-2xl font-semibold tabular-nums text-foreground">${fmt(value)}</p>
+ <p className="text-xs text-muted-foreground">{cap} {sub} · {MAX_WEEKLY_SLOTS} max slots</p>
  </div>
- <h3 className="text-2xl font-semibold text-foreground">${fmt(value)}</h3>
- <p className="text-[10px] text-muted-foreground font-medium">{cap} {sub} · {MAX_WEEKLY_SLOTS} max slots</p>
- </CardContent>
- </Card>
  ))}
- <Card className="border-none shadow-sm rounded-xl bg-primary text-primary-foreground overflow-hidden col-span-1">
- <CardContent className="p-5 space-y-2">
+ <div className="space-y-2 border-t border-border p-4 sm:border-l sm:border-t-0 sm:p-5">
  <div className="flex items-center justify-between">
- <span className="text-[10px] font-semibold uppercase tracking-[0.14em] opacity-70">Fortnightly</span>
- <div className="w-7 h-7 rounded-lg bg-card/10 flex items-center justify-center">
- <Sparkles size={14} />
+ <span className="text-[13px] text-muted-foreground">Fortnightly</span>
+ <Sparkles size={15} className="text-muted-foreground/40" />
  </div>
- </div>
- <h3 className="text-2xl font-semibold">${fmt(earningsSummary.fortnight)}</h3>
- <p className="text-[10px] opacity-70 font-medium">
+ <p className="text-2xl font-semibold tabular-nums text-foreground">${fmt(earningsSummary.fortnight)}</p>
+ <p className="text-xs text-muted-foreground">
  ~${fmt(Math.round(earningsSummary.fortnight * 2.16))}/mo · ~${fmt(Math.round(earningsSummary.fortnight * 26))}/yr
  </p>
- </CardContent>
- </Card>
+ </div>
  </div>
 
  {/* Both week grids */}
@@ -725,104 +706,96 @@ const TimetableVisualizer = ({ clients }: TimetableVisualizerProps) => {
  <div className="flex flex-wrap items-center gap-4 px-1">
  {[
  { cls: "bg-primary/10 border-primary/20", label: "Auto-placed" },
- { cls: "bg-chart-primary/10 border-violet-200 ", label: "Manually moved" },
+ { cls: "bg-primary/15 border-primary/25", label: "Manually moved" },
  { cls: "bg-destructive/10 border-destructive/20", label: "Conflict" },
  ].map(({ cls, label }) => (
- <div key={label} className="flex items-center gap-2 text-[10px] font-medium text-muted-foreground">
+ <div key={label} className="flex items-center gap-2 text-[11px] text-muted-foreground">
  <div className={cn("w-4 h-4 rounded-md border", cls)} />
  {label}
  </div>
  ))}
- <div className="flex items-center gap-2 text-[10px] font-medium text-muted-foreground">
- <span className="w-1.5 h-1.5 rounded-full bg-primary inline-block" />
+ <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+ <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" />
  Unsaved change
  </div>
  </div>
 
  {/* Auto-resolve proposed moves */}
  {isOptimized && optimizedData.proposedMoves.length > 0 && (
- <Card className="border border-border shadow-sm rounded-xl bg-card border border-border overflow-hidden animate-in slide-in-from-top-4 duration-500">
- <CardHeader className="p-6 pb-4 bg-primary/10 border-b border-border ">
- <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
- <div className="space-y-1">
- <CardTitle className="text-base font-semibold text-primary-strong flex items-center gap-2">
- <Sparkles size={18} className="text-primary-strong" /> Auto-Resolved Conflicts
- </CardTitle>
- <CardDescription className="text-primary-strong font-medium">
+ <section className="space-y-3 rounded-xl bg-primary/[0.06] p-4 animate-in fade-in slide-in-from-top-4 duration-500">
+ <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+ <div className="space-y-0.5">
+ <h4 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+ <Sparkles size={15} className="text-primary-strong" /> Auto-resolved conflicts
+ </h4>
+ <p className="text-xs text-muted-foreground">
  {optimizedData.proposedMoves.length} client{optimizedData.proposedMoves.length > 1 ? "s" : ""} moved to open slots.
- </CardDescription>
+ </p>
  </div>
-  <Button onClick={() => setShowApplyConfirm(true)} disabled={applyingMoves}
- className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl h-9 px-6 font-semibold text-[11px] shrink-0">
- {applyingMoves ? <Loader2 className="mr-2 animate-spin" size={13} /> : <CheckCircle2 size={13} className="mr-2" />}
- Apply Schedule
+ <Button onClick={() => setShowApplyConfirm(true)} disabled={applyingMoves}
+ className="h-8 shrink-0 gap-1.5 rounded-lg px-3 text-xs">
+ {applyingMoves ? <Loader2 className="animate-spin" size={13} /> : <CheckCircle2 size={13} />}
+ Apply schedule
  </Button>
  </div>
- </CardHeader>
- <CardContent className="p-5">
- <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+ <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
  {optimizedData.proposedMoves.map(move => (
- <div key={move.clientId} className="p-3.5 bg-muted/30 rounded-xl border border-border space-y-1.5">
- <p className="font-medium text-foreground text-sm">{move.clientName}</p>
- <p className="text-[10px] text-muted-foreground font-medium">
- <span className="text-destructive font-medium">{move.originalDay} {TIME_LABELS[move.originalSlot]} W{move.originalWeek}</span>
+ <div key={move.clientId} className="space-y-1 rounded-lg bg-card p-3">
+ <p className="text-[13px] font-medium text-foreground">{move.clientName}</p>
+ <p className="text-[11px] text-muted-foreground">
+ <span className="font-medium text-destructive">{move.originalDay} {TIME_LABELS[move.originalSlot]} W{move.originalWeek}</span>
  {" → "}
- <span className="text-primary-strong font-medium">{move.newDay} {TIME_LABELS[move.newSlot]} W{move.newWeek}</span>
+ <span className="font-medium text-primary-strong">{move.newDay} {TIME_LABELS[move.newSlot]} W{move.newWeek}</span>
  </p>
- <p className="text-[10px] text-muted-foreground italic">{move.reason}</p>
+ <p className="text-[11px] italic text-muted-foreground">{move.reason}</p>
  </div>
  ))}
  </div>
- </CardContent>
- </Card>
+ </section>
  )}
 
  {/* Bottom info panels */}
- <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+ <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
  {/* Insights */}
- <Card className="border border-border shadow-sm rounded-xl bg-card text-primary-foreground overflow-hidden relative">
- <div className="absolute top-0 right-0 p-6 opacity-[0.06] pointer-events-none"><Sparkles size={96} /></div>
- <CardHeader className="pb-2">
- <CardTitle className="text-sm font-semibold uppercase tracking-[0.14em] text-primary/70 flex items-center gap-2">
- <Sparkles size={15} /> Schedule Insights
- </CardTitle>
- </CardHeader>
- <CardContent className="p-5 pt-0 space-y-2">
- {suggestions.length > 0 ? suggestions.map((s, i) => (
- <div key={i} className="p-3 bg-card/5 rounded-xl border border-primary-foreground/10 flex items-start gap-2.5">
- <Info size={13} className="text-primary/70 shrink-0 mt-0.5" />
- <p className="text-xs text-muted-foreground/60 font-medium leading-relaxed">{s}</p>
- </div>
- )) : (
- <div className="text-center py-8 space-y-2">
- <CheckCircle2 className="mx-auto text-primary-strong/60" size={28} />
- <p className="text-xs font-medium text-muted-foreground/60">Schedule looks great!</p>
+ <div className="rounded-xl border border-border bg-card p-4">
+ <h4 className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-foreground">
+ <Sparkles size={15} className="text-primary" /> Schedule insights
+ </h4>
+ {suggestions.length > 0 ? (
+ <ul className="space-y-2">
+ {suggestions.map((s, i) => (
+ <li key={i} className="flex items-start gap-2.5">
+ <Info size={13} className="mt-0.5 shrink-0 text-muted-foreground" />
+ <p className="text-[13px] leading-relaxed text-muted-foreground">{s}</p>
+ </li>
+ ))}
+ </ul>
+ ) : (
+ <div className="space-y-2 py-6 text-center">
+ <CheckCircle2 className="mx-auto text-muted-foreground/40" size={24} />
+ <p className="text-xs text-muted-foreground">Schedule looks good.</p>
  </div>
  )}
- </CardContent>
- </Card>
+ </div>
 
  {/* Unscheduled drop zone */}
- <Card
+ <div
  className={cn(
- "border-none shadow-sm rounded-xl bg-card overflow-hidden transition-all duration-150",
- dragOverKey === "unscheduled" ? "ring-2 ring-primary/50 bg-primary/5" : ""
+ "overflow-hidden rounded-xl border border-border bg-card transition-all duration-150",
+ dragOverKey === "unscheduled" ? "bg-primary/5 ring-2 ring-primary/50" : ""
  )}
  onDragOver={e => { e.preventDefault(); setDragOverKey("unscheduled"); }}
  onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragOverKey(null); }}
  onDrop={handleDropUnscheduled}
  >
- <CardHeader className="pb-2 border-b border-border bg-muted/30">
- <CardTitle className="text-xs font-medium text-muted-foreground flex items-center gap-2">
+ <div className="flex items-center gap-2 border-b border-border bg-muted/30 px-4 py-2.5 text-xs font-medium text-muted-foreground">
  <User size={13} className="text-primary" />
  Unscheduled ({scheduledData.unscheduled.length})
  {dragOverKey === "unscheduled" && (
- <span className="text-[10px] text-primary font-medium ml-1">· Drop to remove</span>
+ <span className="ml-1 font-medium text-primary">· Drop to remove</span>
  )}
- </CardTitle>
- </CardHeader>
- <CardContent className="p-4">
- <ScrollArea className="h-[180px] pr-2">
+ </div>
+ <div className="p-4">
  {scheduledData.unscheduled.length > 0 ? (
  <div className="space-y-1.5">
  {scheduledData.unscheduled.map(client => (
@@ -832,26 +805,26 @@ const TimetableVisualizer = ({ clients }: TimetableVisualizerProps) => {
  onDragStart={e => handleDragStart(e, client.id)}
  onDragEnd={handleDragEnd}
  className={cn(
- "flex items-center justify-between p-2.5 bg-muted/30 rounded-xl border border-border cursor-grab active:cursor-grabbing select-none group transition-all",
- draggingClientId === client.id ? "opacity-30" : "hover:bg-card hover:shadow-sm hover:border-primary/30"
+ "flex cursor-grab select-none items-center justify-between rounded-lg border border-border bg-muted/30 p-2.5 transition-all active:cursor-grabbing group",
+ draggingClientId === client.id ? "opacity-30" : "hover:border-primary/30 hover:bg-card"
  )}
  >
  <div className="flex items-center gap-2 min-w-0">
  <GripVertical size={12} className="text-muted-foreground shrink-0 opacity-40 group-hover:opacity-70" />
  <span className="text-xs font-medium text-foreground truncate">{client.name}</span>
- <span className="text-[10px] font-semibold text-muted-foreground">${client.standard_rate ?? 50}</span>
+ <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">${client.standard_rate ?? 50}</span>
  {pendingSaves.has(client.id) && <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />}
  </div>
  <div className="flex items-center gap-1 shrink-0 ml-1">
  {client.id in manualPlacements && (
- <Button variant="ghost" size="icon" className="h-6 w-6 rounded-lg hover:bg-destructive/10"
- onClick={() => handleResetPlacement(client.id)} title="Reset">
- <Undo2 size={11} className="text-destructive" />
+ <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg hover:bg-destructive/10"
+ onClick={() => handleResetPlacement(client.id)} title="Reset placement" aria-label="Reset placement">
+ <Undo2 size={12} className="text-destructive" />
  </Button>
  )}
  <Link to={`/clients/${client.id}`}>
- <Button variant="ghost" size="icon" className="h-6 w-6 rounded-lg hover:bg-primary/10" aria-label="Open client profile" title="Open client profile" >
- <ArrowRight size={11} className="text-primary" />
+ <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg hover:bg-primary/10" aria-label="Open client profile" title="Open client profile" >
+ <ArrowRight size={12} className="text-primary" />
  </Button>
  </Link>
  </div>
@@ -859,76 +832,69 @@ const TimetableVisualizer = ({ clients }: TimetableVisualizerProps) => {
  ))}
  </div>
  ) : (
- <div className="text-center py-8 text-muted-foreground text-xs font-medium">
+ <div className="py-8 text-center text-xs text-muted-foreground">
  All active clients are scheduled.
  </div>
  )}
- </ScrollArea>
- </CardContent>
- </Card>
+ </div>
+ </div>
 
  {/* Pending changes log */}
  {Object.keys(manualPlacements).length > 0 ? (
- <Card className="border border-border shadow-sm rounded-xl bg-card overflow-hidden border border-violet-200 ">
- <CardHeader className="pb-2 border-b border-border bg-muted/30">
- <CardTitle className="text-xs font-medium text-muted-foreground flex items-center justify-between gap-2">
+ <div className="overflow-hidden rounded-xl border border-border bg-card">
+ <div className="flex items-center justify-between gap-2 border-b border-border bg-muted/30 px-4 py-2.5 text-xs font-medium text-muted-foreground">
  <span className="flex items-center gap-2">
  <ListChecks size={13} className="text-primary" />
- Pending Changes ({Object.keys(manualPlacements).length})
+ Pending changes ({Object.keys(manualPlacements).length})
  </span>
  {pendingSaves.size > 0 && (
  <button onClick={handleSaveAll} disabled={isSaving}
- className="text-[10px] font-semibold text-primary hover:underline">
+ className="text-[11px] font-medium text-primary hover:underline">
  Save all
  </button>
  )}
- </CardTitle>
- </CardHeader>
- <CardContent className="p-3">
- <ScrollArea className="h-[168px] pr-1">
+ </div>
+ <div className="p-3">
  <div className="space-y-1.5">
  {Object.entries(manualPlacements).map(([clientId, placement]) => {
  const client = activeClients.find(c => c.id === clientId);
  if (!client) return null;
  return (
- <div key={clientId} className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-muted/30 border border-border">
+ <div key={clientId} className="flex items-center justify-between gap-2 rounded-lg border border-border bg-muted/30 p-2.5">
  <div className="min-w-0">
  <p className="font-medium text-foreground text-xs truncate">{client.name}</p>
- <p className="text-[10px] text-muted-foreground font-medium">
+ <p className="text-[11px] text-muted-foreground">
  {placement
  ? `→ ${placement.day} ${TIME_LABELS[placement.slot]} W${placement.week}`
  : "→ Unscheduled"}
  </p>
  </div>
  <Button variant="ghost" size="icon"
- className="h-6 w-6 rounded-lg hover:bg-destructive/10 shrink-0"
+ className="h-7 w-7 shrink-0 rounded-lg hover:bg-destructive/10"
  onClick={() => handleResetPlacement(clientId)}
  aria-label="Reset placement"
  title="Reset placement"
 >
- <Undo2 size={11} className="text-destructive" />
+ <Undo2 size={12} className="text-destructive" />
  </Button>
  </div>
  );
  })}
  </div>
- </ScrollArea>
- </CardContent>
- </Card>
+ </div>
+ </div>
  ) : (
- <Card className="border border-border shadow-sm rounded-xl bg-card overflow-hidden border border-border">
- <CardContent className="p-5 flex flex-col items-center justify-center h-full text-center space-y-2 py-10">
- <ListChecks size={24} className="text-muted-foreground/30" />
+ <div className="flex h-full flex-col items-center justify-center space-y-2 rounded-xl border border-border bg-card px-5 py-8 text-center">
+ <ListChecks size={22} className="text-muted-foreground/40" />
  <p className="text-xs font-medium text-muted-foreground">No manual changes yet.</p>
- <p className="text-[10px] text-muted-foreground/60">Drag clients between slots to rearrange the schedule.</p>
- </CardContent>
- </Card>
+ <p className="text-[11px] text-muted-foreground">Drag clients between slots to rearrange the schedule.</p>
+ </div>
   )}
 
   <ConfirmDialog
     open={showApplyConfirm}
     onOpenChange={setShowApplyConfirm}
-    title="Apply Resolved Schedule"
+    title="Apply resolved schedule"
     description={`Apply auto-resolved schedule for ${optimizedData.proposedMoves.length} client${optimizedData.proposedMoves.length > 1 ? "s" : ""}?`}
     onConfirm={executeApplySchedule}
   />

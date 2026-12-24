@@ -302,7 +302,7 @@ selectConversation: selectConversationBase, startNewChat: startNewChatBase, hand
         style={activeTab === "chat" ? { height: gridHeight ? `${gridHeight}px` : "calc(100vh - 300px)" } : undefined}
       >
         <div className="mb-3 mt-6 flex flex-wrap items-center justify-between gap-2">
-          <TabsList className="min-w-0 overflow-x-auto">
+          <TabsList className="no-scrollbar min-w-0 overflow-x-auto">
             <TabsTrigger value="chat" className="gap-1.5 whitespace-nowrap"><MessageCircle className="h-3.5 w-3.5" /> Chat</TabsTrigger>
             <TabsTrigger value="launch" className="gap-1.5 whitespace-nowrap"><Rocket className="h-3.5 w-3.5" /> Launch</TabsTrigger>
           </TabsList>
@@ -356,14 +356,14 @@ selectConversation: selectConversationBase, startNewChat: startNewChatBase, hand
                   </Button>
                 )}
                 {focusedClient && (
-                  <div className="flex items-center rounded-lg bg-foreground/[0.05] p-[3px]">
+                  <div className="flex items-center rounded-xl bg-muted/60 p-1">
                     {([["chat", MessageCircle, "AI chat"], ["email", Mail, "Email"]] as const).map(([v, Icon, label]) => (
                       <button
                         key={v}
                         onClick={() => setViewMode(v)}
                         className={cn(
-                          "flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium transition-colors",
-                          viewMode === v ? "bg-card text-foreground shadow-sm ring-1 ring-border/70" : "text-muted-foreground hover:text-foreground"
+                          "flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-semibold transition-colors",
+                          viewMode === v ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
                         )}
                       >
                         <Icon className="h-3.5 w-3.5" /> {label}
@@ -396,7 +396,7 @@ selectConversation: selectConversationBase, startNewChat: startNewChatBase, hand
                   email={focusedClient ? focusedPerson?.email || focusedVoiceStudent?.email || null : null}
                 />
                 {viewMode === "email" && focusedClient ? (
-                  <div className="min-h-0 flex-1 pt-3">
+                  <div className="flex min-h-0 flex-1 flex-col pt-3">
                     <ClientEmailThread clientId={focusedClient.id} clientEmail={focusedClient.email} clientName={focusedClient.name} />
                   </div>
                 ) : (

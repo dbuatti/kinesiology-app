@@ -69,20 +69,20 @@ const QuickAssessmentModal = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] rounded-2xl">
+      <DialogContent className="sm:max-w-[500px] rounded-xl">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-semibold flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-primary-foreground ${type === 'bolt' ? 'bg-chart-primary' : 'bg-rose-600'}`}>
-              {type === 'bolt' ? <FlaskConical size={24} /> : <Activity size={24} />}
+          <DialogTitle className="text-xl font-serif font-medium tracking-tight flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 text-primary-strong flex items-center justify-center shrink-0">
+              {type === 'bolt' ? <FlaskConical size={18} /> : <Activity size={18} />}
             </div>
-            Quick {type === 'bolt' ? 'BOLT' : 'Coherence'} Test
+            Quick {type === 'bolt' ? 'BOLT' : 'coherence'} test
           </DialogTitle>
-          <DialogDescription className="font-medium">
-            Performing assessment for <span className="text-foreground font-bold">{clientName}</span>. This will create a new record in the client's history.
+          <DialogDescription className="text-[13px] text-muted-foreground">
+            Performing assessment for <span className="text-foreground font-semibold">{clientName}</span>. This will create a new record in the client's history.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="py-4">
+        <div className="py-3">
           {type === 'bolt' ? (
             <BoltTimer 
               initialScore={null} 
@@ -99,8 +99,8 @@ const QuickAssessmentModal = ({
                 onUpdate={() => {}}
                 onSave={(data) => handleSaveResult(data)}
               />
-              <p className="text-[10px] text-muted-foreground text-center italic">
-                Note: Use the "Save Result" button inside the tool to log the findings.
+              <p className="text-[11px] text-muted-foreground text-center">
+                Use the Save button inside the tool to log the findings.
               </p>
             </div>
           )}

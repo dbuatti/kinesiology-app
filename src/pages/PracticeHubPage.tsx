@@ -99,8 +99,8 @@ const PracticeHubPage = () => {
             <Trophy size={28} className="text-chart-primary" />
           </div>
           <div>
-            <p className="text-sm font-bold text-foreground">Select a practice tool</p>
-            <p className="text-xs text-muted-foreground font-medium mt-1">
+            <p className="text-[13px] font-semibold text-foreground">Select a practice tool</p>
+            <p className="mt-1 text-[13px] text-muted-foreground">
               Self practice, mastery tracking, quiz, and clinical references.
             </p>
           </div>

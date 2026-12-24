@@ -90,7 +90,7 @@ function SlotEvidence({ tools, bookings, bare }: { tools: AssistantToolCall[]; b
       </button>
 
       {open && (
-        <div className="mt-2 space-y-2 rounded-lg border border-border/60 bg-muted/30 p-2.5 text-[11px] leading-relaxed">
+        <div className="mt-2 space-y-2 border-l-2 border-primary/20 pl-2.5 text-[11px] leading-relaxed">
           {failures.length > 0 && (
             <div className="space-y-1">
               {failures.map((t, i) => (
@@ -141,7 +141,7 @@ function SlotEvidence({ tools, bookings, bare }: { tools: AssistantToolCall[]; b
 
           {otherTools.length > 0 && (
             <p className="text-muted-foreground/80">
-              Also ran: <span className="font-mono text-[10px]">{otherTools.join(", ")}</span>
+              Also ran: <span className="font-mono text-[11px]">{otherTools.join(", ")}</span>
             </p>
           )}
         </div>
@@ -227,8 +227,8 @@ export default function BookingProposalCard({ bookings, onResolved, bare, tools 
           const rowBusy = working.has(b);
           return (
             <li key={b.proposal_id || `${b.start_iso}-${b.client_name}`} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
-              <div className="min-w-0 text-sm">
-                <p className="font-semibold text-foreground flex items-center gap-1.5">
+              <div className="min-w-0 text-[13px]">
+                <p className="flex items-center gap-1.5 font-semibold text-foreground">
                   <Icon className={`h-3.5 w-3.5 ${isVoice ? "text-chart-destructive" : "text-chart-purple"}`} />
                   {b.client_name}
                   <span className="text-xs font-normal text-muted-foreground">· {sessionLabel(b)}</span>

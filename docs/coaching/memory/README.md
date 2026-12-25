@@ -7,7 +7,9 @@ time — it is *your* record, not the coach's.
 ## Files
 
 - **`profile.md`** — your living coaching profile. The coach reads it at the
-  start of every session and updates it at the end.
+  start of every session and updates it at the end. It includes a
+  **Candidate beliefs and identities** section: untested hypotheses from your
+  own words, kept separate from anything actually tested or concluded.
 
 ## The contract
 

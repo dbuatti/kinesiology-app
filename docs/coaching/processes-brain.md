@@ -249,6 +249,20 @@ be angry / people will take advantage* → **I'm not safe**).
 narrative → one action, dated. Daily 5 minutes feeling into the new state; one
 irreversible action from it.
 
+**Demo-taught nuances (live app update, 16 Dec 2026):**
+
+- Ask the **opposite belief** up front: "What opposite belief about yourself would
+  you rather have? / What would you like to believe instead?" Refine it until it
+  resonates.
+- **Identity doorway:** if the identity check answers, you may run the identity
+  inside this process rather than handing off. Ask "What kind of person believes
+  [opposite belief]?", feel negative and positive identity, and oscillate until it
+  can't be found. Surface or repeated answers: re-prompt calmly, "Who would that be?"
+- Add "Do you feel the problem will come back in the future?" and, after clearing,
+  "Does it still feel like a problem?"
+- Blank, calm or no intention after integration is okay; don't force it.
+- Live source: `src/lib/belief-shifting.ts` (`STAGE_TIPS`, `COACH_GUIDE`).
+
 **Primary limiting-belief prompts** (Mastery screening candidates — state clearly and
 test only when the hierarchy points to the belief layer; never impose):
 

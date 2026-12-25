@@ -148,6 +148,15 @@ If identity was cleared: identity → belief → original problem, each "still a
 
 "How do you feel now?" · "What are you more conscious of now?" → new narrative → one action, dated. Daily 5 min feeling into the new state; one irreversible action from it.
 
+### Practice nuances from the live app (updated 2026-12-16)
+
+The live Belief Shifting tool (`src/lib/belief-shifting.ts`) and printable worksheet add demo-taught refinements. They do not change the manual spine above.
+
+- Ask the **opposite belief** up front: "What opposite belief about yourself would you rather have? / What would you like to believe instead?" Refine the wording with the person until it resonates.
+- **Identity doorway:** when the identity check returns an answer, you may run the identity inside this process instead of handing off. Ask "What kind of person believes [opposite belief]?", feel negative and positive identity, and oscillate until the belief can't be found. If the answer is surface or repeated, re-prompt calmly: "Who would that be?"
+- Extra checks: "Do you feel the problem will come back in the future?" and, after clearing, "Does it still feel like a problem?" (original-problem re-test).
+- Integration: blank, calm or no intention afterwards is okay; don't force it.
+
 ### Self-screen
 
 State the belief; body-dowse or simply ask "does this feel true, even if I don't want it to?" → "Feel myself believing [belief] — what does it feel like?" → "Feel [that] — what does that feel like?" → "What would I rather feel?" → "What would [preferred] feel like?" → "Feel [that] — what does that feel like?" → "Do I still believe it? Any part of me? In the future? In any scenario?" Re-state the positive. Daily 5–10 minutes. Nick: "when I stopped doing it, my bank account goes down."

@@ -31,11 +31,11 @@ export interface PlanningSettings {
 
 // Starting figures from the practitioner's runway budget (Sept 2026): about
 // $3,370 of living costs a month, which with the tax set-aside is the $3,700
-// target. Lessons: $50 / 30 min, $75 / 45 min, $95 / 60 min, voice or piano.
+// target. Lessons: $50 / 30 min, $80 / 45 min, $100 / 60 min, voice or piano.
 export const DEFAULT_PLANNING: PlanningSettings = {
   livingCosts: 3370,
   addTax: true,
-  rates: { fnh: 95, lesson30: 50, lesson45: 75, lesson60: 95 },
+  rates: { fnh: 95, lesson30: 50, lesson45: 80, lesson60: 100 },
 };
 
 const LOCAL_KEY = "rk_planning_settings";

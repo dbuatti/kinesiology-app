@@ -229,13 +229,13 @@ const WORKFLOWS: Workflow[] = [
     title: "FNH — Cal.com Booking Lifecycle",
     category: "fnh",
     trigger: "Cal.com sends booking lifecycle event (created/cancelled/rescheduled)",
-    triggerDetail: "Cal.com POSTs to {supabase_url}/functions/v1/calcom-webhook. Only processes event type IDs [8072389, 4279898, 5302336, 5927215].",
+    triggerDetail: "Cal.com POSTs to {supabase_url}/functions/v1/calcom-webhook. Only processes event type IDs [8072389, 4279898, 5927215].",
     steps: [
       { type: "webhook", label: "Cal.com webhook fires", desc: "Events: BOOKING_CREATED, BOOKING_CANCELLED, BOOKING_RESCHEDULED. Only handles FNH event types.", badge: "Webhook", badgeColor: "rose", fileRef: "supabase/functions/calcom-webhook/index.ts" },
       { type: "edge-function", label: "calcom-webhook processes event", desc: "BOOKING_CANCELLED → deletes appointment by calcom_booking_id (or time-window email fallback). BOOKING_CREATED → creates/upserts appointment + client. BOOKING_RESCHEDULED → updates status.", badge: "EdgeFn", badgeColor: "amber" },
       { type: "db-write", label: "Upsert/DELETE appointments", desc: "Maintains parity between Cal.com and local Supabase appointments table.", badge: "DB", badgeColor: "slate" },
     ],
-    notes: "Allowed event types: 8072389 (new client $95), 4279898 (existing client $70), 5302336 (Full Price Session $100), 5927215 (Free $0). Pricing is determined by event type ID with Cal.com payment amount override if present.",
+    notes: "Allowed event types: 8072389 (new client $95), 4279898 (existing client $70), 5927215 (Free $0). Pricing is determined by event type ID with Cal.com payment amount override if present.",
   },
   {
     id: "fnh-sync-calcom",
@@ -409,7 +409,7 @@ const EDGE_FUNCTIONS: EdgeFunction[] = [
     dbTables: ["profiles", "clients", "appointments"],
     authGuard: "verify_jwt = false (webhook — Cal.com signature not verified in code, relies on URL secrecy)",
     errorHandling: "Event type not in ALLOWED_EVENT_IDS → silently skip. Cancellation with no matching calcom_booking_id → time-window fallback (10 min window by email).",
-    notes: "ALLOWED_EVENT_IDS = [8072389, 4279898, 5302336, 5927215]. Pricing hardcoded by event type ID with Cal.com payment amount override. Time-window matching: ±60 seconds of startTime for creation events.",
+    notes: "ALLOWED_EVENT_IDS = [8072389, 4279898, 5927215]. Pricing hardcoded by event type ID with Cal.com payment amount override. Time-window matching: ±60 seconds of startTime for creation events.",
   },
   {
     name: "calcom-voice-webhook",
@@ -756,9 +756,10 @@ const NOTION_DB_IDS = [
 const EVENT_TYPE_IDS = [
   { id: 8072389, name: "New Client Session", price: "$95", system: "FNH" },
   { id: 4279898, name: "Existing Client Session", price: "$70", system: "FNH" },
-  { id: 5302336, name: "Full Price Session", price: "$100", system: "FNH" },
   { id: 5927215, name: "Free Session", price: "$0", system: "FNH" },
-  { id: 1945081, name: "Voice Lesson (Default)", price: "Varies", system: "Voice" },
+  { id: 1945081, name: "Voice Lesson (Default)", price: "$100", system: "Voice" },
+  { id: 5925021, name: "Voice Lesson (45 min)", price: "$80", system: "Voice" },
+  { id: 6488157, name: "Voice Lesson (30 min)", price: "$50", system: "Voice" },
 ];
 
 const WorkflowDebuggerPage = () => {

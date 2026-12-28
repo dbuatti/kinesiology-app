@@ -178,7 +178,6 @@ const UnifiedCalendarPage = () => {
     else if (service === "voice45") openVoiceBooking("45");
     else if (service === "voice30") openVoiceBooking("30");
     else if (service === "fnhStandard") { setFnhPrefillPrice(95); setFnhPickOpen(true); }
-    else if (service === "fnhFull") { setFnhPrefillPrice(100); setFnhPickOpen(true); }
     else if (service === "fnhFree") { setFnhPrefillPrice(0); setFnhPickOpen(true); }
   };
 

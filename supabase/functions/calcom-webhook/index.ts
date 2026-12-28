@@ -272,7 +272,6 @@ serve(async (req) => {
     if (String(eventTypeId) === "8072389") priceAmount = 95;
     else if (String(eventTypeId) === "4279898") priceAmount = 70;
     else if (String(eventTypeId) === "5927215") priceAmount = 0;
-    else if (String(eventTypeId) === "5302336") priceAmount = 100;
     else if (eventTypeId) priceAmount = (await resolveEventType(supabase, payload)).price; // a new FNH event type
     if (payload.payment && payload.payment[0]) priceAmount = payload.payment[0].amount / 100;
 

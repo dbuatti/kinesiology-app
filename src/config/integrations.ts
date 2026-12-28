@@ -24,7 +24,7 @@ export const CALCOM_CONFIG = {
   VOICE_EVENT_TYPE_IDS: [1945081, 5925021, 6488157] as const,
   
   // Only these IDs will be processed by the CRM webhooks and sync functions
-  CLINICAL_EVENT_IDS: [8072389, 4279898, 5302336, 5927215],
+  CLINICAL_EVENT_IDS: [8072389, 4279898, 5927215],
 
   EVENT_TYPES: [
     {
@@ -40,13 +40,6 @@ export const CALCOM_CONFIG = {
       price: 70,
       currency: "AUD",
       description: "Neurological kinesiology session for existing clients at their current rate"
-    },
-    {
-      id: "5302336",
-      name: "Full Price Session",
-      price: 100,
-      currency: "AUD",
-      description: "Full price neurological kinesiology session"
     },
     {
       id: "5927215",
@@ -74,10 +67,9 @@ export interface DraftService {
 export const DRAFT_SERVICES: DraftService[] = [
   { id: "8072389", kind: "fnh", label: "FNH · new client $95", durationMin: 60, price: 95 },
   { id: "4279898", kind: "fnh", label: "FNH · existing client $70", durationMin: 60, price: 70 },
-  { id: "5302336", kind: "fnh", label: "FNH · full price $100", durationMin: 60, price: 100 },
   { id: "5927215", kind: "fnh", label: "FNH · community (free)", durationMin: 60, price: 0 },
-  { id: "1945081", kind: "voice", label: "Voice · 60 min", durationMin: 60, price: 95 },
-  { id: "5925021", kind: "voice", label: "Voice · 45 min", durationMin: 45, price: 75 },
+  { id: "1945081", kind: "voice", label: "Voice · 60 min", durationMin: 60, price: 100 },
+  { id: "5925021", kind: "voice", label: "Voice · 45 min", durationMin: 45, price: 80 },
   { id: "6488157", kind: "voice", label: "Voice · 30 min", durationMin: 30, price: 50 },
 ];
 

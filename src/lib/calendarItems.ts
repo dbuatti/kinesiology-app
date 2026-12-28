@@ -156,7 +156,7 @@ export function buildCalendarItems(inputs: CalendarInputs): CalendarItem[] {
     const bookingCost = booking?.cost ?? null;
     const resolvedCost = notionCost ?? bookingCost;
     const resolvedIs30 = resolvedCost != null ? resolvedCost <= 50 : is30;
-    const resolvedIs45 = !resolvedIs30 && (resolvedCost != null ? resolvedCost <= 75 : is45);
+    const resolvedIs45 = !resolvedIs30 && (resolvedCost != null ? resolvedCost <= 80 : is45);
     const resolvedEventTypeId = resolvedIs30 ? "6488157" : resolvedIs45 ? "5925021" : "1945081";
     // Voice paid signal comes from Notion's Payment property OR a voice_bookings row
     // marked paid (covers Stripe + manually-recorded external payments).
@@ -179,7 +179,7 @@ export function buildCalendarItems(inputs: CalendarInputs): CalendarItem[] {
     paid: voicePaid,
     isFree: false,
     // Read voice price: Notion Cost > voice_bookings.cost > event_pricing table > defaults
-    amount: resolvedCost ?? priceFor(resolvedEventTypeId) ?? (resolvedIs30 ? 50 : resolvedIs45 ? 75 : 95),
+    amount: resolvedCost ?? priceFor(resolvedEventTypeId) ?? (resolvedIs30 ? 50 : resolvedIs45 ? 80 : 100),
     calcomUid: booking?.calcom_booking_id ?? null,
     notionLessonId1: booking?.notion_lesson_id_1 ?? null,
     notionLessonId2: booking?.notion_lesson_id_2 ?? null,

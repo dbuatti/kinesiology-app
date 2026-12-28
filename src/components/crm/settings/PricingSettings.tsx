@@ -35,7 +35,7 @@ const PricingSettings = () => {
   });
 
   useEffect(() => {
-    if (data) setRows(data.filter((r) => isRealService(r.slug, r.label)).map((r) => ({ ...r })));
+    if (data) setRows(data.filter((r) => r.active && isRealService(r.slug, r.label)).map((r) => ({ ...r })));
   }, [data]);
 
   const updateRow = (id: number, patch: Partial<DraftRow>) => {

@@ -15,13 +15,12 @@
 export const FNH_EVENT_TYPES: Record<number, { label: string; price: number; durationMin: number }> = {
   8072389: { label: "FNH Neuro-Health Assessment (new client $95)", price: 95, durationMin: 60 },
   4279898: { label: "FNH Neuro-Health Assessment (existing client $70)", price: 70, durationMin: 60 },
-  5302336: { label: "FNH Neuro-Health Session", price: 100, durationMin: 60 },
   5927215: { label: "FNH Community Session", price: 0, durationMin: 60 },
 };
 
 export const VOICE_EVENT_TYPES: Record<number, { label: string; price: number; durationMin: number }> = {
-  1945081: { label: "Voice and Piano Coaching (60 min)", price: 95, durationMin: 60 },
-  5925021: { label: "Voice and Piano Coaching (45 min)", price: 75, durationMin: 45 },
+  1945081: { label: "Voice and Piano Coaching (60 min)", price: 100, durationMin: 60 },
+  5925021: { label: "Voice and Piano Coaching (45 min)", price: 80, durationMin: 45 },
   6488157: { label: "Voice and Piano Coaching (30 min)", price: 50, durationMin: 30 },
 };
 

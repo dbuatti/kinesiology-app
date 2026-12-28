@@ -68,8 +68,8 @@ interface SimpleBookDialogProps {
 }
 
 const EVENT_TYPES = [
-  { key: "60", label: "60 min", eventTypeId: CALCOM_CONFIG.VOICE_EVENT_TYPE_60, price: "$95" },
-  { key: "45", label: "45 min", eventTypeId: CALCOM_CONFIG.VOICE_EVENT_TYPE_45, price: "$75" },
+  { key: "60", label: "60 min", eventTypeId: CALCOM_CONFIG.VOICE_EVENT_TYPE_60, price: "$100" },
+  { key: "45", label: "45 min", eventTypeId: CALCOM_CONFIG.VOICE_EVENT_TYPE_45, price: "$80" },
   { key: "30", label: "30 min", eventTypeId: CALCOM_CONFIG.VOICE_EVENT_TYPE_30, price: "$50" },
 ];
 

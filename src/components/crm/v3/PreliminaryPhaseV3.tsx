@@ -16,7 +16,6 @@ import { ReflexQuickRow } from "@/components/crm/reflex-corrections/ReflexQuickR
 import { useItemCorrections } from "@/components/crm/reflex-corrections/useItemCorrections";
 import {
   reflexCorrectionKey,
-  reflexPriorityKey,
   type ReflexCorrection,
 } from "@/components/crm/reflex-corrections/types";
 import { safeParse } from "@/utils/safe-json";
@@ -654,7 +653,6 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
               updatePriorityPattern(cat, name, nextStatus === 'Clear' ? null : nextStatus, side);
             };
             const reflexCorrections = (pattern as any).reflexCorrections as Record<string, ReflexCorrection[]> | undefined;
-            const priorities = (pattern.priorities ?? {}) as Record<string, string | undefined>;
             // Cranial nerve toggle: when a stim line is marked inhibited, also mark the parent nerve.
             // When a stim line is cleared, un-inhibit the parent if no other stim lines remain inhibited.
             const clearStimPattern = (nerveId: number, side?: 'L' | 'R') => {
@@ -739,9 +737,9 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
                       const trackHolding = trackCorrections.filter((c) => c.holding).length;
                       const trackPriority = groupReflexes.reduce((n, r) => {
                         if (r.isLateralized) {
-                          return n + (priorities[reflexPriorityKey(reflexCorrectionKey(r.name, 'L'))] ? 1 : 0) + (priorities[reflexPriorityKey(reflexCorrectionKey(r.name, 'R'))] ? 1 : 0);
+                          return n + (getPriorityTier("primitiveReflexes", r.name, 'L') ? 1 : 0) + (getPriorityTier("primitiveReflexes", r.name, 'R') ? 1 : 0);
                         }
-                        return n + (priorities[reflexPriorityKey(reflexCorrectionKey(r.name))] ? 1 : 0);
+                        return n + (getPriorityTier("primitiveReflexes", r.name) ? 1 : 0);
                       }, 0);
                       return (
                         <div key={group.num} className="space-y-2">

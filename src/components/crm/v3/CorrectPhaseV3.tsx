@@ -7,7 +7,7 @@ import ProtocolLogSheet from "@/components/crm/corrections/ProtocolLogSheet";
 import { PROTOCOL_FIELDS, PROTOCOL_STEP_MAP, summariseValues, type ProtocolLog, type ProtocolEntry } from "@/data/protocol-log";
 import { getInhibitedFindings, findingLabel } from "@/components/crm/v2/v2-utils";
 import { extractProtocolPathway } from "@/lib/client-log";
-import { findingNameFromPathway } from "@/lib/pathway-finding";
+import { findingNameFromPathway, priorityPathwayValue } from "@/lib/pathway-finding";
 import type { InhibitionPathwayStatus } from "@/components/crm/corrections/CorrectionDockContext";
 import { safeParse } from "@/utils/safe-json";
 import type { PhaseProps } from "@/components/crm/v2/v2-types";
@@ -31,6 +31,10 @@ const LOGGABLE = [
   { id: "subcortical", title: "Subcortical (Autonomic)", group: "Efferent" },
   { id: "emotional", title: "Emotional (Pulse Point)", group: "Efferent" },
 ];
+
+/** Short finding label for correction rows and pathway status. */
+const shortPathway = (value?: string | null): string | undefined =>
+  value ? (findingNameFromPathway(value) ?? value) : undefined;
 
 const hasLiveData = (log?: ProtocolLog) =>
   Object.values(log?.values ?? {}).some((v) =>
@@ -76,7 +80,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
     return appointment.metadata;
   }, [appointment.metadata]);
 
-  const priorityPathway = (meta as Record<string, unknown>)?.priority_pathway as string || "";
+  const priorityPathway = priorityPathwayValue((meta as Record<string, unknown>)?.priority_pathway);
 
   /**
    * The pathway string stamped on corrections: the dock's selected inhibition
@@ -139,7 +143,11 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
           // Planned corrections are recorded but not applied — never count them as logged.
           if (String(values.status ?? "").toLowerCase() === "planned") continue;
           seen.add(entryKey);
-          const pathway = entry?.pathway ?? (typeof values.finding === "string" ? values.finding : undefined) ?? extractProtocolPathway(proc.id, values);
+          const pathway = shortPathway(
+            entry?.pathway
+            ?? (typeof values.finding === "string" ? values.finding : undefined)
+            ?? extractProtocolPathway(proc.id, values),
+          );
           const summary = summariseValues(proc.id, values, { clientBorn: appointment.clients?.born }).join(" · ") || (typeof values.note === "string" && values.note) || "Logged";
           rows.push({
             key: `${proc.id}-${entryKey}`,
@@ -156,13 +164,14 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
         }
 
         if (logKey === proc.id && hasLiveData(log)) {
+          seen.add(`${proc.id}-live`);
           rows.push({
             key: `${proc.id}-live`,
             id: `${proc.id}-live`,
             processId: proc.id,
             processTitle: proc.title,
             group: proc.group,
-            pathway: stampedPathway ?? extractProtocolPathway(proc.id, log.values),
+            pathway: shortPathway(stampedPathway ?? extractProtocolPathway(proc.id, log.values)),
             summary: summariseValues(proc.id, log.values ?? {}, { clientBorn: appointment.clients?.born }).join(" · ") || "In progress",
             savedAt: log.updatedAt,
             live: true,
@@ -187,7 +196,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
         processId: proc.id,
         processTitle: proc.title,
         group: proc.group,
-        pathway: c.finding || c.pathway,
+        pathway: shortPathway(c.finding || c.pathway),
         summary: correctionSummary(c),
         savedAt: c.timestamp || c.updatedAt || c.createdAt,
         live: false,

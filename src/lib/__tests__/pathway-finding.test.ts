@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   findingNameFromPathway,
   isCorrectionProcessName,
+  priorityPathwayValue,
 } from "@/lib/pathway-finding";
 
 describe("findingNameFromPathway", () => {
@@ -24,6 +25,27 @@ describe("findingNameFromPathway", () => {
     expect(findingNameFromPathway("")).toBeNull();
     expect(findingNameFromPathway(null)).toBeNull();
     expect(findingNameFromPathway(undefined)).toBeNull();
+  });
+
+  it("never treats a correction process as a finding", () => {
+    expect(findingNameFromPathway("Mechanoreceptor (Unconscious)")).toBeNull();
+    expect(findingNameFromPathway("Nociceptive (Threat Detection)")).toBeNull();
+  });
+});
+
+describe("priorityPathwayValue", () => {
+  it("keeps a valid finding pathway", () => {
+    expect(priorityPathwayValue("Psoas (R) — Inhibited · Muscle")).toBe(
+      "Psoas (R) — Inhibited · Muscle",
+    );
+    expect(priorityPathwayValue("CUSTOM")).toBe("CUSTOM");
+  });
+
+  it("drops legacy correction processes saved as the pathway", () => {
+    expect(priorityPathwayValue("Mechanoreceptor (Unconscious)")).toBe("");
+    expect(priorityPathwayValue("Nociceptive (Threat Detection)")).toBe("");
+    expect(priorityPathwayValue(null)).toBe("");
+    expect(priorityPathwayValue(undefined)).toBe("");
   });
 });
 

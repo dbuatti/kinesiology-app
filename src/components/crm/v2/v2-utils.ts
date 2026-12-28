@@ -24,6 +24,10 @@ export const parseSideFromName = (fullName: string): { baseName: string; side?: 
 
 export const priorityKey = (catKey: string, fullName: string): string => `${catKey}|${fullName}`;
 
+/** Legacy key written by the old `itemPriorityKey()` helper. */
+export const legacyPriorityKey = (catKey: string, fullName: string): string =>
+  `priority:${catKey}:${fullName}`;
+
 export const stimPriorityKey = (stimKey: string): string => `stim|${stimKey}`;
 
 export type FindingPriority = "priority" | "primary";
@@ -32,6 +36,23 @@ export type FindingPriority = "priority" | "primary";
 export const normalizeFindingPriority = (value: unknown): FindingPriority | null => {
   if (value === "primary" || value === "primary_priority" || value === "primary priority") return "primary";
   if (value === "priority") return "priority";
+  return null;
+};
+
+/** Read a finding's tier from either the current key or legacy key formats. */
+export const getFindingPriority = (
+  priorities: Record<string, string | undefined>,
+  catKey: string,
+  fullName: string,
+): FindingPriority | null => {
+  const current = normalizeFindingPriority(priorities[priorityKey(catKey, fullName)]);
+  if (current) return current;
+  const legacy = normalizeFindingPriority(priorities[legacyPriorityKey(catKey, fullName)]);
+  if (legacy) return legacy;
+  if (catKey === "primitiveReflexes") {
+    const legacyReflex = normalizeFindingPriority(priorities[`reflex:${fullName}`]);
+    if (legacyReflex) return legacyReflex;
+  }
   return null;
 };
 
@@ -77,7 +98,7 @@ export const getInhibitedFindings = (raw: string | object | null | undefined): P
     nerveEntries.forEach(([fullName, status]) => {
       if (!isInhibitedStatus(String(status))) return;
       const { baseName, side } = parseSideFromName(fullName);
-      const priorityLevel = normalizeFindingPriority(priorities[priorityKey(catKey, fullName)]);
+      const priorityLevel = getFindingPriority(priorities, catKey, fullName);
       items.push({
         catKey,
         fullName,

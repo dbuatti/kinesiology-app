@@ -22,6 +22,7 @@ import { PATHWAY_DIRECTION, directionForProcess, directionFromText } from "@/lib
 import { safeParse } from "@/utils/safe-json";
 import { supabase } from "@/integrations/supabase/client";
 import { correctionDisplayText } from "@/lib/corrections";
+import { priorityPathwayValue } from "@/lib/pathway-finding";
 
 /** A correction stored in appointment.metadata.corrections. */
 interface StoredCorrection {
@@ -197,7 +198,7 @@ const AppointmentV2DocView = ({ appointment, history, onBack, hideToolbar, edita
   const hasAnySns = appointment.harmonic_rocking_notes || appointment.t1_reset_notes || appointment.diaphragm_reset_notes || appointment.vagus_nerve_notes || appointment.lymphatic_notes;
 
   const metadata = safeParse<StoredMetadata>(appointment.metadata, {});
-    const priorityPathway = (metadata?.priority_pathway as string) || "";
+    const priorityPathway = priorityPathwayValue(metadata?.priority_pathway);
 
   const correctionsHistory = metadata?.corrections || [];
   const correctionText = correctionDisplayText(appointment);

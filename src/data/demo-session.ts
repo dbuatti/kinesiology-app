@@ -29,6 +29,9 @@ export const demoAppointment = (): AppointmentWithClient => ({
   date: startedMinutesAgo(47),
   tag: "Kinesiology",
   status: "In Progress",
+  is_paid: true,
+  payment_received: false,
+  price_amount: 120,
   notes: "Demo data — nothing on this page is written to a client record.",
   goal: "Sleep through the night without waking at 3am.",
   issue: "Right sacroiliac ache after long sitting; worse since moving house.",
@@ -67,7 +70,7 @@ export const demoAppointment = (): AppointmentWithClient => ({
     priority_pattern: JSON.stringify({
     muscles: {
       "Psoas (R)": "Inhibited",
-      "Glute Max (L)": "Inhibited",
+      "Gluteus Maximus (L)": "Inhibited",
       "Upper Trapezius (R)": "Hypertonic",
       "Sartorius (R)": "Hypertonic",
       "Diaphragm": "Inhibited",
@@ -80,37 +83,37 @@ export const demoAppointment = (): AppointmentWithClient => ({
       "CN III: Oculomotor (R)": "Inhibited",
     },
     brainZones: {
-      "Cerebellum (R)": "Inhibited",
+      "Cerebellum": "Inhibited",
     },
     priorities: {
-      "priority:muscles:Psoas (R)": "primary",
-      "priority:muscles:Glute Max (L)": "priority",
-      "priority:primitiveReflexes:Moro Reflex": "priority",
+      "muscles|Psoas (R)": "primary",
+      "muscles|Gluteus Maximus (L)": "priority",
+      "primitiveReflexes|Moro Reflex": "priority",
     },
     itemCorrections: {
       "muscles:Psoas (R)": [
         { id: "demo-corr-aff-mech", pathway: "mechanoreceptor", direction: "afferent", holding: true, note: "GV16 hold + stretch", details: { finding: "Psoas (R)", direction: "afferent", method: "Hold + intention", retest: "Clears", correctionTimerMinutes: 3, correctionTimerRemainingSeconds: 0, correctionTimerCompleted: true }, createdAt: iso(18), updatedAt: iso(18) },
         { id: "demo-corr-aff-nocio", pathway: "nociceptive", direction: "afferent", holding: true, note: "Mechanical pressure on PSIS", details: { finding: "Psoas (R)", direction: "afferent", method: "Tap 3–5s", retest: "No longer inhibits" }, createdAt: iso(17), updatedAt: iso(17) },
         { id: "demo-corr-aff-phys", pathway: "physiological", direction: "afferent", holding: false, note: "Spindle cell activation", details: { finding: "Psoas (R)", direction: "afferent", method: "TL + tuning fork", retest: "Still inhibits" }, createdAt: iso(16), updatedAt: iso(16) },
-        { id: "demo-corr-eff-cort", pathway: "cortical", direction: "efferent", holding: true, details: { finding: "Psoas (R)", direction: "efferent", zone1: { category: "Cortical", name: "Pre-Frontal Cortex", side: "R" }, zone2: { category: "Subcortical", name: "Cerebellum", side: "" }, method: "Tap 3–5s", pathway: "Muscle → zone 1 → zone 2", retest: "Clears" }, createdAt: iso(15), updatedAt: iso(15) },
-        { id: "demo-corr-eff-sub", pathway: "subcortical", direction: "efferent", holding: true, details: { finding: "Psoas (R)", direction: "efferent", zone1: { category: "Subcortical", name: "Cerebellum", side: "" }, zone2: { category: "Cortical", name: "Motor Cortex M1", side: "R" }, method: "Hold + intention", retest: "Clears", correctionTimerMinutes: 6, correctionTimerRemainingSeconds: 0, correctionTimerCompleted: true }, createdAt: iso(14), updatedAt: iso(14) },
+        { id: "demo-corr-eff-cort", pathway: "cortical", direction: "efferent", holding: true, details: { finding: "Psoas (R)", direction: "efferent", zone1: { category: "Cortical", name: "Pre-Frontal Cortex", side: "L" }, zone2: { category: "Subcortical", name: "Cerebellum", side: "" }, method: "Tap 3–5s", pathway: "Muscle → zone 1 → zone 2", retest: "Clears" }, createdAt: iso(15), updatedAt: iso(15) },
+        { id: "demo-corr-eff-sub", pathway: "subcortical", direction: "efferent", holding: true, details: { finding: "Psoas (R)", direction: "efferent", zone1: { category: "Subcortical", name: "Cerebellum", side: "" }, zone2: { category: "Cortical", name: "Motor Cortex M1", side: "L" }, method: "Hold + intention", retest: "Clears", correctionTimerMinutes: 6, correctionTimerRemainingSeconds: 0, correctionTimerCompleted: true }, createdAt: iso(14), updatedAt: iso(14) },
         { id: "demo-corr-eff-emo", pathway: "emotional", direction: "efferent", holding: true, details: { finding: "Psoas (R)", direction: "efferent", emotion: "Fear", organ: "Kidney", method: "3 min", correctionTimerMinutes: 3, correctionTimerRemainingSeconds: 0, correctionTimerCompleted: true, retest: "Clears" }, createdAt: iso(13), updatedAt: iso(13) },
       ],
-      "muscles:Glute Max (L)": [
-        { id: "demo-corr-glute-nocio", pathway: "nociceptive", direction: "afferent", holding: true, note: "Cleared on retest", details: { finding: "Glute Max (L)", direction: "afferent", method: "Tap 3–5s", retest: "No longer inhibits" }, createdAt: iso(11), updatedAt: iso(11) }
+      "muscles:Gluteus Maximus (L)": [
+        { id: "demo-corr-glute-nocio", pathway: "nociceptive", direction: "afferent", holding: true, note: "Cleared on retest", details: { finding: "Gluteus Maximus (L)", direction: "afferent", method: "Tap 3–5s", retest: "No longer inhibits" }, createdAt: iso(11), updatedAt: iso(11) }
       ],
       "cranialNerves:CN III: Oculomotor (R)": [
         { id: "demo-corr-cn3-mech", pathway: "mechanoreceptor", direction: "afferent", holding: true, details: { finding: "CN III: Oculomotor (R)", direction: "afferent", method: "Hold + intention", retest: "Clears" }, createdAt: iso(10), updatedAt: iso(10) }
       ],
-      "brainZones:Cerebellum (R)": [
-        { id: "demo-corr-cereb-sub", pathway: "subcortical", direction: "efferent", holding: false, details: { finding: "Cerebellum (R)", direction: "efferent", zone1: { category: "Subcortical", name: "Cerebellum", side: "R" }, zone2: { category: "Cortical", name: "Motor Cortex M1", side: "R" }, method: "TL + tuning fork", retest: "Still inhibits" }, createdAt: iso(9), updatedAt: iso(9) }
+      "brainZones:Cerebellum": [
+        { id: "demo-corr-cereb-sub", pathway: "subcortical", direction: "efferent", holding: false, details: { finding: "Cerebellum", direction: "efferent", zone1: { category: "Subcortical", name: "Cerebellum", side: "" }, zone2: { category: "Cortical", name: "Motor Cortex M1", side: "R" }, method: "TL + tuning fork", retest: "Still inhibits" }, createdAt: iso(9), updatedAt: iso(9) }
       ],
       "primitiveReflexes:Moro Reflex": [
         { id: "demo-corr-moro-cort", pathway: "cortical", direction: "efferent", holding: true, details: { finding: "Moro Reflex", direction: "efferent", zone1: { category: "Cortical", name: "Pre-Frontal Cortex", side: "R" }, zone2: { category: "Subcortical", name: "Cerebellum", side: "" }, method: "Tap 3–5s", retest: "Clears" }, createdAt: iso(12), updatedAt: iso(12) }
       ]
     },
   }),
-  modes_balances: "Psoas (R) — GV16 hold + stretch + fork, re-test strong.\nGlute Max (L) — Neurolymphatic + spindle, re-test strong.\nFear Paralysis — ESR + temporal tap, re-test clear.",
+  modes_balances: "Psoas (R) — GV16 hold + stretch + fork, re-test strong.\nGluteus Maximus (L) — Neurolymphatic + spindle, re-test strong.\nFear Paralysis — ESR + temporal tap, re-test clear.",
 
   // Embed
   session_north_star: "Sleep through the night; wake rested.",
@@ -140,36 +143,26 @@ export const demoAppointment = (): AppointmentWithClient => ({
       diaphragm: true,
       vagus: true,
     },
-    priority_pathway: "Mechanoreceptor (Unconscious)",
+    priority_pathway: "Psoas (R) — Inhibited · Muscle",
     corrections: [
-      { pathway: "Mechanoreceptor (Unconscious)", summary: "Psoas (R) — GV16 hold + stretch + fork, re-test strong.", timestamp: iso(18) },
-      { pathway: "Mechanoreceptor (Unconscious)", summary: "Glute Max (L) — Neurolymphatic + spindle, re-test strong.", timestamp: iso(14) },
-      { pathway: "Nociceptive (Physiological)", summary: "Fear Paralysis — ESR + temporal tap, re-test clear.", timestamp: iso(7) },
+      { pathway: "Psoas (R) — Inhibited · Muscle", summary: "Psoas (R) — GV16 hold + stretch + fork, re-test strong.", timestamp: iso(18) },
+      { pathway: "Gluteus Maximus (L) — Inhibited · Muscle", summary: "Gluteus Maximus (L) — Neurolymphatic + spindle, re-test strong.", timestamp: iso(14) },
+      { pathway: "Fear Paralysis Reflex — Inhibited · Primitive Reflex", summary: "Fear Paralysis — ESR + temporal tap, re-test clear.", timestamp: iso(7) },
     ],
-    cleared_findings: ["muscles-Glute Max (L)", "reflexes-Fear Paralysis Reflex"],
+    cleared_findings: ["muscles-Gluteus Maximus (L)", "primitiveReflexes-Fear Paralysis Reflex"],
     protocol_logs: {
       mechanoreceptor: {
-        steps: [1, 2, 3, 4, 5],
-        values: {
-          confirmation: "Afferent facilitates",
-          region: "Right sacroiliac",
-          ligament: "Long posterior sacroiliac",
-          stretch: "Hip flexion + internal rotation",
-          nociceptive: "Mechanical pressure on PSIS",
-          physiological: "Spindle cell activation",
-          corrected: true,
-          retest: "Locks",
-        },
+        steps: [],
+        values: {},
         entries: [
           {
             id: "demo-entry-mechano-1",
+            pathway: "Gluteus Maximus (L) — Inhibited · Muscle",
             values: {
               confirmation: "Afferent facilitates",
               region: "Left ankle",
               ligament: "Anterior talofibular",
               stretch: "Plantarflexion + inversion",
-              nociceptive: "Mechanical pressure on ATFL",
-              physiological: "GTO activation",
               corrected: true,
               retest: "Locks",
             },
@@ -178,13 +171,12 @@ export const demoAppointment = (): AppointmentWithClient => ({
           },
           {
             id: "demo-entry-mechano-2",
+            pathway: "Psoas (R) — Inhibited · Muscle",
             values: {
               confirmation: "Afferent facilitates",
               region: "Right sacroiliac",
               ligament: "Long posterior sacroiliac",
               stretch: "Hip flexion + internal rotation",
-              nociceptive: "Mechanical pressure on PSIS",
-              physiological: "Spindle cell activation",
               corrected: true,
               retest: "Locks",
             },
@@ -193,13 +185,12 @@ export const demoAppointment = (): AppointmentWithClient => ({
           },
           {
             id: "demo-entry-mechano-3",
+            pathway: "Upper Trapezius (R) — Hypertonic · Muscle",
             values: {
               confirmation: "Afferent facilitates",
               region: "Right shoulder",
               ligament: "Coracohumeral",
               stretch: "Extension + external rotation",
-              nociceptive: "Mechanical pressure on CHL",
-              physiological: "GTO activation",
               corrected: true,
               retest: "Locks",
             },
@@ -207,34 +198,24 @@ export const demoAppointment = (): AppointmentWithClient => ({
             savedAt: iso(11),
           },
         ],
-        updatedAt: iso(8),
+        updatedAt: iso(11),
       },
       nociceptive: {
-        steps: [1, 2, 3, 4, 5],
-        values: {
-          confirmation: "Pain referral pattern",
-          region: "Frontal lobe",
-          ligament: "N/A — cranial suture",
-          stretch: "Temporal tap + ESR",
-          nociceptive: "Emotional trigger: overwhelm",
-          physiological: "Temporal suture release",
-          corrected: true,
-          retest: "Locks",
-        },
+        steps: [],
+        values: {},
         entries: [
           {
             id: "demo-entry-nocio-1",
+            pathway: "Psoas (R) — Inhibited · Muscle",
             values: {
-              confirmation: "Pain referral pattern",
-              region: "Frontal lobe",
-              ligament: "N/A — cranial suture",
-              stretch: "Temporal tap + ESR",
-              nociceptive: "Emotional trigger: overwhelm",
-              physiological: "Temporal suture release",
-              corrected: true,
-              retest: "Locks",
+              site: "Right sacroiliac",
+              stimulus: "Joint impact",
+              thalamus: true,
+              stacked: true,
+              integrated: true,
+              retest: "No longer inhibits",
             },
-            steps: [1, 2, 3, 4, 5],
+            steps: [1, 2, 3, 4, 5, 6],
             savedAt: iso(7),
           },
         ],

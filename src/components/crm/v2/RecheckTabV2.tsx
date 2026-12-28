@@ -13,6 +13,7 @@ import { AppointmentWithClient } from "@/types/crm";
 import { CATEGORY_LABELS, categoryTone } from "@/components/crm/v2/categoryConstants";
 import { getInhibitedFindings } from "@/components/crm/v2/v2-utils";
 import { correctionDisplayText } from "@/lib/corrections";
+import { priorityPathwayValue } from "@/lib/pathway-finding";
 import { Search, HelpCircle, Route, CheckCircle2 } from "lucide-react";
 
 interface RecheckItemData {
@@ -53,7 +54,7 @@ const RecheckTabV2 = ({ appointment, history, onUpdate, updatePriorityPattern, s
     return raw;
   }, [appointment.metadata]);
 
-  const priorityPathway = (currentMeta as any)?.priority_pathway || "";
+  const priorityPathway = priorityPathwayValue((currentMeta as any)?.priority_pathway);
 
   const previousSession = useMemo(() => {
     if (!appointment?.date || !history || history.length === 0) return null;

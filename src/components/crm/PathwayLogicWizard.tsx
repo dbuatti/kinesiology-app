@@ -58,9 +58,9 @@ import { EYE_POSITIONS } from '@/data/emotion-data';
 import { safeParse } from '@/utils/safe-json';
 import { format } from 'date-fns';
 import {
+  getFindingPriority,
   isFindingCategory,
   isInhibitedStatus,
-  normalizeFindingPriority,
   priorityKey,
   type FindingPriority,
 } from '@/components/crm/v2/v2-utils';
@@ -174,7 +174,7 @@ const PathwayLogicWizard = ({ onSave, onClearItem, onCancel, priorityPattern, in
     const parsed = safeParse<Record<string, Record<string, string>>>(priorityPattern ?? '', {});
     const priorities = (parsed.priorities ?? {}) as Record<string, string>;
     const levelFor = (catKey: string, name: string) =>
-      normalizeFindingPriority(priorities[priorityKey(catKey, name)]);
+      getFindingPriority(priorities, catKey, name);
 
     const registerSide = (name: string, catKey: string) => {
       const match = name.match(/(.+) \(([LR])\)$/);
@@ -233,8 +233,8 @@ const PathwayLogicWizard = ({ onSave, onClearItem, onCancel, priorityPattern, in
       !items.has(initialFindingName)
     ) {
       const priorityKeyMatch = Object.keys(priorities)
-        .find(key => key.slice(key.indexOf('|') + 1) === initialFindingName);
-      const priorityCategory = priorityKeyMatch?.split('|')[0];
+        .find(key => key.endsWith(`|${initialFindingName}`) || key.endsWith(`:${initialFindingName}`));
+      const priorityCategory = priorityKeyMatch?.split(/[|:]/)[1];
       const patternCategory = priorityCategory ?? Object.entries(parsed).find(([catKey, category]) =>
         catKey !== 'priorities' && isFindingCategory(catKey) &&
         Object.prototype.hasOwnProperty.call(category, initialFindingName)

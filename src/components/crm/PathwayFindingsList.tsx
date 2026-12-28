@@ -44,6 +44,11 @@ const PathwayFindingsList = ({ priorityPattern, className, showOnlyInhibited = t
     const parsed = safeParse(priorityPattern, {} as Record<string, Record<string, any>>);
     const meta = typeof metadata === 'string' ? safeParse<Record<string, any>>(metadata, {}) : ((metadata ?? {}) as Record<string, any>);
     const clearedFindings: string[] = Array.isArray(meta?.cleared_findings) ? meta.cleared_findings : [];
+    const isClearedInMetadata = (category: string, rawKey: string): boolean => {
+      const ids = [`${category}-${rawKey}`];
+      if (category === 'primitiveReflexes') ids.push(`reflexes-${rawKey}`);
+      return ids.some((id) => clearedFindings.includes(id));
+    };
     const records = collectCorrectionRecords({
       priority_pattern: priorityPattern,
       metadata: typeof metadata === "string" ? metadata : JSON.stringify(meta ?? {}),
@@ -72,7 +77,7 @@ const PathwayFindingsList = ({ priorityPattern, className, showOnlyInhibited = t
       entries.forEach(([key, status]) => {
         if (typeof status !== 'string') return;
         const strStatus = status;
-        const isCleared = strStatus.endsWith('_Cleared');
+        const isCleared = strStatus.endsWith('_Cleared') || isClearedInMetadata(category, key);
         const baseStatus = strStatus.replace('_Cleared', '');
 
         if (showOnlyInhibited && isCleared) return;
@@ -84,7 +89,7 @@ const PathwayFindingsList = ({ priorityPattern, className, showOnlyInhibited = t
         const sideMatch = key.match(/\(([LR])\)$/);
         const side = sideMatch ? sideMatch[1] : "";
         const base = getCanonicalName(key);
-        sessionItems.push({ base, side, status: strStatus });
+        sessionItems.push({ base, side, status: isCleared ? `${baseStatus}_Cleared` : strStatus });
       });
 
       // 2. Filter out base items if lateralized ones exist

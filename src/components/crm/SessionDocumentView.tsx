@@ -19,6 +19,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { supabase } from '@/integrations/supabase/client';
 import { useSessionDocumentState } from '@/hooks/useSessionDocumentState';
 import { QuickSessionDialog } from './QuickSessionDialog';
+import { priorityPathwayValue } from '@/lib/pathway-finding';
 
 // Modular Sub-components
 import DocumentSidebar, {  } from './document-view/DocumentSidebar';
@@ -125,7 +126,7 @@ const SessionDocumentView = ({
   // Quick Session dialog state
   const [quickSessionOpen, setQuickSessionOpen] = useState(false);
 
-  const currentPathway = (metadata as any)?.priority_pathway || "";
+  const currentPathway = priorityPathwayValue((metadata as any)?.priority_pathway);
 
   const handleSetPriorityPathway = useCallback(async (pathway: string) => {
     await saveField('metadata', { ...metadata, priority_pathway: pathway });

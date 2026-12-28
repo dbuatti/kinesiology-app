@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import type { ProtocolLog, ProtocolLogPatch } from "@/data/protocol-log";
-import { normalizeFindingPriority, priorityKey } from "@/components/crm/v2/v2-utils";
+import { getFindingPriority, normalizeFindingPriority } from "@/components/crm/v2/v2-utils";
 import { splitCranialNervePattern } from "@/lib/cranial-stim-findings";
 
 export type CorrectionTab = "afferent" | "efferent";
@@ -216,7 +216,7 @@ export const CorrectionDockProvider = ({
     const statusFor = (category: string, key: string, rawStatus: string): InhibitionPathwayStatus => {
       const valLower = rawStatus.toLowerCase();
       const fromPriorities = dockPriorityStatus(
-        normalizeFindingPriority(priorities[priorityKey(category, key)]),
+        getFindingPriority(priorities, category, key),
       );
       if (fromPriorities) return fromPriorities;
       if (valLower === "hypertonic") return "hypertonic";

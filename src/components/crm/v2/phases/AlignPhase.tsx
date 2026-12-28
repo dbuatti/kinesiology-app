@@ -25,6 +25,7 @@ import {
 import type { PhaseProps } from "@/components/crm/v2/v2-types";
 import PriorityTierControl from "@/components/crm/PriorityTierControl";
 import { useCorrectionDock, type CorrectionTab } from "@/components/crm/corrections/CorrectionDockContext";
+import { priorityPathwayValue } from "@/lib/pathway-finding";
 
 interface Finding {
   name: string;
@@ -87,7 +88,7 @@ const AlignPhase = ({ appointment, onUpdate, saveField, updatePriorityPattern, o
     });
   }, [allFindings, showOnlyPriority]);
 
-  const priorityPathway = (meta as any)?.priority_pathway || "";
+  const priorityPathway = priorityPathwayValue((meta as any)?.priority_pathway);
 
   const priorityCount = allFindings.filter(f => f.priorityLevel !== null).length;
   const primaryCount = allFindings.filter(f => f.priorityLevel === 'primary').length;

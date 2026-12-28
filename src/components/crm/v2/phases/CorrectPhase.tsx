@@ -10,6 +10,7 @@ import { PhaseHeader, PhasePanel, SectionHeading, PathwayBanner } from "@/compon
 import { getInhibitedFindings, findingLabel } from "@/components/crm/v2/v2-utils";
 import { safeParse } from "@/utils/safe-json";
 import { correctionDisplayText } from "@/lib/corrections";
+import { priorityPathwayValue } from "@/lib/pathway-finding";
 import type { PhaseProps } from "@/components/crm/v2/v2-types";
 
 const CorrectPhase = ({ appointment, onUpdate, saveField }: PhaseProps) => {
@@ -23,7 +24,7 @@ const CorrectPhase = ({ appointment, onUpdate, saveField }: PhaseProps) => {
     return appointment.metadata;
   }, [appointment.metadata]);
 
-  const priorityPathway = (meta as any)?.priority_pathway || "";
+  const priorityPathway = priorityPathwayValue((meta as any)?.priority_pathway);
   const isCustom = priorityPathway === 'CUSTOM';
 
   useEffect(() => {

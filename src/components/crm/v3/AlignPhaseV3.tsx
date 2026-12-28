@@ -12,6 +12,7 @@ import {
   normalizeFindingPriority,
   type FindingPriority,
 } from "@/components/crm/v2/v2-utils";
+import { priorityPathwayValue } from "@/lib/pathway-finding";
 import { useCranialNerveTests } from "@/hooks/useCranialNerveTests";
 import { CRANIAL_NERVES } from "@/data/cranial-nerve-data";
 import { markedCranialStims, type MarkedCranialStim } from "@/lib/cranial-stim-findings";
@@ -117,7 +118,7 @@ const AlignPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPattern,
     [filteredFindings],
   );
 
-  const priorityPathway = (meta as Record<string, unknown>)?.priority_pathway as string || '';
+  const priorityPathway = priorityPathwayValue((meta as Record<string, unknown>)?.priority_pathway);
   const priorityCount = allFindings.filter(f => f.priorityLevel !== null).length;
   const primaryCount = allFindings.filter(f => f.priorityLevel === 'primary').length;
 

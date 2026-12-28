@@ -10,8 +10,8 @@ import { PATHWAY_DIRECTION, directionForProcess, directionFromText } from "@/lib
 import { clickableProps } from "@/lib/a11y";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuLabel, ContextMenuSeparator, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { ReflexCorrectionModal } from "@/components/crm/reflex-corrections/ReflexCorrectionModal";
-import { itemCorrectionKey, itemPriorityKey, type ItemCorrection, type ReflexCorrectionDirection, type ReflexCorrectionPathway } from "@/components/crm/reflex-corrections/types";
-import { normalizeFindingPriority, type FindingPriority } from "@/components/crm/v2/v2-utils";
+import { itemCorrectionKey, type ItemCorrection, type ReflexCorrectionDirection, type ReflexCorrectionPathway } from "@/components/crm/reflex-corrections/types";
+import { getFindingPriority, legacyPriorityKey, priorityKey, type FindingPriority } from "@/components/crm/v2/v2-utils";
 import { categoryTone } from "@/components/crm/v2/categoryConstants";
 import { collectCorrectionRecords, correctionSummary, removeQuickCorrectionRecord, upsertQuickCorrectionRecord, type CorrectionRecord } from "@/lib/corrections";
 import { showUndo } from "@/utils/toast";
@@ -100,16 +100,24 @@ export default function SessionReportModal({ open, onClose, appointment, updateM
 
   const getPriorityTier = useCallback((finding: Finding): FindingPriority | null => {
     const priorities = (pattern?.priorities ?? {}) as Record<string, string | undefined>;
-    const key = itemPriorityKey(finding.patternCategory, finding.name, finding.side);
-    return normalizeFindingPriority(priorities[key]);
+    const fullName = finding.side ? `${finding.name} (${finding.side})` : finding.name;
+    return getFindingPriority(priorities, finding.patternCategory, fullName);
   }, [pattern]);
 
   const setPriorityTier = useCallback(async (finding: Finding, tier: FindingPriority | null) => {
     const priorities = { ...((pattern?.priorities ?? {}) as Record<string, string | undefined>) };
-    const key = itemPriorityKey(finding.patternCategory, finding.name, finding.side);
+    const fullName = finding.side ? `${finding.name} (${finding.side})` : finding.name;
+    const key = priorityKey(finding.patternCategory, fullName);
+    const legacyKeys = [
+      legacyPriorityKey(finding.patternCategory, fullName),
+      ...(finding.patternCategory === "primitiveReflexes" ? [`reflex:${fullName}`] : []),
+    ];
     if (tier === "primary") {
-      for (const k of Object.keys(priorities)) if (priorities[k] === "primary") priorities[k] = "priority";
+      for (const k of Object.keys(priorities)) {
+        if (!legacyKeys.includes(k) && k !== key && priorities[k] === "primary") priorities[k] = "priority";
+      }
     }
+    legacyKeys.forEach((legacyKey) => delete priorities[legacyKey]);
     if (tier) priorities[key] = tier; else delete priorities[key];
     await patchPattern({ priorities });
   }, [patchPattern, pattern]);
@@ -132,7 +140,9 @@ export default function SessionReportModal({ open, onClose, appointment, updateM
 
   const findings = useMemo(() => {
     const items: Finding[] = [];
-    const clearedSet = new Set<string>(metadata.cleared_findings || []);
+    const clearedSet = new Set<string>(
+      (metadata.cleared_findings || []).map((id) => String(id).replace(/^reflexes-/, "primitiveReflexes-")),
+    );
     const priorities = (pattern?.priorities ?? {}) as Record<string, string | undefined>;
 
     const mk = (type: string, category: string, patternCategory: string, key: string, val: string) => {
@@ -142,7 +152,7 @@ export default function SessionReportModal({ open, onClose, appointment, updateM
       else if (key.includes(' (R)')) { name = key.replace(' (R)', ''); side = 'R'; }
       const findingLabel = side ? `${name} (${side})` : name;
       const correctionEntry = correctionRecords.find((c) => c?.finding === findingLabel || c?.finding === key || c?.name === name);
-      const priorityTier = normalizeFindingPriority(priorities[itemPriorityKey(patternCategory, name, side)]);
+      const priorityTier = getFindingPriority(priorities, patternCategory, key);
       items.push({ type, key, name, status: val, side, category, correction: correctionEntry ? correctionSummary(correctionEntry) : undefined, cleared: clearedSet.has(`${patternCategory}-${key}`), patternCategory, priorityTier });
     };
 

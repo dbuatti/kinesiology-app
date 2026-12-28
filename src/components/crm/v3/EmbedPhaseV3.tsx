@@ -104,7 +104,11 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
   }, [history, appointment.id]);
 
   const clearedFindings: Set<string> = useMemo(() => {
-    return new Set(metadata.cleared_findings || []);
+    return new Set(
+      (metadata.cleared_findings || []).map((id: string) =>
+        String(id).replace(/^reflexes-/, "primitiveReflexes-"),
+      ),
+    );
   }, [metadata]);
 
   const isDemo = appointment.id === DEMO_APPOINTMENT_ID;
@@ -310,7 +314,10 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
         }
         await fetchMuscleTests();
       }
-      const newCleared = (metadata.cleared_findings || []).filter((id: string) => id !== item.id);
+      const legacyId = item.id.replace(/^primitiveReflexes-/, "reflexes-");
+      const newCleared = (metadata.cleared_findings || []).filter(
+        (id: string) => id !== item.id && id !== legacyId,
+      );
       const clearedMuscleStatus = { ...(metadata.cleared_muscle_status || {}) };
       delete clearedMuscleStatus[item.id];
       await saveField('metadata', { ...metadata, cleared_findings: newCleared, cleared_muscle_status: clearedMuscleStatus });

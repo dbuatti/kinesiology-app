@@ -1,12 +1,14 @@
 import { useCallback, useMemo } from "react";
 import { safeParse } from "@/utils/safe-json";
 import {
+  getFindingPriority,
+  legacyPriorityKey,
   normalizeFindingPriority,
+  priorityKey,
   type FindingPriority,
 } from "@/components/crm/v2/v2-utils";
 import {
   itemCorrectionKey,
-  itemPriorityKey,
   reflexCorrectionKey,
   reflexPriorityKey,
   type ItemCorrection,
@@ -69,26 +71,14 @@ export function useItemCorrections(
     return [];
   }, [itemCorrections, legacyReflexCorrections]);
 
-  const isPriority = useCallback((category: string, name: string, side?: "L" | "R") => {
-    const key = itemPriorityKey(category, name, side);
-    if (priorities[key]) return true;
-    if (category === "primitiveReflexes") {
-      const legacy = priorities[reflexPriorityKey(reflexCorrectionKey(name, side))];
-      if (legacy) return true;
-    }
-    return false;
-  }, [priorities]);
-
   /** Three-state tier used by the right-click menu and priority pills. */
   const getPriorityTier = useCallback((category: string, name: string, side?: "L" | "R"): FindingPriority | null => {
-    const direct = normalizeFindingPriority(priorities[itemPriorityKey(category, name, side)]);
-    if (direct) return direct;
-    if (category === "primitiveReflexes") {
-      const legacy = priorities[reflexPriorityKey(reflexCorrectionKey(name, side))];
-      return normalizeFindingPriority(legacy);
-    }
-    return null;
+    return getFindingPriority(priorities, category, reflexCorrectionKey(name, side));
   }, [priorities]);
+
+  const isPriority = useCallback((category: string, name: string, side?: "L" | "R"): boolean => {
+    return getPriorityTier(category, name, side) !== null;
+  }, [getPriorityTier]);
 
   const setPriorityTier = useCallback(async (
     category: string,
@@ -96,10 +86,12 @@ export function useItemCorrections(
     side: "L" | "R" | undefined,
     tier: FindingPriority | null,
   ) => {
-    const key = itemPriorityKey(category, name, side);
-    const legacyKey = category === "primitiveReflexes"
-      ? reflexPriorityKey(reflexCorrectionKey(name, side))
-      : null;
+    const fullName = reflexCorrectionKey(name, side);
+    const key = priorityKey(category, fullName);
+    const legacyKeys = [
+      legacyPriorityKey(category, fullName),
+      ...(category === "primitiveReflexes" ? [reflexPriorityKey(fullName)] : []),
+    ];
     const current = {
       ...((safeParse<Pattern>(appointment.priority_pattern, {}).priorities ?? {}) as Record<string, string | undefined>),
     };
@@ -109,7 +101,7 @@ export function useItemCorrections(
       Object.keys(current).forEach((otherKey) => {
         if (
           otherKey !== key &&
-          otherKey !== legacyKey &&
+          !legacyKeys.includes(otherKey) &&
           normalizeFindingPriority(current[otherKey]) === "primary"
         ) {
           current[otherKey] = "priority";
@@ -117,13 +109,9 @@ export function useItemCorrections(
       });
     }
 
-    if (tier) {
-      current[key] = tier;
-      if (legacyKey) delete current[legacyKey];
-    } else {
-      delete current[key];
-      if (legacyKey) delete current[legacyKey];
-    }
+    legacyKeys.forEach((legacyKey) => delete current[legacyKey]);
+    if (tier) current[key] = tier;
+    else delete current[key];
     await patch({ priorities: current });
   }, [appointment.priority_pattern, patch]);
 
@@ -164,10 +152,12 @@ export function useItemCorrections(
     sides: Array<"L" | "R">,
     tier: FindingPriority | null,
   ) => {
-    const keys = sides.map((side) => itemPriorityKey(category, name, side));
-    const legacyKeys = category === "primitiveReflexes"
-      ? sides.map((side) => reflexPriorityKey(reflexCorrectionKey(name, side)))
-      : [];
+    const fullNames = sides.map((side) => reflexCorrectionKey(name, side));
+    const keys = fullNames.map((fullName) => priorityKey(category, fullName));
+    const legacyKeys = fullNames.flatMap((fullName) => [
+      legacyPriorityKey(category, fullName),
+      ...(category === "primitiveReflexes" ? [reflexPriorityKey(fullName)] : []),
+    ]);
     const current = {
       ...((safeParse<Pattern>(appointment.priority_pattern, {}).priorities ?? {}) as Record<string, string | undefined>),
     };
@@ -184,11 +174,11 @@ export function useItemCorrections(
       });
     }
 
+    legacyKeys.forEach((key) => delete current[key]);
     keys.forEach((key, index) => {
       if (!tier) delete current[key];
       else current[key] = tier === "primary" && index > 0 ? "priority" : tier;
     });
-    legacyKeys.forEach((key) => delete current[key]);
     await patch({ priorities: current });
   }, [appointment.priority_pattern, patch]);
 

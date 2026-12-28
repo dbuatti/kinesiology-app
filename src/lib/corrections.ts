@@ -1,9 +1,10 @@
 import { safeParse } from "@/utils/safe-json";
 import { itemCorrectionKey, type ItemCorrection } from "@/components/crm/reflex-corrections/types";
-import { normalizeFindingPriority, type FindingPriority } from "@/components/crm/v2/v2-utils";
+import { getFindingPriority, type FindingPriority } from "@/components/crm/v2/v2-utils";
 import { directionForProcess, directionFromText, type PathwayDirection } from "@/lib/pathway-direction";
-import { summariseValues, type ProtocolEntry, type ProtocolLog, type ProtocolLogPatch } from "@/data/protocol-log";
+import { PROTOCOL_FIELDS, summariseValues, type ProtocolEntry, type ProtocolLog, type ProtocolLogPatch } from "@/data/protocol-log";
 import type { InhibitionPathwayState, InhibitionPathwayStatus } from "@/components/crm/corrections/CorrectionDockContext";
+import { findingNameFromPathway } from "@/lib/pathway-finding";
 
 export const CORRECTION_MODEL_VERSION = 2;
 
@@ -161,7 +162,8 @@ export function parseFindingLabel(label?: string): { name: string; side?: "L" | 
 }
 
 export function getPriorityTier(priorities: Record<string, string | undefined>, category: string, name: string, side?: "L" | "R"): FindingPriority | null {
-  return normalizeFindingPriority(priorities[`priority:${itemCorrectionKey(category, name, side)}`]);
+  const fullName = side ? `${name} (${side})` : name;
+  return getFindingPriority(priorities, category, fullName);
 }
 
 export function getItemCorrectionsForFinding(itemCorrections: Record<string, ItemCorrection[]>, category: string, name: string, side?: "L" | "R"): ItemCorrection[] {
@@ -187,6 +189,15 @@ export function correctionSummary(
 ): string {
   const d: Record<string, unknown> = isObj(c?.details) ? c.details : (isObj(c?.values) ? c.values : {});
   const finding = typeof c?.finding === "string" ? c.finding : undefined;
+  const planned = c?.applied === false || c?.status === "planned";
+  const processId = typeof c?.processId === "string" ? c.processId : undefined;
+  if (processId && PROTOCOL_FIELDS[processId]) {
+    const protocolParts = summariseValues(processId, d);
+    if (protocolParts.length > 0) {
+      if (planned) protocolParts.push("Planned");
+      return [finding, ...protocolParts].filter(Boolean).join(" · ");
+    }
+  }
   const parts: string[] = [];
   if (finding) parts.push(finding);
   const z1 = isObj(d.zone1) ? d.zone1 : null;
@@ -200,7 +211,6 @@ export function correctionSummary(
   if (d.retest) parts.push(String(d.retest));
   if (d.emotion) parts.push(String(d.emotion));
   if (d.organ) parts.push(String(d.organ));
-  const planned = c?.applied === false || c?.status === "planned";
   if (planned) parts.push("Planned");
   if (parts.length) return parts.join(" · ");
   const s = typeof c?.summary === "string" ? c.summary : "";
@@ -281,7 +291,12 @@ function recordFromMetadata(c: unknown): CorrectionRecord | null {
 function recordFromProtocol(processId: string, log: ProtocolLog, entry: ProtocolEntry, _live = false, clientBorn?: string | Date | null): CorrectionRecord | null {
   if (!entry) return null;
   const values: Record<string, unknown> = isObj(entry.values) ? entry.values : {};
-  const finding = typeof values.finding === "string" ? values.finding : typeof entry.pathway === "string" ? entry.pathway : undefined;
+  const rawFinding = typeof values.finding === "string"
+    ? values.finding
+    : typeof entry.pathway === "string"
+      ? entry.pathway
+      : undefined;
+  const finding = rawFinding ? (findingNameFromPathway(rawFinding) ?? rawFinding) : undefined;
   const parsed = parseFindingLabel(finding);
   const summary = summariseValues(processId, values, { clientBorn }).join(" · ") || (typeof values.note === "string" ? values.note : "") || "Logged";
   // Legacy JSON entries may carry a category the ProtocolEntry type doesn't declare.

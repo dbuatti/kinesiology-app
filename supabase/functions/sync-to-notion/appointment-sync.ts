@@ -18,7 +18,163 @@ const PLANNER_DB_ID = "11caad21cd0980d8a3eeeffb27fc43c0";
 const VOICE_LESSONS_DB_1_ID = "8d6369c637c8425fb007adf2618e576";
 const VOICE_CLIENTS_DB_ID = "af3e38f400d84dc8975eff4b6269157b";
 
+// A single appointment can be sent here by the database trigger, the 15-minute
+// sync-missing-appointments sweep and a manual sync at the same time. Claim a
+// short-lived row lock in Supabase before doing any Notion work so only one run
+// can create pages; the others wait and then re-read the saved Notion ids.
+const SYNC_LOCK_TTL_MS = 2 * 60 * 1000;
+const SYNC_LOCK_WAIT_MS = 25 * 1000;
+const SYNC_LOCK_POLL_MS = 400;
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const makeLockToken = () => {
+  try {
+    return crypto.randomUUID();
+  } catch {
+    return `lock-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  }
+};
+
+const isMissingLockColumnError = (error: any) => {
+  const code = String(error?.code || "");
+  const text = `${error?.message || ""} ${error?.details || ""}`.toLowerCase();
+  return code === "42703" || code === "PGRST204" || text.includes("notion_sync_lock");
+};
+
+const claimAppointmentSyncLock = async (supabase: any, appId: string) => {
+  const token = makeLockToken();
+  const deadline = Date.now() + SYNC_LOCK_WAIT_MS;
+
+  while (true) {
+    const now = new Date();
+    const staleBefore = new Date(now.getTime() - SYNC_LOCK_TTL_MS).toISOString();
+    const { data, error } = await supabase
+      .from("appointments")
+      .update({ notion_sync_lock_token: token, notion_sync_locked_at: now.toISOString() })
+      .eq("id", appId)
+      .or(`notion_sync_lock_token.is.null,notion_sync_locked_at.lt.${staleBefore}`)
+      .select("id");
+
+    if (error) {
+      if (isMissingLockColumnError(error)) {
+        console.warn(`[appointment-sync] notion_sync_lock columns are missing; apply migration 0224. Continuing with Notion dedup only.`);
+        return { token, locked: true, lockSupported: false };
+      }
+      throw new Error(`Failed to claim appointment sync lock: ${error.message}`);
+    }
+
+    if (Array.isArray(data) && data.length > 0) {
+      return { token, locked: true, lockSupported: true };
+    }
+
+    if (Date.now() >= deadline) {
+      return { token, locked: false, lockSupported: true };
+    }
+
+    await sleep(SYNC_LOCK_POLL_MS);
+  }
+};
+
+const releaseAppointmentSyncLock = async (supabase: any, appId: string, token: string, supported: boolean) => {
+  if (!supported) return;
+  try {
+    const { error } = await supabase
+      .from("appointments")
+      .update({ notion_sync_lock_token: null, notion_sync_locked_at: null })
+      .eq("id", appId)
+      .eq("notion_sync_lock_token", token);
+    if (error) console.warn(`[appointment-sync] Failed to release sync lock for appointment ${appId}:`, error.message);
+  } catch (err) {
+    console.warn(`[appointment-sync] Failed to release sync lock for appointment ${appId}:`, err?.message || err);
+  }
+};
+
+// Reads the page body and looks for the CRM appointment link added on create.
+// Date + client alone is not enough: a client can legitimately have a completed
+// appointment and a cancelled duplicate on the same day.
+const fetchPageAppointmentIdentity = async (pageId: string, notionHeaders: any, appId: string) => {
+  let cursor: string | undefined;
+  let hasAnyAppointmentLink = false;
+
+  for (let page = 0; page < 5; page++) {
+    const url = new URL(`https://api.notion.com/v1/blocks/${pageId}/children`);
+    url.searchParams.set("page_size", "100");
+    if (cursor) url.searchParams.set("start_cursor", cursor);
+
+    const res = await fetchWithRetry(url.toString(), { method: "GET", headers: notionHeaders });
+    if (!res.ok) return { matches: false, hasAnyAppointmentLink: false };
+    const data = await res.json().catch(() => ({}));
+
+    for (const block of data.results || []) {
+      const richText = block?.type && block[block.type]?.rich_text ? block[block.type].rich_text : [];
+      for (const item of richText || []) {
+        const href = item?.href || item?.text?.link?.url || "";
+        const content = item?.plain_text || item?.text?.content || "";
+        const combined = `${href} ${content}`;
+        if (!combined.includes("/appointments/")) continue;
+        hasAnyAppointmentLink = true;
+        if (combined.includes(`/appointments/${appId}`)) {
+          return { matches: true, hasAnyAppointmentLink: true };
+        }
+      }
+    }
+
+    if (!data.has_more || !data.next_cursor) break;
+    cursor = data.next_cursor;
+  }
+
+  return { matches: false, hasAnyAppointmentLink };
+};
+
+const pickExistingPageForAppointment = async (
+  candidates: any[],
+  notionHeaders: any,
+  appId: string,
+  titlePropName: string | null,
+  expectedTitle: string,
+) => {
+  const legacyMatches: any[] = [];
+
+  for (const candidate of candidates) {
+    if (!candidate?.id) continue;
+    const identity = await fetchPageAppointmentIdentity(candidate.id, notionHeaders, appId);
+    if (identity.matches) return candidate;
+    // Older pages may predate the CRM link block. Only adopt one of those when
+    // it is the sole title match and no other appointment link is present.
+    if (!identity.hasAnyAppointmentLink && titlePropName) {
+      const title = extractNotionPropertyValue(candidate.properties?.[titlePropName]);
+      if (title && String(title).trim() === expectedTitle.trim()) legacyMatches.push(candidate);
+    }
+  }
+
+  return legacyMatches.length === 1 ? legacyMatches[0] : null;
+};
+
 export const syncSingleAppointment = async (appId: string, supabase: any, notionHeaders: any, origin: string) => {
+  const lock = await claimAppointmentSyncLock(supabase, appId);
+  if (!lock.locked) {
+    console.warn(`[appointment-sync] Sync already in progress for appointment ${appId}; skipping create.`);
+    const { data: current } = await supabase
+      .from("appointments")
+      .select("notion_page_id, notion_link")
+      .eq("id", appId)
+      .maybeSingle();
+    return {
+      id: current?.notion_page_id || null,
+      url: current?.notion_link || null,
+      skipped: true,
+    };
+  }
+
+  try {
+    return await performAppointmentSync(appId, supabase, notionHeaders, origin);
+  } finally {
+    await releaseAppointmentSyncLock(supabase, appId, lock.token, lock.lockSupported);
+  }
+};
+
+const performAppointmentSync = async (appId: string, supabase: any, notionHeaders: any, origin: string) => {
   // Fetch full appointment details including client
   const { data: appointment, error: appError } = await supabase
     .from('appointments')
@@ -136,6 +292,12 @@ export const syncSingleAppointment = async (appId: string, supabase: any, notion
     statusPropType === 'status' ? { status: { name } } : { select: { name } };
 
   const isCancelled = String(appointment.status || '').toLowerCase() === 'cancelled';
+  // A completed or paid session did happen, so a later cancellation keeps its
+  // CH/OPCH status. Everything else that is cancelled must never create or keep
+  // a Planner (The Plan) income row.
+  const sessionHappened = Boolean(appointment.payment_received)
+    || String(appointment.status || '').toLowerCase() === 'completed';
+  const suppressPlannerRow = isCancelled && !sessionHappened;
 
   const wantedStatusCode = (appointment.payment_received ? 'OPCH'
     : String(appointment.status || '').toLowerCase() === 'completed' ? 'CH'
@@ -311,8 +473,9 @@ export const syncSingleAppointment = async (appId: string, supabase: any, notion
   }
 
   // Guard against duplicates: before creating, query Notion for existing pages
-  // matching this date + client relation. If found, adopt and update that page
-  // instead of creating a new one.
+  // matching this date + client relation, then verify the page really belongs
+  // to this appointment (via its CRM link). If found, adopt and update that
+  // page instead of creating a new one.
   if (!mainPageId) {
     const dedupFilters = [];
     if (appointment.date) {
@@ -332,13 +495,20 @@ export const syncSingleAppointment = async (appId: string, supabase: any, notion
       const dedupRes = await fetchWithRetry(`https://api.notion.com/v1/databases/${targetMainDbId}/query`, {
         method: 'POST',
         headers: notionHeaders,
-        body: JSON.stringify({ filter: { and: dedupFilters }, page_size: 5 })
+        body: JSON.stringify({ filter: { and: dedupFilters }, page_size: 10 })
       });
       if (dedupRes.ok) {
         const dedupData = await dedupRes.json();
-        if (dedupData.results?.length > 0) {
-          const existing = dedupData.results[0];
-          console.log(`[appointment-sync] Dedup match — updating existing Main page: ${existing.id}`);
+        const mainTitleProp = findSchemaProperty(mainSchema, ['Name', 'Title', 'Appointment']);
+        const existing = await pickExistingPageForAppointment(
+          dedupData.results || [],
+          notionHeaders,
+          appId,
+          mainTitleProp?.name || null,
+          appointmentName,
+        );
+        if (existing) {
+          console.log(`[appointment-sync] Dedup match - updating existing Main page: ${existing.id}`);
           mainPageId = existing.id;
           mainPageUrl = existing.url;
           const filteredClinical = filterClinicalAgainstNotion(existing.properties || {});
@@ -358,6 +528,8 @@ export const syncSingleAppointment = async (appId: string, supabase: any, notion
             const updData = await updRes.json();
             mainPageUrl = updData.url;
           }
+        } else if ((dedupData.results || []).length > 0) {
+          console.log(`[appointment-sync] Existing page(s) on this date belong to another appointment; creating a separate Main page.`);
         }
       }
     }
@@ -688,57 +860,170 @@ export const syncSingleAppointment = async (appId: string, supabase: any, notion
 
   // 7. Client relation for Planner DB.
   // FNH sessions link via Client (Kin); voice/piano lessons via Voice Students
-  // (same Planner/Finance DB, different relation — mirrors voice-schedule-lesson).
+  // (same Planner/Finance DB, different relation - mirrors voice-schedule-lesson).
+  let plannerRelationPropName: string | null = null;
+  let plannerRelationPageId: string | null = null;
   if (isVoiceLesson) {
     const voiceRelProp = findSchemaProperty(plannerSchema, ['Voice Students', 'Voice Student', 'Student', 'Students']);
     if (voiceRelProp && voiceClientPageId) {
       console.log(`[appointment-sync] Linking planner page to voice student: ${voiceClientPageId} via property: ${voiceRelProp.name}`);
       plannerProps[voiceRelProp.name] = { relation: [{ id: voiceClientPageId }] };
+      plannerRelationPropName = voiceRelProp.name;
+      plannerRelationPageId = voiceClientPageId;
     }
   } else {
     const clientKinProp = findSchemaProperty(plannerSchema, ['Client (Kin)', 'Client', 'Client Name', 'Client Profile', 'Linked Client']);
     if (clientKinProp && clientPageId) {
       console.log(`[appointment-sync] Linking planner page to client: ${clientPageId} via property: ${clientKinProp.name}`);
       plannerProps[clientKinProp.name] = { relation: [{ id: clientPageId }] };
+      plannerRelationPropName = clientKinProp.name;
+      plannerRelationPageId = clientPageId;
     }
   }
 
-  let plannerPageId = appointment.notion_planner_id;
-
-  // Try updating existing Planner page if ID exists
-  if (plannerPageId) {
-    console.log(`[appointment-sync] Updating existing Planner page: ${plannerPageId}`);
-    const updateRes = await fetchWithRetry(`https://api.notion.com/v1/pages/${plannerPageId}`, {
-      method: 'PATCH',
-      headers: notionHeaders,
-      body: JSON.stringify({ properties: plannerProps })
-    });
-
-    if (!updateRes.ok) {
-      const errData = await updateRes.json();
-      console.warn(`[appointment-sync] Failed to update existing Planner page, will recreate:`, errData);
-      plannerPageId = null; // Reset to trigger recreation
+  const plannerPageChildren = [
+    {
+      object: "block",
+      type: "paragraph",
+      paragraph: {
+        rich_text: [
+          { text: { content: "Open in CRM: " }, annotations: { bold: true } },
+          {
+            text: {
+              content: `${origin}/appointments/${appointment.id}`,
+              link: { url: `${origin}/appointments/${appointment.id}` }
+            }
+          }
+        ]
+      }
     }
-  }
+  ];
 
-  // Create new Planner page if not exists or update failed
-  if (!plannerPageId) {
-    console.log(`[appointment-sync] Creating new Planner page in DB: ${PLANNER_DB_ID}`);
-    const createRes = await fetchWithRetry('https://api.notion.com/v1/pages', {
+  const queryPlannerCandidatesForAppointment = async (): Promise<any[]> => {
+    const filters = [];
+    if (appointment.date && dateProp) {
+      filters.push({
+        property: dateProp.name,
+        date: { equals: appointment.date.split("T")[0] }
+      });
+    }
+    if (plannerRelationPropName && plannerRelationPageId) {
+      filters.push({
+        property: plannerRelationPropName,
+        relation: { contains: plannerRelationPageId }
+      });
+    }
+    if (filters.length === 0) return [];
+
+    const res = await fetchWithRetry(`https://api.notion.com/v1/databases/${PLANNER_DB_ID}/query`, {
       method: 'POST',
       headers: notionHeaders,
       body: JSON.stringify({
-        parent: { database_id: PLANNER_DB_ID },
-        properties: plannerProps
+        filter: filters.length === 1 ? filters[0] : { and: filters },
+        page_size: 25
       })
     });
+    if (!res.ok) {
+      console.warn(`[appointment-sync] Planner dedup query failed:`, await res.json().catch(() => ({})));
+      return [];
+    }
+    const data = await res.json();
+    return data.results || [];
+  };
 
-    if (!createRes.ok) {
-      const errData = await createRes.json();
-      console.warn(`[appointment-sync] Failed to create Planner page:`, errData);
-    } else {
-      const createData = await createRes.json();
-      plannerPageId = createData.id;
+  let plannerPageId = appointment.notion_planner_id;
+
+  if (suppressPlannerRow) {
+    console.log(`[appointment-sync] Appointment is cancelled; archiving Planner page and skipping income row.`);
+    const idsToArchive = new Set<string>();
+    if (plannerPageId) idsToArchive.add(plannerPageId);
+
+    // Also catch orphan Planner duplicates from an earlier failed write-back:
+    // only archive pages whose CRM link identifies this exact appointment.
+    const candidates = await queryPlannerCandidatesForAppointment();
+    for (const candidate of candidates) {
+      if (!candidate?.id || idsToArchive.has(candidate.id)) continue;
+      const identity = await fetchPageAppointmentIdentity(candidate.id, notionHeaders, appId);
+      if (identity.matches) idsToArchive.add(candidate.id);
+    }
+
+    const failedArchiveIds: string[] = [];
+    for (const pageId of idsToArchive) {
+      const archiveRes = await fetchWithRetry(`https://api.notion.com/v1/pages/${pageId}`, {
+        method: 'PATCH',
+        headers: notionHeaders,
+        body: JSON.stringify({ archived: true })
+      });
+      if (!archiveRes.ok && archiveRes.status !== 404) {
+        console.warn(`[appointment-sync] Failed to archive Planner page ${pageId} for cancelled appointment:`, await archiveRes.json().catch(() => ({})));
+        failedArchiveIds.push(pageId);
+      }
+    }
+    // Keep a pointer only to a page that failed to archive, so a later sync retries it.
+    plannerPageId = failedArchiveIds.length > 0 ? failedArchiveIds[0] : null;
+  } else {
+    // Try updating existing Planner page if ID exists
+    if (plannerPageId) {
+      console.log(`[appointment-sync] Updating existing Planner page: ${plannerPageId}`);
+      const updateRes = await fetchWithRetry(`https://api.notion.com/v1/pages/${plannerPageId}`, {
+        method: 'PATCH',
+        headers: notionHeaders,
+        body: JSON.stringify({ properties: plannerProps })
+      });
+
+      if (!updateRes.ok) {
+        const errData = await updateRes.json();
+        console.warn(`[appointment-sync] Failed to update existing Planner page, will recreate:`, errData);
+        plannerPageId = null; // Reset to trigger recreation
+      }
+    }
+
+    // Missing planner id: look for an existing Planner page for this exact
+    // appointment (for example after a crash between create and write-back).
+    if (!plannerPageId) {
+      const candidates = await queryPlannerCandidatesForAppointment();
+      const existing = await pickExistingPageForAppointment(
+        candidates,
+        notionHeaders,
+        appId,
+        titleProp?.name || "Title",
+        appointmentName,
+      );
+      if (existing) {
+        console.log(`[appointment-sync] Dedup match - updating existing Planner page: ${existing.id}`);
+        plannerPageId = existing.id;
+        const updRes = await fetchWithRetry(`https://api.notion.com/v1/pages/${plannerPageId}`, {
+          method: 'PATCH',
+          headers: notionHeaders,
+          body: JSON.stringify({ properties: plannerProps })
+        });
+        if (!updRes.ok) {
+          console.warn(`[appointment-sync] Dedup update failed for Planner page, will try creating:`, await updRes.json().catch(() => ({})));
+          plannerPageId = null;
+        }
+      }
+    }
+
+    // Create new Planner page if not exists or update failed
+    if (!plannerPageId) {
+      console.log(`[appointment-sync] Creating new Planner page in DB: ${PLANNER_DB_ID}`);
+      const createRes = await fetchWithRetry('https://api.notion.com/v1/pages', {
+        method: 'POST',
+        headers: notionHeaders,
+        body: JSON.stringify({
+          parent: { database_id: PLANNER_DB_ID },
+          properties: plannerProps,
+          children: plannerPageChildren
+        })
+      });
+
+      if (!createRes.ok) {
+        const errData = await createRes.json();
+        console.warn(`[appointment-sync] Failed to create Planner page:`, errData);
+      } else {
+        const createData = await createRes.json();
+        plannerPageId = createData.id;
+      }
     }
   }
 

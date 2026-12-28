@@ -1158,8 +1158,8 @@ serve(async (req) => {
 
       const { data: pending, error: pendingError } = await supabase
         .from('appointments')
-        .select('id, date, status, clients (name, is_practitioner)')
-        .is('notion_page_id', null)
+        .select('id, date, status, notion_page_id, notion_planner_id, clients (name, is_practitioner)')
+        .or('notion_page_id.is.null,and(notion_planner_id.is.null,status.neq.Cancelled)')
         .gte('date', since)
         .order('date', { ascending: true })
         .limit(limit);

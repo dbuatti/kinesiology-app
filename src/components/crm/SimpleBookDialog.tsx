@@ -70,7 +70,6 @@ interface SimpleBookDialogProps {
 const EVENT_TYPES = [
   { key: "60", label: "60 min", eventTypeId: CALCOM_CONFIG.VOICE_EVENT_TYPE_60, price: "$100" },
   { key: "45", label: "45 min", eventTypeId: CALCOM_CONFIG.VOICE_EVENT_TYPE_45, price: "$80" },
-  { key: "30", label: "30 min", eventTypeId: CALCOM_CONFIG.VOICE_EVENT_TYPE_30, price: "$50" },
 ];
 
 const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefillStudentId, prefillDuration }: SimpleBookDialogProps) => {
@@ -82,7 +81,7 @@ const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefil
   const [savingNewStudent, setSavingNewStudent] = useState(false);
   const [date, setDate] = useState(prefillDate || format(addDays(new Date(), 1), "yyyy-MM-dd"));
   const [time, setTime] = useState(prefillTime || "10:00");
-  const [duration, setDuration] = useState(prefillDuration || "60");
+  const [duration, setDuration] = useState(prefillDuration === "45" ? "45" : "60");
   const [discipline, setDiscipline] = useState<"voice" | "piano">("voice");
   const [repeat, setRepeat] = useState<"none" | "weekly" | "fortnightly">("none");
   const [repeatCount, setRepeatCount] = useState(4);
@@ -141,7 +140,7 @@ const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefil
       setManualEmail("");
       setDate(prefillDate || format(addDays(new Date(), 1), "yyyy-MM-dd"));
       setTime(prefillTime || "10:00");
-      setDuration(prefillDuration || "60");
+      setDuration(prefillDuration === "45" ? "45" : "60");
       setDiscipline("voice");
       setSendOnboarding(true);
       setSendingEmail(false);
@@ -149,7 +148,7 @@ const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefil
     } else {
       createBooking.reset();
       setStep("details");
-      if (prefillDuration) setDuration(prefillDuration);
+      if (prefillDuration) setDuration(prefillDuration === "45" ? "45" : "60");
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: effect/callback is keyed on its real inputs; adding this would re-run every render
   }, [open, prefillDate, prefillTime, prefillDuration]);
@@ -172,7 +171,7 @@ const SimpleBookDialog = ({ open, onOpenChange, prefillDate, prefillTime, prefil
 
   const studentEmail = selectedStudent?.email || manualEmail || null;
 
-  const eventType = EVENT_TYPES.find(e => e.key === duration)!;
+  const eventType = EVENT_TYPES.find(e => e.key === duration) ?? EVENT_TYPES[0];
   const { priceFor } = useEventPricing();
   // Price comes from the editable event_pricing table; fall back to the static label.
   const costVal = priceFor(eventType.eventTypeId) ?? parseInt(eventType.price.replace("$", ""));

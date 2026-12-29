@@ -167,7 +167,6 @@ const VIEW_RANGE_WEEKS = 12;
 const VOICE_EVENT_TYPES = [
   { id: CALCOM_CONFIG.VOICE_EVENT_TYPE_60, label: "60 min" },
   { id: CALCOM_CONFIG.VOICE_EVENT_TYPE_45, label: "45 min" },
-  { id: CALCOM_CONFIG.VOICE_EVENT_TYPE_30, label: "30 min" },
 ];
 
 function zonedDateKey(d: Date): string {
@@ -423,7 +422,6 @@ const TimetablePage = () => {
     }
 
     const voiceGrids: { dur: number; id: string }[] = [
-      { dur: 30, id: CALCOM_CONFIG.VOICE_EVENT_TYPE_30 },
       { dur: 45, id: CALCOM_CONFIG.VOICE_EVENT_TYPE_45 },
       { dur: 60, id: CALCOM_CONFIG.VOICE_EVENT_TYPE_60 },
     ];

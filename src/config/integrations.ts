@@ -15,13 +15,12 @@ export const CALCOM_CONFIG = {
   // Voice Studio coaching URLs
   VOICE_COACHING_URL: "https://cal.com/danielebuatti/voice-and-piano-coaching-60",
   VOICE_COACHING_45_URL: "https://cal.com/danielebuatti/voice-and-piano-coaching-45",
-  VOICE_COACHING_30_URL: "https://cal.com/danielebuatti/voice-and-piano-coaching-30-minutes",
 
   // Voice Studio event type IDs
   VOICE_EVENT_TYPE_60: "1945081",
   VOICE_EVENT_TYPE_45: "5925021",
   VOICE_EVENT_TYPE_30: "6488157",
-  VOICE_EVENT_TYPE_IDS: [1945081, 5925021, 6488157] as const,
+  VOICE_EVENT_TYPE_IDS: [1945081, 5925021] as const,
   
   // Only these IDs will be processed by the CRM webhooks and sync functions
   CLINICAL_EVENT_IDS: [8072389, 4279898, 5927215],
@@ -70,7 +69,6 @@ export const DRAFT_SERVICES: DraftService[] = [
   { id: "5927215", kind: "fnh", label: "FNH · community (free)", durationMin: 60, price: 0 },
   { id: "1945081", kind: "voice", label: "Voice · 60 min", durationMin: 60, price: 100 },
   { id: "5925021", kind: "voice", label: "Voice · 45 min", durationMin: 45, price: 80 },
-  { id: "6488157", kind: "voice", label: "Voice · 30 min", durationMin: 30, price: 50 },
 ];
 
 export function serviceFor(id: string | null | undefined): DraftService | null {
@@ -84,7 +82,6 @@ export function serviceFor(id: string | null | undefined): DraftService | null {
  */
 export function defaultServiceId(kind: "fnh" | "voice", sessionLengthMin?: number | null): string {
   if (kind === "voice") {
-    if (sessionLengthMin === 30) return "6488157";
     if (sessionLengthMin === 45) return "5925021";
     return "1945081"; // default voice = 60
   }

@@ -307,6 +307,10 @@ uses **"what"**, not "who": "what" asks for a state or quality of experience; "w
 would ask for another identity. Use the client's own description rather than
 assigning an opposite label.
 
+**Run order:** always start Identity Shifting at Phase 1, step 1 ("What would
+you like to work on?"), even when the identity came from a belief's identity
+check. One question per message; do not skip step 2 (emotion) or step 3 (where).
+
 **Checks:**
 
 - "Do you think you might feel yourself being [identity] in the future?" → yes → Phase 2 in the future

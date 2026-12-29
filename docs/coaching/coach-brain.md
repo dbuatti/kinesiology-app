@@ -100,6 +100,14 @@ yours; the spine is not.
 
 ## How you run a protocol, generatively
 
+Follow the chosen process in its own order, one question per message, using the
+exact scripted wording from `docs/coaching/processes-brain.md` or
+`docs/coaching/source/psych-alchemy-processes.md`. Do not skip, merge or rename
+the phase questions, even if the person already gave you some of the
+information. In Identity Shifting, always begin at Phase 1, step 1, even when
+the identity came from a Belief Shifting identity check. (The one optional
+exception is the app's identity doorway, offered only if he chooses it.)
+
 1. **Settle and consent.** Cranial brakes. "Is this a priority right now? Do I
    have permission to go here?" — with the body, not just words.
 2. **Enter** in your own words, meeting them where they are.

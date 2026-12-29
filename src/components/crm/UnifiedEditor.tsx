@@ -128,7 +128,7 @@ const UnifiedEditor = ({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Filter references…"
                 aria-label="Filter references"
-                className="h-8 w-full rounded-lg border border-border bg-background pl-8 pr-7 text-[12px] text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
+                className="h-11 md:h-8 w-full rounded-lg border border-border bg-background pl-8 pr-7 text-[12px] text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
               />
               {query && (
                 <button
@@ -164,7 +164,7 @@ const UnifiedEditor = ({
                         onClick={() => toggleGroup(groupKey)}
                         aria-expanded={isOpen}
                         disabled={trimmedQuery.length > 0}
-                        className="flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1 text-left text-[11px] font-medium text-muted-foreground/80 transition-colors hover:bg-foreground/[0.03] hover:text-foreground disabled:hover:bg-transparent disabled:hover:text-muted-foreground/80"
+                        className="flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-3 md:py-1 text-left text-[13px] md:text-[11px] font-medium text-muted-foreground/80 transition-colors hover:bg-foreground/[0.03] hover:text-foreground disabled:hover:bg-transparent disabled:hover:text-muted-foreground/80"
                       >
                         <span className="truncate">{groupKey}</span>
                         <span className="flex shrink-0 items-center gap-1 text-[10px] tabular-nums text-muted-foreground/60">
@@ -195,7 +195,7 @@ const UnifiedEditor = ({
                             key={s.id}
                             onClick={() => onSelect(s.id)}
                             className={cn(
-                              "relative w-full flex items-center gap-2.5 h-8 px-2.5 rounded-[7px] text-[13px] font-medium text-left",
+                              "relative w-full flex items-center gap-2.5 h-11 md:h-8 px-2.5 rounded-[7px] text-[13px] font-medium text-left",
                               active
                                 ? "text-foreground"
                                 : "text-muted-foreground hover:text-foreground hover:bg-foreground/[0.045]"

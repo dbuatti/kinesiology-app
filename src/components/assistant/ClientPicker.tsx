@@ -50,7 +50,7 @@ export default function ClientPicker({ people, voiceStudents, value, onChange, c
   return (
     <Select value={value || GENERAL_VALUE} onValueChange={(v) => onChange(v === GENERAL_VALUE ? null : v)}>
       <SelectTrigger className={cn("w-[200px] max-w-full text-base md:w-[220px] md:text-[13px]", className)}>
-        <span className="flex min-w-0 items-center gap-2 overflow-hidden">
+        <span className="!flex min-w-0 items-center gap-2 overflow-hidden">
           <Users className="h-4 w-4 shrink-0 opacity-60" />
           <span className="truncate">{selectedLabel}</span>
         </span>

@@ -132,7 +132,7 @@ const BoltTestSection = ({ appointmentId, initialBoltScore, onUpdate, history = 
                   </div>
                 )}
 
-                <div className="flex flex-col sm:flex-row gap-6 items-start">
+                <div className="flex flex-col sm:flex-row gap-6 items-start lg:group-has-[[data-dock-open]]/session:flex-col">
                   <div className="w-full sm:max-w-[240px]">
                     <BoltTimer initialScore={initialBoltScore} onScoreRecorded={handleSaveScore} isSaving={loading} startSignal={timerStartSignal} />
                   </div>

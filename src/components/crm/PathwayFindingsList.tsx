@@ -160,7 +160,7 @@ const PathwayFindingsList = ({ priorityPattern, className, showOnlyInhibited = t
       {findings.map((finding, idx) => {
         const isCleared = finding.status.endsWith('_Cleared') || finding.status === 'Normotonic' || finding.status === 'Clear';
         const displayStatus = isCleared ? 'Cleared' : finding.status.replace('_Cleared', ' (Cleared)');
-        const tone = isCleared ? "cleared" : /primary|priority/i.test(finding.status) ? "primary" : "warning";
+        const tone = isCleared ? "cleared" : /primary|priority/i.test(finding.status) ? "primary" : /hypertonic/i.test(finding.status) ? "warning" : /inhibited/i.test(finding.status) ? "danger" : "warning";
         const categoryIconTone = categoryTone(finding.category);
 
         return (
@@ -187,9 +187,10 @@ const PathwayFindingsList = ({ priorityPattern, className, showOnlyInhibited = t
             </div>
             <span
               className={cn(
-                "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.14em]",
+                "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold",
                 tone === "cleared" && "bg-cleared/10 text-cleared",
                 tone === "primary" && "bg-primary/10 text-primary-strong",
+                tone === "danger" && "bg-rose-500/[0.06] text-rose-700 dark:text-rose-300",
                 tone === "warning" && "bg-warning/10 text-warning-strong"
               )}
             >

@@ -1365,7 +1365,7 @@ const TimetablePage = () => {
       {/* Tabs */}
       <Tabs value={tab} onValueChange={setTab} className="w-full">
         <div className="sticky top-0 z-10 bg-background border-b border-border -mx-4 px-4 md:-mx-6 md:px-6 py-2">
-          <TabsList className="w-full sm:w-auto flex-wrap gap-1 bg-muted/60 rounded-xl p-1">
+          <TabsList className="h-11 w-full justify-start gap-1 overflow-x-auto no-scrollbar bg-muted/60 rounded-xl p-1 sm:h-10 sm:w-auto [&>button]:h-full [&>button]:shrink-0 max-sm:[&>button]:px-2 max-sm:[&>button]:text-[12px] max-sm:[&_svg]:hidden">
             <TabsTrigger value="fortnight" className="gap-2">
               <CalendarDays size={14} /> Fortnightly mock-up
             </TabsTrigger>

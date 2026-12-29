@@ -363,7 +363,7 @@ const App = () => (
           <ModeProvider>
             <ThemeColorSync />
             <Toaster />
-            <Sonner position="top-center" />
+            <Sonner position="top-center" mobileOffset={{ top: "calc(env(safe-area-inset-top, 0px) + 12px)" }} />
 
             <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
               <ScrollToTop />

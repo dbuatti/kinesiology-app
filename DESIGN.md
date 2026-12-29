@@ -212,6 +212,21 @@ fundamentals, history.
 
 ---
 
+### Phones (iPhone first)
+
+- **Touch targets:** 44px (`h-11`) for anything tapped mid-task, dropping to the
+  compact size at `md:`; use the `coarse:` variant where the iPad needs it too.
+- **Pinned save:** long forms pin status + the one primary action above the tab
+  bar and mark it `data-page-action-bar` (hides the back-to-top button). See
+  `PhoneActionBar` in `CranialNerveChallengeTool.tsx`.
+- **Session page:** below `sm` the corrections rail is a bottom bar, the header
+  names the current phase, and the view switcher lives in More.
+- **Safe areas:** anything pinned adds `env(safe-area-inset-*)`. Under the
+  session header use `var(--session-header-h)`, never `59px`.
+- `globals.css` lifts small field text to 16px on touch phones (no iOS zoom).
+
+---
+
 ## 7. Motion
 
 `ease-out-expo`, 200–500ms. Entrances: `animate-in fade-in slide-in-from-bottom-4 duration-500`. Progress fills `transition-all duration-500–700`. No bounce, no spring, no parallax. Motion signals state change only.

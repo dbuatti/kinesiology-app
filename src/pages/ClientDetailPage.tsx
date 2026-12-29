@@ -603,24 +603,24 @@ const ClientDetailPage = () => {
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <div className="flex justify-center mb-6">
-            <TabsList className="grid w-full sm:w-auto sm:inline-grid grid-cols-6 h-10 bg-muted/60 p-1 rounded-xl shadow-xs">
-            <TabsTrigger value="overview" className="flex items-center gap-1.5 rounded-lg h-8 px-2 sm:px-3 font-medium text-[12px] hover:text-foreground">
-              <LayoutDashboard size={14} /> <span className="sr-only sm:not-sr-only">Overview</span>
+            <TabsList className="flex w-full justify-start overflow-x-auto no-scrollbar sm:w-auto sm:inline-grid sm:grid-cols-6 h-11 sm:h-10 bg-muted/60 p-1 rounded-xl shadow-xs">
+            <TabsTrigger value="overview" className="flex items-center gap-1.5 shrink-0 rounded-lg h-9 sm:h-8 px-3 font-medium text-[12px] hover:text-foreground">
+              <LayoutDashboard size={14} /> <span>Overview</span>
             </TabsTrigger>
-            <TabsTrigger value="appointments" className="flex items-center gap-1.5 rounded-lg h-8 px-2 sm:px-3 font-medium text-[12px] hover:text-foreground">
-              <History size={14} /> <span className="sr-only sm:not-sr-only">Appointments</span>
+            <TabsTrigger value="appointments" className="flex items-center gap-1.5 shrink-0 rounded-lg h-9 sm:h-8 px-3 font-medium text-[12px] hover:text-foreground">
+              <History size={14} /> <span>Appointments</span>
             </TabsTrigger>
-            <TabsTrigger value="history" className="flex items-center gap-1.5 rounded-lg h-8 px-2 sm:px-3 font-medium text-[12px] hover:text-foreground">
-              <Table2 size={14} /> <span className="sr-only sm:not-sr-only">History</span>
+            <TabsTrigger value="history" className="flex items-center gap-1.5 shrink-0 rounded-lg h-9 sm:h-8 px-3 font-medium text-[12px] hover:text-foreground">
+              <Table2 size={14} /> <span>History</span>
             </TabsTrigger>
-            <TabsTrigger value="grid" className="flex items-center gap-1.5 rounded-lg h-8 px-2 sm:px-3 font-medium text-[12px] hover:text-foreground">
-              <LayoutGrid size={14} /> <span className="sr-only sm:not-sr-only">Grid</span>
+            <TabsTrigger value="grid" className="flex items-center gap-1.5 shrink-0 rounded-lg h-9 sm:h-8 px-3 font-medium text-[12px] hover:text-foreground">
+              <LayoutGrid size={14} /> <span>Grid</span>
             </TabsTrigger>
-            <TabsTrigger value="progress" className="flex items-center gap-1.5 rounded-lg h-8 px-2 sm:px-3 font-medium text-[12px] hover:text-foreground">
-              <TrendingUp size={14} /> <span className="sr-only sm:not-sr-only">Progress</span>
+            <TabsTrigger value="progress" className="flex items-center gap-1.5 shrink-0 rounded-lg h-9 sm:h-8 px-3 font-medium text-[12px] hover:text-foreground">
+              <TrendingUp size={14} /> <span>Progress</span>
             </TabsTrigger>
-            <TabsTrigger value="assistant" className="flex items-center gap-1.5 rounded-lg h-8 px-2 sm:px-3 font-medium text-[12px] hover:text-foreground">
-              <Bot size={14} /> <span className="sr-only sm:not-sr-only">Assistant</span>
+            <TabsTrigger value="assistant" className="flex items-center gap-1.5 shrink-0 rounded-lg h-9 sm:h-8 px-3 font-medium text-[12px] hover:text-foreground">
+              <Bot size={14} /> <span>Assistant</span>
             </TabsTrigger>
           </TabsList>
           </div>

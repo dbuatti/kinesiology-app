@@ -109,7 +109,33 @@ const CorrectionDock = () => {
 
   if (!isOpen) {
     return (
-      <aside className="sticky top-[59px] flex h-[calc(100dvh-59px)] w-12 shrink-0 self-start flex-col items-center gap-0.5 border-l border-border bg-card py-2.5 coarse:w-14 coarse:gap-1">
+      <>
+      {/* Phones: a thumb-height bar, so the page keeps its full width */}
+      <nav
+        aria-label="Corrections"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl sm:hidden print:hidden"
+      >
+        <div className="flex h-14 items-stretch px-2">
+          {[
+            { label: "Afferent", aria: "Open afferent corrections", Icon: AfferentIcon, tone: PATHWAY_DIRECTION.afferent.strong, open: () => openDock({ tab: "afferent", view: "folder" }) },
+            { label: "Efferent", aria: "Open efferent corrections", Icon: EfferentIcon, tone: PATHWAY_DIRECTION.efferent.strong, open: () => openDock({ tab: "efferent", view: "folder" }) },
+            { label: "Emotional", aria: "Open the efferent emotional protocol", Icon: Heart, tone: PATHWAY_DIRECTION.efferent.strong, open: () => openDock({ tab: "efferent", item: "emotional" }) },
+            { label: "Manual", aria: "Open the corrections manual", Icon: BookMarked, tone: "text-muted-foreground", open: () => openDock() },
+          ].map(({ label, aria, Icon, tone, open }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={open}
+              aria-label={aria}
+              className="flex flex-1 flex-col items-center justify-center gap-1 rounded-lg transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
+            >
+              <Icon size={18} className={tone} />
+              <span className="text-[11px] font-medium leading-none text-foreground">{label}</span>
+            </button>
+          ))}
+        </div>
+      </nav>
+      <aside className="sticky top-[var(--session-header-h)] hidden h-[calc(100dvh-var(--session-header-h))] sm:flex w-12 shrink-0 self-start flex-col items-center gap-0.5 border-l border-border bg-card py-2.5 coarse:w-14 coarse:gap-1">
         <button onClick={() => openDock({ tab: "afferent", view: "folder" })} title="Afferent corrections (A)" aria-label="Open afferent corrections" className={cn("flex h-9 w-9 items-center justify-center rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 coarse:h-11 coarse:w-11", PATHWAY_DIRECTION.afferent.strong, PATHWAY_DIRECTION.afferent.hover)}>
           <AfferentIcon size={17} className="coarse:h-5 coarse:w-5" />
         </button>
@@ -124,14 +150,15 @@ const CorrectionDock = () => {
           <BookMarked size={17} className="coarse:h-5 coarse:w-5" />
         </button>
       </aside>
+      </>
     );
   }
 
   return (
     <>
       <div className="fixed inset-0 z-40 bg-foreground/25 backdrop-blur-[2px] lg:hidden" onClick={closeDock} aria-hidden />
-      <aside aria-label="Corrections manual" className={cn("fixed inset-y-0 right-0 z-50 flex flex-col border-l border-border bg-card shadow-2xl overflow-hidden", "sm:max-w-[38rem]", "lg:sticky lg:inset-auto lg:top-[59px] lg:z-20 lg:h-[calc(100dvh-59px)] lg:max-h-[calc(100dvh-59px)] lg:self-start lg:shadow-none", "lg:max-w-[52vw] xl:max-w-[48vw]")} style={{ width: dockWidthPx + "px" }}>
-        <div ref={handleRef} className="absolute left-[-4px] top-0 h-full w-8 shrink-0 cursor-ew-resize z-10 hover:bg-muted/30" title="Drag to resize the corrections manual" aria-label="Resize corrections manual width">
+      <aside aria-label="Corrections manual" data-dock-open="" className={cn("fixed inset-y-0 right-0 z-50 flex flex-col border-l border-border bg-card shadow-2xl overflow-hidden", "max-w-full pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] lg:pb-0 lg:pt-0", "sm:max-w-[38rem]", "lg:sticky lg:inset-auto lg:top-[var(--session-header-h)] lg:z-20 lg:h-[calc(100dvh-var(--session-header-h))] lg:max-h-[calc(100dvh-var(--session-header-h))] lg:self-start lg:shadow-none", "lg:max-w-[52vw] xl:max-w-[48vw]")} style={{ width: dockWidthPx + "px" }}>
+        <div ref={handleRef} className="absolute left-[-4px] top-0 hidden h-full w-8 shrink-0 cursor-ew-resize lg:block z-10 hover:bg-muted/30" title="Drag to resize the corrections manual" aria-label="Resize corrections manual width">
           <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-8 w-0.5 rounded-full bg-border/60" />
         </div>
         <header className="flex h-11 shrink-0 items-center gap-2 border-b border-border px-3">
@@ -154,7 +181,7 @@ const CorrectionDock = () => {
           </div>
           <div className="flex items-center gap-1">
             <DropdownMenu>
-              <DropdownMenuTrigger>
+              <DropdownMenuTrigger className="flex h-8 min-w-0 items-center gap-1.5 rounded-lg px-2 text-[12px] font-medium hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 coarse:h-10">
                 {inhibitionPathway ? (
                   <span className="flex items-center gap-2 min-w-0">
                     <span className="truncate max-w-[140px] tracking-tight">
@@ -171,7 +198,7 @@ const CorrectionDock = () => {
                 )}
                 <ChevronDown className="shrink-0 h-3.5 w-3.5 text-muted-foreground/40" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" sideOffset={4} className="z-20 w-[360px] rounded-2xl border border-border/80 bg-card p-0 text-sm shadow-2xl ring-1 ring-border/20">
+              <DropdownMenuContent align="end" sideOffset={4} className="z-20 w-[360px] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-border/80 bg-card p-0 text-sm shadow-2xl ring-1 ring-border/20">
                 <div className="px-5 py-3 border-b border-border/60 bg-muted/20">
                   <div className="flex items-center justify-between">
                     <p className="text-[13px] font-semibold text-foreground">Inhibition Pathway</p>
@@ -244,7 +271,7 @@ const CorrectionDock = () => {
                               const isPrimary = displayStatus === "primary_priority";
                               const baseStatus = pathway.status; // original from priority_pattern
                               return (
-                                <DropdownMenuItem key={idx} onSelect={(e) => { e.preventDefault(); selectInhibitionPathway({ ...pathway, status: displayStatus }); }} className={cn("flex items-center gap-3.5 px-5 py-3 mx-2 rounded-xl cursor-pointer border-l-[3px]", isSelected ? "bg-primary/8 border-l-primary" : "border-l-transparent hover:bg-muted/40")}>
+                                <DropdownMenuItem key={idx} onSelect={(e) => { e.preventDefault(); selectInhibitionPathway({ ...pathway, status: displayStatus }); }} className={cn("flex items-center gap-3.5 px-5 py-3 mx-2 rounded-xl cursor-pointer border-l-[3px]", isSelected ? "bg-primary/10 border-l-primary" : "border-l-transparent hover:bg-muted/40")}>
                                   {/* Side indicator pill */}
                                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted text-[11px] font-bold text-foreground">
                                     {isR ? "R" : isL ? "L" : "–"}
@@ -369,8 +396,8 @@ const CorrectionDock = () => {
               </button>
             )}
           </div>
-          <button onClick={closeDock} title="Close corrections" aria-label="Close corrections" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground/60 transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 lg:px-2 lg:w-auto lg:gap-1.5">
-            <X size={13} className="lg:hidden" />
+          <button onClick={closeDock} title="Close corrections" aria-label="Close corrections" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground coarse:h-10 coarse:w-10 transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 lg:px-2 lg:w-auto lg:gap-1.5">
+            <X size={18} className="lg:hidden" />
             <ChevronRight size={14} className="hidden lg:block" />
             <span className="hidden lg:inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground/60">
               <kbd className="rounded border border-border/60 bg-muted/40 px-1 text-[10px] font-semibold mr-1">Esc</kbd>

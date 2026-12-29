@@ -38,7 +38,13 @@ import {
 
 export type Zone = "practice" | "business" | "growth";
 
-export interface NavItem { label: string; icon: LucideIcon; path: string }
+export interface NavItem {
+  label: string;
+  /** One-word label for the phone tab bar, where a long one would wrap. */
+  shortLabel?: string;
+  icon: LucideIcon;
+  path: string;
+}
 export interface NavGroup { label: string; items: NavItem[] }
 
 export interface ZoneDef {
@@ -67,9 +73,9 @@ const AUDIT: NavItem = { label: "Rates & audit", icon: ClipboardList, path: "/au
 const TIMETABLE: NavItem = { label: "Timetable", icon: CalendarRange, path: "/timetable" };
 const OPEN_HOURS: NavItem = { label: "Open hours", icon: CalendarClock, path: "/availability" };
 const MARKETING: NavItem = { label: "Marketing", icon: Megaphone, path: "/marketing" };
-const MORNING: NavItem = { label: "Morning Program", icon: Sunrise, path: "/morning-program" };
+const MORNING: NavItem = { label: "Morning Program", shortLabel: "Morning", icon: Sunrise, path: "/morning-program" };
 const JOURNAL: NavItem = { label: "Journal", icon: MessageSquare, path: "/journal" };
-const PRACTICE_HUB: NavItem = { label: "Practice Hub", icon: Heart, path: "/practice" };
+const PRACTICE_HUB: NavItem = { label: "Practice Hub", shortLabel: "Practice", icon: Heart, path: "/practice" };
 const IDENTITY: NavItem = { label: "Identity Work", icon: Brain, path: "/identity" };
 const LIBRARY: NavItem = { label: "Library", icon: BookOpen, path: "/library" };
 const WORKSHEETS: NavItem = { label: "Worksheets", icon: FileText, path: "/worksheets" };

@@ -269,6 +269,10 @@
     @apply bg-background/75 backdrop-blur-xl border border-border/60;
   }
 
+  /* Session page header height, including the iPhone status bar when the app
+     runs from the Home Screen. Everything pinned under it reads this. */
+  :root { --session-header-h: calc(59px + env(safe-area-inset-top, 0px)); }
+
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -799,3 +803,25 @@
 
   .guide a[href^="mailto"] { text-decoration: underline; }
 }
+
+/* iOS Safari zooms the whole page when a focused field is under 16px. Small
+   type utilities stay on desktop; on touch phones the field text is lifted. */
+@media (max-width: 767px) and (pointer: coarse) {
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, select):is(
+      .input,
+      .textarea,
+      .text-xs,
+      .text-sm,
+      [class*="text-[10px]"],
+      [class*="text-[11px]"],
+      [class*="text-[12px]"],
+      [class*="text-[13px]"],
+      [class*="text-[14px]"],
+      [class*="text-[15px]"]
+    ) {
+    font-size: 16px !important;
+  }
+}
+
+/* A page with its own pinned action bar has no room for the floating button. */
+body:has([data-page-action-bar]) .back-to-top { display: none; }

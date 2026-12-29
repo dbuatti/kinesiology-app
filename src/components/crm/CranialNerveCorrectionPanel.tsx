@@ -236,7 +236,7 @@ export function CranialNerveCorrectionPanel({
             This corrections tab uses only the saved daily log for this date — it never pulls from other days.
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={onOpenDailyLog}>
+        <Button variant="outline" size="sm" onClick={onOpenDailyLog} className="h-11 md:h-8">
           Open daily log
         </Button>
       </div>
@@ -266,7 +266,7 @@ export function CranialNerveCorrectionPanel({
                 id="cranial-inhibited-pathway"
                 value={activeKey ?? ""}
                 onChange={(event) => setSelectedPathwayKey(event.target.value as CranialPathwayKey)}
-                className="h-9 w-full rounded-lg border border-border bg-card px-3 text-[13px] text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
+                className="h-11 w-full rounded-lg border border-border bg-card px-3 text-[16px] md:h-9 md:text-[13px] text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
               >
                 {inhibited.map((pathway) => (
                   <option key={pathway.key} value={pathway.key}>
@@ -365,7 +365,7 @@ export function CranialNerveCorrectionPanel({
           <div className="space-y-3 border-t border-border pt-4">
             <div>
               <h3 className="text-[13px] font-semibold text-foreground">Afferent or efferent correction</h3>
-              <p className="text-[12px] text-muted-foreground">
+              <p className="text-[13px] text-muted-foreground md:text-[12px]">
                 Choose a direction and correction pathway to open the correction form. It saves against {activePathway?.displayName}.
               </p>
             </div>
@@ -378,13 +378,14 @@ export function CranialNerveCorrectionPanel({
                     <p className={cn("flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em]", direction.strong)}>
                       <Icon size={13} /> {group.section}
                     </p>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap">
                       {group.items.map((item) => (
                         <Button
                           key={item.pathway}
                           type="button"
                           size="sm"
                           variant="outline"
+                          className="h-11 md:h-8"
                           onClick={() => openNewCorrection(group.direction, item.pathway)}
                           disabled={!activeKey || savingCorrection}
                         >
@@ -409,7 +410,7 @@ export function CranialNerveCorrectionPanel({
                 </span>
               </div>
               {selectedCorrections.length === 0 ? (
-                <p className="text-[12px] text-muted-foreground">
+                <p className="text-[13px] text-muted-foreground md:text-[12px]">
                   No correction saved for this nerve yet.
                 </p>
               ) : (
@@ -449,7 +450,7 @@ export function CranialNerveCorrectionPanel({
                             type="button"
                             variant="ghost"
                             size="sm"
-                            className="h-7 px-2 text-[11px]"
+                            className="h-11 px-3 text-[13px] md:h-7 md:px-2 md:text-[11px]"
                             onClick={() => openEditCorrection(saved)}
                           >
                             Edit
@@ -458,7 +459,7 @@ export function CranialNerveCorrectionPanel({
                             type="button"
                             variant="ghost"
                             size="sm"
-                            className="h-7 px-2 text-[11px] text-muted-foreground hover:text-destructive"
+                            className="h-11 px-3 text-[13px] md:h-7 md:px-2 md:text-[11px] text-muted-foreground hover:text-destructive"
                             onClick={() => removeCorrection(saved.id)}
                           >
                             Remove
@@ -477,7 +478,7 @@ export function CranialNerveCorrectionPanel({
               <h3 className="text-[13px] font-semibold text-foreground">
                 Recheck inhibited cranial nerves &amp; stim markers
               </h3>
-              <p className="text-[12px] text-muted-foreground">
+              <p className="text-[13px] text-muted-foreground md:text-[12px]">
                 The cranial nerve is the inhibited pathway. Clearing the nerve records that it integrated; stim markers are information on the nerve and can be cleared too. Original inhibition stays in the daily log for pattern tracking.
               </p>
             </div>
@@ -503,7 +504,7 @@ export function CranialNerveCorrectionPanel({
                         type="button"
                         variant={cleared ? "secondary" : "ghost"}
                         size="sm"
-                        className={cn("h-7 px-2 text-[11px]", cleared && "text-cleared")}
+                        className={cn("h-11 px-3 text-[13px] md:h-7 md:px-2 md:text-[11px]", cleared && "text-cleared")}
                         disabled={clearingKey !== null}
                         onClick={() => setFieldsCleared([field], !cleared)}
                       >
@@ -552,7 +553,7 @@ export function CranialNerveCorrectionPanel({
                         type="button"
                         variant={allCleared ? "secondary" : "outline"}
                         size="sm"
-                        className={cn("h-7 px-2 text-[11px]", allCleared && "text-cleared")}
+                        className={cn("h-11 px-3 text-[13px] md:h-7 md:px-2 md:text-[11px]", allCleared && "text-cleared")}
                         disabled={clearingKey !== null}
                         onClick={() => setFieldsCleared(pathway.fields, !allCleared)}
                       >

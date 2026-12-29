@@ -382,7 +382,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
         {/* Read-only reminder — the wizard dropdown is the single editor. */}
         <div className={cn(
           "sticky z-20 -mx-1 border-b border-border/60 bg-background/90 px-1 py-2 backdrop-blur-xl",
-          onePage ? "top-[59px]" : "top-[108px]"
+          onePage ? "top-[var(--session-header-h)]" : "top-[108px]"
         )}>
           <div className="flex min-w-0 items-center gap-2">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-strong">
@@ -400,7 +400,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
         </div>
 
         {/* Correction wizard */}
-        <div id="correct-wizard" className="scroll-mt-[72px]">
+        <div id="correct-wizard" className="scroll-mt-[calc(var(--session-header-h)+13px)]">
         <PathwayLogicWizard
           onSave={logCorrection}
           onClearItem={() => onUpdate()}
@@ -413,7 +413,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
         </div>
 
         {/* Corrections applied — log as many processes as the session needs */}
-        <div id="correct-log" className="scroll-mt-[72px]">
+        <div id="correct-log" className="scroll-mt-[calc(var(--session-header-h)+13px)]">
         <Card padding="comfortable" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -451,7 +451,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
               {appliedCorrections.map((row) => (
                 <li
                   key={row.key}
-                  className="flex items-start gap-3 rounded-xl border border-border/70 bg-background px-4 py-3"
+                  className="flex items-start gap-2.5 rounded-xl border border-border/70 bg-background px-3 py-3 sm:gap-3 sm:px-4"
                 >
                   <span
                     className={cn(
@@ -464,8 +464,9 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
                     <Check size={12} strokeWidth={3} />
                   </span>
                   <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="flex items-start justify-between gap-3">
                     {row.pathway ? (
-                      <p className="break-words text-[14px] font-semibold leading-snug text-foreground">
+                      <p className="min-w-0 break-words text-[14px] font-semibold leading-snug text-foreground">
                         {row.pathway}
                       </p>
                     ) : (
@@ -473,20 +474,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
                         Pathway not recorded
                       </p>
                     )}
-                    <p className="text-[11px] font-medium text-muted-foreground">
-                      {row.processTitle}
-                      <span className="ml-1.5 uppercase tracking-wide">{row.group}</span>
-                      {row.live && (
-                        <span className="ml-1.5 rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                          in progress
-                        </span>
-                      )}
-                    </p>
-                    <p className="break-words text-[12px] leading-relaxed text-muted-foreground">
-                      {row.summary}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1">
+                  <div className="-mr-1 flex shrink-0 items-center gap-1 coarse:-my-2">
                     {row.savedAt && (
                       <span className="text-[10px] tabular-nums text-muted-foreground/70">
                         {fmtTime(row.savedAt)}
@@ -502,11 +490,25 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
                           }));
                         }}
                         aria-label="Delete this correction"
-                        className="rounded p-0.5 text-muted-foreground/60 transition-colors hover:bg-destructive/10 hover:text-destructive-strong"
+                        className="flex h-6 w-6 items-center justify-center rounded-md coarse:h-9 coarse:w-9 text-muted-foreground/60 transition-colors hover:bg-destructive/10 hover:text-destructive-strong"
                       >
-                        <X size={11} />
+                        <X size={13} />
                       </button>
                     )}
+                  </div>
+                    </div>
+                    <p className="text-[11px] font-medium text-muted-foreground">
+                      {row.processTitle}
+                      <span className="ml-1.5 uppercase tracking-wide">{row.group}</span>
+                      {row.live && (
+                        <span className="ml-1.5 rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                          in progress
+                        </span>
+                      )}
+                    </p>
+                    <p className="break-words text-[12px] leading-relaxed text-muted-foreground">
+                      {row.summary}
+                    </p>
                   </div>
                 </li>
               ))}
@@ -542,7 +544,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
                   >
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-semibold text-foreground">{name}</p>
-                      {last && <p className="truncate text-[11px] text-muted-foreground">{last.processTitle}{last.savedAt ? ` · ${fmtTime(last.savedAt)}` : ""}{(linked?.correctionId || last.id) ? ` · ${String(linked?.correctionId || last.id).slice(0, 8)}` : ""}</p>}
+                      {last && <p className="truncate text-[11px] text-muted-foreground">{last.processTitle}{last.savedAt ? ` · ${fmtTime(last.savedAt)}` : ""}{(linked?.correctionId || last.id) ? <span className="hidden sm:inline">{` · ${String(linked?.correctionId || last.id).slice(0, 8)}`}</span> : null}</p>}
                     </div>
                     <div className="inline-flex items-center rounded-lg bg-muted/60 p-0.5">
                       {options.map(o => (
@@ -557,7 +559,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
                               : "Cleared on re-test"
                           }
                           className={cn(
-                            "flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[11px] font-semibold transition-colors",
+                            "flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[11px] coarse:h-9 coarse:px-3 font-semibold transition-colors",
                             normalizedStatus === o.key ? o.active : "text-muted-foreground hover:text-foreground",
                           )}
                         >
@@ -578,7 +580,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
             </p>
             {(['Afferent', 'Efferent'] as const).map(group => (
               <div key={group} className="flex flex-wrap items-center gap-2">
-                <span className="w-16 shrink-0 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                <span className="w-full shrink-0 sm:w-16 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                   {group}
                 </span>
                 {LOGGABLE.filter(l => l.group === group).map(proc => {
@@ -602,7 +604,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
                         });
                       }}
                       className={cn(
-                        'flex h-8 items-center gap-2 whitespace-nowrap rounded-md border px-2 text-xs font-medium transition-colors',
+                        'flex h-8 items-center gap-2 whitespace-nowrap rounded-md border px-2 text-xs coarse:h-10 coarse:px-3 font-medium transition-colors',
                         open
                           ? 'border-primary/40 bg-primary/10 text-primary-strong'
                           : 'border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground'
@@ -637,7 +639,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
                     <div className="flex items-center justify-between gap-2 border-b border-border/60 bg-muted/30 px-4 py-2">
                       <div className="flex min-w-0 items-center gap-2">
                         <p className="text-[13px] font-semibold leading-snug text-foreground">{proc.title}</p>
-                        <span className="shrink-0 rounded-full bg-muted px-2 py-1 text-[10px] font-medium text-muted-foreground">
+                        <span className="hidden shrink-0 sm:inline rounded-full bg-muted px-2 py-1 text-[10px] font-medium text-muted-foreground">
                           {proc.group}
                         </span>
                       </div>
@@ -651,13 +653,13 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
                           type="button"
                           onClick={() => setOpenIds(prev => prev.filter(id => id !== pid))}
                           aria-label={`Close ${proc.title} log`}
-                          className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                          className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors coarse:h-9 coarse:w-9 hover:bg-muted hover:text-foreground"
                         >
                           <X size={13} />
                         </button>
                       </div>
                     </div>
-                    <div className="p-4">
+                    <div className="p-3 sm:p-4">
                       <ProtocolLogSheet
                         processId={pid}
                         fields={PROTOCOL_FIELDS[pid] ?? []}
@@ -676,7 +678,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
         </div>
 
         {/* Running clinical note */}
-        <div id="correct-note" className="scroll-mt-[72px]">
+        <div id="correct-note" className="scroll-mt-[calc(var(--session-header-h)+13px)]">
         <Card padding="comfortable" className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -759,7 +761,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
         </div>
 
         {/* Acupoints */}
-        <div id="correct-acupoints" className="scroll-mt-[72px]">
+        <div id="correct-acupoints" className="scroll-mt-[calc(var(--session-header-h)+13px)]">
         <Card padding="comfortable" className="space-y-3">
           <div>
             <p className="text-card-title">Acupoints</p>

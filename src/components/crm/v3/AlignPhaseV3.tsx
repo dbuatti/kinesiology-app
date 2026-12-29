@@ -211,8 +211,9 @@ const AlignPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPattern,
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <PriorityTierControl
+              className="w-full sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-none"
               value={item.priorityLevel}
               onChange={(next) => setFindingPriority(item, next)}
               label={`Priority level for ${item.name}${item.side ? ` (${item.side})` : ''}`}
@@ -229,7 +230,7 @@ const AlignPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPattern,
             <SecondaryButton
               onClick={() => setPriorityPathway(itemPathway)}
               title="Choose this finding as the correction pathway and open Correct"
-              className="h-10 text-[12px]"
+              className="h-10 flex-1 text-[12px] sm:flex-none"
             >
               <Route size={13} /> Set pathway
             </SecondaryButton>
@@ -271,7 +272,7 @@ const AlignPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPattern,
     <Section className="space-y-5">
 
         {/* Priority pathway card — always visible, strong when set */}
-        <div id="align-pathway" className="scroll-mt-[72px]">
+        <div id="align-pathway" className="scroll-mt-[calc(var(--session-header-h)+13px)]">
         {priorityPathway ? (
           <Card padding="comfortable" className="border-primary/25 bg-primary/[0.05]">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -323,7 +324,7 @@ const AlignPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPattern,
         </div>
 
         {/* Findings — filters and the priority list */}
-        <div id="align-findings" className="scroll-mt-[72px] space-y-4">
+        <div id="align-findings" className="scroll-mt-[calc(var(--session-header-h)+13px)] space-y-4">
         {allFindings.length > 0 && (
           <div className="overflow-x-auto no-scrollbar">
             <div className="flex w-max items-center gap-1 rounded-xl border border-border/50 bg-muted/40 p-1">

@@ -18,6 +18,8 @@ const buttonVariants = cva(
     "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
     "active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
     "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+    // The gap already spaces icons; older call sites also add a margin.
+    "[&>svg.mr-1]:mr-0 [&>svg.mr-1.5]:mr-0 [&>svg.mr-2]:mr-0 [&>svg.mr-2.5]:mr-0 [&>svg.mr-3]:mr-0 [&>svg.ml-1]:ml-0 [&>svg.ml-1.5]:ml-0 [&>svg.ml-2]:ml-0",
   ].join(" "),
   {
     variants: {

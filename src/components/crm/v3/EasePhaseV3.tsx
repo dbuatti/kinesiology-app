@@ -206,10 +206,23 @@ const TechniqueCard = ({
           </div>
           <div className="min-w-0 pt-1">
             <CardTitle className="leading-tight">{technique.title}</CardTitle>
-            <p className="mt-1 line-clamp-2 text-meta" title={technique.purpose}>
+            <p className="mt-1 text-meta">
               {technique.purpose}
             </p>
-            <div className="mt-1.5 sm:hidden">{statusBadge}</div>
+            <div className="mt-2 flex flex-wrap items-center gap-2 sm:hidden">
+              {statusBadge}
+              {technique.hasTimer && [45, 90].map((seconds) => (
+                <button
+                  key={seconds}
+                  type="button"
+                  onClick={() => startTimer(seconds)}
+                  aria-label={`Start ${seconds} second timer`}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-[12px] font-medium tabular-nums text-muted-foreground"
+                >
+                  <Timer size={13} /> {seconds}s
+                </button>
+              ))}
+            </div>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2 pt-1">
@@ -238,7 +251,7 @@ const TechniqueCard = ({
             title={completed ? 'Mark as not completed in this session' : 'Mark as completed in this session'}
             aria-label={`${completed ? 'Un-tick' : 'Tick'} ${technique.title} as completed`}
             className={cn(
-              'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-all',
+              'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-all coarse:h-10 coarse:w-10',
               completed
                 ? 'border-success bg-success text-white'
                 : 'border-border text-transparent hover:border-success hover:bg-success/10'
@@ -354,7 +367,7 @@ const EasePhaseV3 = ({ appointment, saveField, onJumpToPhase, onePage }: PhasePr
         {/* Sticky progress header */}
         <div className={cn(
           "sticky z-20 -mx-1 border-b border-border/60 bg-background/90 px-1 py-2 backdrop-blur-xl",
-          onePage ? "top-[59px]" : "top-[108px]"
+          onePage ? "top-[var(--session-header-h)]" : "top-[108px]"
         )}>
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
@@ -379,8 +392,8 @@ const EasePhaseV3 = ({ appointment, saveField, onJumpToPhase, onePage }: PhasePr
 
         {/* Technique groups */}
         {GROUP_META.map((group) => (
-          <div key={group.id} id={`ease-${group.id}`} className="scroll-mt-[72px] space-y-3">
-            <div className="flex items-baseline justify-between gap-3 px-1">
+          <div key={group.id} id={`ease-${group.id}`} className="scroll-mt-[calc(var(--session-header-h)+13px)] space-y-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-1">
               <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                 {group.label}
               </p>
@@ -405,7 +418,7 @@ const EasePhaseV3 = ({ appointment, saveField, onJumpToPhase, onePage }: PhasePr
         ))}
 
         {/* Progress summary + mark all */}
-        <div id="ease-summary" className="scroll-mt-[72px]">
+        <div id="ease-summary" className="scroll-mt-[calc(var(--session-header-h)+13px)]">
         <Card padding="comfortable">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">

@@ -167,7 +167,7 @@ const EditableField = ({
  }
  }}
  >
- <div className={cn("flex items-center justify-between h-5", label ? "mb-4" : "mb-1")}>
+ <div className={cn("flex items-center justify-between h-5", label ? "mb-4" : isNoBorder ? "absolute -top-10 right-0" : "mb-1")}>
  <div className="flex items-center gap-3">
  {label && (
  <p className={cn(

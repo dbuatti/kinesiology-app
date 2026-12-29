@@ -13,13 +13,13 @@ import { cn } from "@/lib/utils";
 export function MobileTabBar({ onMore }: { onMore: () => void }) {
   const { mode } = useAppMode();
   const { pathname } = useLocation();
-  const tabs = ZONES[mode].tabs.map((t) => ({ label: t.label, icon: t.icon, to: t.path }));
+  const tabs = ZONES[mode].tabs.map((t) => ({ label: t.shortLabel ?? t.label, icon: t.icon, to: t.path }));
   const active = activeNavPath(tabs.map((t) => t.to), pathname);
 
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/65 lg:hidden print:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/90 lg:hidden print:hidden"
     >
       <LayoutGroup id="mobile-tabs">
         <div className="mx-auto flex h-14 max-w-lg items-stretch px-2">

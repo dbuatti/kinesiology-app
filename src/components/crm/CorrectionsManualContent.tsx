@@ -1088,7 +1088,7 @@ const CorrectionsManualContent = ({
               </button>
             )}
             {compact && !instructionsOpen && (
-              <span className="text-[11px] font-medium text-muted-foreground/50 uppercase tracking-[0.14em]">
+              <span className="hidden text-[11px] font-medium text-muted-foreground/50 uppercase tracking-[0.14em] sm:inline">
                 Keys 1–9
               </span>
             )}
@@ -1103,7 +1103,7 @@ const CorrectionsManualContent = ({
           <div
             className={cn(
               "min-h-0 overflow-y-auto px-2.5 py-2 space-y-2 transition-all duration-200 scroll-isolated",
-              instructionsOpen ? "w-[184px] shrink-0 border-r border-border" : "flex-1"
+              instructionsOpen ? "hidden w-[184px] shrink-0 border-r border-border sm:block" : "flex-1"
             )}
           >
             {(() => {
@@ -1121,7 +1121,7 @@ const CorrectionsManualContent = ({
                   {g.group && (
                     <p className="px-1 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground/40">{g.group}</p>
                   )}
-                  <div className={cn("gap-0.5", instructionsOpen ? "flex flex-col" : "flex flex-wrap")}>
+                  <div className={cn("gap-0.5", instructionsOpen ? "flex flex-col" : "flex flex-col sm:flex-row sm:flex-wrap")}>
                     {g.items.map((item) => {
                       const num = globalIdx + 1;
                       globalIdx++;
@@ -1133,7 +1133,7 @@ const CorrectionsManualContent = ({
                           setInstructionsOpen(true);
                         }}
                         className={cn(
-                          "group relative px-2 py-1.5 rounded-lg border text-[11px] font-medium transition-all",
+                          "group relative w-full px-3 py-3 rounded-lg border text-left text-[14px] font-medium transition-all sm:w-auto sm:px-2 sm:py-1.5 sm:text-[11px]",
                           instructionsOpen && "w-full text-left",
                           item.id === activeId
                             ? cn(tabAccent, "shadow-sm")
@@ -1165,7 +1165,7 @@ const CorrectionsManualContent = ({
             >
               {/* No pane header here — the process title inside the page is the
                   only heading, so the name isn't printed twice. */}
-              <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 scroll-isolated" onWheel={(e) => e.stopPropagation()} onTouchMove={(e) => e.stopPropagation()}>{getContent()}</div>
+              <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 scroll-isolated sm:px-5 sm:py-5" onWheel={(e) => e.stopPropagation()} onTouchMove={(e) => e.stopPropagation()}>{getContent()}</div>
           </div>
         )}
         </div>

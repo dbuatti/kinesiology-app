@@ -453,7 +453,7 @@ const AppointmentV2Page = () => {
       <CorrectionDockShortcuts />
       <div ref={pageRef} className={cn("min-h-screen bg-background", isFullScreen && "fixed inset-0 z-50 overflow-y-auto")}>
       {/* ── Unified session dashboard strip ── */}
-      <header ref={sessionHeaderRef} className="sticky top-0 z-40 border-b border-border/60 bg-background/95 backdrop-blur-xl">
+      <header ref={sessionHeaderRef} className="sticky top-0 z-40 border-b pt-[env(safe-area-inset-top)] border-border/60 bg-background/95 backdrop-blur-xl">
         {/* Thin progress line */}
         <div className="h-[2px] w-full bg-border/20">
           <div className="h-full bg-primary transition-all duration-500 ease-out" style={{ width: `${phaseProgress}%` }} />
@@ -666,7 +666,7 @@ const AppointmentV2Page = () => {
 
         {/* ── Main progress header (~68px) — PEACE view only ── */}
         {viewMode === 'peace' && (
-          <div className="relative flex min-h-[68px] shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border/30 px-4 sm:px-6 md:px-8">
+          <div className="relative flex min-h-[60px] shrink-0 items-center justify-between gap-x-4 sm:min-h-[68px] sm:flex-wrap sm:gap-x-6 sm:gap-y-2 border-t border-border/30 px-4 sm:px-6 md:px-8">
             {/* Left: phase guidance */}
             <div className="hidden min-w-0 lg:block max-w-[240px]">
               <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/60">
@@ -681,8 +681,8 @@ const AppointmentV2Page = () => {
             </div>
 
             {/* Center: Horizontal progress stepper — truly page-centred from xl up;
-                below sm it takes a full-width line of its own so the pills wrap under it */}
-            <div className="flex min-w-0 w-full justify-center sm:w-auto sm:flex-1 xl:absolute xl:left-1/2 xl:top-1/2 xl:w-[480px] xl:flex-none xl:-translate-x-1/2 xl:-translate-y-1/2">
+                below sm it shares one line with the Next button */}
+            <div className="flex min-w-0 flex-1 justify-center xl:absolute xl:left-1/2 xl:top-1/2 xl:w-[480px] xl:flex-none xl:-translate-x-1/2 xl:-translate-y-1/2">
               <div className="relative flex w-full max-w-[480px] items-center justify-between">
                 {/* Connecting line — circle centres sit at 18px, so the 2px line starts at 17 */}
                 <div className="absolute left-[16px] right-[16px] top-[17px] h-[2px] rounded-full bg-border/40" />
@@ -784,7 +784,7 @@ const AppointmentV2Page = () => {
       <div className="flex items-start">
         <div className="min-w-0 flex-1">
       {viewMode === 'peace' && (
-        <div className="mx-auto w-full max-w-[1120px] px-4 py-5 md:px-8">
+        <div className="mx-auto w-full max-w-[1120px] px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-5 sm:pb-5 md:px-8">
           <ErrorBoundary>
             <PeaceWizardV3
               appointment={appointment}

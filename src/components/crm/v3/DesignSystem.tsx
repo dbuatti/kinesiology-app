@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { Target, Zap, GitBranch, ClipboardCheck, Activity } from "lucide-react";
 
@@ -32,7 +33,7 @@ export const Card = ({ children, className, padding = "normal", hover }: {
     none: "",
     compact: "p-4",
     normal: "p-4",
-    comfortable: "p-6",
+    comfortable: "p-4 sm:p-6",
   };
   return (
     <div className={cn("card", hover && "card-hover", paddings[padding], className)}>
@@ -381,8 +382,21 @@ export const SegmentedTabs = ({
   activeTab: string;
   onChange: (id: string) => void;
   className?: string;
-}) => (
-  <div className={cn("overflow-x-auto no-scrollbar", className)}>
+}) => {
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  // Keep the active tab in view when the track is wider than the screen.
+  // Scrolls the track only — scrollIntoView would move the page as well.
+  useEffect(() => {
+    const track = trackRef.current;
+    const active = track?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!track || !active) return;
+    const offset = active.getBoundingClientRect().left - track.getBoundingClientRect().left;
+    track.scrollLeft += offset - (track.clientWidth - active.offsetWidth) / 2;
+  }, [activeTab]);
+
+  return (
+  <div ref={trackRef} className={cn("overflow-x-auto no-scrollbar", className)}>
     <div className="mx-auto flex w-max items-center gap-1 rounded-xl border border-border/50 bg-muted/40 p-1">
       {tabs.map(tab => (
         <button
@@ -390,7 +404,7 @@ export const SegmentedTabs = ({
           onClick={() => onChange(tab.id)}
           aria-pressed={activeTab === tab.id}
           className={cn(
-            "flex h-9 items-center gap-2 whitespace-nowrap rounded-md px-2 text-[11px] font-medium transition-colors",
+            "flex h-9 items-center gap-2 whitespace-nowrap rounded-md px-2.5 text-[12px] font-medium coarse:h-10 sm:px-2 sm:text-[11px] transition-colors",
             activeTab === tab.id
               ? "bg-card text-foreground shadow-xs ring-1 ring-border/50"
               : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
@@ -402,4 +416,5 @@ export const SegmentedTabs = ({
       ))}
     </div>
   </div>
-);
+  );
+};

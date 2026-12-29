@@ -491,12 +491,20 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
             so the bar only appears below lg (and stays on the classic page). */}
         <div className={cn("flex items-center gap-2", onePage && "lg:hidden")}>
           <div className="flex-1 min-w-0">
-            <SegmentedTabs tabs={tabs} activeTab={subTab} onChange={(id: string) => setSubTab(id as PreliminarySubTab)} />
+            {/* On phones the track runs edge to edge and carries Report too, so
+                every assessment is one swipe away. */}
+            <SegmentedTabs
+              className="-mx-4 px-4 sm:hidden"
+              tabs={[...tabs, { id: 'report' as PreliminarySubTab, label: 'Report', icon: FileText }]}
+              activeTab={subTab}
+              onChange={(id: string) => setSubTab(id as PreliminarySubTab)}
+            />
+            <SegmentedTabs className="hidden sm:block" tabs={tabs} activeTab={subTab} onChange={(id: string) => setSubTab(id as PreliminarySubTab)} />
           </div>
           <button
             onClick={() => setSubTab('report')}
             className={cn(
-              "flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors shrink-0 border",
+              "hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors shrink-0 border",
               subTab === 'report' ? "bg-primary text-primary-foreground border-primary" : "bg-card hover:bg-muted/50 text-foreground/80 border-border"
             )}
           >
@@ -510,7 +518,7 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
           key={subTab}
           id="prelim-content"
           tabIndex={-1}
-          className="scroll-mt-[72px] outline-none animate-in fade-in slide-in-from-bottom-2 duration-300"
+          className="scroll-mt-[calc(var(--session-header-h)+13px)] outline-none animate-in fade-in slide-in-from-bottom-2 duration-300"
         >
           {subTab === 'recheck' && (
             <Card className="space-y-4" padding="comfortable">
@@ -534,11 +542,12 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
             <div className={cn(
               "grid grid-cols-1 items-start gap-4",
               // The one-pager's left rail takes width from the content, so
-              // the two-column intake layout waits until xl there.
-              onePage ? "xl:grid-cols-[1fr_340px]" : "lg:grid-cols-[1fr_340px]"
+              // the two-column intake layout waits until xl there, and stacks
+              // again while the corrections dock is open beside it.
+              onePage ? "xl:grid-cols-[1fr_340px] xl:group-has-[[data-dock-open]]/session:grid-cols-1" : "lg:grid-cols-[1fr_340px]"
             )}>
               {/* Left: clinical measurements */}
-              <div className={cn("order-2 min-w-0 space-y-4", onePage ? "xl:order-1" : "lg:order-1")}>
+              <div className={cn("order-2 min-w-0 space-y-4", onePage ? "xl:order-1 xl:group-has-[[data-dock-open]]/session:order-2" : "lg:order-1")}>
                 {/* Baseline Vitals Card — primary card */}
                 <Card className="space-y-4" padding="comfortable">
                   <SectionHeader
@@ -614,7 +623,7 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
               {/* Right: narrative/context (sticky) */}
               <div className={cn(
                 "order-1 space-y-4",
-                onePage ? "xl:order-2 xl:sticky xl:top-24" : "lg:order-2 lg:sticky lg:top-24"
+                onePage ? "xl:order-2 xl:sticky xl:top-24 xl:group-has-[[data-dock-open]]/session:static xl:group-has-[[data-dock-open]]/session:order-1" : "lg:order-2 lg:sticky lg:top-24"
               )}>
                 <Card className="space-y-4" padding="comfortable">
                   <SectionHeader icon={Compass} title="Session goal" />

@@ -41,6 +41,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import ErrorBoundary from "@/components/shared/ErrorBoundary";
@@ -141,7 +142,7 @@ const ChapterHeading = ({
   complete: boolean;
   hint: string;
 }) => (
-  <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b border-border/60 pb-4">
+  <div className="flex flex-col gap-3 border-b border-border/60 pb-4 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
     <div className="flex min-w-0 items-start gap-3.5">
       <span
         className={cn(
@@ -167,11 +168,11 @@ const ChapterHeading = ({
       </div>
     </div>
     {complete ? (
-      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] font-medium text-primary-strong">
+      <span className="ml-[62px] inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-primary/30 sm:ml-0 sm:self-auto bg-primary/10 px-2.5 py-1 text-[11px] font-medium text-primary-strong">
         <CheckCircle2 size={11} /> Complete
       </span>
     ) : (
-      <span className="inline-flex shrink-0 items-center rounded-full border border-border bg-muted/40 px-2.5 py-1 text-[11px] text-muted-foreground">
+      <span className="ml-[62px] inline-flex shrink-0 items-center self-start rounded-full border border-border bg-muted/40 sm:ml-0 sm:self-auto px-2.5 py-1 text-[11px] text-muted-foreground">
         {hint}
       </span>
     )}
@@ -712,7 +713,7 @@ const AppointmentV3Page = () => {
                       index === 0 ? jumpToPrelimSub(item.id as PreliminarySubTab) : item.anchor && jumpToAnchor(item.anchor)
                     }
                     className={cn(
-                      "block w-full rounded-md px-2 py-1 text-left text-[12px] leading-snug transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
+                      "block w-full rounded-md px-2 py-1 text-left text-[12px] leading-snug coarse:py-2 coarse:text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
                       subActive
                         ? "bg-primary/[0.07] font-medium text-primary-strong"
                         : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
@@ -945,7 +946,7 @@ const AppointmentV3Page = () => {
       onInhibitionPathwayChange={handleInhibitionPathwayChange}
     >
       <CorrectionDockShortcuts />
-      <div className="min-h-screen bg-background text-foreground">
+      <div className="group/session min-h-screen bg-background text-foreground">
         <div className="flex items-start">
           {/* Left rail — client identity + the whole session menu */}
           <aside className="sticky top-0 hidden h-[100dvh] w-[276px] shrink-0 border-r border-border/60 bg-card/40 lg:flex lg:flex-col">
@@ -960,7 +961,7 @@ const AppointmentV3Page = () => {
                 onClick={() => setNavOpen(false)}
                 aria-hidden
               />
-              <div className="absolute inset-y-0 left-0 flex w-[300px] max-w-[86vw] flex-col border-r border-border bg-card shadow-2xl animate-in slide-in-from-left duration-200">
+              <div className="absolute inset-y-0 left-0 flex w-[300px] max-w-[86vw] flex-col border-r border-border bg-card pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-2xl animate-in slide-in-from-left duration-200">
                 {railContent}
               </div>
             </div>
@@ -968,16 +969,16 @@ const AppointmentV3Page = () => {
 
           {/* Main column */}
           <div className="min-w-0 flex-1">
-            <header className="sticky top-0 z-30 h-[59px] border-b border-border/60 bg-background/92 backdrop-blur-xl">
+            <header className="sticky top-0 z-30 h-[var(--session-header-h)] border-b pt-[env(safe-area-inset-top)] border-border/60 bg-background/95 backdrop-blur-xl">
               <div className="flex h-full items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 xl:px-10">
                 {/* Left: nav controls + view switcher */}
-                <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+                <div className="flex min-w-0 items-center gap-0.5 sm:gap-2.5">
                   <button
                     type="button"
                     onClick={() => setNavOpen(true)}
                     aria-label="Open session menu"
                     title="Session menu"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 lg:hidden"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground coarse:h-10 coarse:w-9 transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 lg:hidden"
                   >
                     <Menu size={16} />
                   </button>
@@ -986,11 +987,27 @@ const AppointmentV3Page = () => {
                     onClick={() => navigate(isDemo ? "/" : "/sessions")}
                     aria-label="Back to sessions"
                     title={isDemo ? "Back to home" : "Back to sessions"}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 lg:hidden"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground coarse:h-10 coarse:w-9 transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 max-[359px]:hidden lg:hidden"
                   >
                     <ArrowLeft size={15} />
                   </button>
-                  <div className="flex items-center rounded-xl bg-muted/60 p-1">
+                  {/* Phones: say where you are; the view switcher moves into More */}
+                  {viewMode === "onepager" && (
+                    <button
+                      type="button"
+                      onClick={() => setNavOpen(true)}
+                      aria-label={`Phase ${activePhase + 1} of ${PEACE_PHASES.length}: ${PEACE_PHASES[activePhase].fullLabel}. Open session menu`}
+                      className="flex h-10 min-w-0 flex-col justify-center rounded-lg px-1 text-left leading-tight focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 sm:hidden"
+                    >
+                      <span className="text-[10px] font-medium tabular-nums text-muted-foreground">
+                        {activePhase + 1} of {PEACE_PHASES.length}
+                      </span>
+                      <span className="truncate text-[13px] font-semibold text-foreground">
+                        {PEACE_PHASES[activePhase].fullLabel}
+                      </span>
+                    </button>
+                  )}
+                  <div className="hidden items-center rounded-xl bg-muted/60 p-1 sm:flex">
                     {VIEW_MODES.map((tab) => {
                       const Icon = tab.icon;
                       const isActive = viewMode === tab.id;
@@ -1009,12 +1026,12 @@ const AppointmentV3Page = () => {
                           )}
                         >
                           <Icon size={12} />
-                          <span className="hidden md:inline">{tab.label}</span>
+                          <span className="hidden md:inline lg:group-has-[[data-dock-open]]/session:hidden">{tab.label}</span>
                         </button>
                       );
                     })}
                   </div>
-                  <span className="hidden truncate text-[12px] font-medium text-muted-foreground xl:inline">
+                  <span className="hidden truncate text-[12px] font-medium text-muted-foreground xl:inline xl:group-has-[[data-dock-open]]/session:hidden">
                     {clientName}
                     {isDemo ? " · Demo" : ""}
                   </span>
@@ -1032,7 +1049,7 @@ const AppointmentV3Page = () => {
                     {initialsOf(clientName)}
                   </button>
 
-                  <div className="hidden items-center gap-1.5 xl:flex">
+                  <div className="hidden items-center gap-1.5 xl:flex xl:group-has-[[data-dock-open]]/session:hidden">
                     {timerDone && (
                       <button
                         type="button"
@@ -1073,7 +1090,7 @@ const AppointmentV3Page = () => {
                         type="button"
                         aria-label="Session timer"
                         title="Session timer"
-                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-muted/30 px-2 text-[11px] font-medium tabular-nums text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 xl:hidden"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-muted/30 px-2 text-[11px] coarse:h-9 coarse:px-2.5 font-medium tabular-nums text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 xl:hidden xl:group-has-[[data-dock-open]]/session:inline-flex"
                       >
                         <Clock size={13} />
                         {timerDuration ? (
@@ -1117,7 +1134,7 @@ const AppointmentV3Page = () => {
                     <DropdownMenuTrigger asChild>
                       <button
                         type="button"
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors coarse:h-10 coarse:w-9 hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
                         aria-label="More session actions"
                         title="More session actions"
                       >
@@ -1125,6 +1142,18 @@ const AppointmentV3Page = () => {
                       </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-56 rounded-xl">
+                      <div className="sm:hidden">
+                        {VIEW_MODES.map((tab) => (
+                          <DropdownMenuItem
+                            key={tab.id}
+                            onClick={() => setViewMode(tab.id)}
+                            className={cn("flex items-center gap-2", viewMode === tab.id && "font-semibold text-primary-strong")}
+                          >
+                            <tab.icon size={14} /> {tab.label} view
+                          </DropdownMenuItem>
+                        ))}
+                        <DropdownMenuSeparator />
+                      </div>
                       {!isDemo && (
                         <DropdownMenuItem onClick={() => setQuickSessionOpen(true)} className="flex items-center gap-2">
                           <Plus size={14} /> New session
@@ -1188,8 +1217,8 @@ const AppointmentV3Page = () => {
                         onClick={handleFinalise}
                         className="h-9 shrink-0 rounded-xl bg-primary px-3 text-[12px] font-medium text-primary-foreground shadow-sm hover:bg-primary/90 sm:px-4"
                       >
-                        <CheckCircle2 size={14} className="sm:mr-1.5" />
-                        <span className="hidden sm:inline">Finalise</span>
+                        <CheckCircle2 size={14} />
+                        <span>Finalise</span>
                       </Button>
                     )
                   ) : (
@@ -1222,9 +1251,9 @@ const AppointmentV3Page = () => {
             </header>
 
             {viewMode === "onepager" && (
-              <div className="mx-auto w-full max-w-[1360px] px-4 pb-24 pt-6 sm:px-6 xl:px-10">
+              <div className="mx-auto w-full max-w-[1360px] px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pt-6 xl:px-10">
                 {/* Client identity below lg, where the rail is a drawer */}
-                <div className="mb-8 flex flex-wrap items-center gap-3 lg:hidden">
+                <div className="mb-6 flex items-center gap-3 lg:hidden sm:mb-8">
                   <div
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[13px] font-semibold text-primary-strong ring-1 ring-primary/20"
                     aria-hidden
@@ -1252,7 +1281,7 @@ const AppointmentV3Page = () => {
 
                 <div className="space-y-14 xl:space-y-16">
                   {PEACE_PHASES.map((phase, index) => (
-                    <section key={phase.id} id={`phase-${phase.id}`} className="scroll-mt-[76px]">
+                    <section key={phase.id} id={`phase-${phase.id}`} className="scroll-mt-[calc(var(--session-header-h)+17px)]">
                       <ChapterHeading
                         index={index}
                         phase={phase}
@@ -1339,7 +1368,7 @@ const AppointmentV3Page = () => {
           {/* Completes the top bar over the collapsed corrections strip */}
           <div
             aria-hidden
-            className="pointer-events-none fixed right-0 top-0 z-10 h-[59px] w-12 border-b border-l border-border/60 bg-background print:hidden"
+            className="pointer-events-none fixed right-0 top-0 z-10 hidden h-[var(--session-header-h)] w-12 sm:block border-b border-l border-border/60 bg-background print:hidden"
           />
         </div>
 

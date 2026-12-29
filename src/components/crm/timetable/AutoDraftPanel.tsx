@@ -1306,7 +1306,7 @@ export default function AutoDraftPanel({
         <Button
           onClick={generate}
           disabled={selected.size === 0}
-          className="w-full h-10 rounded-xl bg-primary text-primary-foreground hover:bg-primary-hover shadow-xs text-[13px] font-medium"
+          className="w-full h-10 rounded-xl bg-primary text-primary-foreground hover:bg-primary-hover shadow-xs text-[13px] font-medium disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
         >
           <Wand2 className="h-4 w-4 mr-2" />
           {selected.size > 0 ? `Draft ${selected.size} client${selected.size === 1 ? "" : "s"}` : "Generate draft timetable"}

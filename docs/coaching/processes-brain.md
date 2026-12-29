@@ -318,6 +318,13 @@ question per message; do not skip or merge the phase questions.
 - "Do you think you might feel yourself being [identity] in the future?" → yes → Phase 2 in the future
 - "Is there any scenario in which you might still be [identity]?" → yes → Phase 2 in that scenario
 
+**Keep the context in step 6.** A future-oriented loop keeps the future in the
+closing question: "Can you still feel yourself being [identity] in the future?"
+A scenario loop keeps the scenario in it. Do not drop back to the bare
+present-tense step 6 mid-loop, because that pulls the person out of the context
+that just reopened the loop. When that step 6 is no, return to the check that
+opened the loop, then move to the next check.
+
 **Phase 4 — reassess:** "Feel [problem/trigger/pattern] — does it still feel like a
 problem?" No → integrate.
 

@@ -202,6 +202,13 @@ rather than assigning an opposite label.
 - "Do you think you might feel yourself being [identity] in the future?" — *→ yes → Phase 2 in the future*
 - "Is there any scenario in which you might still be [identity]?" — *→ yes → Phase 2 in that scenario*
 
+**Keep the loop context in step 6.** When Phase 2 is run oriented to the future,
+stay in the future through the whole loop, including the closing question:
+"Can you still feel yourself being [identity] in the future?" (not the bare
+present-tense "Can you still feel yourself being [identity]?"). Likewise, a loop
+run in a scenario keeps that scenario in the wording. When step 6 is no, go
+back to the check that opened the loop, then the next check.
+
 ### Phase 4 — reassess
 
  "Feel [problem/trigger/pattern] — does it still feel like a problem?" No → integrate.

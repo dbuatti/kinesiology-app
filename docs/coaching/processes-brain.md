@@ -307,9 +307,11 @@ uses **"what"**, not "who": "what" asks for a state or quality of experience; "w
 would ask for another identity. Use the client's own description rather than
 assigning an opposite label.
 
-**Run order:** always start Identity Shifting at Phase 1, step 1 ("What would
-you like to work on?"), even when the identity came from a belief's identity
-check. One question per message; do not skip step 2 (emotion) or step 3 (where).
+**Run order:** if the stuck identity is already known and secured (for example
+it came straight from a belief's identity check, in his own words), Phase 1
+mapping may be skipped and you start at Loop — Phase 2, question 1. If in doubt,
+or the identity was only guessed, do the Phase 1 map from step 1. Otherwise one
+question per message; do not skip or merge the phase questions.
 
 **Checks:**
 

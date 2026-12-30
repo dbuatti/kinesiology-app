@@ -11,4 +11,8 @@ export interface PhaseProps {
   onePage?: boolean;
   /** One-pager only: open the in-session Belief Shifting sheet. */
   onOpenBeliefShifting?: () => void;
+  /** Embed reports how many findings still need re-checking (null while unknown). */
+  onPendingRecheckChange?: (count: number | null) => void;
+  /** Corrections logged this session — the same figure as the session header. */
+  correctionCount?: number;
 }

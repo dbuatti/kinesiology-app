@@ -825,3 +825,10 @@
 
 /* A page with its own pinned action bar has no room for the floating button. */
 body:has([data-page-action-bar]) .back-to-top { display: none; }
+
+/* Phones: on the session page it sits on top of the Mark clear buttons. */
+@media (max-width: 639px) {
+  body:has([data-corrections-bar]) .back-to-top {
+    display: none;
+  }
+}

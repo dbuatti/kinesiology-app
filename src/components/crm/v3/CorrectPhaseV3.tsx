@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from "react";
-import { Target, Plus, X, Check, ArrowRight, History } from "lucide-react";
+import { Target, Plus, X, Check, ArrowRight, ChevronDown, History } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import PathwayLogicWizard from "@/components/crm/PathwayLogicWizard";
@@ -41,13 +41,43 @@ const hasLiveData = (log?: ProtocolLog) =>
     Array.isArray(v) ? v.length > 0 : v !== null && v !== undefined && v !== ""
   ) || (log?.steps?.length ?? 0) > 0;
 
-/** Anything worth showing: banked corrections count too. */
-const hasData = (log?: ProtocolLog) =>
-  (log?.entries?.length ?? 0) > 0 || hasLiveData(log);
-
 /** Corrections recorded for a process: banked entries plus the live one. */
 const countCorrections = (log?: ProtocolLog) =>
   (log?.entries?.length ?? 0) + (hasLiveData(log) ? 1 : 0);
+
+type OutcomeTone = "success" | "danger" | "warning" | "neutral";
+
+/** What the re-test said, with the tone its protocol gives that answer. */
+const retestOutcome = (processId: string, values?: Record<string, unknown>) => {
+  const value = typeof values?.retest === "string" ? values.retest.trim() : "";
+  if (!value) return undefined;
+  const field = (PROTOCOL_FIELDS[processId] ?? []).find((f) => f.id === "retest") as
+    | { options?: Array<{ value: string; tone?: string }> }
+    | undefined;
+  // Quick corrections share one set of answers across every process.
+  const tone = field?.options?.find((o) => o.value === value)?.tone
+    ?? (/^still /i.test(value) ? "danger" : /^(clears|locks|holds|no longer inhibits)$/i.test(value) ? "success" : undefined);
+  return {
+    label: value,
+    tone: (tone === "success" || tone === "danger" || tone === "warning" ? tone : "neutral") as OutcomeTone,
+  };
+};
+
+const OUTCOME_CLASS: Record<OutcomeTone, string> = {
+  success: "bg-primary/10 text-primary-strong",
+  danger: "bg-rose-500/[0.06] text-rose-700 dark:text-rose-300",
+  warning: "bg-warning/10 text-warning-strong",
+  neutral: "bg-muted text-muted-foreground",
+};
+
+/** The finding and the re-test already show beside the summary — don't say them twice. */
+const trimSummary = (summary: string, ...known: Array<string | undefined>) =>
+  summary.split(" · ").filter((part) => !known.includes(part.trim())).join(" · ");
+
+const STATUS_OPTIONS = [
+  { key: "inhibited" as const, label: "Not holding", glyph: "↓", title: "Still not holding — needs more work", active: "bg-card text-rose-700 dark:text-rose-300 shadow-xs" },
+  { key: "clear" as const, label: "Clear", glyph: "✓", title: "Cleared on re-test", active: "bg-card text-primary-strong dark:text-primary shadow-xs" },
+];
 
 const stepTotal = (processId: string) =>
   new Set(Object.values(PROTOCOL_STEP_MAP[processId] ?? {})).size;
@@ -101,12 +131,12 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
     }));
   }, [appointment.priority_pattern]);
 
-  // Processes with saved data reopen automatically; the picker adds more.
+  // Only an unfinished form reopens by itself — saved corrections are already
+  // listed above, and an empty sheet per process buried the rest of the page.
   const [openIds, setOpenIds] = useState<string[]>(() =>
-    LOGGABLE.map(l => l.id).filter(id => hasData(protocolLogs?.[id]))
+    LOGGABLE.map(l => l.id).filter(id => hasLiveData(protocolLogs?.[id]))
   );
-  const loggedCount = LOGGABLE.reduce((sum, l) => sum + countCorrections(protocolLogs?.[l.id]), 0);
-  void loggedCount;
+  const [openFindings, setOpenFindings] = useState<Set<string>>(new Set());
 
   /**
    * Every correction recorded this session — banked entries first, then the
@@ -122,6 +152,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
       group: string;
       pathway?: string;
       summary: string;
+      outcome?: ReturnType<typeof retestOutcome>;
       savedAt?: string;
       entry?: ProtocolEntry;
       live: boolean;
@@ -157,6 +188,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
             group: proc.group,
             pathway,
             summary,
+            outcome: retestOutcome(proc.id, values),
             savedAt: entry?.savedAt,
             entry,
             live: false,
@@ -173,6 +205,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
             group: proc.group,
             pathway: shortPathway(stampedPathway ?? extractProtocolPathway(proc.id, log.values)),
             summary: summariseValues(proc.id, log.values ?? {}, { clientBorn: appointment.clients?.born }).join(" · ") || "In progress",
+            outcome: retestOutcome(proc.id, log.values as Record<string, unknown>),
             savedAt: log.updatedAt,
             live: true,
           });
@@ -198,6 +231,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
         group: proc.group,
         pathway: shortPathway(c.finding || c.pathway),
         summary: correctionSummary(c),
+        outcome: retestOutcome(proc.id, c.details),
         savedAt: c.timestamp || c.updatedAt || c.createdAt,
         live: false,
       });
@@ -238,6 +272,30 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
     }
     return Array.from(byName.values());
   }, [appliedCorrections]);
+
+  /** One row per finding, in the order each was first worked on. */
+  const findingGroups = useMemo(() => {
+    const byFinding = new Map<string, { key: string; name?: string; processId?: string; rows: typeof appliedCorrections }>();
+    for (const row of appliedCorrections) {
+      const key = row.pathway ?? "";
+      const group = byFinding.get(key);
+      if (group) group.rows.push(row);
+      else byFinding.set(key, {
+        key,
+        name: row.pathway,
+        processId: touchedPathways.find((p) => p.name === row.pathway)?.processId,
+        rows: [row],
+      });
+    }
+    return [...byFinding.values()];
+  }, [appliedCorrections, touchedPathways]);
+
+  const toggleFinding = (key: string) =>
+    setOpenFindings((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
 
   const pathwayStatusKey = (name: string) =>
     `pathway:${name.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-:]/g, "")}`;
@@ -399,8 +457,13 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
           </div>
         </div>
 
+        {/* Wide screens: do the work on the left, read the record on the right.
+            Stacks again below 1440px and while the corrections dock is open. */}
+        <div className="flex flex-col gap-5 min-[1440px]:grid min-[1440px]:grid-cols-2 min-[1440px]:items-start min-[1440px]:group-has-[[data-dock-open]]/session:flex min-[1440px]:group-has-[[data-dock-open]]/session:items-stretch">
+        <div className="contents min-[1440px]:flex min-[1440px]:min-w-0 min-[1440px]:flex-col min-[1440px]:gap-5 min-[1440px]:group-has-[[data-dock-open]]/session:contents">
+
         {/* Correction wizard */}
-        <div id="correct-wizard" className="scroll-mt-[calc(var(--session-header-h)+13px)]">
+        <div id="correct-wizard" className="order-1 scroll-mt-[calc(var(--session-header-h)+65px)]">
         <PathwayLogicWizard
           onSave={logCorrection}
           onClearItem={() => onUpdate()}
@@ -412,14 +475,137 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
         />
         </div>
 
+        {/* Running clinical note */}
+        <div id="correct-note" className="order-3 scroll-mt-[calc(var(--session-header-h)+65px)]">
+        <Card padding="comfortable" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-card-title">Clinical note (manual)</p>
+              <p className="text-meta">Optional narrative note; structured corrections go in Corrections applied.</p>
+            </div>
+            {corrections.length > 0 && (
+              <StatusBadge variant="recorded">{corrections.length} entries</StatusBadge>
+            )}
+          </div>
+
+          {corrections.length > 0 && (
+            <div className="space-y-2">
+              {corrections.map((c, i) => (
+                <div key={i} className="flex gap-2 rounded-xl border border-border/60 bg-background px-4 py-3">
+                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary/50" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <span className="text-[13px] font-semibold text-foreground">{c.pathway}</span>
+                      {c.timestamp && (
+                        <span className="text-[11px] tabular-nums text-muted-foreground">{fmtTime(c.timestamp)}</span>
+                      )}
+                    </div>
+                    <div className="mt-1 space-y-1 text-[13px] leading-relaxed text-foreground/80">
+                      {c.finding && <p className="font-medium text-foreground/90">{c.finding}</p>}
+                      {(c.details?.zone1?.name || c.details?.zone2?.name) ? (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {[
+                            { key: "Zone 1", z: c.details?.zone1 },
+                            { key: "Zone 2", z: c.details?.zone2 },
+                          ].filter((x) => x.z?.name).map(({ key, z }) => {
+                            const cat = z.category === "Subcortical" ? "Subcortical" : "Cortical";
+                            const tone = cat === "Cortical"
+                              ? "bg-efferent/10 border-efferent/25 text-efferent-strong"
+                              : "bg-efferent/[0.07] border-efferent/20 text-efferent";
+                            return (
+                              <span key={key} className={cn("inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium", tone)}>
+                                <span className="uppercase tracking-[0.08em] opacity-70">{key}</span>
+                                <span>{z.name}{z.side ? ` (${z.side})` : ""}</span>
+                                <span className="opacity-70">· {cat}</span>
+                              </span>
+                            );
+                          })}
+                        </div>
+                      ) : null}
+                      {(() => {
+                        const d = c.details || {};
+                        const method = typeof d.method === "string" ? d.method : "";
+                        const timer = d.correctionTimerMinutes ? `${d.correctionTimerMinutes} min${d.correctionTimerCompleted ? " done" : ""}` : "";
+                        const bits = [method && timer && method !== timer ? method : null, method && timer && method !== timer ? timer : (method || timer || null), d.retest, d.emotion, d.organ].filter(Boolean) as string[];
+                        const fallback = !bits.length && !c.details?.zone1?.name && !c.details?.zone2?.name ? fmtCorrectionSummary(c) : null;
+                        return bits.length ? <p className="text-muted-foreground">{bits.join(" · ")}</p> : fallback ? <p>{fallback}</p> : null;
+                      })()}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <textarea
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={persistDraft}
+            placeholder="Document the coordinates, polarity, and methods applied…"
+            rows={4}
+            className="textarea min-h-[120px]"
+          />
+          <div className="flex justify-end">
+            <PrimaryButton
+              onClick={() => logCorrection(draft)}
+              disabled={!draft.trim() || isDuplicate}
+              title={isDuplicate ? "This note is already the latest entry" : "Log this note as a correction entry"}
+              className="h-10 text-sm"
+            >
+              <Check size={15} /> Record correction
+            </PrimaryButton>
+          </div>
+        </Card>
+        </div>
+
+        {/* Acupoints */}
+        <div id="correct-acupoints" className="order-4 scroll-mt-[calc(var(--session-header-h)+65px)]">
+        <Card padding="comfortable" className="space-y-3">
+          <div>
+            <p className="text-card-title">Acupoints</p>
+            <p className="text-meta">Any points held or needled — type a point, press Enter.</p>
+          </div>
+          {acuTags.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {acuTags.map(tag => (
+                <span
+                  key={tag}
+                  className="inline-flex items-center gap-1 rounded-full bg-primary/10 py-1 pl-3 pr-2 text-[11px] font-semibold text-primary-strong"
+                >
+                  {tag}
+                  <button
+                    type="button"
+                    onClick={() => removeAcuTag(tag)}
+                    aria-label={`Remove ${tag}`}
+                    className="flex h-4 w-4 items-center justify-center rounded-full transition-colors hover:bg-primary/20"
+                  >
+                    <X size={10} strokeWidth={3} />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+          <input
+            value={acuInput}
+            onChange={(e) => setAcuInput(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addAcuTag(); } }}
+            onBlur={() => { if (acuInput.trim()) addAcuTag(); }}
+            placeholder="e.g. LI4, LV3…"
+            className="input"
+          />
+        </Card>
+        </div>
+
+        </div>
+
         {/* Corrections applied — log as many processes as the session needs */}
-        <div id="correct-log" className="scroll-mt-[calc(var(--session-header-h)+13px)]">
+        <div id="correct-log" className="order-2 min-w-0 scroll-mt-[calc(var(--session-header-h)+65px)]">
         <Card padding="comfortable" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="text-card-title">Corrections applied</p>
               <p className="text-meta">
-                Recorded corrections from protocol logs and quick corrections.
+                Set each finding's status after re-testing. Open a row for every attempt.
               </p>
             </div>
             <StatusBadge variant={appliedCorrections.length > 0 ? 'recorded' : 'pending'}>
@@ -429,148 +615,121 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
 
           {/* Patterns — what the corrections cluster into */}
           {patterns.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              {patterns.map(p => (
-                <span
-                  key={p.title}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card px-2.5 py-1 text-[11px] shadow-xs"
-                >
-                  <span className="font-semibold text-primary-strong">{p.title}</span>
-                  <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground/70">{p.group}</span>
-                  <span className="rounded-full bg-primary/10 px-1.5 text-[10px] font-bold tabular-nums text-primary-strong">
-                    ×{p.count}
-                  </span>
-                </span>
-              ))}
-            </div>
+            <p className="text-meta">
+              {patterns.map((p) => `${p.title} ×${p.count}`).join(" · ")}
+            </p>
           )}
 
-          {/* Everything recorded this session, newest last */}
-          {appliedCorrections.length > 0 ? (
-            <ul className="space-y-2">
-              {appliedCorrections.map((row) => (
-                <li
-                  key={row.key}
-                  className="flex items-start gap-2.5 rounded-xl border border-border/70 bg-background px-3 py-3 sm:gap-3 sm:px-4"
-                >
-                  <span
-                    className={cn(
-                      'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full',
-                      row.live
-                        ? 'bg-primary/15 text-primary-strong'
-                        : 'bg-primary/15 text-primary-strong'
-                    )}
-                  >
-                    <Check size={12} strokeWidth={3} />
-                  </span>
-                  <div className="min-w-0 flex-1 space-y-0.5">
-                    <div className="flex items-start justify-between gap-3">
-                    {row.pathway ? (
-                      <p className="min-w-0 break-words text-[14px] font-semibold leading-snug text-foreground">
-                        {row.pathway}
-                      </p>
-                    ) : (
-                      <p className="text-[13px] font-medium italic leading-snug text-muted-foreground/60">
-                        Pathway not recorded
-                      </p>
-                    )}
-                  <div className="-mr-1 flex shrink-0 items-center gap-1 coarse:-my-2">
-                    {row.savedAt && (
-                      <span className="text-[10px] tabular-nums text-muted-foreground/70">
-                        {fmtTime(row.savedAt)}
-                      </span>
-                    )}
-                    {!row.live && row.entry && (
+          {/* One row per finding: latest re-test, status, and every attempt behind the chevron.
+              The status set here is the one Align and the dock read. */}
+          {findingGroups.length > 0 ? (
+            <ul className="divide-y divide-border/60 rounded-xl border border-border/70 bg-background">
+              {findingGroups.map(({ key, name, processId, rows }) => {
+                const last = rows[rows.length - 1];
+                const lastOutcome = [...rows].reverse().find((r) => r.outcome)?.outcome;
+                const open = openFindings.has(key);
+                const status = name ? pathwayStatus(name, processId) : "none";
+                const current = status === "holding" ? "clear" : status;
+                return (
+                  <li key={key || "unrecorded"}>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3">
                       <button
                         type="button"
-                        onClick={() => {
-                          if (!window.confirm("Delete this correction entry?")) return;
-                          logProtocol(row.processId, (previous) => ({
-                            entries: (previous.entries ?? []).filter((e) => e.id !== row.entry!.id),
-                          }));
-                        }}
-                        aria-label="Delete this correction"
-                        className="flex h-6 w-6 items-center justify-center rounded-md coarse:h-9 coarse:w-9 text-muted-foreground/60 transition-colors hover:bg-destructive/10 hover:text-destructive-strong"
+                        onClick={() => toggleFinding(key)}
+                        aria-expanded={open}
+                        className="flex min-h-10 min-w-0 flex-[1_1_200px] items-center gap-2.5 rounded-lg text-left focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
                       >
-                        <X size={13} />
-                      </button>
-                    )}
-                  </div>
-                    </div>
-                    <p className="text-[11px] font-medium text-muted-foreground">
-                      {row.processTitle}
-                      <span className="ml-1.5 uppercase tracking-wide">{row.group}</span>
-                      {row.live && (
-                        <span className="ml-1.5 rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                          in progress
+                        <ChevronDown size={15} className={cn("shrink-0 text-muted-foreground transition-transform", !open && "-rotate-90")} />
+                        <span className="min-w-0 flex-1">
+                          <span className={cn("block break-words text-[14px] font-semibold leading-snug", name ? "text-foreground" : "italic text-muted-foreground")}>
+                            {name ?? "Finding not recorded"}
+                          </span>
+                          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] tabular-nums text-muted-foreground">
+                            {lastOutcome && (
+                              <span title="Latest re-test" className={cn("rounded-full px-2 py-0.5 font-semibold", OUTCOME_CLASS[lastOutcome.tone])}>
+                                {lastOutcome.label}
+                              </span>
+                            )}
+                            <span>
+                              {rows.length === 1 ? last.processTitle : `${rows.length} corrections`}
+                              {last.savedAt ? ` · ${fmtTime(last.savedAt)}` : ""}
+                              {rows.some((r) => r.live) ? " · in progress" : ""}
+                            </span>
+                          </span>
                         </span>
+                      </button>
+                      {name && (
+                        <div role="group" aria-label={`${name} status`} className="flex w-full items-center rounded-lg bg-muted/60 p-0.5 sm:w-auto">
+                          {STATUS_OPTIONS.map((o) => (
+                            <button
+                              key={o.key}
+                              type="button"
+                              onClick={() => setPathwayStatus(name, o.key, processId)}
+                              aria-pressed={current === o.key}
+                              title={o.title}
+                              className={cn(
+                                "flex h-7 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 coarse:h-10 coarse:px-3 sm:flex-none",
+                                current === o.key ? o.active : "text-muted-foreground hover:text-foreground",
+                              )}
+                            >
+                              <span aria-hidden>{o.glyph}</span> {o.label}
+                            </button>
+                          ))}
+                        </div>
                       )}
-                    </p>
-                    <p className="break-words text-[12px] leading-relaxed text-muted-foreground">
-                      {row.summary}
-                    </p>
-                  </div>
-                </li>
-              ))}
+                    </div>
+                    {open && (
+                      <ol className="space-y-3 border-t border-border/60 bg-muted/20 py-3 pl-4 pr-3 sm:pl-[38px]">
+                        {rows.map((row) => (
+                          <li key={row.key} className="flex items-start gap-3">
+                            <div className="min-w-0 flex-1">
+                              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-medium text-foreground">
+                                {row.processTitle}
+                                <span className="font-normal text-muted-foreground">
+                                  {row.group}
+                                  {row.savedAt ? ` · ${fmtTime(row.savedAt)}` : ""}
+                                  {row.live ? " · in progress" : ""}
+                                </span>
+                                {row.outcome && (
+                                  <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", OUTCOME_CLASS[row.outcome.tone])}>
+                                    {row.outcome.label}
+                                  </span>
+                                )}
+                              </p>
+                              <p className="mt-0.5 break-words text-[12px] leading-relaxed text-muted-foreground">
+                                {trimSummary(row.summary, row.pathway, row.outcome?.label)}
+                              </p>
+                            </div>
+                            {!row.live && row.entry && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (!window.confirm("Delete this correction entry?")) return;
+                                  logProtocol(row.processId, (previous) => ({
+                                    entries: (previous.entries ?? []).filter((e) => e.id !== row.entry!.id),
+                                  }));
+                                }}
+                                aria-label="Delete this correction"
+                                title="Delete this correction"
+                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive-strong focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 coarse:h-10 coarse:w-10"
+                              >
+                                <X size={13} />
+                              </button>
+                            )}
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <EmptyState
               icon={History}
               title="No corrections logged yet"
-              description="Pick a process below — its step-by-step log opens here, and every correction you save is listed back here with the pathway and method."
+              description="Pick a process below — its step-by-step log opens here, and every correction you save is listed back here under its finding."
             />
-          )}
-
-          {/* Pathway status — state it once; Align, Embed and the dock read the same record */}
-          {touchedPathways.length > 0 && (
-            <div className="space-y-2 rounded-xl border border-border/70 bg-muted/20 p-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="text-card-title">Pathway status</p>
-                <p className="text-meta">State each touched pathway once after re-testing.</p>
-              </div>
-              {touchedPathways.map(({ name, processId }) => {
-                const status = pathwayStatus(name, processId);
-                const normalizedStatus = status === "holding" ? "clear" : status;
-                const options = [
-                  { key: "inhibited" as const, label: "Not holding", glyph: "↓", active: "bg-card text-rose-700 dark:text-rose-300 shadow-xs" },
-                  { key: "clear" as const, label: "Clear", glyph: "✓", active: "bg-card text-primary-strong dark:text-primary shadow-xs" },
-                ];
-                const last = [...appliedCorrections].reverse().find(r => r.pathway === name);
-                const linked = linkedPathwayState(name, processId).state;
-                return (
-                  <div
-                    key={`${processId || "unknown"}:${name}`}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-background px-3 py-2"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-[13px] font-semibold text-foreground">{name}</p>
-                      {last && <p className="truncate text-[11px] text-muted-foreground">{last.processTitle}{last.savedAt ? ` · ${fmtTime(last.savedAt)}` : ""}{(linked?.correctionId || last.id) ? <span className="hidden sm:inline">{` · ${String(linked?.correctionId || last.id).slice(0, 8)}`}</span> : null}</p>}
-                    </div>
-                    <div className="inline-flex items-center rounded-lg bg-muted/60 p-0.5">
-                      {options.map(o => (
-                        <button
-                          key={o.key}
-                          type="button"
-                          onClick={() => setPathwayStatus(name, o.key, processId)}
-                          aria-pressed={normalizedStatus === o.key}
-                          title={
-                            o.key === "inhibited"
-                              ? "Still not holding — needs more work"
-                              : "Cleared on re-test"
-                          }
-                          className={cn(
-                            "flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[11px] coarse:h-9 coarse:px-3 font-semibold transition-colors",
-                            normalizedStatus === o.key ? o.active : "text-muted-foreground hover:text-foreground",
-                          )}
-                        >
-                          <span aria-hidden>{o.glyph}</span> {o.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
           )}
 
           {/* Process picker */}
@@ -676,126 +835,6 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
           ) : null}
         </Card>
         </div>
-
-        {/* Running clinical note */}
-        <div id="correct-note" className="scroll-mt-[calc(var(--session-header-h)+13px)]">
-        <Card padding="comfortable" className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-card-title">Clinical note (manual)</p>
-              <p className="text-meta">Optional narrative note; structured corrections are logged above.</p>
-            </div>
-            {corrections.length > 0 && (
-              <StatusBadge variant="recorded">{corrections.length} entries</StatusBadge>
-            )}
-          </div>
-
-          {corrections.length > 0 && (
-            <div className="space-y-2">
-              {corrections.map((c, i) => (
-                <div key={i} className="flex gap-2 rounded-xl border border-border/60 bg-background px-4 py-3">
-                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary/50" />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <span className="text-[13px] font-semibold text-foreground">{c.pathway}</span>
-                      {c.timestamp && (
-                        <span className="text-[11px] tabular-nums text-muted-foreground">{fmtTime(c.timestamp)}</span>
-                      )}
-                    </div>
-                    <div className="mt-1 space-y-1 text-[13px] leading-relaxed text-foreground/80">
-                      {c.finding && <p className="font-medium text-foreground/90">{c.finding}</p>}
-                      {(c.details?.zone1?.name || c.details?.zone2?.name) ? (
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {[
-                            { key: "Zone 1", z: c.details?.zone1 },
-                            { key: "Zone 2", z: c.details?.zone2 },
-                          ].filter((x) => x.z?.name).map(({ key, z }) => {
-                            const cat = z.category === "Subcortical" ? "Subcortical" : "Cortical";
-                            const tone = cat === "Cortical"
-                              ? "bg-efferent/10 border-efferent/25 text-efferent-strong"
-                              : "bg-efferent/[0.07] border-efferent/20 text-efferent";
-                            return (
-                              <span key={key} className={cn("inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium", tone)}>
-                                <span className="uppercase tracking-[0.08em] opacity-70">{key}</span>
-                                <span>{z.name}{z.side ? ` (${z.side})` : ""}</span>
-                                <span className="opacity-70">· {cat}</span>
-                              </span>
-                            );
-                          })}
-                        </div>
-                      ) : null}
-                      {(() => {
-                        const d = c.details || {};
-                        const method = typeof d.method === "string" ? d.method : "";
-                        const timer = d.correctionTimerMinutes ? `${d.correctionTimerMinutes} min${d.correctionTimerCompleted ? " done" : ""}` : "";
-                        const bits = [method && timer && method !== timer ? method : null, method && timer && method !== timer ? timer : (method || timer || null), d.retest, d.emotion, d.organ].filter(Boolean) as string[];
-                        const fallback = !bits.length && !c.details?.zone1?.name && !c.details?.zone2?.name ? fmtCorrectionSummary(c) : null;
-                        return bits.length ? <p className="text-muted-foreground">{bits.join(" · ")}</p> : fallback ? <p>{fallback}</p> : null;
-                      })()}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <textarea
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onBlur={persistDraft}
-            placeholder="Document the coordinates, polarity, and methods applied…"
-            rows={4}
-            className="textarea min-h-[120px]"
-          />
-          <div className="flex justify-end">
-            <PrimaryButton
-              onClick={() => logCorrection(draft)}
-              disabled={!draft.trim() || isDuplicate}
-              title={isDuplicate ? "This note is already the latest entry" : "Log this note as a correction entry"}
-              className="h-10 text-sm"
-            >
-              <Check size={15} /> Record correction
-            </PrimaryButton>
-          </div>
-        </Card>
-        </div>
-
-        {/* Acupoints */}
-        <div id="correct-acupoints" className="scroll-mt-[calc(var(--session-header-h)+13px)]">
-        <Card padding="comfortable" className="space-y-3">
-          <div>
-            <p className="text-card-title">Acupoints</p>
-            <p className="text-meta">Any points held or needled — type a point, press Enter.</p>
-          </div>
-          {acuTags.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {acuTags.map(tag => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center gap-1 rounded-full bg-primary/10 py-1 pl-3 pr-2 text-[11px] font-semibold text-primary-strong"
-                >
-                  {tag}
-                  <button
-                    type="button"
-                    onClick={() => removeAcuTag(tag)}
-                    aria-label={`Remove ${tag}`}
-                    className="flex h-4 w-4 items-center justify-center rounded-full transition-colors hover:bg-primary/20"
-                  >
-                    <X size={10} strokeWidth={3} />
-                  </button>
-                </span>
-              ))}
-            </div>
-          )}
-          <input
-            value={acuInput}
-            onChange={(e) => setAcuInput(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addAcuTag(); } }}
-            onBlur={() => { if (acuInput.trim()) addAcuTag(); }}
-            placeholder="e.g. LI4, LV3…"
-            className="input"
-          />
-        </Card>
         </div>
 
         {!onePage && onJumpToPhase && (

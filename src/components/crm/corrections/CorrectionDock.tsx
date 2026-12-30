@@ -113,6 +113,7 @@ const CorrectionDock = () => {
       {/* Phones: a thumb-height bar, so the page keeps its full width */}
       <nav
         aria-label="Corrections"
+        data-corrections-bar=""
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl sm:hidden print:hidden"
       >
         <div className="flex h-14 items-stretch px-2">

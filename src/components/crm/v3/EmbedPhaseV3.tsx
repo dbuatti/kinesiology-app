@@ -19,13 +19,14 @@ import {
   Zap,
   X,
   ExternalLink,
+  ChevronDown,
 } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { safeParse } from "@/utils/safe-json";
 import { showSuccess, showError } from "@/utils/toast";
-import { correctionDisplayText } from "@/lib/corrections";
+import { correctionDisplayLines } from "@/lib/corrections";
 import EditableField from "@/components/shared/EditableField";
 import PathwayFindingsList from "@/components/crm/PathwayFindingsList";
 import { usePrimitiveReflexTests } from "@/hooks/usePrimitiveReflexTests";
@@ -74,12 +75,13 @@ interface InhibitedItem {
   side?: 'L' | 'R';
 }
 
-const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorityPattern, onJumpToPhase, onePage, onOpenBeliefShifting }: PhaseProps) => {
+const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorityPattern, onJumpToPhase, onePage, onOpenBeliefShifting, onPendingRecheckChange, correctionCount }: PhaseProps) => {
   const [muscleTests, setMuscleTests] = useState<{ id: string; status: string; muscle_name?: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [clearingId, setClearingId] = useState<string | null>(null);
   const [clearingStimId, setClearingStimId] = useState<string | null>(null);
+  const [fullRecordOpen, setFullRecordOpen] = useState(false);
   const [bookNextOpen, setBookNextOpen] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<{ date: Date; time: string; slotTime: string } | null>(null);
   const { tests: reflexTests, updateTest: reflexUpdate } = usePrimitiveReflexTests(appointment.id, appointment.priority_pattern);
@@ -161,6 +163,12 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
   const pendingItems = useMemo(() => {
     return inhibitedItems.filter(item => !clearedFindings.has(item.id));
   }, [inhibitedItems, clearedFindings]);
+
+  // The session page shows this count in the menu, the chapter chip and beside Finalise.
+  const pendingRecheck = loading || (loadError && pendingItems.length === 0) ? null : pendingItems.length;
+  useEffect(() => {
+    onPendingRecheckChange?.(pendingRecheck);
+  }, [pendingRecheck, onPendingRecheckChange]);
 
   const itemStims = (item: InhibitedItem) => {
     if (item.category === 'cranialNerves') {
@@ -356,6 +364,8 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
     : SNS_SUMMARY.filter((s) => s.note)
   ).map((s) => s.label);
   const hasSnsResets = snsDone.length > 0;
+  const correctionLines = correctionDisplayLines(appointment);
+  const itemLabel = (item: InhibitedItem) => `${item.name}${item.side ? ` (${item.side})` : ""}`;
 
   return (
     <Section className="space-y-5">
@@ -370,7 +380,7 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
               subtitle="Re-challenge every inhibited finding to confirm integration"
             />
             <StatusBadge variant={pendingItems.length > 0 ? 'pending' : 'recorded'}>
-              {pendingItems.length > 0 ? `${pendingItems.length} pending` : 'All clear'}
+              {pendingItems.length > 0 ? `${pendingItems.length} to re-check` : 'All clear'}
             </StatusBadge>
           </div>
 
@@ -422,8 +432,8 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
                       title="Mark clear"
                       className="h-10 shrink-0 rounded-md border border-success/25 bg-success/10 px-2.5 text-xs font-semibold text-success-strong hover:bg-success/20 sm:px-3"
                     >
-                      {isClearing ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} className="sm:mr-2" />}
-                      <span className="hidden sm:inline">Mark clear</span>
+                      {isClearing ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />}
+                      Mark clear
                     </Button>
                   </div>
                 );
@@ -533,20 +543,37 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
               )}
             </div>
 
-            <div className="space-y-2 xl:px-6">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Findings</p>
-              <PathwayFindingsList
-                priorityPattern={appointment.priority_pattern}
-                metadata={appointment.metadata}
-                showOnlyInhibited={false}
-              />
+            <div className="space-y-4 xl:px-6">
+              {[
+                { title: "Cleared", items: clearedItems, empty: "Nothing cleared yet", chip: "border-cleared/30 bg-cleared/10 text-foreground" },
+                { title: "Still open", items: pendingItems, empty: inhibitedItems.length > 0 ? "Nothing left to re-check" : "No findings recorded", chip: "border-border bg-card text-foreground" },
+              ].map(({ title, items, empty, chip }) => (
+                <div key={title}>
+                  <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                    {title}{items.length > 0 ? ` · ${items.length}` : ""}
+                  </p>
+                  {items.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {items.map((item) => (
+                        <span key={item.id} title={item.status} className={cn("rounded-full border px-2.5 py-1 text-[11px] font-medium leading-tight", chip)}>
+                          {itemLabel(item)}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">{empty}</p>
+                  )}
+                </div>
+              ))}
             </div>
 
             <div className="space-y-4 xl:pl-6">
-              <div>
-                <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Corrections &amp; balances</p>
-                <p className="text-xs font-medium italic leading-relaxed text-muted-foreground whitespace-pre-wrap">{correctionDisplayText(appointment) || 'No specific corrections logged.'}</p>
-              </div>
+              {correctionCount !== undefined && (
+                <div>
+                  <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Corrections</p>
+                  <p className="text-xs font-medium text-foreground">{correctionCount > 0 ? `${correctionCount} logged` : "None logged"}</p>
+                </div>
+              )}
               <div>
                 <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Acupoints</p>
                 <p className={cn("text-xs font-medium", appointment.acupoints ? "text-primary" : "text-muted-foreground")}>{appointment.acupoints || 'None recorded'}</p>
@@ -559,6 +586,42 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
                 </div>
               )}
             </div>
+          </div>
+
+          <div className="border-t border-border/60 pt-2">
+            <button
+              type="button"
+              onClick={() => setFullRecordOpen((open) => !open)}
+              aria-expanded={fullRecordOpen}
+              className="-mx-2 flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 coarse:min-h-11"
+            >
+              <ChevronDown size={14} className={cn("transition-transform", !fullRecordOpen && "-rotate-90")} />
+              {fullRecordOpen ? "Hide full record" : "Show full record"}
+            </button>
+            {fullRecordOpen && (
+              <div className="grid grid-cols-1 gap-6 pt-3 lg:grid-cols-2">
+                <div className="space-y-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">All findings</p>
+                  <PathwayFindingsList
+                    priorityPattern={appointment.priority_pattern}
+                    metadata={appointment.metadata}
+                    showOnlyInhibited={false}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Correction log</p>
+                  {correctionLines.length > 0 ? (
+                    <ul className="divide-y divide-border/60">
+                      {correctionLines.map((line, i) => (
+                        <li key={i} className="break-words py-2 text-[12px] leading-relaxed text-foreground/80 first:pt-0">{line}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">No corrections logged.</p>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </Card>
         </div>

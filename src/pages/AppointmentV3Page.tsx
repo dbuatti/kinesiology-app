@@ -213,6 +213,8 @@ const AppointmentV3Page = () => {
   const [navOpen, setNavOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [activePhase, setActivePhase] = useState(0);
+  /** Findings Embed still has to re-check; null until its list has loaded. */
+  const [pendingRecheck, setPendingRecheck] = useState<number | null>(null);
   const [activeAnchor, setActiveAnchor] = useState<string | null>(null);
   const [prelimSub, setPrelimSub] = useState<PreliminarySubTab>("intake");
 
@@ -380,13 +382,16 @@ const AppointmentV3Page = () => {
         appointment.harmonic_rocking_notes ||
         appointment.t1_reset_notes ||
         appointment.diaphragm_reset_notes ||
-        appointment.vagus_nerve_notes
+        appointment.vagus_nerve_notes ||
+        Object.values((metadata.sns_resets ?? {}) as Record<string, boolean>).some(Boolean)
       ),
       a: !!(appointment.priority_pattern && appointment.priority_pattern !== "{}"),
       c: correctionDisplayLines(appointment).length > 0,
-      e2: !!(appointment.session_north_star),
+      e2: !!appointment.session_north_star && pendingRecheck === 0,
     } as Record<string, boolean>;
-  }, [appointment]);
+  }, [appointment, metadata.sns_resets, pendingRecheck]);
+
+  const recheckLabel = pendingRecheck ? `${pendingRecheck} to re-check` : null;
 
   /** How many corrections have been logged this session (deduped across stores). */
   const correctionCount = useMemo(() => {
@@ -698,8 +703,12 @@ const AppointmentV3Page = () => {
               >
                 {phase.fullLabel}
               </span>
+              {phase.id === "e2" && recheckLabel && (
+                <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{recheckLabel}</span>
+              )}
             </button>
-            <div className="ml-[21px] space-y-px border-l border-border/50 py-0.5 pl-3">
+            {/* Only the current phase opens, so the whole method fits without scrolling */}
+            {activePhase === index && <div className="ml-[21px] space-y-px border-l border-border/50 py-0.5 pl-3">
               {subItems.map((item) => {
                 const subActive =
                   index === 0
@@ -723,7 +732,7 @@ const AppointmentV3Page = () => {
                   </button>
                 );
               })}
-            </div>
+            </div>}
           </div>
         );
       })}
@@ -1286,7 +1295,7 @@ const AppointmentV3Page = () => {
                         index={index}
                         phase={phase}
                         complete={!!phaseStatus[phase.id]}
-                        hint={phase.hint}
+                        hint={phase.id === "e2" ? recheckLabel ?? "Integration notes to add" : phase.hint}
                       />
                       <div className="mt-5">
                         <ErrorBoundary>
@@ -1300,7 +1309,7 @@ const AppointmentV3Page = () => {
                           {index === 1 && <EasePhaseV3 {...phaseProps} />}
                           {index === 2 && <AlignPhaseV3 {...phaseProps} />}
                           {index === 3 && <CorrectPhaseV3 {...phaseProps} />}
-                          {index === 4 && <EmbedPhaseV3 {...phaseProps} />}
+                          {index === 4 && <EmbedPhaseV3 {...phaseProps} onPendingRecheckChange={setPendingRecheck} correctionCount={correctionCount} />}
                         </ErrorBoundary>
                       </div>
                     </section>
@@ -1314,6 +1323,18 @@ const AppointmentV3Page = () => {
                       {completedPhases === PEACE_PHASES.length
                         ? "All five phases complete"
                         : `${completedPhases} of ${PEACE_PHASES.length} phases complete`}
+                      {recheckLabel && (
+                        <>
+                          {" · "}
+                          <button
+                            type="button"
+                            onClick={() => jumpToAnchor("embed-verification")}
+                            className="font-semibold text-primary-strong underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
+                          >
+                            {pendingRecheck} {pendingRecheck === 1 ? "finding" : "findings"} to re-check
+                          </button>
+                        </>
+                      )}
                     </p>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
                       {appointment.status === "Completed"

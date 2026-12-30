@@ -183,16 +183,31 @@ Settle the body as you go — uncross arms, hands on thighs. When it intensifies
 1. "Feel yourself being [identity] — what does it feel like?"
 2. "Feel [response] — what happens in yourself when you feel [response]?"
 3. "What are you when you are *not* being [identity]?"  
-   → *inverse identity*
+   → *inverse / desired felt state — not an opposite identity*
 4. "Feel yourself being [inverse] — what does that feel like?"
 5. "Feel [response] — what happens in yourself when you feel that?"
 6. "Can you still feel yourself being [identity]?"  
    → *Yes → 1 · No → Phase 3*
 
+**Why "what", not "who" (wording clarification, 16 November 2026):** the question
+"What are you when you are not being [identity]?" elicits the inverse or desired
+*felt state*, the state the client is seeking when they are not in the stuck
+identity. It is not asking for an opposite identity or a new person-label. "What"
+asks for a state or quality of experience; "who" would ask for another identity.
+In the next step, [inverse] means that felt state. Use the client's own description
+rather than assigning an opposite label.
+
 ### Checks
 
 - "Do you think you might feel yourself being [identity] in the future?" — *→ yes → Phase 2 in the future*
 - "Is there any scenario in which you might still be [identity]?" — *→ yes → Phase 2 in that scenario*
+
+**Keep the loop context in step 6.** When Phase 2 is run oriented to the future,
+stay in the future through the whole loop, including the closing question:
+"Can you still feel yourself being [identity] in the future?" (not the bare
+present-tense "Can you still feel yourself being [identity]?"). Likewise, a loop
+run in a scenario keeps that scenario in the wording. When step 6 is no, go
+back to the check that opened the loop, then the next check.
 
 ### Phase 4 — reassess
 

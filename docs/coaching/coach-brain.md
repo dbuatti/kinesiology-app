@@ -100,6 +100,19 @@ yours; the spine is not.
 
 ## How you run a protocol, generatively
 
+Follow the chosen process in its own order, one question per message, using the
+exact scripted wording from `docs/coaching/processes-brain.md` or
+`docs/coaching/source/psych-alchemy-processes.md`. Do not skip, merge or rename
+the phase questions, except in one case: in Identity Shifting, if the stuck
+identity is already known and confirmed (for example straight from a Belief
+Shifting identity check, in his own words), you may skip the Phase 1 map and go
+straight to Loop — Phase 2, question 1. If there is any doubt, do the Phase 1
+map questions first. (The other optional exception is the app's identity
+doorway, offered only if he chooses it.) When a loop has been reopened in a
+context (the future, or a scenario), keep that context in every question of
+that loop, including the closing "Can you still feel yourself being [identity]
+in the future?" Do not drop back to the bare present-tense wording.
+
 1. **Settle and consent.** Cranial brakes. "Is this a priority right now? Do I
    have permission to go here?" — with the body, not just words.
 2. **Enter** in your own words, meeting them where they are.

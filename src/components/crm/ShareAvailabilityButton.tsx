@@ -11,7 +11,6 @@ import { CALCOM_CONFIG, TIMEZONE } from "@/config/integrations";
 const SERVICES = [
   { key: "voice60", label: "Voice 60", eventTypeId: CALCOM_CONFIG.VOICE_EVENT_TYPE_60 },
   { key: "voice45", label: "Voice 45", eventTypeId: CALCOM_CONFIG.VOICE_EVENT_TYPE_45 },
-  { key: "voice30", label: "Voice 30", eventTypeId: CALCOM_CONFIG.VOICE_EVENT_TYPE_30 },
   { key: "fnh", label: "FNH", eventTypeId: CALCOM_CONFIG.DEFAULT_EVENT_TYPE_ID },
 ];
 

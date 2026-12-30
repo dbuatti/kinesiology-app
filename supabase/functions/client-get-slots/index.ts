@@ -12,7 +12,7 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const ALLOWED_EVENT_TYPE_IDS = new Set([8072389, 4279898, 1945081, 5925021, 6488157]);
+const ALLOWED_EVENT_TYPE_IDS = new Set([8072389, 4279898, 1945081, 5925021]);
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });

@@ -117,8 +117,8 @@ const PHASE_SUBMENUS: Record<string, SubMenuItem[]> = {
   ],
   e2: [
     { id: "verification", label: "Clinical verification", anchor: "embed-verification" },
-    { id: "summary", label: "Session summary", anchor: "embed-summary" },
     { id: "notes", label: "Integration & next focus", anchor: "embed-notes" },
+    { id: "summary", label: "Session summary", anchor: "embed-summary" },
   ],
 };
 

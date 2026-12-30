@@ -257,7 +257,9 @@ const CranialNerveRow = ({
   );
 };
 
-const MuscleGroupGrid = ({ muscles, pattern, onToggle, onSelectMuscle, getCorrections, isPriority, getPriorityTier, setPriorityTier, setPriorityTierForSides, addCorrection, updateCorrection, toggleHolding, removeCorrection, togglePriority }: {
+const MuscleGroupGrid = ({ hideSearch = false, muscles, pattern, onToggle, onSelectMuscle, getCorrections, isPriority, getPriorityTier, setPriorityTier, setPriorityTierForSides, addCorrection, updateCorrection, toggleHolding, removeCorrection, togglePriority }: {
+  /** The Muscles page already searches every group. */
+  hideSearch?: boolean;
   muscles: string[];
   pattern: QuickPattern;
   onToggle: (cat: string, name: string, nextStatus: string, side?: 'L' | 'R') => void;
@@ -282,6 +284,7 @@ const MuscleGroupGrid = ({ muscles, pattern, onToggle, onSelectMuscle, getCorrec
   
   return (
     <div className="space-y-3">
+      {!hideSearch && (
       <div className="relative">
         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
         <input
@@ -292,9 +295,10 @@ const MuscleGroupGrid = ({ muscles, pattern, onToggle, onSelectMuscle, getCorrec
           className="w-full pl-8 pr-3 py-1.5 text-sm border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
       </div>
-      <div className="divide-y divide-border/30">
+      )}
+      <div className="grid grid-cols-1 items-start gap-x-10 min-[1440px]:grid-cols-2 min-[1440px]:group-has-[[data-dock-open]]/session:grid-cols-1">
         {filtered.length === 0 ? (
-          <div className="text-center py-6 text-sm text-muted-foreground">No muscles found</div>
+          <div className="col-span-full text-center py-6 text-sm text-muted-foreground">No muscles found</div>
         ) : filtered.map(m => {
       const info = getMuscleInfo(m);
       const description = info.meridian || undefined;
@@ -317,21 +321,21 @@ const MuscleGroupGrid = ({ muscles, pattern, onToggle, onSelectMuscle, getCorrec
           return 'bg-card text-muted-foreground border-border hover:bg-muted/50';
         };
         return (
-          <PathwayRow key={m} itemName={m} corrections={getCorrections("muscles", m)} isPriority={isPriority("muscles", m)} onTogglePriority={() => togglePriority("muscles", m)} priorityTier={getPriorityTier("muscles", m)} onSetPriorityTier={(tier) => setPriorityTier("muscles", m, undefined, tier)} onAddCorrection={(c) => addCorrection("muscles", m, c)} onUpdateCorrection={(c)=>updateCorrection("muscles", m, c)} onToggleHolding={(id) => toggleHolding("muscles", m, id)} onRemoveCorrection={(id) => removeCorrection("muscles", m, id)}>
-            <div className={cn("group py-3 px-3 -mx-3 rounded-lg flex items-start justify-between gap-6 hover:bg-muted/40 transition-all", isPriority("muscles", m) && "bg-primary/[0.04]")}>
+          <PathwayRow key={m} pillsBelow className="-mx-3 border-b border-border/40" itemName={m} corrections={getCorrections("muscles", m)} isPriority={isPriority("muscles", m)} onTogglePriority={() => togglePriority("muscles", m)} priorityTier={getPriorityTier("muscles", m)} onSetPriorityTier={(tier) => setPriorityTier("muscles", m, undefined, tier)} onAddCorrection={(c) => addCorrection("muscles", m, c)} onUpdateCorrection={(c)=>updateCorrection("muscles", m, c)} onToggleHolding={(id) => toggleHolding("muscles", m, id)} onRemoveCorrection={(id) => removeCorrection("muscles", m, id)}>
+            <div className={cn("group py-3 px-3 rounded-lg flex flex-wrap items-start justify-between gap-x-4 gap-y-1.5 hover:bg-muted/40 transition-colors sm:gap-x-6")}>
               <div className="flex-1 min-w-0">
                 <button onClick={() => onSelectMuscle?.(m)} className="text-sm font-semibold text-foreground hover:text-primary transition-colors text-left">{m}</button>
                 {description && <div className="text-xs text-muted-foreground mt-0.5">{description}</div>}
-                {testingInstructions && <div className="text-[10px] text-muted-foreground/70 mt-1 leading-relaxed line-clamp-2">{testingInstructions}</div>}
               </div>
               <button
                 onClick={cycleStatus}
-                className={cn("inline-flex h-7 min-w-[52px] items-center justify-center rounded-md border px-2 transition-all shrink-0 shadow-sm hover:shadow", getColor(status))}
+                className={cn("inline-flex h-7 min-w-[52px] items-center justify-center rounded-md border coarse:h-10 px-2 transition-all shrink-0 shadow-sm hover:shadow", getColor(status))}
                 title={(status === 'Inhibited' || status === 'Inhibition') ? 'Inhibited' : status === 'Hypertonic' ? 'Hypertonic' : (status === 'Clear' || status === 'Normotonic') ? 'Clear' : 'Untested'}
                 aria-label={(status === 'Inhibited' || status === 'Inhibition') ? 'Inhibited' : status === 'Hypertonic' ? 'Hypertonic' : (status === 'Clear' || status === 'Normotonic') ? 'Clear' : 'Untested'}
               >
                 {(status === 'Inhibited' || status === 'Inhibition') ? <ArrowDown size={13} strokeWidth={2.5} /> : status === 'Hypertonic' ? <ArrowUp size={13} strokeWidth={2.5} /> : (status === 'Clear' || status === 'Normotonic') ? <Check size={13} strokeWidth={2.5} /> : <span className="text-[10px] font-medium text-muted-foreground/60">—</span>}
               </button>
+              {testingInstructions && <div className="w-full text-[11px] leading-relaxed text-muted-foreground">{testingInstructions}</div>}
             </div>
           </PathwayRow>
         );
@@ -374,23 +378,23 @@ const MuscleGroupGrid = ({ muscles, pattern, onToggle, onSelectMuscle, getCorrec
 
       const pri = isPriority("muscles", m, "L") || isPriority("muscles", m, "R");
       return (
-        <PathwayRow key={m} itemName={m} corrections={[...getCorrections("muscles", m, "L"), ...getCorrections("muscles", m, "R")]} isPriority={pri} onTogglePriority={() => { togglePriority("muscles", m, "L"); if (isPriority("muscles", m, "L") !== isPriority("muscles", m, "R")) togglePriority("muscles", m, "R"); }} priorityTier={getPriorityTier("muscles", m, "L") ?? getPriorityTier("muscles", m, "R")} onSetPriorityTier={(tier) => setPriorityTierForSides("muscles", m, ["L", "R"], tier)} onAddCorrection={(c) => addCorrection("muscles", m, c, statusR === 'Inhibited' && statusL !== 'Inhibited' ? "R" : "L")} onUpdateCorrection={(c)=>{ const side = getCorrections("muscles", m, "L").some(x=>x.id===c.id) ? "L" : getCorrections("muscles", m, "R").some(x=>x.id===c.id) ? "R" : "L"; updateCorrection("muscles", m, c, side); }} onToggleHolding={(id) => { if (getCorrections("muscles", m, "L").some(c=>c.id===id)) toggleHolding("muscles", m, id, "L"); else toggleHolding("muscles", m, id, "R"); }} onRemoveCorrection={(id) => { if (getCorrections("muscles", m, "L").some(c=>c.id===id)) removeCorrection("muscles", m, id, "L"); else removeCorrection("muscles", m, id, "R"); }}>
-          <div className={cn("group py-3 px-3 -mx-3 rounded-lg flex items-start justify-between gap-6 hover:bg-muted/40 transition-all", pri && "bg-amber-500/[0.04]")}>
+        <PathwayRow key={m} pillsBelow className="-mx-3 border-b border-border/40" itemName={m} corrections={[...getCorrections("muscles", m, "L"), ...getCorrections("muscles", m, "R")]} isPriority={pri} onTogglePriority={() => { togglePriority("muscles", m, "L"); if (isPriority("muscles", m, "L") !== isPriority("muscles", m, "R")) togglePriority("muscles", m, "R"); }} priorityTier={getPriorityTier("muscles", m, "L") ?? getPriorityTier("muscles", m, "R")} onSetPriorityTier={(tier) => setPriorityTierForSides("muscles", m, ["L", "R"], tier)} onAddCorrection={(c) => addCorrection("muscles", m, c, statusR === 'Inhibited' && statusL !== 'Inhibited' ? "R" : "L")} onUpdateCorrection={(c)=>{ const side = getCorrections("muscles", m, "L").some(x=>x.id===c.id) ? "L" : getCorrections("muscles", m, "R").some(x=>x.id===c.id) ? "R" : "L"; updateCorrection("muscles", m, c, side); }} onToggleHolding={(id) => { if (getCorrections("muscles", m, "L").some(c=>c.id===id)) toggleHolding("muscles", m, id, "L"); else toggleHolding("muscles", m, id, "R"); }} onRemoveCorrection={(id) => { if (getCorrections("muscles", m, "L").some(c=>c.id===id)) removeCorrection("muscles", m, id, "L"); else removeCorrection("muscles", m, id, "R"); }}>
+          <div className={cn("group py-3 px-3 rounded-lg flex flex-wrap items-start justify-between gap-x-4 gap-y-1.5 hover:bg-muted/40 transition-colors sm:gap-x-6")}>
             <div className="flex-1 min-w-0">
               <button onClick={() => onSelectMuscle?.(m)} className="text-sm font-semibold text-foreground hover:text-primary transition-colors text-left">{m}</button>
               {description && <div className="text-xs text-muted-foreground mt-0.5">{description}</div>}
-              {testingInstructions && <div className="text-[10px] text-muted-foreground/70 mt-1 leading-relaxed line-clamp-2">{testingInstructions}</div>}
             </div>
-            <div className="flex items-center gap-6 shrink-0">
+            <div className="flex shrink-0 items-center gap-3 sm:gap-x-6">
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-[0.14em]">L</span>
-                <button onClick={() => cycleStatus('L')} title={getLabel(statusL)} aria-label={`Left: ${getLabel(statusL)}`} className={cn("inline-flex h-7 min-w-[52px] items-center justify-center rounded-md border transition-all shadow-sm hover:shadow", getColor(statusL))}>{renderStatusIcon(statusL)}</button>
+                <button onClick={() => cycleStatus('L')} title={getLabel(statusL)} aria-label={`Left: ${getLabel(statusL)}`} className={cn("inline-flex h-7 min-w-[52px] items-center justify-center rounded-md border coarse:h-10 transition-all shadow-sm hover:shadow", getColor(statusL))}>{renderStatusIcon(statusL)}</button>
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-[0.14em]">R</span>
-                <button onClick={() => cycleStatus('R')} title={getLabel(statusR)} aria-label={`Right: ${getLabel(statusR)}`} className={cn("inline-flex h-7 min-w-[52px] items-center justify-center rounded-md border transition-all shadow-sm hover:shadow", getColor(statusR))}>{renderStatusIcon(statusR)}</button>
+                <button onClick={() => cycleStatus('R')} title={getLabel(statusR)} aria-label={`Right: ${getLabel(statusR)}`} className={cn("inline-flex h-7 min-w-[52px] items-center justify-center rounded-md border coarse:h-10 transition-all shadow-sm hover:shadow", getColor(statusR))}>{renderStatusIcon(statusR)}</button>
               </div>
             </div>
+            {testingInstructions && <div className="w-full text-[11px] leading-relaxed text-muted-foreground">{testingInstructions}</div>}
           </div>
         </PathwayRow>
       );
@@ -903,9 +907,14 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
                     className="w-full pl-10 pr-3 py-2 text-sm border rounded-xl bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
+                <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+                  <span className="flex items-center gap-1"><span className="inline-flex h-4 w-4 items-center justify-center rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[11px] font-bold">↓</span> Inhibited</span>
+                  <span className="flex items-center gap-1"><span className="inline-flex h-4 w-4 items-center justify-center rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-bold">↑</span> Hypertonic</span>
+                  <span className="flex items-center gap-1"><span className="inline-flex h-4 w-4 items-center justify-center rounded bg-primary/10 text-primary-strong dark:text-primary text-[11px] font-bold">✓</span> Clear</span>
+                </div>
                 {filtered ? (
                   <Card className="space-y-3" padding="comfortable">
-                    <SectionHeader icon={Dumbbell} title="Search Results" subtitle={`${filtered.length} found`} iconTone={categoryTone('muscles').tile} />
+                    <SectionHeader icon={Dumbbell} title="Search results" subtitle={`${filtered.length} found`} iconTone={categoryTone('muscles').tile} />
                     <div className="divide-y divide-border/30">
                       {filtered.map(({ m, group }) => {
                         const info = getMuscleInfo(m);
@@ -928,14 +937,13 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
                             return 'bg-card text-muted-foreground border-border hover:bg-muted/50';
                           };
                           return (
-                            <div key={m} className="group py-3 px-3 -mx-3 rounded-lg flex items-start justify-between gap-6 hover:bg-muted/40 transition-all">
+                            <div key={m} className="group py-3 px-3 -mx-3 rounded-lg flex flex-wrap items-start justify-between gap-x-4 gap-y-1.5 hover:bg-muted/40 transition-all">
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2">
                                   <button onClick={() => setSelectedMuscle(m)} className="text-sm font-semibold text-foreground hover:text-primary transition-colors text-left">{m}</button>
                                   <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">{group}</span>
                                 </div>
                                 {description && <div className="text-xs text-muted-foreground mt-0.5">{description}</div>}
-                                {testingInstructions && <div className="text-[10px] text-muted-foreground/70 mt-1 leading-relaxed line-clamp-2">{testingInstructions}</div>}
                               </div>
                               <button
                                 onClick={cycleStatus}
@@ -943,6 +951,7 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
                               >
                                 {(status === 'Inhibited' || status === 'Inhibition') ? 'Inhibited' : status === 'Hypertonic' ? 'Hypertonic' : (status === 'Clear' || status === 'Normotonic') ? 'Clear' : 'Untested'}
                               </button>
+                              {testingInstructions && <div className="w-full text-[11px] leading-relaxed text-muted-foreground">{testingInstructions}</div>}
                             </div>
                           );
                         }
@@ -970,14 +979,13 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
                           return '—';
                         };
                         return (
-                          <div key={m} className="group py-3 px-3 -mx-3 rounded-lg flex items-start justify-between gap-6 hover:bg-muted/40 transition-all">
+                          <div key={m} className="group py-3 px-3 -mx-3 rounded-lg flex flex-wrap items-start justify-between gap-x-4 gap-y-1.5 hover:bg-muted/40 transition-all">
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2">
                                 <button onClick={() => setSelectedMuscle(m)} className="text-sm font-semibold text-foreground hover:text-primary transition-colors text-left">{m}</button>
                                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">{group}</span>
                               </div>
                               {description && <div className="text-xs text-muted-foreground mt-0.5">{description}</div>}
-                              {testingInstructions && <div className="text-[10px] text-muted-foreground/70 mt-1 leading-relaxed line-clamp-2">{testingInstructions}</div>}
                             </div>
                             <div className="flex items-center gap-6 shrink-0">
                               <div className="flex items-center gap-2">
@@ -999,6 +1007,7 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
                                 </button>
                               </div>
                             </div>
+                            {testingInstructions && <div className="w-full text-[11px] leading-relaxed text-muted-foreground">{testingInstructions}</div>}
                           </div>
                         );
                       })}
@@ -1007,14 +1016,8 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
                 ) : (
                   Object.entries(MUSCLE_GROUPS).map(([groupName, muscles]) => (
                     <Card key={groupName} className="space-y-3" padding="comfortable">
-                      <SectionHeader icon={Dumbbell} title={groupName} iconTone={categoryTone('muscles').tile}>
-                        <div className="flex items-center gap-3 text-[11px] text-muted-foreground/60">
-                          <span className="flex items-center gap-1"><span className="inline-flex h-4 w-4 items-center justify-center rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[11px] font-bold">↓</span> Inhibited</span>
-                          <span className="flex items-center gap-1"><span className="inline-flex h-4 w-4 items-center justify-center rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-bold">↑</span> Hypertonic</span>
-                          <span className="flex items-center gap-1"><span className="inline-flex h-4 w-4 items-center justify-center rounded bg-primary/10 text-primary-strong dark:text-primary text-[11px] font-bold">✓</span> Clear</span>
-                        </div>
-                      </SectionHeader>
-                      <MuscleGroupGrid muscles={muscles} pattern={pattern} onToggle={toggle} onSelectMuscle={setSelectedMuscle} getCorrections={getCorrections} isPriority={isPriority} getPriorityTier={getPriorityTier} setPriorityTier={setPriorityTier} setPriorityTierForSides={setPriorityTierForSides} addCorrection={addCorrection} updateCorrection={updateCorrection} toggleHolding={toggleHolding} removeCorrection={removeCorrection} togglePriority={togglePriority} />
+                      <SectionHeader icon={Dumbbell} title={groupName} iconTone={categoryTone('muscles').tile} />
+                      <MuscleGroupGrid hideSearch muscles={muscles} pattern={pattern} onToggle={toggle} onSelectMuscle={setSelectedMuscle} getCorrections={getCorrections} isPriority={isPriority} getPriorityTier={getPriorityTier} setPriorityTier={setPriorityTier} setPriorityTierForSides={setPriorityTierForSides} addCorrection={addCorrection} updateCorrection={updateCorrection} toggleHolding={toggleHolding} removeCorrection={removeCorrection} togglePriority={togglePriority} />
                     </Card>
                   ))
                 )}
@@ -1062,6 +1065,8 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
                 priorityPattern={appointment.priority_pattern}
                 updatePriorityPattern={updatePriorityPattern}
                 showImages
+                saveField={saveField}
+                onUpdate={onUpdate}
               />
             </Section>
           )}
@@ -1111,7 +1116,7 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
               const status = eyePattern[name];
               const isInhibited = status === 'Inhibited';
               const isClear = status === 'Clear';
-              const btn = compact ? "inline-flex h-6 w-8 items-center justify-center rounded border transition-colors" : "inline-flex h-7 w-9 items-center justify-center rounded-md border transition-colors";
+              const btn = compact ? "inline-flex h-6 w-8 coarse:h-10 coarse:w-10 items-center justify-center rounded border transition-colors" : "inline-flex h-7 w-9 coarse:h-10 coarse:w-10 items-center justify-center rounded-md border transition-colors";
               const iconSize = compact ? 11 : 12;
               return (
                 <div className={cn("flex items-center shrink-0", compact ? "gap-1.5" : "gap-2")}>
@@ -1136,14 +1141,14 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
             };
             return (
               <Section className="space-y-3">
-                <SectionHeader icon={Eye} title="Eye Systems" subtitle="Vergence, VOR, tracking, saccades, near-far, optokinetics, peripheral" />
+                <SectionHeader icon={Eye} title="Eye systems" subtitle="Vergence, VOR, tracking, saccades, near-far, optokinetics, peripheral" />
                 <div className="space-y-4">
                   {EYE_GROUPS.map((group) => (
                     <div key={group.label} className="space-y-2">
                       <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground/50 px-1">
                         {group.label}
                       </p>
-                      <div className="space-y-2">
+                      <div className="grid grid-cols-1 items-start gap-2 min-[1440px]:grid-cols-2 min-[1440px]:group-has-[[data-dock-open]]/session:grid-cols-1">
                         {group.items.map((eye) => {
                           const status = eyePattern[eye.name];
                           const isInhibited = status === 'Inhibited';
@@ -1163,8 +1168,8 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
                               >
                                 <div className="flex items-center justify-between gap-3">
                                   <div className="min-w-0">
-                                    <p className="text-[12px] font-medium text-foreground">{eye.name}</p>
-                                    <p className="text-[10px] text-muted-foreground/70 leading-relaxed mt-0.5">{eye.desc}</p>
+                                    <p className="text-[13px] font-semibold text-foreground">{eye.name}</p>
+                                    <p className="text-[11px] text-muted-foreground leading-relaxed mt-0.5">{eye.desc}</p>
                                   </div>
                                   <EyeStatusButtons name={eye.name} />
                                 </div>
@@ -1178,8 +1183,8 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
                                         <PathwayRow key={sub.name} itemName={sub.name} corrections={getCorrections("eyeSystems", sub.name)} isPriority={subPri} onTogglePriority={() => togglePriority("eyeSystems", sub.name)} priorityTier={getPriorityTier("eyeSystems", sub.name)} onSetPriorityTier={(tier) => setPriorityTier("eyeSystems", sub.name, undefined, tier)} onAddCorrection={(c) => addCorrection("eyeSystems", sub.name, c)} onUpdateCorrection={(c)=>updateCorrection("eyeSystems", sub.name, c)} onToggleHolding={(id) => toggleHolding("eyeSystems", sub.name, id)} onRemoveCorrection={(id) => removeCorrection("eyeSystems", sub.name, id)} glow={false}>
                                           <div className={cn("flex items-center justify-between gap-2 py-1 rounded-md px-1 -mx-1", subPri && "bg-primary/[0.04] ring-1 ring-primary/20")}>
                                             <div className="min-w-0">
-                                              <p className="text-[11px] font-medium text-foreground/90">{sub.name.replace(eye.name + " ", "").replace(eye.name, "")}</p>
-                                              <p className="text-[11px] text-muted-foreground/60 leading-relaxed">{sub.desc}</p>
+                                              <p className="text-[12px] font-medium text-foreground">{sub.name.replace(eye.name, "").replace(/[()]/g, "").trim()}</p>
+                                              <p className="text-[11px] text-muted-foreground leading-relaxed">{sub.desc}</p>
                                             </div>
                                             <EyeStatusButtons name={sub.name} compact />
                                           </div>
@@ -1280,7 +1285,7 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
           
           return (
             <Card className="space-y-4" padding="comfortable">
-              <SectionHeader icon={FileText} title="Preliminary Report" subtitle={`${findings.length} finding${findings.length !== 1 ? 's' : ''} recorded`} />
+              <SectionHeader icon={FileText} title="Preliminary report" subtitle={`${findings.length} finding${findings.length !== 1 ? 's' : ''} recorded`} />
               {findings.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground">
                   <FileText className="w-8 h-8 mx-auto mb-2 opacity-50" />
@@ -1296,12 +1301,12 @@ const PreliminaryPhaseV3 = ({ appointment, history, onUpdate, saveField, updateP
                         <span className="text-xs text-muted-foreground font-normal">({items.length})</span>
                       </h3>
                       <div className="border rounded-lg overflow-hidden">
-                        <table className="w-full">
+                        <table className="w-full table-fixed">
                           <thead className="bg-muted/50">
                             <tr>
                               <th className="text-left text-xs font-medium text-muted-foreground px-3 py-2">Item</th>
-                              <th className="text-left text-xs font-medium text-muted-foreground px-3 py-2">Side</th>
-                              <th className="text-left text-xs font-medium text-muted-foreground px-3 py-2">Status</th>
+                              <th className="text-left text-xs font-medium text-muted-foreground w-14 px-3 py-2 sm:w-32">Side</th>
+                              <th className="text-left text-xs font-medium text-muted-foreground w-28 px-3 py-2 sm:w-48">Status</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-border">

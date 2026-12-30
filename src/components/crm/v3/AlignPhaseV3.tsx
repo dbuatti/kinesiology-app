@@ -12,7 +12,7 @@ import {
   normalizeFindingPriority,
   type FindingPriority,
 } from "@/components/crm/v2/v2-utils";
-import { priorityPathwayValue } from "@/lib/pathway-finding";
+import { findingNameFromPathway, priorityPathwayValue } from "@/lib/pathway-finding";
 import { useCranialNerveTests } from "@/hooks/useCranialNerveTests";
 import { CRANIAL_NERVES } from "@/data/cranial-nerve-data";
 import { markedCranialStims, type MarkedCranialStim } from "@/lib/cranial-stim-findings";
@@ -179,9 +179,21 @@ const AlignPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPattern,
     const isPrimary = item.priorityLevel === 'primary';
     const isPriority = item.priorityLevel !== null;
     const itemPathway = findingLabel(item.category, item.name, item.side);
-    const isPathway = priorityPathway === itemPathway;
+    // Compare finding names: older sessions stored the label with its status in it.
+    const isPathway = !!priorityPathway && findingNameFromPathway(priorityPathway) === findingNameFromPathway(itemPathway);
     const stims = item.category === 'cranialNerves' ? nerveStimsFor(item.name, item.side) : [];
     const tone = categoryTone(item.category);
+    const referenceButton = (visibility: string) => (
+      <button
+        type="button"
+        title="Open the corrections reference for this finding"
+        aria-label={`Open corrections reference for ${item.name}`}
+        onClick={() => openDock(correctionTargetFor(item.category))}
+        className={cn("h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25", visibility)}
+      >
+        <BookMarked size={15} />
+      </button>
+    );
     return (
       <div
         key={`${item.category}-${item.name}-${item.side || ''}`}
@@ -195,21 +207,21 @@ const AlignPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPattern,
         )}
       >
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3">
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex w-full min-w-0 items-center gap-3 sm:w-auto">
             <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl', tone.tile)}>
               {Icon && <Icon size={16} />}
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-sm font-semibold text-foreground">
-                <span className="truncate">{item.name}</span>
+                <span className="break-words">{item.name}</span>
                 {item.side && <span className="font-normal text-muted-foreground">({item.side})</span>}
-                {isPrimary && <StatusBadge variant="recorded" className="badge-gold">Primary priority</StatusBadge>}
                 {isPathway && <StatusBadge variant="recorded">Pathway</StatusBadge>}
               </p>
               <p className="mt-1 text-meta">
                 {CATEGORY_LABELS[item.category] || item.category} · {item.status}
               </p>
             </div>
+            {referenceButton("flex sm:hidden")}
           </div>
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <PriorityTierControl
@@ -218,21 +230,17 @@ const AlignPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPattern,
               onChange={(next) => setFindingPriority(item, next)}
               label={`Priority level for ${item.name}${item.side ? ` (${item.side})` : ''}`}
             />
-            <button
-              type="button"
-              title="Open the corrections reference for this finding"
-              aria-label="Open corrections reference"
-              onClick={() => openDock(correctionTargetFor(item.category))}
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              <BookMarked size={15} />
-            </button>
+            {referenceButton("hidden sm:flex")}
+            {/* Phones: only a priority can become the pathway, so the rest stay one row */}
             <SecondaryButton
-              onClick={() => setPriorityPathway(itemPathway)}
-              title="Choose this finding as the correction pathway and open Correct"
-              className="h-10 flex-1 text-[12px] sm:flex-none"
+              onClick={() => (isPathway ? onJumpToPhase(3) : setPriorityPathway(itemPathway))}
+              title={isPathway ? "This finding is the correction pathway" : "Choose this finding as the correction pathway and open Correct"}
+              className={cn(
+                "h-10 w-full whitespace-nowrap px-2 text-[12px] sm:inline-flex sm:w-[142px]",
+                !isPriority && !isPathway && "hidden",
+              )}
             >
-              <Route size={13} /> Set pathway
+              {isPathway ? <>Open in Correct <ArrowRight size={13} /></> : <><Route size={13} /> Set pathway</>}
             </SecondaryButton>
           </div>
         </div>
@@ -337,7 +345,7 @@ const AlignPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPattern,
                     onClick={() => setFilter(f)}
                     aria-pressed={active}
                     className={cn(
-                      'flex h-8 items-center gap-2 whitespace-nowrap rounded-md px-2 text-xs font-medium transition-colors',
+                      'flex h-8 items-center gap-2 whitespace-nowrap rounded-md px-2 text-xs coarse:h-10 coarse:px-3 font-medium transition-colors',
                       active
                         ? 'bg-card text-foreground shadow-xs ring-1 ring-border/50'
                         : 'text-muted-foreground hover:bg-card/60 hover:text-foreground'

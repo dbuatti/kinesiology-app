@@ -41,6 +41,8 @@ interface Props {
   className?: string;
   /** Apply amber priority glow around the whole row. */
   glow?: boolean;
+  /** Put the correction pills on their own line, so the row's controls stay in column. */
+  pillsBelow?: boolean;
 }
 
 export function PathwayRow({
@@ -58,6 +60,7 @@ export function PathwayRow({
   children,
   className,
   glow = true,
+  pillsBelow = false,
 }: Props) {
   const [modal, setModal] = useState<{ direction: CorrectionDirection; pathway: CorrectionPathway; correction?: ItemCorrection } | null>(null);
   const markApplied = onUpdateCorrection
@@ -84,9 +87,10 @@ export function PathwayRow({
               className,
             )}
           >
-            <div className="flex min-w-0 items-center gap-2">
+            <div className={cn("flex min-w-0", pillsBelow ? "flex-col" : "items-center gap-2")}>
               <div className="min-w-0 flex-1">{children}</div>
               {(corrections.length > 0 || isPriority) && (
+                <div className={pillsBelow ? "px-3 pb-3 pt-1" : "contents"}>
                 <ReflexCorrectionPills
                   corrections={corrections}
                   isPriority={isPriority}
@@ -96,6 +100,7 @@ export function PathwayRow({
                   onRemove={onRemoveCorrection}
                   onEdit={(c) => setModal({ direction: c.direction, pathway: c.pathway, correction: c })}
                 />
+                </div>
               )}
             </div>
           </div>

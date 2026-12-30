@@ -509,6 +509,34 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
 
         </div>
 
+        {/* Notes */}
+        <div id="embed-notes" className="scroll-mt-[calc(var(--session-header-h)+13px)] grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Card padding="comfortable" className="space-y-3">
+            <SectionHeader icon={ClipboardCheck} title="Integration notes" subtitle="Re-test results and prescribed homework" />
+            <EditableField
+              field="session_north_star"
+              label=""
+              value={appointment.session_north_star}
+              multiline
+              placeholder="Document final re-test results and prescribed homework…"
+              onSave={saveField}
+              className="min-h-[72px] border-none"
+            />
+          </Card>
+          <Card padding="comfortable" className="space-y-3">
+            <SectionHeader icon={Target} title="Next session focus" subtitle="What to check when they return" />
+            <EditableField
+              field="next_session_note"
+              label=""
+              value={appointment.next_session_note}
+              multiline
+              placeholder="What to check at the next session? (e.g. Re-check Moro, sleep quality…)"
+              onSave={saveField}
+              className="min-h-[72px] border-none"
+            />
+          </Card>
+        </div>
+
         {/* Session summary */}
         <div id="embed-summary" className="scroll-mt-[calc(var(--session-header-h)+13px)]">
         <Card padding="comfortable" className="space-y-4">
@@ -671,31 +699,30 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
             {isDemo && <p className="text-[11px] text-muted-foreground">Payment status is read-only in demo.</p>}
           </Card>
 
-        <div className="relative overflow-hidden rounded-xl bg-primary p-6 text-primary-foreground">
-          <div className="pointer-events-none absolute right-0 top-0 p-8 opacity-[0.07]"><CalendarPlus size={150} /></div>
-          <div className="relative z-10 flex flex-col items-center justify-between gap-4 md:flex-row">
-            <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-background/20 shadow-inner backdrop-blur-md">
-                <CalendarPlus size={24} />
+        <Card padding="comfortable" className="flex flex-col justify-center">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-strong">
+                <CalendarPlus size={17} strokeWidth={1.75} />
               </div>
-              <div>
-                <h3 className="text-lg font-semibold">Schedule follow-up</h3>
+              <div className="min-w-0">
+                <h3 className="text-card-title">Schedule follow-up</h3>
                 {nextSession ? (
-                  <p className="text-sm font-medium text-primary-foreground/80">
+                  <p className="text-meta">
                     Next session for {appointment.clients?.name} is already booked.
                   </p>
                 ) : (
-                  <p className="text-sm font-medium text-primary-foreground/80">Lock in the next session for {appointment.clients?.name}.</p>
+                  <p className="text-meta">Lock in the next session for {appointment.clients?.name}.</p>
                 )}
               </div>
             </div>
             {nextSession ? (
-              <div className="flex items-center gap-3">
-                <div className="hidden text-right sm:block">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-primary-foreground/60">Next session</p>
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="sm:text-right">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Next session</p>
                   <p className="text-sm font-semibold">{format(new Date(nextSession.date), "EEE, MMM d · h:mm a")}</p>
                 </div>
-                <Button asChild className="h-10 rounded-md border-none bg-background/20 px-4 text-xs font-medium text-primary-foreground backdrop-blur-md hover:bg-background/30">
+                <Button asChild variant="outline" className="h-10 px-4 text-xs font-medium">
                   <Link to={`/appointments/${nextSession.id}`}>
                     <ExternalLink size={15} className="mr-2" /> View session
                   </Link>
@@ -704,7 +731,7 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
             ) : (
               <Dialog open={bookNextOpen} onOpenChange={(open) => { setBookNextOpen(open); if (!open) setSelectedSlot(null); }}>
                 <DialogTrigger asChild>
-                  <Button className="h-10 rounded-md border-none bg-background/20 px-4 text-xs font-medium text-primary-foreground backdrop-blur-md hover:bg-background/30">
+                  <Button variant="outline" className="h-10 px-4 text-xs font-medium">
                     <Plus size={16} className="mr-2" /> Book next session
                   </Button>
                 </DialogTrigger>
@@ -752,7 +779,7 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
               </Dialog>
             )}
           </div>
-        </div>
+        </Card>
         </div>
 
         {/* Limiting belief work — contextual entry in the one-pager, opening the
@@ -774,33 +801,6 @@ const EmbedPhaseV3 = ({ appointment, history, onUpdate, saveField, updatePriorit
           </div>
         )}
 
-        {/* Notes */}
-        <div id="embed-notes" className="scroll-mt-[calc(var(--session-header-h)+13px)] grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Card padding="comfortable" className="space-y-3">
-            <SectionHeader icon={ClipboardCheck} title="Integration notes" subtitle="Re-test results and prescribed homework" />
-            <EditableField
-              field="session_north_star"
-              label=""
-              value={appointment.session_north_star}
-              multiline
-              placeholder="Document final re-test results and prescribed homework…"
-              onSave={saveField}
-              className="textarea min-h-[140px]"
-            />
-          </Card>
-          <Card padding="comfortable" className="space-y-3">
-            <SectionHeader icon={Target} title="Next session focus" subtitle="What to check when they return" />
-            <EditableField
-              field="next_session_note"
-              label=""
-              value={appointment.next_session_note}
-              multiline
-              placeholder="What to check at the next session? (e.g. Re-check Moro, sleep quality…)"
-              onSave={saveField}
-              className="textarea min-h-[140px]"
-            />
-          </Card>
-        </div>
     </Section>
   );
 };

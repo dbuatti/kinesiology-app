@@ -145,6 +145,7 @@ const TechniqueCard = ({
   const Icon = technique.icon;
   const [localNotes, setLocalNotes] = useState(notes || '');
   const [instructionsOpen, setInstructionsOpen] = useState(false);
+  const [reopened, setReopened] = useState(false);
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [isActive, setIsActive] = useState(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -179,13 +180,52 @@ const TechniqueCard = ({
     </ol>
   ) : null;
 
-  // Phone widths have no room for the badge beside the title, so it renders
-  // under the purpose instead (same badge, one definition).
-  const statusBadge = (
-    <StatusBadge variant={recorded ? 'recorded' : 'pending'}>
-      {recorded ? 'Recorded' : 'Pending'}
-    </StatusBadge>
+  const tick = (
+    <button
+      type="button"
+      onClick={() => {
+        setReopened(false);
+        onToggleComplete();
+      }}
+      title={completed ? 'Mark as not completed in this session' : 'Mark as completed in this session'}
+      aria-label={`${completed ? 'Un-tick' : 'Tick'} ${technique.title} as completed`}
+      className={cn(
+        'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 coarse:h-10 coarse:w-10',
+        completed
+          ? 'border-success bg-success text-white'
+          : 'border-border text-transparent hover:border-success hover:bg-success/10'
+      )}
+    >
+      <Check size={13} strokeWidth={3} />
+    </button>
   );
+
+  // Done: shrink to the name and the note. A running timer keeps the card open.
+  if (completed && !reopened && timeLeft === null) {
+    return (
+      <Card padding="none" className="flex items-center gap-3 px-4 py-2.5 sm:px-5">
+        <button
+          type="button"
+          onClick={() => setReopened(true)}
+          aria-expanded={false}
+          className="flex min-h-10 min-w-0 flex-1 items-center gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
+        >
+          <Icon size={16} strokeWidth={1.75} className="shrink-0 text-primary-strong" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13px] font-semibold leading-snug text-foreground">{technique.title}</span>
+            <span className={cn('block break-words text-[12px] leading-relaxed', localNotes ? 'text-foreground/75' : 'text-muted-foreground')}>
+              {localNotes || 'Add a note'}
+            </span>
+          </span>
+          <ChevronDown size={15} className="shrink-0 text-muted-foreground" aria-hidden />
+        </button>
+        {tick}
+      </Card>
+    );
+  }
+
+  // A note without a tick still counts as recorded — say so, since nothing else does.
+  const statusBadge = recorded && !completed ? <StatusBadge variant="recorded">Recorded</StatusBadge> : null;
 
   return (
     <Card
@@ -209,7 +249,7 @@ const TechniqueCard = ({
             <p className="mt-1 text-meta">
               {technique.purpose}
             </p>
-            <div className="mt-2 flex flex-wrap items-center gap-2 sm:hidden">
+            <div className={cn("mt-2 flex flex-wrap items-center gap-2 sm:hidden", !statusBadge && !technique.hasTimer && "hidden")}>
               {statusBadge}
               {technique.hasTimer && [45, 90].map((seconds) => (
                 <button
@@ -244,21 +284,20 @@ const TechniqueCard = ({
               </button>
             </div>
           )}
-          <div className="hidden sm:block">{statusBadge}</div>
-          <button
-            type="button"
-            onClick={onToggleComplete}
-            title={completed ? 'Mark as not completed in this session' : 'Mark as completed in this session'}
-            aria-label={`${completed ? 'Un-tick' : 'Tick'} ${technique.title} as completed`}
-            className={cn(
-              'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-all coarse:h-10 coarse:w-10',
-              completed
-                ? 'border-success bg-success text-white'
-                : 'border-border text-transparent hover:border-success hover:bg-success/10'
-            )}
-          >
-            <Check size={13} strokeWidth={3} />
-          </button>
+          {statusBadge && <div className="hidden sm:block">{statusBadge}</div>}
+          {completed && (
+            <button
+              type="button"
+              onClick={() => setReopened(false)}
+              aria-expanded
+              aria-label={`Collapse ${technique.title}`}
+              title="Collapse"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 coarse:h-10 coarse:w-10"
+            >
+              <ChevronDown size={15} className="rotate-180" />
+            </button>
+          )}
+          {tick}
         </div>
       </div>
 
@@ -392,13 +431,14 @@ const EasePhaseV3 = ({ appointment, saveField, onJumpToPhase, onePage }: PhasePr
 
         {/* Technique groups */}
         {GROUP_META.map((group) => (
-          <div key={group.id} id={`ease-${group.id}`} className="scroll-mt-[calc(var(--session-header-h)+13px)] space-y-3">
+          <div key={group.id} id={`ease-${group.id}`} className="scroll-mt-[calc(var(--session-header-h)+81px)] space-y-3">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-1">
               <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                 {group.label}
               </p>
               <p className="text-[11px] text-muted-foreground/70">{group.hint}</p>
             </div>
+            <div className="grid grid-cols-1 items-start gap-3 min-[1440px]:grid-cols-2 min-[1440px]:group-has-[[data-dock-open]]/session:grid-cols-1">
             {TECHNIQUES.filter((t) => t.group === group.id).map((technique) => {
               const completed = !!resets[technique.key];
               const hasNotes = !!notesFor(technique.notesField);
@@ -414,11 +454,12 @@ const EasePhaseV3 = ({ appointment, saveField, onJumpToPhase, onePage }: PhasePr
                 />
               );
             })}
+            </div>
           </div>
         ))}
 
         {/* Progress summary + mark all */}
-        <div id="ease-summary" className="scroll-mt-[calc(var(--session-header-h)+13px)]">
+        <div id="ease-summary" className="scroll-mt-[calc(var(--session-header-h)+81px)]">
         <Card padding="comfortable">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">

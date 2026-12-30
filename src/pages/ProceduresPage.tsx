@@ -315,8 +315,8 @@ export function ProceduresTool() {
 
             {/* Filters and search */}
             <div className="space-y-4">
-              <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between bg-card p-3 rounded-xl border border-border">
-                <div className="relative flex-1 w-full min-w-0 lg:max-w-md">
+              <div className="flex flex-col gap-3 bg-card p-3 2xl:flex-row 2xl:items-center 2xl:justify-between rounded-xl border border-border">
+                <div className="relative w-full min-w-0 2xl:max-w-xs">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={15} />
                   <Input 
                     placeholder="Search components…" 
@@ -373,7 +373,7 @@ export function ProceduresTool() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">
                 {filteredStats.map((stat) => (
                   <MasteryItemCard 
                     key={stat.id} 

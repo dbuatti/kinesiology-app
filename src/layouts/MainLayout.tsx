@@ -32,6 +32,7 @@ const MainLayout = () => {
     const clientTitle = clientSection === "hub" ? "Client hub" : clientSection === "log" ? "Client log" : "Client profile";
     [currentTitle, section, sectionTo] = [clientTitle, "People", "/clients"];
   }
+  if (routeSegment === "appointments" && !segments[1]) currentTitle = "All appointments";
   if (routeSegment === "voice" && segments[1] === "clients") [currentTitle, section, sectionTo] = [segments[2] === "new" ? "New student" : "Students", "People", "/clients"];
   if (routeSegment === "settings" && segments[1]) [currentTitle, section, sectionTo] = [sentenceCase(segments[1].replace(/-/g, " ")), "Settings", "/settings"];
 

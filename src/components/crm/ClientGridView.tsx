@@ -3,10 +3,9 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import {
-  Mail,
+  Mail, Send,
   Phone,
   CalendarPlus,
-  Clock,
   CreditCard,
   ArrowRight,
   Loader2,
@@ -74,36 +73,7 @@ const ClientGridView = ({ clients, isPrivate, onQuickBook, onReopen }: ClientGri
               <div className="w-10 h-10 rounded-full bg-primary/10 text-primary-strong flex items-center justify-center text-[15px] font-semibold shrink-0">
                 {client.name.charAt(0)}
               </div>
-              <div className="flex flex-col items-end gap-1">
-                <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                  <Badge variant="secondary" className="border-none bg-primary/10 text-primary-strong font-medium text-[11px] tabular-nums">
-                    {client.session_count} sessions
-                  </Badge>
-                  {(client.upcoming_count ?? 0) > 0 && (
-                    <Badge className="bg-primary/10 text-primary-strong border-none font-medium text-[11px] tabular-nums">
-                      {client.upcoming_count} upcoming
-                    </Badge>
-                  )}
-                </div>
-                {client.lifecycle_status && client.lifecycle_status !== "active" && (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span><ClientLifecycleBadge status={client.lifecycle_status} /></span>
-                    </TooltipTrigger>
-                    <TooltipContent>{client.lifecycle_status_reason}</TooltipContent>
-                  </Tooltip>
-                )}
-                {client.lifecycle_status === "closed" && onReopen && (
-                  <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); onReopen(client); }}
-                    className="text-[11px] font-medium text-primary hover:underline">Reopen</button>
-                )}
-                <div className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground tabular-nums">
-                  <Clock size={11} /> {client.last_session_at ? format(new Date(client.last_session_at), "MMM d") : "Never"}
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-1">
+            <div className="min-w-0 flex-1 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 {isVoice ? <Mic className="h-3.5 w-3.5 text-chart-destructive shrink-0" /> : <Brain className="h-3.5 w-3.5 text-chart-purple shrink-0" />}
                 {!isVoice && (client.practices || []).some((x: string) => x !== "kinesiology") && (
@@ -144,6 +114,28 @@ const ClientGridView = ({ clients, isPrivate, onQuickBook, onReopen }: ClientGri
               )}
               <div className="pt-1.5">
                 <ActivityIndicator score={client.activity_score} />
+              </div>
+            </div>
+              <div className="flex shrink-0 flex-col items-end gap-1">
+                <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                  {(client.upcoming_count ?? 0) > 0 && (
+                    <Badge className="bg-primary/10 text-primary-strong border-none font-medium text-[11px] tabular-nums">
+                      {client.upcoming_count} upcoming
+                    </Badge>
+                  )}
+                </div>
+                {client.lifecycle_status && client.lifecycle_status !== "active" && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span><ClientLifecycleBadge status={client.lifecycle_status} /></span>
+                    </TooltipTrigger>
+                    <TooltipContent>{client.lifecycle_status_reason}</TooltipContent>
+                  </Tooltip>
+                )}
+                {client.lifecycle_status === "closed" && onReopen && (
+                  <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); onReopen(client); }}
+                    className="text-[11px] font-medium text-primary hover:underline">Reopen</button>
+                )}
               </div>
             </div>
 
@@ -221,7 +213,7 @@ const ClientGridView = ({ clients, isPrivate, onQuickBook, onReopen }: ClientGri
                         title={`Send onboarding email to ${client.name}`}
                         onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleSendOnboarding(client); }}
                       >
-                        {sendingId === client.id ? <Loader2 size={14} className="animate-spin" /> : <Mail size={14} />}
+                        {sendingId === client.id ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent className="text-xs">

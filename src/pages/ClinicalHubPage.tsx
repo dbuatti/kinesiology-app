@@ -63,9 +63,14 @@ const ClinicalHubPage = () => {
 
   useEffect(() => {
     if (!session?.user.id) return;
+    // Today and later belong to "Up next"; this list is what has already happened.
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
     supabase
       .from("appointments")
       .select("id, date, clients!inner(name), tag")
+      .or("status.is.null,status.neq.Cancelled")
+      .lt("date", startOfToday.toISOString())
       .order("date", { ascending: false })
       .limit(10)
       .then(({ data, error }) => {
@@ -177,8 +182,9 @@ const ClinicalHubPage = () => {
           }
         />
 
+        <div className="grid grid-cols-1 items-start gap-x-10 gap-y-10 xl:grid-cols-2">
         {/* Up Next — Today & Upcoming */}
-        <div className="mb-10">
+        <div className="min-w-0">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/70">
               Up next — today & upcoming
@@ -236,7 +242,7 @@ const ClinicalHubPage = () => {
         </div>
 
         {/* Recent Sessions */}
-        <div>
+        <div className="min-w-0">
           <h2 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/70 mb-3">Recent sessions</h2>
           {loading ? (
             <div className="flex justify-center py-6"><Loader2 className="animate-spin text-muted-foreground" size={16} /></div>
@@ -277,6 +283,7 @@ const ClinicalHubPage = () => {
               ))}
             </div>
           )}
+        </div>
         </div>
 
         {/* Practice & reference — sandbox tools, kept below the real work so

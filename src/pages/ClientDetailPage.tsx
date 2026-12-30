@@ -628,7 +628,7 @@ const ClientDetailPage = () => {
           <TabsContent value="overview" className="space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               {/* Left Column: Identity & Contact */}
-              <div className="lg:col-span-4 space-y-5">
+              <div className="order-last space-y-5 lg:order-none lg:col-span-4">
                 <ClientProfileCard client={client} />
 
                 <Card className="border border-border/60 shadow-xs bg-card rounded-xl overflow-hidden">
@@ -820,12 +820,12 @@ const ClientDetailPage = () => {
                   <Card className="border border-border/60 shadow-xs rounded-xl bg-card">
                     <CardHeader className="p-4 pb-1.5">
                       <CardTitle className="text-[11px] font-medium flex items-center gap-1.5 text-muted-foreground">
-                        <Activity size={13} className="text-primary" /> Total sessions
+                        <Activity size={13} className="text-primary" /> Sessions so far
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
                       <p className="text-[18px] font-semibold tabular-nums text-foreground">{rollups.totalSessions}</p>
-                      <p className="text-[11px] text-muted-foreground mt-0.5">Last: {rollups.lastAppointment}</p>
+                      <p className="text-[11px] text-muted-foreground mt-0.5">{rollups.totalSessions > 0 ? `Last: ${rollups.lastAppointment}` : "No sessions yet"}{rollups.upcomingSessions > 0 && ` · ${rollups.upcomingSessions} booked`}</p>
                     </CardContent>
                   </Card>
                   
@@ -871,7 +871,7 @@ const ClientDetailPage = () => {
                   <CardContent className="p-5">
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                       <div className="space-y-1">
-                        <span className="text-[11px] font-medium text-muted-foreground">Status</span>
+                        <span className="block text-[11px] font-medium text-muted-foreground">Status</span>
                         <Badge className={cn("text-[11px] font-medium border-none w-fit",
                           client.status === 'Active' ? "bg-primary/10 text-primary-strong" :
                           client.status === 'On Hold' ? "bg-warning/10 text-warning-strong" :
@@ -918,7 +918,9 @@ const ClientDetailPage = () => {
                   </CardContent>
                 </Card>
 
-                {/* Voice Studio — voice lessons matched to this client's email */}
+                {/* Voice Studio — voice lessons matched to this client's email.
+                    Left out for kinesiology-only people with no lessons. */}
+                {(voiceHistory.length > 0 || (client.practices ?? []).some((p) => p !== 'kinesiology')) && (
                 <Card className="border border-border/60 shadow-xs rounded-xl bg-card overflow-hidden">
                   <CardHeader className="bg-muted/40 border-b border-border/60 flex flex-row items-center justify-between space-y-0 px-5 py-3">
                     <CardTitle className="text-[13px] font-semibold text-foreground flex items-center gap-2">
@@ -992,6 +994,7 @@ const ClientDetailPage = () => {
                     )}
                   </CardContent>
                 </Card>
+                )}
 
                 {/* The client's onboarding answers, read-only */}
                 <ClientIntakeSummary

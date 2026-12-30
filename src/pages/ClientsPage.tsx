@@ -330,8 +330,8 @@ export function ClientsTool() {
         </div>
 
         {/* One toolbar: search · lifecycle filter · sort · view */}
-        <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
-          <div className="relative w-full xl:max-w-xs">
+        <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
+          <div className="relative w-full lg:max-w-xs">
             <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={15} />
             <Input
               aria-label="Search people"
@@ -352,7 +352,7 @@ export function ClientsTool() {
             )}
           </div>
 
-          <div className="no-scrollbar -mx-1 flex items-center gap-1 overflow-x-auto px-1" role="group" aria-label="Filter by lifecycle status">
+          <div className="no-scrollbar -mx-1 flex items-center gap-1 overflow-x-auto px-1 lg:order-last lg:w-full" role="group" aria-label="Filter by lifecycle status">
             {(['all', 'lead', 'active', 'at_risk', 'lapsed', 'closed'] as const).map((s) => {
               const count = s === 'all' ? clients.length : clients.filter(c => c.lifecycle_status === s).length;
               const label = s === 'all' ? 'All' : s === 'at_risk' ? 'At risk' : s.charAt(0).toUpperCase() + s.slice(1);
@@ -377,8 +377,8 @@ export function ClientsTool() {
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 xl:ml-auto">
-            <p className="text-[13px] text-muted-foreground tabular-nums mr-1" aria-live="polite">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 lg:ml-auto">
+            <p className={cn("text-[13px] text-muted-foreground tabular-nums mr-1", !(search || statusFilter !== 'all' || practiceFilter !== 'all') && "sr-only sm:not-sr-only")} aria-live="polite">
               {loading ? (
                 "Loading people…"
               ) : (
@@ -401,7 +401,7 @@ export function ClientsTool() {
               </Button>
             )}
             <Select value={practiceFilter} onValueChange={(v) => setPracticeFilter(v as typeof practiceFilter)}>
-              <SelectTrigger className="h-9 w-auto shrink-0 gap-1.5 rounded-lg border-border bg-card px-3 text-[13px] font-medium shadow-xs" aria-label="Filter by practice">
+              <SelectTrigger className="h-9 w-auto shrink-0 gap-1 rounded-lg border-border bg-card px-2.5 sm:gap-1.5 sm:px-3 text-[13px] font-medium shadow-xs" aria-label="Filter by practice">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent align="end">
@@ -413,7 +413,7 @@ export function ClientsTool() {
               </SelectContent>
             </Select>
             <Select value={sortBy} onValueChange={(v) => setSortBy(v as typeof sortBy)}>
-              <SelectTrigger className="h-9 w-auto shrink-0 gap-1.5 rounded-lg border-border bg-card px-3 text-[13px] font-medium shadow-xs" aria-label="Sort people">
+              <SelectTrigger className="h-9 w-auto shrink-0 gap-1 rounded-lg border-border bg-card px-2.5 sm:gap-1.5 sm:px-3 text-[13px] font-medium shadow-xs" aria-label="Sort people">
                 <ArrowUpDown size={13} className="text-muted-foreground" />
                 <SelectValue />
               </SelectTrigger>

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import {
-  Mail,
+  Mail, Send,
   Phone,
   CalendarPlus,
   Clock,
@@ -78,7 +78,7 @@ const ClientTableView = ({ clients, isPrivate, onQuickBook, onReopen }: ClientTa
             const profileHref = isVoiceOnly ? `/clients/${client.id}/hub` : `/clients/${client.id}`;
             return (
             <TableRow key={client.id} className="hover:bg-foreground/[0.02] transition-colors group border-border">
-              <TableCell className="px-6 py-3">
+              <TableCell className="min-w-[240px] px-6 py-3">
                 <Link to={profileHref} className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-full bg-primary/10 text-primary-strong flex items-center justify-center text-[13px] font-semibold shrink-0">
                     {client.name.charAt(0)}
@@ -200,7 +200,7 @@ const ClientTableView = ({ clients, isPrivate, onQuickBook, onReopen }: ClientTa
                           title={`Send onboarding email to ${client.name}`}
                           onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleSendOnboarding(client); }}
                         >
-                          {sendingId === client.id ? <Loader2 size={15} className="animate-spin" /> : <Mail size={15} />}
+                          {sendingId === client.id ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent className="text-xs">
@@ -241,7 +241,7 @@ const ClientTableView = ({ clients, isPrivate, onQuickBook, onReopen }: ClientTa
                       <TooltipContent className="text-xs">Quick book session</TooltipContent>
                     </Tooltip>
                   )}
-                  <Link to={profileHref}>
+                  <Link to={profileHref} className="hidden 2xl:block">
                     <Button variant="outline" size="sm" className="h-8 rounded-lg font-medium text-[12px] border-border hover:bg-muted ml-1 focus-visible:ring-2 focus-visible:ring-ring/40">View profile</Button>
                   </Link>
                 </div>

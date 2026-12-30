@@ -34,12 +34,16 @@ export const formatDuration = (seconds: number): string => {
 
 export const getClientRollups = (appointments: Appointment[]) => {
   const active = appointments.filter(a => a.status !== 'Cancelled');
-  const sorted = [...active].sort((a, b) => b.date.getTime() - a.date.getTime());
+  // Upcoming bookings aren't sessions yet: count and date only what has started.
+  const now = Date.now();
+  const past = active.filter(a => a.date.getTime() <= now);
+  const sorted = [...past].sort((a, b) => b.date.getTime() - a.date.getTime());
   
   return {
     allAppointmentDates: active.map(a => format(a.date, "MMM d, yyyy")),
     lastAppointment: sorted[0]?.date ? format(sorted[0].date, "MMM d, yyyy") : "No sessions yet",
-    totalSessions: active.length
+    totalSessions: past.length,
+    upcomingSessions: active.length - past.length
   };
 };
 

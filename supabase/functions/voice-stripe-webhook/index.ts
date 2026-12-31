@@ -131,6 +131,16 @@ serve(async (req) => {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
+
+      // Sheet music store checkouts (danielebuatti.com) also live on this account.
+      // They carry type: "arrangement_purchase" — skip for the same reason.
+      if (session.metadata?.type === "arrangement_purchase") {
+        console.log(`[${functionName}] ${session.id} is a sheet music purchase — skipping`);
+        return new Response(JSON.stringify({ received: true, skipped: "arrangement_purchase" }), {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       let lessonId = session.metadata?.lesson_id || session.metadata?.lessonId;
       const customerEmail = session.customer_details?.email || session.customer_email;
 

@@ -1,3 +1,4 @@
+import { usePageTitle } from "@/hooks/use-page-title";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -11,6 +12,7 @@ import { showError, showSuccess } from '@/utils/toast';
 import { Loader2, Mail, Lock, ShieldCheck } from 'lucide-react';
 
 const Login = () => {
+  usePageTitle("Sign in · Resonance");
   const { session, isPractitioner } = useAuth();
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('');

@@ -101,7 +101,7 @@ export function CranialNerveCorrectionPanel({
   const selectedCorrections = (state?.corrections ?? []).filter(
     (saved) => saved.pathway_key === activeKey,
   );
-  const clearedFields = state?.cleared_fields ?? [];
+  const clearedFields = useMemo(() => state?.cleared_fields ?? [], [state?.cleared_fields]);
   const clearedSet = useMemo(() => new Set<DailyStatusField>(clearedFields), [clearedFields]);
 
   const setPriorityTier = async (nextTier: FindingPriority | null) => {

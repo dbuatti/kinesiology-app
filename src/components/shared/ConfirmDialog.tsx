@@ -37,12 +37,12 @@ const ConfirmDialog = ({
 }: ConfirmDialogProps) => {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="rounded-2xl">
+      {/* A confirmation always sits above whatever asked for it — session sheets go up to z-[210]. */}
+      <AlertDialogContent className="z-[300] rounded-2xl" overlayClassName="z-[300]">
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          {description && (
-            <AlertDialogDescription>{description}</AlertDialogDescription>
-          )}
+          {/* Always present: Radix needs a description for screen readers. */}
+          <AlertDialogDescription className={description ? undefined : "sr-only"}>{description ?? title}</AlertDialogDescription>
         </AlertDialogHeader>
         {children}
         <AlertDialogFooter>

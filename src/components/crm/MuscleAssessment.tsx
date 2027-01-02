@@ -64,7 +64,7 @@ const MuscleRow = ({ name, statusL, statusR, statusMidline, isLateralized, info,
           {info.testingPosition && (
             <Popover>
               <PopoverTrigger asChild>
-                <button className="shrink-0 text-muted-foreground/40 hover:text-muted-foreground transition-colors">
+                <button type="button" aria-label={`How to test ${name}`} title="How to test" className="shrink-0 text-muted-foreground/40 hover:text-muted-foreground transition-colors">
                   <Info size={10} />
                 </button>
               </PopoverTrigger>

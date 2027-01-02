@@ -9,10 +9,11 @@ pnpm dev          # start dev server on http://localhost:8080
 pnpm build        # production build (vite build only — does NOT typecheck)
 pnpm typecheck    # tsc --noEmit over src; keep this at zero errors
 pnpm lint         # eslint check
+pnpm test         # vitest (pure logic only: scheduling, findings, summaries); runs in Melbourne time
 pnpm preview      # preview production build
 ```
 
-There is no test suite. Because `vite build` strips types without checking them, run `pnpm typecheck` before pushing — type errors here have hidden real runtime bugs (undefined variables, dropped props).
+Because `vite build` strips types without checking them, run `pnpm typecheck` and `pnpm test` before pushing — type errors here have hidden real runtime bugs (undefined variables, dropped props).
 
 ### Edge function deploys
 
@@ -127,7 +128,8 @@ Singleton that maps any finding (muscle name, nerve name, reflex) to its brainst
 
 - `src/components/crm/` — all domain components (100+). Clinical tools, assessments, reference modals, timers.
 - `src/components/ui/` — shadcn/ui primitives, restyled to carry the design system (buttons, inputs, cards, tabs, menus, dialogs). Editing them is encouraged when a look should change app-wide — keep their props/APIs stable.
-- `src/components/shared/` — generic utility components (ErrorBoundary, Breadcrumbs, ScrollToTop, BackToTop).
+- `src/components/shared/` — generic utility components (ErrorBoundary, Breadcrumbs, ScrollToTop, BackToTop). To ask "are you sure?", use `await confirmAction({ title, … })` (`src/lib/confirm.ts`, rendered by `ConfirmHost` in App.tsx) — never `window.confirm`.
+- `src/components/layout/PublicShell.tsx` — the frame for client-facing pages (portal sign-in, payment received, intake look-up, student profile): logo, serif title, navy pill button. Pages outside `MainLayout` set their tab title with `usePageTitle`.
 - `src/components/docs/` — Google Docs-style UI (DocsHeader, DocsToolbar, DocsRuler) used in the Practice Notes page.
 - `src/components/worksheets/` — long-form printable worksheet components.
 

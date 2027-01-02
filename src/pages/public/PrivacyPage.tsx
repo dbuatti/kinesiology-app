@@ -1,7 +1,9 @@
+import { usePageTitle } from "@/hooks/use-page-title";
 import { Link } from "react-router-dom";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 
 export default function PrivacyPage() {
+  usePageTitle("Privacy policy · Resonance Kinesiology");
   return (
     <div className="landing min-h-screen bg-background text-foreground">
       <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8">

@@ -2,13 +2,15 @@
 import { useState, useEffect } from "react";
 import { useParams, Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Loader2, Sparkles, Heart, CheckCircle2, ShieldCheck } from "lucide-react";
+import { BrandLogo } from "@/components/layout/BrandLogo";
+import { PublicShell, publicPrimaryButton, publicSecondaryButton } from "@/components/layout/PublicShell";
+import { usePageTitle } from "@/hooks/use-page-title";
+import { Loader2, Link2Off, CheckCircle2, ShieldCheck } from "lucide-react";
 import PublicIntakeForm from "@/components/crm/PublicIntakeForm";
 
 const OnboardingPage = () => {
+  usePageTitle("Your intake form · Resonance Kinesiology");
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
   const appointmentId = searchParams.get("appId");
@@ -42,118 +44,75 @@ const OnboardingPage = () => {
     fetchClient();
   }, [id]);
 
+  const firstName = client?.name?.split(" ")[0] ?? "";
+
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6">
-        <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center text-primary-foreground font-semibold text-2xl shadow-3xl animate-bounce mb-6">
-          ✦
-        </div>
-        <div className="flex items-center gap-2 text-muted-foreground font-medium text-xs">
-          <Loader2 className="animate-spin" size={14} /> Preparing Your Form
+      <div className="landing flex min-h-[100dvh] flex-col items-center justify-center gap-5 bg-background p-6" role="status">
+        <BrandLogo className="text-[17px]" />
+        <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
+          <Loader2 className="animate-spin" size={14} /> Preparing your form…
         </div>
       </div>
     );
   }
 
-  if (error) {
+  if (error || !client) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6">
-        <Card className="max-w-md w-full border shadow-3xl rounded-2xl p-8 text-center bg-card">
-          <div className="w-16 h-16 bg-destructive/10 rounded-2xl flex items-center justify-center mx-auto mb-6 text-destructive-strong">
-            <Sparkles size={32} />
-          </div>
-          <h2 className="text-2xl font-serif font-bold text-foreground mb-2">Link Expired or Invalid</h2>
-          <p className="text-base text-muted-foreground font-medium mb-8">{error}</p>
-          <Link to="/">
-            <Button variant="outline" className="rounded-xl h-12 px-8 font-bold w-full md:w-auto">Return Home</Button>
-          </Link>
-        </Card>
-      </div>
+      <PublicShell
+        pageTitle="Link not found · Resonance Kinesiology"
+        icon={Link2Off}
+        title="This link isn't working"
+        description={error || "Invalid onboarding link. Please check with your practitioner."}
+      >
+        <div className="flex flex-col gap-3">
+          <Button asChild className={publicPrimaryButton}>
+            <Link to="/onboarding/welcome">Find my form by email</Link>
+          </Button>
+          <Button asChild variant="outline" className={publicSecondaryButton}>
+            <Link to="/">Back to home</Link>
+          </Button>
+        </div>
+      </PublicShell>
     );
   }
 
   if (submitted) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-6">
-        <Card className="max-w-2xl w-full border shadow-3xl rounded-2xl overflow-hidden animate-in zoom-in-95 duration-700 bg-card">
-          <div className="bg-primary dark:bg-primary p-12 text-center text-primary-foreground relative">
-            <div className="absolute top-0 right-0 p-8 opacity-10 hidden md:block"><Sparkles size={120} /></div>
-            <div className="w-20 md:w-24 md:h-24 bg-card/20 backdrop-blur-md rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-xl border border-primary-foreground/20">
-              <CheckCircle2 size={48} />
-            </div>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold tracking-tight mb-2">All Set, {client.name.split(' ')[0]}!</h2>
-            <p className="text-primary-strong font-medium text-lg md:text-xl">Your information has been securely updated.</p>
-          </div>
-          <CardContent className="p-10 md:p-16 text-center space-y-8">
-            <p className="text-lg text-muted-foreground font-medium leading-relaxed">
-              Thank you for taking the time to complete your onboarding. This helps me prepare for your upcoming sessions and ensures I have the most accurate context for your healing journey.
-            </p>
-            <div className="pt-4">
-              <div className="inline-flex items-center gap-2 px-6 py-3 bg-muted rounded-full text-xs font-medium text-muted-foreground">
-                <ShieldCheck size={16} className="text-primary-strong" /> Securely Encrypted & Private
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <PublicShell
+        pageTitle="Form received · Resonance Kinesiology"
+        icon={CheckCircle2}
+        title={firstName ? `All set, ${firstName}` : "All set"}
+        description="Your information has been saved. Thank you for taking the time — it helps me prepare for your session and understand what you've been carrying."
+      />
     );
   }
 
   return (
-    <div className="min-h-screen bg-background py-12 px-6 md:py-24">
-      <div className="max-w-4xl mx-auto space-y-12">
-        <div className="text-center space-y-6">
-          <div className="w-16 h-16 md:w-20 md:h-20 bg-primary rounded-2xl flex items-center justify-center text-primary-foreground font-semibold text-2xl md:text-3xl shadow-3xl mx-auto mb-8">
-            ✦
-          </div>
-          <Badge className="bg-muted text-foreground border-none font-semibold text-[10px] uppercase tracking-[0.14em] px-6 py-2 rounded-full">
-            Client Onboarding
-          </Badge>
-          <h1 className="text-4xl md:text-6xl font-serif font-bold tracking-tighter text-foreground">Welcome, {client.name}</h1>
-          <p className="text-lg md:text-xl text-muted-foreground font-medium max-w-2xl mx-auto leading-relaxed">
-            Please take a moment to review and complete your profile details before our next session.
+    <div className="landing min-h-[100dvh] bg-background px-4 pb-16 pt-8 text-foreground sm:px-8 sm:pt-10">
+      <div className="mx-auto max-w-3xl">
+        <div className="text-center">
+          <BrandLogo className="text-[17px]" />
+          <h1 className="mt-10 font-serif text-[30px] font-medium leading-[1.15] tracking-[-0.02em] sm:text-[40px]">
+            Welcome, {firstName || "there"}
+          </h1>
+          <p className="mx-auto mt-3 max-w-lg text-[15px] leading-relaxed text-muted-foreground">
+            Please take a moment to review and complete your details before our next session.
           </p>
         </div>
 
-        <Card className="border shadow-3xl rounded-2xl bg-card overflow-hidden">
-          <CardHeader className="p-10 md:p-16 pb-0">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary-strong flex items-center justify-center shrink-0 shadow-sm">
-                  <Heart size={24} className="fill-current" />
-                </div>
-                <CardTitle className="text-2xl font-serif font-bold text-foreground">Personal Details</CardTitle>
-              </div>
-              <div className="flex flex-col md:items-end gap-2">
-                <p className="text-xs font-medium text-muted-foreground">Clinical Intake Form</p>
-                <div className="w-full md:w-32 h-2 bg-muted rounded-full overflow-hidden">
-                  <div className="h-full bg-primary w-full" />
-                </div>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="p-10 md:p-16 pt-0">
-            <PublicIntakeForm 
-              clientId={id!} 
-              appointmentId={appointmentId}
-              initialData={client} 
-              onSuccess={() => setSubmitted(true)} 
-            />
-          </CardContent>
-        </Card>
-
-        <div className="flex flex-col items-center gap-8 pt-8">
-          <div className="flex flex-wrap justify-center items-center gap-10 opacity-30 grayscale">
-            <div className="flex items-center gap-3">
-              <ShieldCheck size={20} />
-              <span className="text-[10px] font-semibold uppercase tracking-[0.14em]">HIPAA Compliant</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <CheckCircle2 size={20} />
-              <span className="text-[10px] font-semibold uppercase tracking-[0.14em]">SSL Secure</span>
-            </div>
-          </div>
+        <div className="mt-10 sm:rounded-2xl sm:border sm:border-border/60 sm:bg-card sm:p-10">
+          <PublicIntakeForm
+            clientId={id!}
+            appointmentId={appointmentId}
+            initialData={client}
+            onSuccess={() => { setSubmitted(true); window.scrollTo(0, 0); }}
+          />
         </div>
+
+        <p className="mt-8 flex items-center justify-center gap-2 text-[11px] text-muted-foreground">
+          <ShieldCheck size={13} aria-hidden="true" /> HIPAA compliant · SSL secure
+        </p>
       </div>
     </div>
   );

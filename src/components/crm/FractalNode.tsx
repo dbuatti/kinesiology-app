@@ -95,6 +95,9 @@ const FractalNode = ({
           {hasChildren ? (
             <button 
               onClick={() => setIsExpanded(!isExpanded)}
+              aria-expanded={isExpanded}
+              aria-label={isExpanded ? "Collapse" : "Expand"}
+              title={isExpanded ? "Collapse" : "Expand"}
               className="w-8 h-8 rounded-xl hover:bg-muted flex items-center justify-center text-muted-foreground transition-colors"
             >
               {isExpanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}

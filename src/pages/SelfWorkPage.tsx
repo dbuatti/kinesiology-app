@@ -1,3 +1,4 @@
+import { usePageTitle } from "@/hooks/use-page-title";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence, useReducedMotion, animate, useMotionValue } from "framer-motion";
 import { Heart, History, Eye, Sparkles, Brain, Download, Share2, Trash2, Home, BookOpen, Clock, User, CheckCircle2, Wind, X } from "lucide-react";
@@ -381,6 +382,7 @@ function HomeContent({
 }
 
 export default function SelfWorkPage() {
+  usePageTitle("Self work · Resonance");
   const [screen, setScreen] = useState<Screen>("home");
   const [phase, setPhase] = useState<Phase>("timeline");
   const [refTab, setRefTab] = useState<RefTab>("esr");

@@ -1,3 +1,4 @@
+import { confirmAction } from "@/lib/confirm";
 import { Fragment, useState, useMemo, useCallback, useEffect } from "react";
 import { getReportSortPriority } from "@/lib/report-settings";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -236,7 +237,7 @@ export default function SessionReportModal({ open, onClose, appointment, updateM
   }, [appointment?.metadata, appointment?.priority_pattern, getCorrectionsFor, onUpdate, saveField]);
 
   const removeCorrection = useCallback(async (finding: Finding, correctionId: string) => {
-    if (!window.confirm("Remove this correction?")) return;
+    if (!(await confirmAction({ title: "Remove this correction?", description: "You can undo this straight afterwards.", confirmLabel: "Remove" }))) return;
     const removed = getCorrectionsFor(finding).find((c) => c.id === correctionId) || null;
     const next = removeQuickCorrectionRecord({
       appointment: { priority_pattern: appointment?.priority_pattern, metadata: appointment?.metadata },

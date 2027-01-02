@@ -116,7 +116,7 @@ const BoltResourcesModal = ({ open, onOpenChange, currentScore, onStartBolt }: B
             </Card>
           )}
 
-          <Card className="border-indigo-200 bg-gradient-to-br from-indigo-50 to-blue-50">
+          <Card className="border-primary/20 bg-primary/[0.04]">
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2">
                 <Timer size={20} className="text-indigo-600" />

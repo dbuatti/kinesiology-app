@@ -17,6 +17,8 @@ const StarRating = ({ rating, onRatingChange, disabled, size = 16 }: StarRatingP
           key={star}
           type="button"
           disabled={disabled}
+          aria-label={`${star} star${star === 1 ? "" : "s"}`}
+          aria-pressed={star === rating}
           onClick={(e) => {
             e.stopPropagation();
             onRatingChange(star === rating ? 0 : star);

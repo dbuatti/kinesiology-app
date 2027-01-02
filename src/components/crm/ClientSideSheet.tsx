@@ -213,7 +213,7 @@ export function ClientSideContent({
         className="group flex items-center gap-3.5 border-b border-border/60 px-5 py-5 transition-colors hover:bg-muted/40"
         title="Open client profile"
       >
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-400 to-indigo-700 text-sm font-semibold text-white">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary-strong">
           {initials}
         </span>
         <div className="min-w-0 flex-1">

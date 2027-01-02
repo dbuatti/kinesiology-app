@@ -18,17 +18,17 @@ interface CorrectionsSidebarProps {
 
 const CorrectionsSidebar = ({ items, activeId, setActiveId, tabAccent }: CorrectionsSidebarProps) => {
   return (
-    <aside className="w-44 shrink-0 self-start max-h-full border-r border-border/60 p-2.5 space-y-0.5 overflow-y-auto">
+    <aside className="flex shrink-0 flex-wrap gap-1 border-b border-border/60 p-2.5 md:block md:w-44 md:self-start md:max-h-full md:space-y-0.5 md:overflow-y-auto md:border-b-0 md:border-r">
       {items.map((item, i) => {
         const Icon = item.icon;
         const isActive = activeId === item.id;
         const showGroup = !!item.group && item.group !== items[i - 1]?.group;
         return (
-          <div key={item.id}>
+          <div key={item.id} className="contents md:block">
             {showGroup && (
               <p
                 className={cn(
-                  "px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground/40",
+                  "basis-full px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground/40",
                   i === 0 ? "pt-0" : "pt-2.5"
                 )}
               >
@@ -37,8 +37,9 @@ const CorrectionsSidebar = ({ items, activeId, setActiveId, tabAccent }: Correct
             )}
             <button
               onClick={() => setActiveId(item.id)}
+              aria-current={isActive ? "true" : undefined}
               className={cn(
-                "w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left transition-all text-[11px] font-medium",
+                "flex min-h-11 items-center gap-2 rounded-lg px-3 text-left text-[13px] font-medium transition-colors md:min-h-0 md:w-full md:gap-2.5 md:px-2.5 md:py-2 md:text-[11px]",
                 isActive
                   ? tabAccent
                   : "text-muted-foreground hover:text-foreground hover:bg-muted/50"

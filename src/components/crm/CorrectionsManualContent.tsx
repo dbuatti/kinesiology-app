@@ -1170,9 +1170,9 @@ const CorrectionsManualContent = ({
         )}
         </div>
       ) : (
-        <div className="flex flex-1 min-h-0 overflow-hidden">
+        <div className="flex flex-1 min-h-0 flex-col overflow-hidden md:flex-row">
           <CorrectionsSidebar items={getItems()} activeId={getActiveId()} setActiveId={setActiveId} tabAccent={tabAccent} />
-          <div className="min-w-0 flex-1 max-w-3xl px-6 py-6 overflow-y-auto scroll-isolated" onWheel={(e) => e.stopPropagation()} onTouchMove={(e) => e.stopPropagation()}>
+          <div className="min-h-0 min-w-0 flex-1 max-w-3xl px-4 py-5 overflow-y-auto md:px-6 md:py-6 scroll-isolated" onWheel={(e) => e.stopPropagation()} onTouchMove={(e) => e.stopPropagation()}>
             {getContent()}
           </div>
         </div>

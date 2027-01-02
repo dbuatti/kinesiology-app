@@ -64,7 +64,7 @@ interface InhibitedItem {
   side?: 'L' | 'R';
 }
 
-const EmbedPhaseV2 = ({ appointment, history, onUpdate, saveField, updatePriorityPattern }: PhaseProps) => {
+const EmbedPhaseV2 = ({ appointment, history, onUpdate, saveField }: PhaseProps) => {
   const [muscleTests, setMuscleTests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [clearingId, setClearingId] = useState<string | null>(null);

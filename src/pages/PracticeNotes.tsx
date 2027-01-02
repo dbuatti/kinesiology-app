@@ -1,4 +1,5 @@
 
+import { usePageTitle } from "@/hooks/use-page-title";
 import { useState, useEffect, type ReactNode } from "react";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import { MUSCLE_INFO_DETAILS } from "@/data/muscle-info-data";
@@ -45,6 +46,7 @@ const OUTLINE_ITEMS = [
 ];
 
 const PracticeNotes = () => {
+  usePageTitle("Practice notes · Resonance");
  const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
  const [textData, setTextData] = useState<Record<string, string>>({});
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
@@ -364,34 +366,37 @@ const PracticeNotes = () => {
  {/* Document Header */}
  <header className="mb-16 text-center">
  <h1 className="font-serif text-[26px] font-medium tracking-[-0.02em] mb-2">Clinical Practice Notes</h1>
- <div className="mt-10 grid grid-cols-3 gap-8 text-xs font-medium border-y border-foreground/20 py-6">
+ <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-8 print:grid-cols-3 text-xs font-medium border-y border-foreground/20 py-6">
  <div className="flex items-center gap-2">
- <span>Date:</span>
+ <span className="shrink-0">Date:</span>
  <input 
  type="text" 
+ aria-label="Date"
  value={textData.header_date || ""} 
  onChange={(e) => handleTextChange('header_date', e.target.value)}
- className="flex-1 border-b border-foreground/20 bg-transparent outline-none px-1 focus:border-primary transition-colors"
+ className="min-w-0 flex-1 border-b border-foreground/20 bg-transparent outline-none px-1 focus:border-primary transition-colors"
  placeholder="________________"
  />
  </div>
  <div className="flex items-center gap-2">
- <span>Practitioner:</span>
+ <span className="shrink-0">Practitioner:</span>
  <input 
  type="text" 
+ aria-label="Practitioner"
  value={textData.header_practitioner || ""} 
  onChange={(e) => handleTextChange('header_practitioner', e.target.value)}
- className="flex-1 border-b border-foreground/20 bg-transparent outline-none px-1 focus:border-primary transition-colors"
+ className="min-w-0 flex-1 border-b border-foreground/20 bg-transparent outline-none px-1 focus:border-primary transition-colors"
  placeholder="________________"
  />
  </div>
  <div className="flex items-center gap-2">
- <span>Client ID:</span>
+ <span className="shrink-0">Client ID:</span>
  <input 
  type="text" 
+ aria-label="Client ID"
  value={textData.header_clientid || ""} 
  onChange={(e) => handleTextChange('header_clientid', e.target.value)}
- className="flex-1 border-b border-foreground/20 bg-transparent outline-none px-1 focus:border-primary transition-colors"
+ className="min-w-0 flex-1 border-b border-foreground/20 bg-transparent outline-none px-1 focus:border-primary transition-colors"
  placeholder="________________"
  />
  </div>
@@ -733,8 +738,8 @@ const PracticeNotes = () => {
     confirmLabel="Clear"
     onConfirm={executeClear}
   />
-    <FooterLinks />
   </div>
+  <FooterLinks />
   </div>
   );
 };

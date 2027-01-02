@@ -1,3 +1,4 @@
+import { confirmAction } from "@/lib/confirm";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { Target, Plus, X, Check, ArrowRight, ChevronDown, History } from "lucide-react";
 import { format } from "date-fns";
@@ -241,7 +242,7 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
     return rows
       .filter(r => (r.live ? !bankedSummaries.has(r.summary) : true))
       .sort((a, b) => (a.savedAt ?? "").localeCompare(b.savedAt ?? ""));
-  }, [protocolLogs, stampedPathway, appointment.metadata, appointment.priority_pattern]);
+  }, [protocolLogs, stampedPathway, appointment.metadata, appointment.priority_pattern, appointment.clients?.born]);
 
   /** What the corrections cluster into — the practitioner reads the pattern. */
   const patterns = useMemo(() => {
@@ -703,8 +704,8 @@ const CorrectPhaseV3 = ({ appointment, onUpdate, saveField, updatePriorityPatter
                             {!row.live && row.entry && (
                               <button
                                 type="button"
-                                onClick={() => {
-                                  if (!window.confirm("Delete this correction entry?")) return;
+                                onClick={async () => {
+                                  if (!(await confirmAction({ title: "Delete this correction?", description: "It will be removed from this session's log.", confirmLabel: "Delete" }))) return;
                                   logProtocol(row.processId, (previous) => ({
                                     entries: (previous.entries ?? []).filter((e) => e.id !== row.entry!.id),
                                   }));

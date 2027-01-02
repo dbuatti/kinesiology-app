@@ -1,3 +1,4 @@
+import { confirmAction } from "@/lib/confirm";
 import { useEffect, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import {
   ArrowDownLeft,
@@ -477,8 +478,8 @@ const ProtocolEntryList = ({
 }) => {
   if (!entries?.length) return null;
 
-  const remove = (id: string) => {
-    if (!window.confirm("Delete this saved correction entry?")) return;
+  const remove = async (id: string) => {
+    if (!(await confirmAction({ title: "Delete this saved correction?", description: "It will be removed from this session's log.", confirmLabel: "Delete" }))) return;
     onChange((previous) => ({
       entries: (previous.entries ?? []).filter((entry) => entry.id !== id),
     }));

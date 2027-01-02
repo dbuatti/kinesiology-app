@@ -17,7 +17,6 @@ import {
   Zap,
   Info,
   History,
-  Sparkles,
   CheckCircle2,
   Target,
   Move,

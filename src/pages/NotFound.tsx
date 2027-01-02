@@ -1,10 +1,14 @@
+import { usePageTitle } from "@/hooks/use-page-title";
 import { useLocation, Link } from "react-router-dom";
 import { useEffect } from "react";
+import { useAuth } from "@/components/AuthProvider";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Compass } from "lucide-react";
 
 const NotFound = () => {
+  usePageTitle("Page not found · Resonance");
   const location = useLocation();
+  const { session, isPractitioner } = useAuth();
 
   useEffect(() => {
     console.error(
@@ -38,7 +42,7 @@ const NotFound = () => {
       <Button asChild variant="outline" className="mt-6 h-9 gap-2 rounded-xl px-4 text-[13px] font-medium">
         <Link to="/">
           <ArrowLeft size={15} />
-          Back to Today
+          {session && isPractitioner ? "Back to Today" : "Back to home"}
         </Link>
       </Button>
     </div>

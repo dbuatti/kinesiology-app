@@ -1,3 +1,4 @@
+import { confirmAction } from "@/lib/confirm";
 import * as React from "react";
 import { Flag, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -133,7 +134,7 @@ function CorrectionDetail({ correction, onToggleHolding, onMarkApplied, onRemove
             {correction.holding ? "Mark not clear" : "Mark clear"}
           </Button>
         )}
-        <Button type="button" variant="ghost" size="sm" className="h-7 rounded-lg px-2 text-[11px] text-muted-foreground hover:text-destructive" onClick={() => { if (window.confirm("Remove this correction?")) onRemove(); }}>
+        <Button type="button" variant="ghost" size="sm" className="h-7 rounded-lg px-2 text-[11px] text-muted-foreground hover:text-destructive" onClick={async () => { if (await confirmAction({ title: "Remove this correction?", confirmLabel: "Remove" })) onRemove(); }}>
           Remove
         </Button>
       </div>

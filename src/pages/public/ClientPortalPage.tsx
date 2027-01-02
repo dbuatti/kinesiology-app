@@ -1,3 +1,4 @@
+import { confirmAction } from "@/lib/confirm";
 import { useState, useEffect, useCallback } from "react";
 import { Navigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,7 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { showError, showSuccess } from "@/utils/toast";
 import NoIndex from "@/components/shared/NoIndex";
-import { trackEvent, trackConversion } from "@/lib/analytics";import { Loader2, CalendarPlus, LogOut, Send, X, Mail, ExternalLink, Activity } from "lucide-react";
+import { trackEvent, trackConversion } from "@/lib/analytics";
+import { usePageTitle } from "@/hooks/use-page-title";
+import { BrandLogo } from "@/components/layout/BrandLogo";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Loader2, CalendarPlus, LogOut, Send, X, Mail, ExternalLink, Activity } from "lucide-react";
 
 type Service = "fnh" | "voice";
 const SERVICE_EVENT_TYPE_ID: Record<Service, number> = { fnh: 8072389, voice: 1945081 };
@@ -77,6 +82,7 @@ function voiceLessonToRow(v: MyVoiceLesson): SessionRow | null {
 }
 
 export default function ClientPortalPage() {
+  usePageTitle("Client portal · Daniele Buatti");
   const { session, isPractitioner } = useAuth();
   const [loading, setLoading] = useState(true);
   const [linkError, setLinkError] = useState<string | null>(null);
@@ -133,7 +139,7 @@ export default function ClientPortalPage() {
 
   const handleCancel = async (row: SessionRow) => {
     if (!row.calcomBookingId) { showError("This session can't be cancelled online — please message Daniele."); return; }
-    if (!confirm(`Cancel your session on ${fmtDate(row.date)}?`)) return;
+    if (!(await confirmAction({ title: "Cancel this session?", description: `Your session on ${fmtDate(row.date)} will be cancelled.`, confirmLabel: "Cancel session", cancelLabel: "Keep session" }))) return;
     setCancellingId(row.id);
     try {
       const { data, error } = await supabase.functions.invoke("client-cancel-booking", { body: { bookingUid: row.calcomBookingId } });
@@ -233,13 +239,14 @@ export default function ClientPortalPage() {
   const firstName = profile?.name?.split(" ")[0] || "";
 
   return (
-    <div className="min-h-screen bg-muted">
+    <div className="landing min-h-screen bg-background text-foreground">
       {/* A client's own portal — never indexed. */}
       <NoIndex />
-      <header className="bg-background border-b border-border px-6 py-5 flex items-center justify-between max-w-3xl mx-auto">
-        <div>
-          <div className="text-lg font-serif font-bold text-foreground">✦ {isVoiceClient ? "Voice Studio — Daniele Buatti" : "Resonance Kinesiology"}</div>
-          {profile && <div className="text-sm text-muted-foreground mt-0.5">Welcome back, {firstName}</div>}
+      <header className="border-b border-border">
+        <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-3 px-4 py-4 sm:px-6">
+        <div className="mr-auto">
+          <h1><BrandLogo className="text-[17px]" wordmark={isVoiceClient ? "Voice Studio — Daniele Buatti" : undefined} /></h1>
+          {firstName && <p className="mt-1 text-[13px] text-muted-foreground">Welcome back, {firstName}</p>}
         </div>
         {isPractitioner && (
           <Button variant="ghost" size="sm" onClick={() => { window.location.href = "/"; }} className="gap-1.5 text-xs">
@@ -254,9 +261,10 @@ export default function ClientPortalPage() {
         <Button variant="ghost" size="sm" onClick={handleSignOut} className="gap-1.5 text-xs">
           <LogOut className="h-3.5 w-3.5" /> Sign out
         </Button>
+        </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-6 py-10 space-y-8">
+      <main className="max-w-3xl mx-auto px-4 py-8 space-y-8 sm:px-6 sm:py-10">
         {loading ? (
           <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
         ) : linkError ? (
@@ -270,30 +278,27 @@ export default function ClientPortalPage() {
               {loadingSlots ? <Loader2 className="h-4 w-4 animate-spin" /> : <CalendarPlus className="h-4 w-4" />} Book a session
             </Button>
 
-            {chooserOpen && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={() => setChooserOpen(false)}>
-                <div className="bg-background rounded-2xl border border-border shadow-lg max-w-sm w-full p-6 space-y-3" onClick={(e) => e.stopPropagation()}>
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-semibold text-foreground">Book a session</h2>
-                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setChooserOpen(false)} aria-label="Close" title="Close" ><X className="h-4 w-4" /></Button>
-                  </div>
-                  <p className="text-sm text-muted-foreground">What would you like to book?</p>
-                  <div className="grid grid-cols-1 gap-2">
-                    <Button className="h-12 rounded-xl font-bold gap-2" onClick={() => { setChooserOpen(false); openPicker("fnh"); }}>
-                      <CalendarPlus className="h-4 w-4" /> FNH session
-                    </Button>
-                    <Button variant="outline" className="h-12 rounded-xl font-bold gap-2" onClick={() => { setChooserOpen(false); openPicker("voice"); }}>
-                      <CalendarPlus className="h-4 w-4" /> Voice / piano lesson
-                    </Button>
-                  </div>
+            <Dialog open={chooserOpen} onOpenChange={setChooserOpen}>
+              <DialogContent className="max-w-sm">
+                <DialogHeader>
+                  <DialogTitle>Book a session</DialogTitle>
+                  <DialogDescription>What would you like to book?</DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-2">
+                  <Button className="h-12 gap-2 rounded-xl" onClick={() => { setChooserOpen(false); openPicker("fnh"); }}>
+                    <CalendarPlus className="h-4 w-4" /> FNH session
+                  </Button>
+                  <Button variant="outline" className="h-12 gap-2 rounded-xl" onClick={() => { setChooserOpen(false); openPicker("voice"); }}>
+                    <CalendarPlus className="h-4 w-4" /> Voice / piano lesson
+                  </Button>
                 </div>
-              </div>
-            )}
+              </DialogContent>
+            </Dialog>
 
             {bookingService && (
               <section className="space-y-3">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-sm font-bold text-foreground uppercase tracking-wide">Pick a time — {SERVICE_LABEL[bookingService]}</h2>
+                  <h2 className="text-[15px] font-semibold tracking-tight text-foreground">Pick a time — {SERVICE_LABEL[bookingService]}</h2>
                   <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setBookingService(null); setSlots(null); }} aria-label="Close booking" title="Close booking" >
                     <X className="h-4 w-4" />
                   </Button>
@@ -327,7 +332,7 @@ export default function ClientPortalPage() {
             )}
 
             <section className="space-y-3">
-              <h2 className="text-sm font-bold text-foreground uppercase tracking-wide">Upcoming sessions</h2>
+              <h2 className="text-[15px] font-semibold tracking-tight text-foreground">Upcoming sessions</h2>
               {upcoming.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Nothing booked right now — use "Book a session" above to get started.</p>
               ) : (
@@ -348,7 +353,7 @@ export default function ClientPortalPage() {
             </section>
 
             <section className="space-y-3">
-              <h2 className="text-sm font-bold text-foreground uppercase tracking-wide">Past sessions</h2>
+              <h2 className="text-[15px] font-semibold tracking-tight text-foreground">Past sessions</h2>
               {past.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No past sessions yet — your completed sessions will appear here.</p>
               ) : (
@@ -379,7 +384,7 @@ export default function ClientPortalPage() {
             </section>
 
             <section className="space-y-3">
-              <h2 className="text-sm font-bold text-foreground uppercase tracking-wide flex items-center gap-1.5">
+              <h2 className="text-[15px] font-semibold tracking-tight text-foreground flex items-center gap-1.5">
                 <Mail className="h-3.5 w-3.5" /> Message Daniele
               </h2>
               <Textarea

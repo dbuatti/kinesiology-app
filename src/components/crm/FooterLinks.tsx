@@ -16,7 +16,7 @@ const FooterLinks = () => {
       links: [
         { label: "Sessions", to: "/sessions" },
         { label: "Open hours", to: "/availability" },
-        { label: "Availability", to: "/timetable" },
+        { label: "Timetable", to: "/timetable" },
       ],
     },
     {

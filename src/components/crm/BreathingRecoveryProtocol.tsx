@@ -28,7 +28,7 @@ const BreathingRecoveryProtocol = ({ currentScore, className }: BreathingRecover
       )}
 
       <Card className="border border-border shadow-sm rounded-3xl overflow-hidden bg-card">
-        <div className="bg-gradient-to-r from-primary to-primary/70 p-6 text-primary-foreground">
+        <div className="bg-primary p-6 text-primary-foreground">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-card/20 backdrop-blur-md rounded-2xl flex items-center justify-center">

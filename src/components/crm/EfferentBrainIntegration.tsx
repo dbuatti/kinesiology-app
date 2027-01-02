@@ -76,9 +76,10 @@ const ZoneCard = ({ point, images, isSelected, onSelect, onShowInfo, isLoading }
                 )}
 
                 {/* Info Trigger */}
-                <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity z-20">
+                <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity z-20">
                   <button 
                     onClick={(e) => { e.stopPropagation(); onShowInfo(point); }}
+                    aria-label="More about this point" title="More about this point"
                     className="w-6 h-6 rounded-full bg-primary-foreground/90 backdrop-blur-sm flex items-center justify-center text-primary hover:bg-primary hover:text-primary-foreground transition-all"
                   >
                     <Info size={14} />

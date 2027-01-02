@@ -2,8 +2,9 @@
 import React, { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, AlertCircle, ArrowRight, Mail, CheckCircle2 } from "lucide-react";
-import { Card, CardContent, CardTitle } from "@/components/ui/card";
+import { Loader2, ArrowRight, ClipboardList } from "lucide-react";
+import { PublicShell, publicPrimaryButton } from "@/components/layout/PublicShell";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -57,71 +58,54 @@ const OnboardingLookupPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted p-6">
-      <Card className="max-w-md w-full border border-border shadow-sm rounded-2xl overflow-hidden">
-        <div className="bg-gradient-to-br from-amber-400 to-rose-400 p-8 text-center text-white">
-          <div className="w-16 h-16 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl border border-white/20">
-            <CheckCircle2 size={32} />
-          </div>
-          <CardTitle className="text-2xl font-semibold tracking-tight">Welcome to FNH</CardTitle>
-          <p className="text-white/90 text-sm font-medium mt-1">Let's find your clinical history form.</p>
+    <PublicShell
+      pageTitle="Find your form · Resonance Kinesiology"
+      icon={ClipboardList}
+      title="Let's find your form"
+      description="Enter the email you booked with to open your clinical history form."
+    >
+      {loading ? (
+        <div role="status" className="flex items-center justify-center gap-2 py-6 text-[13px] text-muted-foreground">
+          <Loader2 className="animate-spin" size={16} /> Looking for your booking…
         </div>
-
-        <CardContent className="p-8">
-          {loading ? (
-            <div className="py-12 flex flex-col items-center gap-4">
-              <Loader2 className="animate-spin text-chart-primary" size={32} />
-              <p className="text-muted-foreground font-medium text-xs">
-                Searching Database...
+      ) : (
+        <form onSubmit={handleManualSubmit} className="space-y-4 text-left">
+          <div className="space-y-2">
+            <label htmlFor="booking-email" className="text-[13px] font-medium text-foreground">
+              Booking email
+            </label>
+            <Input
+              id="booking-email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="you@example.com"
+              aria-invalid={!!error}
+              aria-describedby={error ? "booking-email-error" : "booking-email-hint"}
+              className="h-12 rounded-xl text-[16px]"
+              value={manualEmail}
+              onChange={(e) => { setManualEmail(e.target.value); setError(null); }}
+              required
+            />
+            {error && (
+              <p id="booking-email-error" role="alert" className="text-[13px] font-medium leading-relaxed text-destructive-strong">
+                {error}
               </p>
-            </div>
-          ) : (
-            <form onSubmit={handleManualSubmit} className="space-y-6">
-              <div className="space-y-2">
-                <label htmlFor="booking-email" className="text-xs font-medium text-muted-foreground ml-1">
-                  Enter your booking email
-                </label>
-                <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                  <Input
-                    id="booking-email"
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    placeholder="email@example.com"
-                    aria-invalid={!!error}
-                    className="h-14 pl-12 rounded-2xl border-2 border-border focus:border-chart-primary transition-all text-lg font-medium"
-                    value={manualEmail}
-                    onChange={(e) => { setManualEmail(e.target.value); setError(null); }}
-                    required
-                  />
-                </div>
-              </div>
+            )}
+          </div>
 
-              {error && (
-                <div role="alert" className="p-4 bg-destructive/5 border border-destructive/15 rounded-2xl flex items-start gap-3 animate-in fade-in slide-in-from-top-1">
-                  <AlertCircle className="text-destructive-strong shrink-0 mt-0.5" size={16} />
-                  <p className="text-xs text-destructive-strong font-medium leading-relaxed">{error}</p>
-                </div>
-              )}
+          <Button type="submit" className={cn(publicPrimaryButton, "w-full gap-2")}>
+            Open my form <ArrowRight size={16} />
+          </Button>
 
-              <Button 
-                type="submit"
-                className="w-full h-14 rounded-2xl bg-chart-primary hover:bg-chart-primary/90 text-lg font-semibold shadow-xl shadow-chart-primary/20"
-              >
-                Access My Form <ArrowRight size={20} className="ml-2" />
-              </Button>
-
-              <p className="text-center text-[10px] text-muted-foreground font-medium leading-relaxed">
-                Note: Your form is created automatically when you book. If you just booked, it may take a few seconds to appear.
-              </p>
-            </form>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+          <p id="booking-email-hint" className="text-center text-[13px] leading-relaxed text-muted-foreground">
+            Your form is created when you book. If you've only just booked, give it a few seconds.
+          </p>
+        </form>
+      )}
+    </PublicShell>
   );
 };
 

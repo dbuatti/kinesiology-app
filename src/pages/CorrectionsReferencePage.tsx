@@ -12,7 +12,6 @@ import {
   ShieldCheck,
   MessageCircle,
   RefreshCw,
-  Search,
 } from "lucide-react";
 import AppLayout from "@/components/crm/AppLayout";
 import { PATHWAY_DIRECTION } from "@/lib/pathway-direction";
@@ -20,29 +19,14 @@ import { AFFERENT_PATHWAYS, EFFERENT_PATHWAYS, CORRECTION_METHODS } from "@/data
 
 export function CorrectionsReferenceTool() {
   return (
-      <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="space-y-8 p-4 sm:p-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
 
-        {/* Hero Section */}
-        <div className="relative rounded-xl overflow-hidden bg-card border border-border p-8 shadow-sm group">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-card to-muted/40" />
-          <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform duration-700">
-            <Search size={200} />
-          </div>
-          <div className="relative z-10 flex flex-col items-start space-y-6">
-            <Badge className="bg-muted/20 text-chart-primary border-primary/30 font-semibold text-[10px] uppercase tracking-[0.14em] px-4 py-1">
-              FNH Living Manual • 2026 Gold Standard
-            </Badge>
-            <h1 className="font-serif text-[26px] font-medium tracking-[-0.02em] sm:text-[34px]">Corrections</h1>
-            <p className="text-xl text-muted-foreground/60 font-medium max-w-2xl leading-relaxed">
-              The glue of the methodology. The full reference framework with the practical in-between knowledge that bridges foundational teaching and real-world application.
-            </p>
-            <div className="p-6 bg-card/5 border border-primary-foreground/10 rounded-3xl mt-4 max-w-3xl backdrop-blur-md">
-              <p className="text-lg italic font-medium text-muted-foreground/40">
-                "A correction is a correction. The pathway determines the target, not the method."
-              </p>
-            </div>
-          </div>
-        </div>
+        <header className="max-w-3xl">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">FNH living manual · 2026 gold standard</p>
+          <h1 className="mt-2 font-serif text-[26px] font-medium tracking-[-0.02em] text-foreground sm:text-[32px]">Corrections</h1>
+          <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">The glue of the methodology. The full reference framework with the practical in-between knowledge that bridges foundational teaching and real-world application.</p>
+          <blockquote className="mt-4 border-l-2 border-primary/30 pl-4 font-serif text-[16px] italic leading-relaxed text-foreground/80">&ldquo;A correction is a correction. The pathway determines the target, not the method.&rdquo;</blockquote>
+        </header>
 
         {/* Core Principle */}
         <div className="p-8 bg-card text-card-foreground border border-border rounded-xl flex items-start gap-6 shadow-sm">

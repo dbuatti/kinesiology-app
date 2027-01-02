@@ -2,6 +2,10 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 
+// Scheduling logic works in practice time, and the tests build dates in local
+// time — so run them in Melbourne wherever they run (CI machines are on UTC).
+if (process.env.VITEST) process.env.TZ = "Australia/Melbourne";
+
 export default defineConfig(() => ({
   server: {
     host: "::",

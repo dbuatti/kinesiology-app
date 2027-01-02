@@ -570,6 +570,7 @@ export function ImageReferenceModal({ open, onClose }: ImageReferenceModalProps)
                 <h3 className="text-[14px] font-semibold text-foreground">{cn.name} — {cn.latinName}</h3>
                 <button
                   onClick={() => setSelectedCranialNerve(null)}
+                  aria-label="Close" title="Close"
                   className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 >
                   <X size={14} />
@@ -636,6 +637,7 @@ export function ImageReferenceModal({ open, onClose }: ImageReferenceModalProps)
               <h3 className="text-[14px] font-semibold text-foreground">{muscleInfo.name}</h3>
               <button
                 onClick={() => setSelectedMuscle(null)}
+                  aria-label="Close" title="Close"
                 className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted/60 hover:text-foreground"
               >
                 <X size={14} />

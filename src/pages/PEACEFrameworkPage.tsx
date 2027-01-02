@@ -2,7 +2,6 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
-  BookOpen,
   Search,
   ShieldCheck,
   Workflow,
@@ -22,34 +21,18 @@ import { cn } from "@/lib/utils";
 export function PEACEFrameworkTool() {
  return (
  <>
-  <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
+  <div className="space-y-8 p-4 sm:p-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
 
 
 
- {/* Hero Section */}
-  <div className="relative rounded-xl overflow-hidden bg-card border border-border text-primary-foreground p-8 shadow-sm group border border-border">
- <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-card to-muted/40" />
-  <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform duration-700">
- <BookOpen size={200} />
- </div>
- 
- <div className="relative z-10 flex flex-col items-start space-y-6">
- <Badge className="bg-muted0/20 text-chart-primary border-primary/30 font-semibold text-[10px] uppercase tracking-[0.14em] px-4 py-1">
- FNH Living Manual • 2026 Gold Standard
- </Badge>
- <h1 className="font-serif text-[26px] font-medium tracking-[-0.02em] sm:text-[34px]">PEACE Framework</h1>
- <p className="text-xl text-muted-foreground/60 font-medium max-w-2xl leading-relaxed">
- The central organising framework of Functional Neuro Health. 
- </p>
- <div className="p-6 bg-card/5 border border-primary-foreground/10 rounded-3xl mt-4 max-w-3xl backdrop-blur-md">
- <p className="text-lg italic font-medium text-muted-foreground/40">
- "Follow the process, not your preference. Let the system reveal its own order. One correction in the right sequence is worth ten done in the wrong one."
- </p>
- </div>
- </div>
- </div>
+ <header className="max-w-3xl">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">FNH living manual · 2026 gold standard</p>
+          <h1 className="mt-2 font-serif text-[26px] font-medium tracking-[-0.02em] text-foreground sm:text-[32px]">PEACE Framework</h1>
+          <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">The central organising framework of Functional Neuro Health.</p>
+          <blockquote className="mt-4 border-l-2 border-primary/30 pl-4 font-serif text-[16px] italic leading-relaxed text-foreground/80">&ldquo;Follow the process, not your preference. Let the system reveal its own order. One correction in the right sequence is worth ten done in the wrong one.&rdquo;</blockquote>
+        </header>
 
- {/* The 5 Steps */}
+        {/* The 5 Steps */}
  <div className="space-y-8">
  <div className="flex items-center gap-4 px-2">
  <div className="w-12 h-12 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-sm">

@@ -31,7 +31,7 @@ const CalcomSettings = () => {
             <div className="flex-1 bg-muted/40 border border-border rounded-xl px-4 py-3 text-xs font-mono text-muted-foreground dark:text-muted-foreground truncate flex items-center">
               {webhookUrl}
             </div>
-            <Button variant="outline" size="icon" className="rounded-xl h-12 w-12 shrink-0" onClick={() => handleCopy(webhookUrl, 'web')}>
+            <Button variant="outline" size="icon" className="rounded-xl h-12 w-12 shrink-0" onClick={() => handleCopy(webhookUrl, 'web')} aria-label="Copy webhook address" title="Copy webhook address">
               {copied === 'web' ? <Check size={20} className="text-primary-strong" /> : <Copy size={20} />}
             </Button>
           </div>

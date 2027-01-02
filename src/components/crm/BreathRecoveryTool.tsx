@@ -19,11 +19,6 @@ const PHASES: { key: PhaseKey; title: string; subtitle: string; secs: number }[]
 const HOLD_RECOVER_SECS = 20;
 const HOLD_ROUNDS = 3;
 
-const C = {
-  card: "bg-card border border-border",
-  muted: "bg-muted/50 border border-border text-muted-foreground",
-};
-
 function fmt(totalSecs: number) {
   const m = Math.floor(totalSecs / 60);
   const s = totalSecs % 60;

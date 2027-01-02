@@ -1,3 +1,4 @@
+import { confirmAction } from "@/lib/confirm";
 import { useState } from "react";
 import { Loader2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,7 @@ export default function PeopleBackfill() {
   const [error, setError] = useState<string | null>(null);
 
   const run = async (action: Report["action"]) => {
-    if (action === "undo" && !window.confirm("Undo the people update? Students added by it are removed unless sessions or a portal account are attached to them.")) return;
+    if (action === "undo" && !(await confirmAction({ title: "Undo the people update?", description: "Students added by it are removed unless sessions or a portal account are attached to them.", confirmLabel: "Undo update" }))) return;
     setBusy(action); setError(null);
     const { data, error: err } = await supabase.functions.invoke("people-backfill", { body: { action } });
     setBusy(null);

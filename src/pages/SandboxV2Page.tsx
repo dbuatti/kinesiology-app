@@ -1,3 +1,4 @@
+import { usePageTitle } from "@/hooks/use-page-title";
 import { useState, useCallback } from "react";
 import { useNavigate, Navigate } from "react-router-dom";
 import { useAuth } from "@/components/AuthProvider";
@@ -41,6 +42,7 @@ const EMPTY_CLIENT: AppointmentWithClient["clients"] = {
 };
 
 const SandboxV2Page = () => {
+  usePageTitle("Practice session · Resonance");
   const navigate = useNavigate();
   const { session } = useAuth();
   const userId = session?.user?.id || "sandbox";
@@ -231,7 +233,7 @@ const SandboxV2Page = () => {
     <div className={cn("min-h-screen bg-background", isFullScreen && "fixed inset-0 z-50 overflow-y-auto")}>
       {/* Compact sandbox header */}
       <header className="sticky top-0 z-40 bg-card/95 backdrop-blur-md border-b border-border print:hidden">
-        <div className="px-4 md:px-8 h-11 flex items-center justify-between gap-2">
+        <div className="px-3 md:px-8 h-11 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <button
               onClick={() => navigate('/practice/clinical-hub')}
@@ -240,8 +242,8 @@ const SandboxV2Page = () => {
               <ArrowLeft size={14} /> Back
             </button>
             <span className="h-4 w-px bg-border/60" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.14em] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">Sandbox</span>
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground hidden sm:flex">
+            <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.08em] sm:tracking-[0.14em] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">Sandbox</span>
+            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground hidden lg:flex">
               <Database size={12} className="text-muted-foreground" />
               <span className="font-medium">No data saved</span>
               <span className="text-muted-foreground/60">— Save your progress to see it here.</span>
@@ -249,7 +251,7 @@ const SandboxV2Page = () => {
           </div>
 
           <div className="flex items-center gap-1">
-            <div className="flex items-center gap-0.5 mr-2 border-r border-border/60 pr-2">
+            <div className="flex items-center gap-0.5 mr-1 border-r border-border/60 pr-1 sm:mr-2 sm:pr-2">
               {MODE_TABS.map(tab => {
                 const Icon = tab.icon;
                 const isActive = viewMode === tab.id;
@@ -264,7 +266,7 @@ const SandboxV2Page = () => {
                         : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                     )}
                   >
-                    <Icon size={12} />
+                    <Icon size={12} className="hidden sm:block" />
                     {tab.label}
                   </button>
                 );
@@ -276,9 +278,11 @@ const SandboxV2Page = () => {
             >
               <Save size={12} /> Save
             </button>
-            <div className="w-px h-5 bg-border/60 mx-1" />
+            <div className="hidden w-px h-5 bg-border/60 mx-1 sm:block" />
             <button
               onClick={() => setIsFullScreen(!isFullScreen)}
+              aria-label={isFullScreen ? "Exit full screen" : "Full screen"}
+              title={isFullScreen ? "Exit full screen" : "Full screen"}
               className="flex items-center gap-1 px-2 h-7 text-[10px] font-bold tracking-wider text-muted-foreground hover:text-foreground transition-colors rounded-md hover:bg-muted/50"
             >
               {isFullScreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}

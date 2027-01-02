@@ -532,17 +532,17 @@ const SandboxPage = ({ isNested = false }: SandboxPageProps) => {
 
       <div className="space-y-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-8 px-2">
-            <TabsList className="bg-muted/50 p-1 rounded-xl h-10 ">
-              <TabsTrigger value="active" className="rounded-lg px-8 h-8 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm transition-all font-medium text-xs"><Zap className="mr-2" size={16} /> Active Map</TabsTrigger>
-              <TabsTrigger value="suggested" className="rounded-lg px-8 h-8 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm transition-all font-medium text-xs">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <TabsList className="h-auto max-w-full flex-wrap justify-start rounded-xl bg-muted/50 p-1">
+              <TabsTrigger value="active" className="rounded-lg px-3 h-8 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm transition-all font-medium text-xs"><Zap className="mr-2" size={16} /> Active Map</TabsTrigger>
+              <TabsTrigger value="suggested" className="rounded-lg px-3 h-8 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm transition-all font-medium text-xs">
                 <Sparkles className="mr-2" size={16} /> Suggested
                 {backlog.filter(i => i.status === 'suggested').length > 0 && (
                   <span className="ml-2 w-2 h-2 rounded-full bg-chart-destructive animate-pulse" />
                 )}
               </TabsTrigger>
-              <TabsTrigger value="archive" className="rounded-lg px-8 h-8 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm transition-all font-medium text-xs"><Archive className="mr-2" size={16} /> Integrated</TabsTrigger>
-              <TabsTrigger value="history" className="rounded-lg px-8 h-8 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm transition-all font-medium text-xs"><History className="mr-2" size={16} /> Session History</TabsTrigger>
+              <TabsTrigger value="archive" className="rounded-lg px-3 h-8 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm transition-all font-medium text-xs"><Archive className="mr-2" size={16} /> Integrated</TabsTrigger>
+              <TabsTrigger value="history" className="rounded-lg px-3 h-8 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm transition-all font-medium text-xs"><History className="mr-2" size={16} /> Session History</TabsTrigger>
             </TabsList>
 
             {activeTab === 'suggested' && sortedBacklog.length > 0 && (

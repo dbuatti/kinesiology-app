@@ -12,7 +12,9 @@ import ThemeColorSync from "./components/ThemeColorSync";
 import { Loader2 } from "lucide-react";
 import { BrandMark } from "./components/layout/BrandMark";
 import ScrollToTop from "./components/shared/ScrollToTop";
-import AnalyticsTracker from "./components/shared/AnalyticsTracker";import ErrorBoundary from "./components/shared/ErrorBoundary";
+import AnalyticsTracker from "./components/shared/AnalyticsTracker";
+import ConfirmHost from "./components/shared/ConfirmHost";
+import ErrorBoundary from "./components/shared/ErrorBoundary";
 
 // Layouts (kept eager — needed on every authenticated route)
 import MainLayout from "./layouts/MainLayout";
@@ -196,7 +198,9 @@ const AppRoutes = () => {
             src/content/kinesiology-guide.ts. No auth, no app chrome. */}
         <Route path="/guide" element={<KinesiologyGuidePage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
-        <Route path="/booking-confirmed" element={<BookingConfirmedPage />} />        {/* Public Voice Onboarding (no auth required) */}
+        <Route path="/booking-confirmed" element={<BookingConfirmedPage />} />
+
+        {/* Public Voice Onboarding (no auth required) */}
         <Route path="/voice-onboarding/:email" element={<VoiceOnboardingPage />} />
 
         {/* Public Stripe payment success pages (no auth required) */}
@@ -362,6 +366,7 @@ const App = () => (
         <AuthProvider>
           <ModeProvider>
             <ThemeColorSync />
+            <ConfirmHost />
             <Toaster />
             <Sonner position="top-center" mobileOffset={{ top: "calc(env(safe-area-inset-top, 0px) + 12px)" }} />
 

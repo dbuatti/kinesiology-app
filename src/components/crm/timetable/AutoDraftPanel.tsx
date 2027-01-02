@@ -1,10 +1,11 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Loader2, Wand2, CalendarClock, AlertTriangle, Check, X, Plane, Search, Clock, Mail, BookmarkPlus, Copy, PenLine, SlidersHorizontal, ChevronDown } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { format } from "date-fns";
 import {
   practiceFormat,
@@ -445,12 +446,14 @@ export default function AutoDraftPanel({
       /* ignore */
     }
   };
+  // null = the "Save this set" dialog is closed.
+  const [setName, setSetName] = useState<string | null>(null);
   const saveCurrentSet = () => {
-    if (selected.size === 0) return;
-    const name = window.prompt("Name this set of clients:")?.trim();
-    if (!name) return;
+    const name = setName?.trim();
+    if (selected.size === 0 || !name) return;
     const keys = [...selected];
     persistSets([...savedSets.filter((s) => s.name !== name), { name, keys }]);
+    setSetName(null);
   };
 
   const copyDraft = async () => {
@@ -972,7 +975,7 @@ export default function AutoDraftPanel({
               </span>
             ))}
             {selected.size > 0 && (
-              <button type="button" onClick={saveCurrentSet} className="text-[11px] font-semibold text-primary-strong hover:text-primary rounded-lg border border-primary/30 px-2 py-0.5 transition-colors hover:bg-primary/10">
+              <button type="button" onClick={() => setSetName("")} className="text-[11px] font-semibold text-primary-strong hover:text-primary rounded-lg border border-primary/30 px-2 py-0.5 transition-colors hover:bg-primary/10">
                 Save current
               </button>
             )}
@@ -1653,6 +1656,26 @@ export default function AutoDraftPanel({
               Send email
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={setName !== null} onOpenChange={(open) => { if (!open) setSetName(null); }}>
+        <DialogContent className="max-w-sm">
+          <form onSubmit={(e) => { e.preventDefault(); saveCurrentSet(); }} className="space-y-4">
+            <DialogHeader>
+              <DialogTitle>Save this set of clients</DialogTitle>
+              <DialogDescription>
+                {savedSets.some((s) => s.name === setName?.trim())
+                  ? "A set with this name exists — saving replaces it."
+                  : `${selected.size} client${selected.size === 1 ? "" : "s"}, ready to pick again next time.`}
+              </DialogDescription>
+            </DialogHeader>
+            <Input autoFocus aria-label="Set name" placeholder="e.g. Fortnightly regulars" value={setName ?? ""} onChange={(e) => setSetName(e.target.value)} />
+            <DialogFooter>
+              <Button type="button" variant="ghost" onClick={() => setSetName(null)}>Cancel</Button>
+              <Button type="submit" disabled={!setName?.trim()}>Save set</Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </div>

@@ -140,7 +140,7 @@ const SiteAuditPage = () => {
           subtitle={`${annotated.length} documented pages · ${covered} verified routes`}
           icon={FileText}
           actions={
-            <div className="flex gap-3 print:hidden">
+            <div className="flex flex-wrap gap-2 print:hidden">
               <Button variant="outline" onClick={() => navigate(-1)} className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium">
                 <ArrowLeft size={14} /> Back
               </Button>

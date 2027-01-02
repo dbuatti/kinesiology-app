@@ -313,6 +313,9 @@ const AppointmentV3Page = () => {
     [metadata],
   );
 
+  // Read outside the callback: the appointment is null until it loads, and a
+  // client without a date of birth would otherwise keep that first closure.
+  const clientBorn = appointment?.clients?.born;
   const handleLogProtocol = useCallback(
     (processId: string, patch: ProtocolLogPatch) => {
       updateMetadata((current) => {
@@ -320,7 +323,7 @@ const AppointmentV3Page = () => {
           metadata: current,
           processId,
           patch,
-          clientBorn: appointment.clients?.born,
+          clientBorn,
           activeInhibitionPathway: (current.inhibition_pathway as InhibitionPathwayState | null | undefined) ?? null,
         });
         const md = next.metadata;
@@ -349,7 +352,7 @@ const AppointmentV3Page = () => {
         return md;
       });
     },
-    [updateMetadata],
+    [updateMetadata, clientBorn],
   );
 
   const handleInhibitionPathwayChange = useCallback(
